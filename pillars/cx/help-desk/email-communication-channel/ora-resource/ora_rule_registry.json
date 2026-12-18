@@ -22,7 +22,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 19
+            "line": 17
           },
           "readiness": {
             "status": "ready",
@@ -79,7 +79,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 17
+            "line": 15
           },
           "readiness": {
             "status": "ready",
@@ -104,7 +104,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 18
+            "line": 16
           },
           "readiness": {
             "status": "ready",

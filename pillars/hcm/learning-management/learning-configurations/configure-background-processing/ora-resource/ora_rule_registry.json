@@ -1,0 +1,182 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "CUSTOM_CONFIGURE_BACKGROUND_PROCESSING",
+      "task_name": "Configure Background Processing",
+      "start_node": "LCB.INPUT",
+      "nodes": [
+        {
+          "id": "LCB.INPUT",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "LCB.REFERENCES",
+            "fail": "RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Selected configuration update",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 20
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LCB.REFERENCES",
+          "node_type": "step",
+          "sequence": 2,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "pass": "LCB.DESIGN",
+            "fail": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "LCB.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Selected configuration update",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 25
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LCB.DESIGN",
+          "node_type": "step",
+          "sequence": 3,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "LCB.COORDINATE",
+            "fail": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "LCB.REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Selected configuration update",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 25
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LCB.COORDINATE",
+          "node_type": "step",
+          "sequence": 4,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "LCB.GATE",
+            "fail": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "LCB.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every configuration update; sibling checks only when sibling fields are supplied",
+          "source": {
+            "file": "ora_coordinated_validation.md",
+            "anchor": "task-nodes",
+            "line": 18
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LCB.GATE",
+          "node_type": "step",
+          "sequence": 5,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "LCB.DONE",
+            "fail": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "LCB.COORDINATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Selected configuration update",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 27
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LCB.DONE",
+          "node_type": "terminal",
+          "sequence": 6,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "LCB.GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validated update returned to loader",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 28
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 7,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Validation failed",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 29
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

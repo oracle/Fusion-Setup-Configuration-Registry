@@ -86,5 +86,5 @@ Apply `ora_user_presentation.md` to normal administrator output. Keep endpoint p
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| AS.ERROR.HANDLE | decision | 180 | error_handler | failed->AS.END.FAILED | none | stop | Entity discovery, REST submission, or publish job fails |
-| AS.END.FAILED | terminal | 190 | terminal | none | AS.ERROR.HANDLE | stop | Failure is terminal and diagnostics are captured |
+| AS.ERROR.HANDLE | decision | 360 | error_handler | failed->AS.END.FAILED | none | stop | Entity discovery, REST submission, or publish job fails |
+| AS.END.FAILED | terminal | 370 | terminal | none | AS.ERROR.HANDLE | stop | Failure is terminal and diagnostics are captured |

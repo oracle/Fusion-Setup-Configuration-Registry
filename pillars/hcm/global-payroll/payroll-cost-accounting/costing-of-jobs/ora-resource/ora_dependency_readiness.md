@@ -1,5 +1,41 @@
 # Job Costing Dependency Readiness
 
+## HDL Service Ownership and Apps Common Boundary
+
+The hdl_template, approval, loader_handoff and loader_status dependencies share
+the service binding below. HDL execution nodes consume this provider contract;
+they do not define another transport or an ApplCore setup-data workflow.
+
+| Contract | Required Value |
+|---|---|
+| Provider | core.data-loader, governed by core/data-loader/SKILL.md and its references/session-protocol.md |
+| Task identity | PAY_MANAGE_JOB_COSTING, Costing of Jobs, with the active project's exact task sequence and confirmed target environment |
+| Data scope | CostAllocationV3 and CostAllocationAccountV3 HDL records for SourceType JOB; only the members and attributes permitted by the selected operation |
+| Operation scope | Authored Create, Update and Correct MERGE contracts; parent-only End Date; sealed non-orphaning Correct child DELETE; complete logical-history Zap DELETE. No genericCosting CRUD, KFF setup-data payload or flexfield deployment. |
+| Service inputs | Current source/schema and component-capability evidence, immutable DAT/ZIP, task context, Task Hook envelope and exact-archive approval; the provider owns transport and authentication |
+| Approval and resume | One provider-owned preview and approval bound to bytes, target and expected effect; Correct child DELETE and Zap retain their explicit destructive confirmation. Changed source or ZIP invalidates prior validation and approval. |
+| Result | Accepted Content ID, Request ID or safe resume reference, with initiated/pending status; status and business verification remain explicit later requests without automatic polling or resubmission |
+
+Runtime KFF description, Job qualifier and Value Set requests remain read-only
+dependencies. Missing or inconsistent configuration blocks the affected Costing
+branch; these dependencies cannot create or repair setup data.
+
+For a separately requested Cost Allocation KFF setup change, follow
+[Apps Common Key Flexfields](../../../../../../core/fusion-api/apps-common/key-flexfields/SKILL.md)
+for PAY_MANAGE_KEY_FLEXFIELD_FOR_COST_ALLOCATION. Resolve that task's exact
+catalog identity, positive sequence, target, privileges and supported
+export/import flags before its declared operation. Its setup-data import and
+subsequent deployment follow the nested skill's validation and approval gates;
+deployment requires a successful import and exact-target/payload approval.
+Costing of Jobs cannot supply its own HDL archive or task identity to that
+workflow. Requests to change value-set values belong to
+[Apps Common Value Sets](../../../../../../core/fusion-api/apps-common/value-sets/SKILL.md),
+with exact resource identity, current-value review, supported operation/body
+validation and explicit approval before a write. Unsupported value-set
+definition changes stop in that skill. After a separately authorized setup
+change succeeds, repeat the blocked Costing lookup; do not repair configuration
+inside a Costing lookup or HDL submission.
+
 ## Required Dependency Order
 
 | Sequence | Dependency | What Must Happen |
@@ -10,7 +46,7 @@
 | 4 | Non-Create current allocation state | Resolve exact Update state. For Correct, End Date, and Zap, bind the exact Job, jobsLov, and LDG outputs into sealed context, aggregate PayCostSearchVO from offset 0 through JSON boolean hasMore=false with matching requested/returned paging, and seal one expanded, identity-bound Generic Costing item for every unique CostAllocationId and EffectiveStartDate split. Create follows the separate Create Dependency Order below and never uses genericCosting collection paging for absence. |
 | 5 | Current HDL template | Complete core.data-loader source/schema review for the selected DAT members. |
 | 6 | Approval and handoff | Bind Task Hook validation and fresh approval to the immutable archive and target environment. |
-| 7 | Loader handoff | Record the accepted core.data-loader Content ID, Request ID, or redacted resume reference; do not wait or poll. |
+| 7 | Loader handoff | Record the accepted Content ID from the HDL service provider, Request ID, or redacted resume reference; do not wait or poll. |
 | 8 | Optional status and verification | Only on an explicit user request, read the handoff status once. Use matching read-only Generic Costing GET only after terminal success. |
 
 ## Create Dependency Order
@@ -23,7 +59,7 @@
 | 4 | Call check_future_job_costing_record with the same sealed JobId, LDG ID, and date. | check_future_job_costing_record | A valid result date blocks and is retained; only HTTP 200 exact {"result":null} permits KFF. Empty body and malformed results fail closed. |
 | 5 | Resolve runtime KFF, then Job-applicable qualifiers, then validate each supplied account value through its runtime Value Set. | resolve_runtime_costing_kff;resolve_costing_job_segment_qualifiers;validate_costing_segment_value | Seal canonical Segment<N> mappings and exact values before account validation. |
 | 6 | Validate COST-only account distribution and build both Create HDL DAT members with YYYY/MM/DD dates. | Local account validation; HDL render | Use jobsLov.SetCode, SourceType JOB, SourceSubType COST, and fractional proportion; require overall total 1. |
-| 7 | Validate current template and final source, create the immutable ZIP, run Task Hook preview, obtain fresh approval, then hand off through core.data-loader. | Existing source/template validation; immutable ZIP; Task Hook preview; fresh approval; core.data-loader handoff | Preserve the existing archive, approval, and Data Loader gates. |
+| 7 | Validate current template and final source, create the immutable ZIP, run Task Hook preview, obtain fresh approval, then hand off through the HDL service provider. | Existing source/template validation; immutable ZIP; Task Hook preview; fresh approval; the HDL service provider handoff | Preserve the existing archive, approval, and provider-owned gates defined in HDL Service Ownership and Apps Common Boundary. |
 
 ## Dependency Rules
 
@@ -41,7 +77,7 @@
 | correct_merge_sequence | Correct MERGE sequence | Yes | Existing-child or new-child Correct MERGE | Lookup | REST-resolved sequence in current task state when available; otherwise explicit user-provided HDL input | resolve_job_correct_sequence | The documented history and Generic Costing GETs can omit SubTypeSequence, so the workflow requests it instead of inferring it. A separate Correct child DELETE does not use this dependency. | Provide the exact positive SubTypeSequence on each MERGE action when REST does not return it. | SubTypeSequence;SequenceSource |
 | hdl_template | HDL template and component capability | Yes | Create, Update, Correct, End Date, or Zap | Verify | core.data-loader source/schema review; target-environment CostAllocationV3 Component Details, Date Effectivity evidence for End Date only | | Confirms the rendered members and columns and applies the End Date DAT shape and HDL SET instructions checks from ora_input_validation.md to the final source bytes only for each check's stated operation scope. Before End Date rendering, require evidence that CostAllocationV3 in the target environment supports changing the last effective end date. ReplaceLastEffectiveEndDate is an Oracle special attribute that need not appear in the template or Attributes tab; permit its template-membership exception only for End Date on that component with confirmed capability. No other absent attribute is covered by this exception. | Missing or negative capability evidence blocks End Date. If the shared validator rejects the confirmed special attribute, report a validator limitation and stop; do not substitute a SET instruction, suppress validation, or report a pass. | TemplateValidation; FinalSourceValidation; ComponentCapabilityEvidence for End Date only |
 | approval | Fresh approval | Yes | Create, Update, Correct, End Date, or Zap | Verify | Immutable archive preview and Task Hook envelope | | Binds side effects to exact archive bytes and target environment. Zap and Correct child DELETE require explicit destructive confirmation as JSON boolean true for the same archive. Any corrected DAT or rebuilt ZIP invalidates the earlier validation and approval. | Produce a new ZIP, repeat final source/schema and Task Hook validation, and request fresh approval for its SHA-256 and target environment before handoff. | ApprovalFingerprint;DestructiveConfirmation |
-| loader_handoff | Accepted loader handoff | Yes | Create, Update, Correct, End Date, or Zap | Verify | core.data-loader accepted handoff response | | Gives the user a safe resume reference without requiring a terminal result. | Return initiated or pending, explain that the load can take several minutes, and offer a later status check. | ContentId; RequestId; ResumeReference |
+| loader_handoff | Accepted loader handoff | Yes | Create, Update, Correct, End Date, or Zap | Verify | Accepted handoff response from the HDL service provider | | Gives the user a safe resume reference without requiring a terminal result. | Return initiated or pending, explain that the load can take several minutes, and offer a later status check. | ContentId; RequestId; ResumeReference |
 | loader_status | User-requested loader status | Conditional | The user explicitly asks to check status or verify a prior handoff | Verify | core.data-loader status for the exact prior handoff | | Prevents a verification GET before a known successful import outcome while avoiding automatic polling. | If pending or a user-requested wait times out, report pending and offer a later check. If terminally failed, stop with diagnostics. | ContentId; RequestId; LoaderStatus |
 
 ## Dependency Classification

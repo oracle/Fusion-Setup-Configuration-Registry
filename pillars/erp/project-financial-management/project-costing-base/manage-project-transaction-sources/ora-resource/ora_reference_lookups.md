@@ -2,32 +2,32 @@
 
 All reference operations are read-only. Resolve authority, route and target through the active FSCR workflow before any external request. No direct setup REST resource has been established for this task. A failed read is not an absent row.
 
-## Live Lookups
+## Lookup Operations
 
 | Resolver | Runs When | Source Values | Request Path or URL | Requested Fields | Match Rule | Values to Fill | If No Match or Many Matches |
 |---|---|---|---|---|---|---|---|
 | resolve_transaction_source_boolean_setting | A supplied or documented missing-only defaulted Yes/No business meaning maps to a supported document or entry flag | Exact target, request language, lookup evaluation date, business meaning and supported native member/field pair from the input contract | GET /fscmRestApi/resources/11.13.18.05/genericLookupsLOV through core.fusion-api.rest-api-client; finder=LookupTypeFinder;ApplicationCode=FND,LookupType=YES_NO,ActiveDate=<YYYY-MM-DD>; fields=ApplicationCode,LookupType,LookupCode,Meaning; onlyData=true; limit=100; offset=0, completing all contiguous pages until hasMore=false | ApplicationCode, LookupType, LookupCode, Meaning, count, offset, hasMore | Use scripts/resolve_boolean_setting.py for its exact member/field allowlist, complete response validation and unique normalized Meaning match. lookup_code must be Y or N. For CommitmentFlag and ModifyInterfaceFlag only, resolved N produces blank native_value under ora_defaulting_rules.md. ImportCostAccFlag, PredefinedFlag and native-only fields are excluded | Write native_value to the selected flag; retain lookup_code, serialization, business meaning, user/default provenance and acquisition evidence | Missing, ambiguous, malformed, partial or unsupported responses stop mapping. Resolve proposals through the lookup; no Boolean coercion, static fallback or automatic adjustment of another supplied field |
 | discover_transaction_source_field_lookups | Explicit read-only authoring qualification of expenditure-class and commitment lookup identities | Selected CPTCXCSQY qualification target, candidate lookup names and public lookup collection contract | GET /fscmRestApi/resources/11.13.18.05/genericLookupsLOV through core.fusion-api.rest-api-client; q=LookupType LIKE '%LINKAGE%' OR LookupType='PJC_CMT_LINE_TYPE'; fields=ApplicationCode,LookupType,LookupCode,Meaning; onlyData=true; limit=100; offset=0, following hasMore until false with a 1000-row qualification bound | ApplicationCode, LookupType, LookupCode, Meaning, count, offset, hasMore | Return candidate code/meaning groups only. A suggestive name or observed overlap does not prove the FSM field binding; independently reconcile setup UI/native fields before selecting a runtime resolver | Candidate lookup identities and code/meaning evidence; no automatic validity, default or ready result | Failed or incomplete reads stop discovery. Empty or ambiguous candidates remain unresolved; do not guess a type, alter lookup access security or perform writes |
-| resolve_transaction_source_expenditure_class | Expenditure type class is supplied as a business name | Exact target, request language and requested class name | GET /fscmRestApi/resources/11.13.18.05/expenditureTypes through core.fusion-api.rest-api-client; fields=SystemLinkageFunction,SystemLinkageFunctionName; onlyData=true; limit=100; offset=0, following hasMore with contiguous offsets to completion. Acquire class pairs without an exact-name server filter, then match the requested name locally to preserve trim/case-fold handling | SystemLinkageFunction, SystemLinkageFunctionName, count, offset, hasMore | Deduplicate identical name/code pairs across expenditure types. Require exactly one code for the requested meaning after trim and case folding. A complete response with no match is unresolved, not an invalid class; this service exposes configured expenditure types rather than an exhaustive class catalog | Returned SystemLinkageFunction to PJF_TXN_DOC_ENTRY.csv SystemLinkageFunction, with target/language/acquisition evidence | Failed, malformed, partial or conflicting rows stop mapping. Missing mappings require an authoritative class source; do not substitute a guessed code or static USG fallback |
+| resolve_transaction_source_expenditure_class | Expenditure type class is supplied as a business name | Exact target and release, request language, requested class name | Local Seeded Expenditure Class Mapping below. For an unmatched name, use the same target's GET /fscmRestApi/resources/11.13.18.05/expenditureTypes through core.fusion-api.rest-api-client with the request language | SystemLinkageFunctionName and SystemLinkageFunction in the fallback response, with count, offset and hasMore | Apply the match order and evidence rules under Seeded Expenditure Class Mapping | Write the resolved code to PJF_TXN_DOC_ENTRY.csv SystemLinkageFunction and record the authority and evidence before capture | Hold the affected draft on missing, malformed, failed or conflicting evidence and report the unresolved class |
 | resolve_transaction_source_commitment_type | Commitment type is supplied as a business meaning | Exact target, requested meaning, request language, lookup evaluation date and lookup type PJC_CMT_LINE_TYPE | GET /fscmRestApi/resources/11.13.18.05/genericLookupsLOV through core.fusion-api.rest-api-client; finder=LookupTypeFinder;LookupType=PJC_CMT_LINE_TYPE,ActiveDate=<YYYY-MM-DD>; fields=ApplicationCode,LookupType,LookupCode,Meaning,Description; onlyData=true; limit=100; offset=0, completing contiguous pages until hasMore=false | ApplicationCode, LookupType, LookupCode, Meaning, Description, count, offset, hasMore | Complete unique type/application/code evidence and exactly one normalized Meaning match; use scripts/resolve_commitment_type.py. PJC_COMMITMENT_TYPE is an unrelated source classification and must not be substituted. No implicit External or Any other commitment transaction alias | Returned LookupCode to PJF_TXN_DOC.csv CommitmentType, current Meaning and acquisition evidence | Failed, malformed, partial, missing or ambiguous reads stop mapping. Request a current business meaning rather than a technical code; never default to External, modify lookup security or infer that every code is eligible for every document |
 | verify_transaction_source_package | Before package validation or import planning | PJF_MANAGE_PREDEFINED_SOURCES_AND_DOCUMENTS, exact target, selected project and Project Costing Base ownership | Through shared.setup-export.task-level-export: select the exact catalog task and target; template/spec uses setupTaskCSVTemplateExports, explicitly requested current setup data uses setupTaskCSVExports; follow its ProcessId polling/download contract and store under the selected project's exports/project-financial-management/project-costing-base/manage-project-transaction-sources/ | Six CSV member names, exact headers, ASM task ownership, nested row paths and node sequence | Require exact parent task ownership and source/document/entry/translation schema; a catalog Y flag establishes eligibility only | Native package identity, schema, checksum and target release | Missing or failed acquisition blocks package construction; conflicting ownership or schema is rejected |
 | resolve_transaction_source_hierarchy | Before classifying the requested hierarchy against the target baseline, and on a separately requested post-import verification | Explicit source name, document name and entry name; exact target and project; requested intended field values | Through shared.setup-export.task-level-export: request an unfiltered current setup-data export for PJF_MANAGE_PREDEFINED_SOURCES_AND_DOCUMENTS using setupTaskCSVExports; follow that skill's ProcessId polling/download contract and persist the native ZIP under the selected project's exports/project-financial-management/project-costing-base/manage-project-transaction-sources/ | PJF_TXN_SOURCE.csv: UserTransactionSource, PredefinedFlag and requested source fields; PJF_TXN_DOC.csv: PJF_TXN_SOURCE.UserTransactionSource, DocumentName, PredefinedFlag and requested document fields; PJF_TXN_DOC_ENTRY.csv: PJF_TXN_SOURCE.UserTransactionSource, PJF_TXN_DOC.DocumentName, DocEntryName, PredefinedFlag and requested entry fields; ASM task/target identity | Apply Hierarchy Reconciliation below to the complete verified export; this is an export readback contract, not proof of importer matching or upsert behavior | Exact exported hierarchy, per-level match count and existing/predefined state, identities absent from this export, requested original/resulting values and export evidence reference | Failed or incomplete export is failed, never absence; no exact match is missing only after complete export validation; duplicate, conflicting or potentially normalized identity is ambiguous; stop the affected operation |
 | discover_transaction_source_approval_feature | Read-only contract qualification before selecting an approval-feature code | Selected target and Project Financial Management expenditure-batch approval intent | GET /fscmRestApi/resources/11.13.18.05/features through core.fusion-api.rest-api-client with fields=FeatureCode,FeatureName,FeatureType,EnabledFlag,SelectedChoices,ObsoleteFlag; q=FeatureName LIKE '%Expenditure%' OR FeatureName LIKE '%Cost%Approv%' OR FeatureName LIKE '%Approv%Cost%'; onlyData=true; limit=100; offset=0, incrementing by returned page size until hasMore=false | FeatureCode, FeatureName, FeatureType, EnabledFlag, SelectedChoices, ObsoleteFlag | Collect candidates only. Require an unambiguous Project Financial Management expenditure-batch approval feature consistent with Oracle guidance before pinning its returned FeatureCode; no name substring, flag presence, empty result or frozen choice proves approval readiness | Candidate feature identity and observed target state; no automatic enablement or ready result | Failed or malformed pages stop discovery; zero or ambiguous candidates leave the approval authority unresolved. Do not guess a code or modify opt-in choices |
 | verify_transaction_source_approval_feature | Only an explicitly selected read-only feature diagnosis or contract investigation, not routine input validation | Exact target and feature code ORA_PJC_APPROVE_UNPROCESSED_COSTS | GET /fscmRestApi/resources/11.13.18.05/features through core.fusion-api.rest-api-client; q=FeatureCode='ORA_PJC_APPROVE_UNPROCESSED_COSTS'; fields=FeatureCode,FeatureName,FeatureType,EnabledFlag,SelectedChoices,ObsoleteFlag; onlyData=true; limit=100; offset=0, following hasMore until false | FeatureCode, FeatureName, FeatureType, EnabledFlag, SelectedChoices, ObsoleteFlag | Identify exactly one matching feature and report actual state. The historical enabled-state validator checks FEATURE type, Y enabled, N obsolete and the explicit YES choice; it is not a general pre-import business-rule gate | Observed approval-feature identity and state for diagnosis only | Report missing, duplicate, malformed or disabled state accurately. Do not automatically enable it, alter the business setting, drop a native column or substitute this read for Fusion import validation |
 | resolve_transaction_source_accounting_choice | Accounted in Source Application has a supplied or documented preparation-default business meaning | Exact target, requested meaning, lookup type PJF_ACCT_IN_SRC_SYS, request language and lookup evaluation date | GET /fscmRestApi/resources/11.13.18.05/genericLookupsLOV through core.fusion-api.rest-api-client; finder=LookupTypeFinder;LookupType=PJF_ACCT_IN_SRC_SYS,ActiveDate=<YYYY-MM-DD>; fields=ApplicationCode,LookupType,LookupCode,Meaning,Description; onlyData=true; limit=100; offset=0. Pin Accept-Language to that value's recorded meaning language; preparation defaults are English and may need a separate read from localized user values. Follow hasMore with contiguous offsets incremented by the returned count; no AllRows finder substitution | ApplicationCode, LookupType, LookupCode, Meaning, Description, count, offset, hasMore | Complete all pages before matching. Require exact LookupType, one unambiguous ApplicationCode and unique codes. Match Meaning after surrounding-whitespace removal and case folding only; multiple matching meanings block. Use scripts/resolve_accounting_choice.py for the completed pages. No static mapping, fuzzy match or code-as-meaning fallback | Response LookupCode to PJF_TXN_DOC.csv ImportCostAccFlag; retain returned Meaning, lookup type, application identity, request language, date, acquisition time and target evidence reference | Failed, unavailable, malformed, empty, partial or ambiguous reads stop mapping; do not fall back to screenshot constants, change security or enable a lookup. A successful lookup does not prove every code is FSM-import qualified |
-| resolve_transaction_source_input_codes | Requested business class, accounting choice or commitment type needs a native representation | Business label, native field, target/release and request language | Delegate accounting choices to resolve_transaction_source_accounting_choice, classes to resolve_transaction_source_expenditure_class, commitment types to resolve_transaction_source_commitment_type and supplied or documented defaulted binary meanings to resolve_transaction_source_boolean_setting. Use each exact live contract above through the existing Core REST client | Requested label, returned code, authority and acquisition evidence | Preserve source/document/entry identity names directly. Resolve prepared coded meanings only, including documented defaults. Do not restrict returned values to historical N, USG or a fixed processing size. Complete each declared lookup before interpreting absence; unresolved name mappings are not invalid business choices | Native field value and evidence; no product business-rule eligibility result | Stop the affected preparation on missing or ambiguous resolution; no static values, guessed code, code-as-meaning input or invented lookup type |
+| resolve_transaction_source_input_codes | Requested business class, accounting choice or commitment type needs a native representation | Business label, native field, target/release and request language | Delegate accounting choices to resolve_transaction_source_accounting_choice, classes to resolve_transaction_source_expenditure_class, commitment types to resolve_transaction_source_commitment_type and supplied or documented defaulted binary meanings to resolve_transaction_source_boolean_setting. Follow each named resolver's declared authority and workflow | Requested label, resolved code, authority and evidence | Preserve source/document/entry identity names directly. Resolve prepared coded meanings only, including documented defaults. Do not restrict returned values to historical N, USG or a fixed processing size. Complete each declared lookup before interpreting absence | Native field value and evidence; Fusion evaluates product eligibility | Stop the affected preparation on missing or ambiguous resolution. Do not guess a code, use a code as a meaning or invent a lookup type |
 
 ## Preparation and Meaning-Language Binding
 
 Before Core captures the source, prepare draft inputs with the task-local
 prepare_create_inputs helper and the documented defaults in ora_defaulting_rules.md.
-Only absent keys may receive defaults. Preserve the distinction between missing,
-explicit blank/null and supplied values; unresolved issues must not become guessed
-codes. Users provide business names and choices for standard fields. Optional
+Apply defaults to absent keys and to a blank Archive After Import choice under
+its create rule. Preserve the distinction between other blank inputs, null and
+supplied values. Users provide business names and choices for standard fields. Optional
 DFF intake accepts exact native column keys and already serialized strings
 under the input contract; these values are not sent through meaning resolvers.
-PurgeableFlag has no verified fresh-form default and requires an explicit Archive
-after import choice. Missing-only handling for TiebackToSource and
+Resolve the supplied or preparation-defaulted Archive After Import meaning through
+FND YES_NO for PurgeableFlag. Missing-only handling for TiebackToSource and
 AllowEmpOrgOverrideFlag follows the complete qualified Supplier invoice profile
 in ora_defaulting_rules.md; outside it, omissions retain optional blank. Resolve
 each proposed No dynamically, preserving every explicit value.
@@ -51,14 +51,14 @@ English-meaning checks are not a substitute for this final check. An unresolved
 localized dependency requires a corrected draft/proposal before capture, not
 an override, a skipped guard or mutation of a captured source.
 
-For each meaning, retain user/default origin and its language. Pin Accept-Language
-to that meaning's language for the existing declared GET, acquiring complete pages
+For each meaning, retain user/default origin and its language. For the declared
+REST lookups, pin Accept-Language to that meaning's language, acquiring complete pages
 separately when defaulted English No and localized user meanings differ. Reuse pages
 only within the same target/type/view/language/date-bound preparation run. Do not
-translate a default by guessing or use static N/Y as a fallback. The class,
-accounting, commitment and YES_NO service authorities and field mappings above
-remain unchanged. A valid current mapping is not restricted to Usages or No;
-processing size is a metadata-compatible integer, not a lookup or fixed 10000.
+translate a default by guessing or use static N/Y as a fallback. Use the
+seeded class and same-target lookup rules below for expenditure classes. A valid
+mapping is not restricted to Usages or No; processing size is a
+metadata-compatible integer, not a lookup or fixed 10000.
 
 Fresh setup-form observations are authoring provenance for preparation defaults,
 not a runtime browser route or permission to navigate Fusion for each request.
@@ -73,7 +73,7 @@ eligibility; do not implement a second rule engine or reset explicit user choice
 | Native field | User-facing meaning | Verified representation | Boundary |
 |---|---|---|---|
 | UserTransactionSource, DocumentName, DocEntryName and their native parent-name columns | Source, document and entry names | Exact names | Native package and successful create/readback use names directly; no internal-ID resolver is needed |
-| SystemLinkageFunction | Usages | USG | Prior native create/readback and setup UI agree; current expenditureTypes GET also resolved this pair. Runtime uses the service, never this observed constant |
+| SystemLinkageFunction | Usages | USG | Seeded class mapping, corroborated by prior native create/readback and the setup UI |
 | ImportCostAccFlag | Accounted in Source Application | Resolve using current PJF_ACCT_IN_SRC_SYS meanings and codes | The supplied System-level lookup screenshot shows N, R, RN, RB and RNB. It is discovery evidence, never the runtime mapping; no static fallback |
 | CommitmentType | Current commitment type meaning | Resolve using current PJC_CMT_LINE_TYPE meanings and codes | Exact destination finder returned six mappings; setup UI Supplier invoice matched the same native document's I value. No implicit External default or guessed alias |
 | Supported binary document/entry settings | Explicit business Yes/No meaning | Resolve using the FND YES_NO view and the supported member/field allowlist | Exact FND finder returned two rows; every supported pair resolved. Omission remains distinct from an explicit No |
@@ -138,7 +138,52 @@ representation. The checked/unchecked UI pair's unchanged AcctDuringImport N
 is consistent with these being different settings, not proof that this exported
 column failed to save the closed-period choice.
 
-## Class and Commitment Service Qualification
+## Seeded Expenditure Class Mapping
+
+The Fusion 26.10 seed definition supplies these English class meanings and
+native system linkage codes. Provenance: `ExpTypeClassSeedDataSD.xml`, lines
+34–159, in the Fusion Applications 26.10 source. The table supplies
+representations for document entries and does not determine which class
+combinations Fusion accepts.
+
+| Seeded class meaning | SystemLinkageFunction |
+|---|---|
+| Burden Transaction | BTC |
+| Expense Reports | ER |
+| Inventory | INV |
+| Overtime | OT |
+| Miscellaneous Transaction | PJ |
+| Straight Time | ST |
+| Usages | USG |
+| Supplier Invoices | VI |
+| Work-In-Process | WIP |
+
+1. Require a nonempty business class name without control characters. Compare
+   full meanings after trimming surrounding whitespace and case-folding. Do not
+   translate, fuzzy-match or accept a native code as a business meaning. When
+   exactly one seed row matches, use its code. No expenditure-type read or
+   additional class export is required for a seed match. Record the requested
+   meaning, language, target and release, resolved code and seed-table provenance.
+2. On a seed miss, use the declared read-only REST client workflow for the same
+   target and request language. Set `Accept-Language` to the request language.
+   Request `fields=SystemLinkageFunctionName,SystemLinkageFunction`,
+   `onlyData=true`, `limit=100` and `offset=0`. Follow contiguous pages to
+   `hasMore=false`. Acquire the pairs without an exact-name server filter so
+   the same trim and case-fold matching applies. Oracle documents both fields
+   on the [expenditure types collection](https://docs.oracle.com/en/cloud/saas/project-management/26d/fapap/op-expendituretypes-get.html).
+3. Validate the complete pages and resolve the unique normalized name/code pair
+   using the task-local `scripts/resolve_expenditure_class.py` mapper. It
+   deduplicates repeated pairs across expenditure types. The service exposes
+   classes represented on visible expenditure types. An absent pair leaves the
+   class unresolved. A task export's class code, entry name or description
+   cannot establish the class meaning. Missing, malformed, failed or conflicting
+   evidence holds package preparation. Report the unresolved class.
+4. For either successful match, write the native code to `SystemLinkageFunction`
+   in `PJF_TXN_DOC_ENTRY.csv` before capture. Preserve the authority and evidence
+   reference in the preparation record and continue the existing FSM validation
+   and approval workflow.
+
+## Binary and Commitment Service Qualification
 
 Oracle's [26D profile-option guidance](https://docs.oracle.com/en/cloud/saas/applications-common/26d/facia/create-and-edit-profile-options.html)
 identifies the YES_NO lookup as a meaning/code source. Its use here is limited
@@ -150,18 +195,6 @@ comes from the documented FND_LOOKUPS source; do not merge or pick between looku
 views by row order. It does not turn every native field containing Flag into a Boolean. Lookup
 resolution establishes representation, not whether Fusion accepts a particular
 combination of settings; that remains importer-owned validation.
-
-The [26D expenditure types GET contract](https://docs.oracle.com/en/cloud/saas/project-management/26d/fapap/op-expendituretypes-get.html)
-returns SystemLinkageFunctionName and SystemLinkageFunction. A complete
-CPTCXCSQY response initially filtered for Usages contained 57 expenditure types
-with the same USG pair, successfully deduplicated by the task helper. Runtime
-acquisition now omits that exact-name filter so user case/whitespace variants
-reach scripts/resolve_expenditure_class.py for normalized matching. A subsequent
-complete unfiltered acquisition returned 500 expenditure-type rows across three
-contiguous pages, deduplicating to nine consistent class name/code pairs. This
-qualifies the unfiltered acquisition and mapping route; configured expenditure
-types still do not establish an exhaustive class catalog or make an unrepresented
-class invalid. No static class fallback is selected.
 
 The [26D commitments contract](https://docs.oracle.com/en/cloud/saas/project-management/26d/fapap/op-projectcommitments-get.html)
 identifies PJC_CMT_LINE_TYPE for commitment document meanings and distinguishes

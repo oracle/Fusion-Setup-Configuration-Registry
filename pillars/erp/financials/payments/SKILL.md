@@ -85,6 +85,8 @@ required_setup_tasks:
   - "IBY_MANAGE_PAYMENT_PROCESS_PROFILES"
   - "IBY_MANAGE_PAYMENT_METHOD_DEFAULTING_RULES"
   - "IBY_MANAGE_CODE_MAP_GROUPS"
+  - "ORA_IBY_MANAGE_VIRTUAL_CARD_PROGRAMS"
+  - "ORA_IBY_MANAGE_USER_DEFINED_RULES_FOR_EMP_BANK_ACCT_APPROVALS"
 applicability:
   industries:
     - "All"
@@ -128,6 +130,8 @@ Use this functional-area skill after Financials scope is confirmed and the proje
 7. [Manage Payment Process Profiles](manage-payment-process-profiles/SKILL.md) (`IBY_MANAGE_PAYMENT_PROCESS_PROFILES`)
 8. [Manage Payment Method Defaulting Rules](manage-payment-method-defaulting-rules/SKILL.md) (`IBY_MANAGE_PAYMENT_METHOD_DEFAULTING_RULES`)
 9. [Manage Code Map Groups](manage-code-map-groups/SKILL.md) (`IBY_MANAGE_CODE_MAP_GROUPS`)
+10. [Manage Virtual Card Programs](manage-virtual-card-programs/SKILL.md) (`ORA_IBY_MANAGE_VIRTUAL_CARD_PROGRAMS`)
+11. [Manage User-Defined Rules for Employee Bank Account Approvals](manage-user-defined-rules-for-employee-bank-account-approvals/SKILL.md) (`ORA_IBY_MANAGE_USER_DEFINED_RULES_FOR_EMP_BANK_ACCT_APPROVALS`)
 
 
 ## Inputs

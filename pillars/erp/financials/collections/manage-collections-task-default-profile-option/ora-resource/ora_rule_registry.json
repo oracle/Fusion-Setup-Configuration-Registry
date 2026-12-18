@@ -1,0 +1,231 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "IEX_MANAGE_COLLECTIONS_TASK_DEFAULT_PROFILE_OPTION",
+      "task_name": "Manage Collections Task Default Profile Option",
+      "start_node": "ICP.INPUT",
+      "nodes": [
+        {
+          "id": "ICP.INPUT",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "ICP.LOOKUPS",
+            "invalid": "ICP.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "An exact profile request is selected",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 19
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICP.LOOKUPS",
+          "node_type": "step",
+          "sequence": 2,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "ICP.DEPENDENCIES",
+            "unresolved": "ICP.ERROR"
+          },
+          "prerequisites": [
+            "ICP.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Core reads applicable definition, complete scoped state, conditional create identity and requested effective evidence",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 20
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICP.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 3,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "satisfied": "ICP.DEFAULTS",
+            "blocked": "ICP.ERROR"
+          },
+          "prerequisites": [
+            "ICP.LOOKUPS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Applicable evidence is complete; skipped conditional dependencies are recorded",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 19
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICP.DEFAULTS",
+          "node_type": "step",
+          "sequence": 4,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "ICP.DESIGN",
+            "invalid": "ICP.ERROR"
+          },
+          "prerequisites": [
+            "ICP.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Preserve supplied values; no applicable default is a normal recorded skip",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 17
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICP.DESIGN",
+          "node_type": "decision",
+          "sequence": 5,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "ICP.HANDOFF",
+            "fail": "ICP.ERROR"
+          },
+          "prerequisites": [
+            "ICP.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Before Core handoff; write-specific gates apply only to value changes",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 26
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICP.HANDOFF",
+          "node_type": "decision",
+          "sequence": 6,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "ICP.READY",
+            "blocked": "ICP.ERROR"
+          },
+          "prerequisites": [
+            "ICP.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Use the declared Core route, actor binding and exact prepared request; write approval remains Core-owned",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 24
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICP.READY",
+          "node_type": "terminal",
+          "sequence": 7,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "ICP.HANDOFF"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Validated for Core handoff only; no authorization or saved-state claim",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 25
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICP.ERROR",
+          "node_type": "step",
+          "sequence": 8,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "handled": "ICP.FAILED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Any task rule, lookup, dependency, design or execution handoff failed",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 26
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ICP.FAILED",
+          "node_type": "terminal",
+          "sequence": 9,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "ICP.ERROR"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Return sanitized blocker and required next action",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 27
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

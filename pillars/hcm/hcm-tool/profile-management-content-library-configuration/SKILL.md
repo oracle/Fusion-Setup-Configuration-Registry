@@ -1,7 +1,7 @@
 ---
 skill_id: "hcm.hcm-tool.profile-management-content-library-configuration"
 name: "Profile Management Content Library Configuration Implementation Guidance"
-description: "Captures supplied Oracle HCM Content Library configuration through direct values, a blank requirements template, or a readable file; preserves complete parent/child sets, exact duplicate checks, separately approved supported create-only FSM execution, and the explicitly selected verified GOAL HDL exception."
+description: "Captures supplied Oracle HCM Content Library configuration through direct values, a blank requirements template, or a readable file; preserves complete parent/child sets, exact checks and approved supported creation. Generated packages require synthetic or approved seed setup data; supplied native task sources use Core live sessions and server validation. Generic environment diagnostics belong to Core; the verified GOAL HDL exception requires explicit selection."
 layer: "pillar"
 pillar: "HCM"
 offering: "HCM Tool"
@@ -10,8 +10,9 @@ functional_area_code: "CUSTOM_TALENT_PROFILE_CONTENT_LIBRARY"
 type: "import"
 execution_mode: "hybrid"
 owner_team: "HCM hcm tool pillar team"
-version: "0.15.10"
+version: "0.15.19"
 inputs:
+  - "native_source_file"
   - "template_guidance_checklist_or_example_request"
   - "supplied_configuration_objects_and_values"
   - "confirmed_source_to_field_mappings"
@@ -30,6 +31,7 @@ inputs:
   - "retained_new_catalog_set_lifecycle_and_core_approval_evidence"
   - "new_catalog_set_target_classification_confirmation"
 outputs:
+  - "search_indexing_result"
   - "deterministic_blank_setup_intake_template"
   - "assumption_ledger"
   - "authenticated_environment_capability_result"
@@ -80,6 +82,8 @@ uses_core:
   - "core.project-mgmt.project-state-manager"
   - "core.diagnostics.role-access-check"
   - "core.data-loader"
+  - "core.fusion-api.rest-api-client"
+  - "core.fusion-api.ess-job-submitter"
 persists_project_state: true
 token_usage_tracking:
   enabled: true
@@ -142,27 +146,96 @@ applicability:
   fusion_releases:
     - "Current Oracle Fusion Cloud release"
 side_effects:
+  - "May perform audited pillar-local Run Book recovery by binding a verified existing Run Book as active, or restore pending after not-sent evidence or explicit single-retry consent; the helper makes no Fusion calls."
   - "May create local review-only input-normalization, requirement, proposal, validation, traceability, and skill-run artifacts in the selected project workspace."
   - "May request a routed read-only FSM task export when exact current-state evidence is required."
   - "May read an explicitly supplied local FSM export ZIP and emit a sanitized schema, duplicate, or readback evidence summary without modifying the archive."
   - "May read the checked-in, source-backed Oracle-seeded Content Type and Content Item catalogs for local exact-key resolution; these catalogs are evidence only and are never import payloads."
   - "May use the standard read-only talentContentItemCatalogs resource and one source-backed registry-selected child relation for Content Item duplicate or readback evidence; read support does not imply create support."
-  - "May create one project-local immutable create-only FSM ZIP and sanitized readiness receipt for Content Types, supported-mode Content Items, Educational Establishments, Item Catalog catalog rows, or one anchored catalog-owned Content Item after separate package-preparation authorization."
-  - "May prepare one new Item Catalog and all supplied portable children only under the separate controlled-certification, non-production new-set contract and its exact complete-set preparation approval."
+  - "May create one project-local immutable create-only FSM ZIP and sanitized readiness receipt for Content Types, supported-mode Content Items, Educational Establishments, Item Catalog catalog rows, or one anchored catalog-owned Content Item under an implementation or package-preparation request."
+  - "May prepare one new Item Catalog and all supplied portable children only under the separate controlled-certification, non-production new-set contract and its exact complete-set integrity binding."
   - "May route an exact reviewed FSM ZIP through core.data-loader; upload and initiation remain subject to its Task Hook, immutable preview and authoritative approval workflow."
+  - "Orchestrates task-scoped post-load search indexing through Core ESS when no applicable completed incremental ingestion covers the load; monitors the outcome without requiring a UI visibility check."
   - "May prepare and hand off one verified four-field GOAL HDL exception through core.data-loader only after explicit exception selection and its separate evidence, lifecycle, package and approval gates."
   - "May create a local immutable complete-set preview, approval record, submission receipt summary, and readback discrepancy result; the local lifecycle helper has no Fusion connectivity."
 required_privileges:
   - "View and export access for the selected Profile Management setup tasks when live read-only evidence is requested."
   - "FSM task CSV import and Fusion Documents upload privileges for the selected core.data-loader execution."
+  - "Scheduled-process submission and monitoring privileges for task-scoped indexing when needed."
   - "For an explicitly selected verified GOAL exception only, ContentItem HDL and upload privileges required by core.data-loader."
 ---
 
 # Profile Management Content Library Configuration Implementation Guidance
 
+## Proxy and Run Book recovery
+
+For proxy/TLS failures or a failed initial Run Book creation, apply
+[the pillar recovery route](../profile-types-and-content-section-configuration/references/proxy-and-runbook-recovery.md). Use bounded process-scoped proxy exclusions
+with TLS verification enabled. Retrieve known Run Book IDs directly and reconcile
+Core search, task-plan and FA UI evidence before another POST. Empty search results
+do not prove absence; positive candidate evidence prevents creation. Bind a fully
+verified existing Run Book as active through the audited helper. A confirmed
+request-not-sent case or one explicitly authorized uncertain retry can permit
+pending-state repair. Core owns login, creation and execution gates.
+
+## Preparation and advisory evidence
+
+Apply [preparation and advisory policy](../profile-types-and-content-section-configuration/references/preparation-and-advisory-policy.md) for optional
+evidence, template reuse, local package construction, ordering fallback and
+explicit selection of independent supported tasks. Only the normal executor
+preview authorizes submission; local preparation needs no extra approval prompt.
+
+## One approval for the complete workflow
+
+Apply the [Profile workflow approval policy](../profile-types-and-content-section-configuration/references/workflow-approval.md).
+One approval of the validated creation/import workflow and its declared
+conditional ESS steps covers the complete execution. This skill-level exception
+supersedes the repository's additional per-ESS approval prompt for this scoped
+workflow. Carry the same approval into each Core ESS handoff without asking
+again. Preserve Core validation, exact target/payload binding and retry rules.
+
+## Automatic monitoring after submission
+
+After an accepted configuration import or data-load submission, automatically
+check the same request every 30 seconds for up to 1800 seconds through the
+existing Core status helper. Announce the interval, limit and that the user can
+say “stop”; do not ask them to trigger the first poll. Honor explicit
+submission-only or stop instructions. Read [status continuation](../profile-types-and-content-section-configuration/references/status-continuation.md)
+for timing, terminal results, diagnostics and timeout handling. This pillar
+orchestrates separate status calls; Core submission remains unchanged. This
+policy grants no retry, new submission, export or additional readback permission.
+
+## Automatic indexing after creation
+
+For Item Catalogs and catalog-backed Content Items, complete the
+[automatic content-item indexing workflow](references/content-item-search-visibility.md)
+after successful creation, including supplied native sources. Reuse successful
+applicable incremental ingestion; otherwise the agent submits and monitors Core
+ESS with `fa-hcm-contentitem`. No UI visibility check or user-run job is required.
+Return `search_indexing_result` and do not mark the overall task complete while
+required indexing is pending, failed or blocked. This explicitly selects the
+separate post-load Core route; it does not extend the monitoring-only policy or
+change Core Data Loader's creation/approval boundary.
+
+## FSM existing-record policy
+
+For FSM setup imports, apply [existing records and import results](../profile-types-and-content-section-configuration/references/fsm-existing-record-policy.md)
+before pre-import checks and when reporting the result. Do not export solely for
+duplicate detection. Efficient REST duplicate checks are advisory; failures or
+existing records do not block the ZIP. Offer continuing with the ZIP or optional
+removal in the normal preview, explaining possible unchanged or updated records.
+This supersedes older duplicate-only stop/zero-match/export requirements below
+and in task resources. Preserve required payload identities and provider checks;
+HDL and direct REST writes retain their own semantics.
+
+
+## Supplied Native Data Loader Sources
+
+Route supplied loader-ready profile sources through the [shared native-source policy](../profile-management-data-load-migration-and-maintenance/references/native-server-source-route.md) before applying generator-only coverage limits. Use the exact task and its SOURCE_MODE branch. Preserve typed/guided generation checks and controlled certifications. Core owns live approval and execution; the pillar owns automatic status continuation.
+
 ## Purpose
 
-Capture supplied configuration through direct values, a blank requirements template, or a readable existing file. Keep one complete parent/child/relationship request, confirm uncertain mappings, and leave omitted optional values omitted. Select tasks from supplied objects and fields. Do not ask for business purpose, downstream consumers, workforce design or intended use. Current V1 follows FDD v3 and all 25 Jira acceptance criteria; unsupported providers remain visible blockers.
+Capture supplied configuration through direct values, a blank requirements template, or a readable existing file. Keep one complete parent/child/relationship request, confirm uncertain mappings, and leave omitted optional values omitted. Select tasks from supplied objects and fields. Do not ask for business purpose, downstream consumers, workforce design or intended use. Current V1 follows FDD v3 and all 25 documented acceptance criteria; unsupported providers remain visible blockers.
 
 Execution applicability: do not persist customer-bearing source or export data
 in this workspace. For Item Catalogs, apply the [optional-export policy](item-catalogs/references/optional-export-policy.md): skip pre-import export without attempting it; post-import export failures route to registered REST verification with coverage disclosed. Other live package preparation requires complete exports
@@ -173,6 +246,17 @@ local guidance and sanitized review preparation may continue.
 ## When to Use
 
 Use this skill when an implementation needs controlled reusable definitions for competencies, skills, behaviors, certifications, education, or other approved Profile Management content. A user may begin with business language, a source file, or expert technical values.
+
+For an ambiguous talent/skills outcome, own only the initial intake clarification
+of supplied configuration objects and offer the three input choices; do not select a
+child task or a consuming product. Ask only for the object/value distinction,
+not business purpose. Route away once an explicitly out-of-scope object is known.
+
+Without Content Library scope, a generic environment check belongs to
+`core.diagnostics.environment-health-check`, and a technical loader workbook
+request belongs to `core.data-loader`. Reading this candidate skill or naming
+an environment/file format does not establish domain ownership. Do not apply
+this pillar's provider or fallback restrictions to unrelated Core requests.
 
 Route these requests elsewhere:
 
@@ -210,7 +294,7 @@ commands in this package use `python3.11` explicitly.
 |---|---|---|
 | Setup guidance | Generate or return the deterministic blank intake XLSX and a business-language checklist | Terminal review-only result; no Fusion preflight is required |
 | Review proposal | Local normalization, validation, dependency resolution, and routed read-only evidence | User reviews the proposal; no execution approval is created |
-| Package preparation | After the applicable preview and exact provider-row approvals, build and reopen one project-local immutable FSM archive for the supported task | Package readiness receipt and exact archive fingerprint |
+| Package preparation | Under the implementation request, capture preview/provider-row fingerprints and build and reopen one project-local immutable FSM archive for the supported task | Package readiness receipt and exact archive fingerprint |
 | Core Data Loader preview | Run Task Hook and build the loader's immutable preview for the unchanged archive | Core Data Loader's authoritative fingerprint-bound approval |
 | Submission | Upload and initiate the one approved unchanged archive | Accepted initiation receipt; never replay automatically |
 | Verification | Poll when requested and obtain fresh same-target readback | Exact approved-versus-saved comparison |
@@ -222,7 +306,7 @@ Copyable phase checklist:
 - [ ] Normalize the intake and resolve task-local dependencies without creating a package.
 - [ ] Collect fresh same-target evidence, overlay integrity-validated seed evidence where allowed, and classify every exact provider key.
 - [ ] Present all supplied values, confirmed or uncertain mappings, omissions, exact identifiers, exclusions, blockers and the proposal fingerprint.
-- [ ] After a new package-preparation request, obtain `PREPARE PACKAGE <preview_fingerprint>` where the canonical preview applies, then present the exact provider rows and their fingerprint for separate approval under the [approval sequence](references/fsm-import-contract.md#fingerprint-and-approval-sequence).
+- [ ] Prepare local packages under the implementation request; capture exact proposal/provider-row fingerprints without extra approval prompts. Core Data Loader owns final immutable approval.
 - [ ] Only after those applicable approvals, build and reopen the supported immutable FSM archive and record its SHA-256 receipt. Material changes invalidate the earlier approvals.
 - [ ] Hand the unchanged archive to `core.data-loader` for Task Hook validation and its authoritative upload/initiation approval.
 - [ ] Preserve submission receipts, poll only within the bounded timeout policy, and compare fresh readback with the approved preview.
@@ -265,10 +349,9 @@ Load only the material required for the active phase and selected task:
 2. For every proposal, read the [supplied-configuration contract](business-intent-contract.md), [source-backed input contract](references/source-backed-input-contract.md), [complete review-only proposal contract](references/review-only-proposal-contract.md), [canonical configuration-set schema](schemas/profile-content-library-configuration-set.schema.json), and each selected child `SKILL.md`. For an Item Catalog route, also read the task-local [supplied catalog routing reference](item-catalogs/references/business-intent-routing.md).
 3. Before any live read, read the [authenticated environment and REST capability contract](references/environment-preflight-contract.md).
 4. For task-local validation, read only the selected child's `ora-resource/ora_rule_registry.json` and the source anchors reachable from the chosen graph nodes.
-5. When executing a task-node graph, also read the [task-node execution guide](references/task-node-execution.md).
-6. For historical technical Data Loader workbook regression review only, read the [XLSX delivery-route contract](references/xlsx-delivery-route-contract.md). The verified GOAL exception uses its exact isolated helper, not generic technical workbook or HSDL preparation.
-7. When inspecting an existing export ZIP, also read the [FSM evidence and exact-comparison contract](references/fsm-evidence-contract.md).
-8. When assessing package eligibility, read the [create-only FSM import contract](references/fsm-import-contract.md); for one new catalog with portable children also read the [new-set contract](references/new-catalog-set-contract.md). Reading eligibility rules during proposal review does not prepare a package. Construction still requires a separate package-preparation request and exact approval.
+5. When executing a task-node graph, also read the [task-node execution guide](../../../../core/data-loader/references/task-rule-registry-execution.md).
+6. When inspecting an existing export ZIP, also read the [FSM evidence and exact-comparison contract](references/fsm-evidence-contract.md).
+7. When assessing package eligibility, read the [create-only FSM import contract](references/fsm-import-contract.md); for one new catalog with portable children also read the [new-set contract](references/new-catalog-set-contract.md). Reading eligibility rules during proposal review does not prepare a package. Construction requires an implementation or package-preparation request; capture exact fingerprints without another local approval prompt.
 
 The task-node guide and registry do not authorize a Fusion write.
 
@@ -295,14 +378,14 @@ scope confirmation blocks exact checking and execution, not display of supplied 
 - Required task-local registries and source anchors.
 - Exact current-state evidence only where duplicate classification is required; otherwise label the proposal preliminary.
 - Provider readiness is `eligible-for-separate-package-review` only for a create-only Content Types, Item Catalog catalog-row or phase-one anchored Content Item, or Educational Establishments request that satisfies the FSM import contract, or a Content Items request that satisfies its profile-mode-selected guarded FSM or Item Catalog FSM handoff contract. The explicitly selected verified GOAL exception instead requires its complete four-field single-row fallback contract and fresh dual-key evidence; it does not enable a combined FSM preview or authorize package construction. Keep every other creation/import route blocked.
-- The explicit new-catalog portable-child mode is a separate controlled-certification eligibility case under the new-set contract, not general-use or canonical mixed-task eligibility. Preserve all supplied rows and apply its complete-set, non-production and exact approval checks.
+- The explicit new-catalog portable-child mode is a separate controlled-certification eligibility case under the new-set contract, not general-use or canonical mixed-task eligibility. Preserve all supplied rows and apply its complete-set, non-production and exact integrity checks.
 - The operation is local or read-only and has no Fusion side effect.
 
 Stop the affected exact-check, package or execution phase on missing, ambiguous, stale, unsupported or conflicting inputs. Readable incomplete configuration stays in preliminary review with explicit blockers; do not discard it or require confirmed mappings merely to show it. Unreadable or unsafe input cannot be normalized and requires a safe replacement.
 
 Before any Fusion operation, use the [operation-scoped preflight](references/environment-preflight-contract.md). FSM exports and template/spec exports use the existing task-level export workflow's authentication, task/CSV, privilege and approval checks; they do not require a Content Items REST capability receipt. Only the registered Content Items REST branch requires its bounded capability GET. Never substitute screenshots or user attestations for authenticated target identity or privilege evidence. The [new-set contract](references/new-catalog-set-contract.md) alone permits explicit user-confirmed non-production classification bound to that authenticated target and reviewed proposal; export data-handling and import-approval gates are unchanged.
 
-Release metadata is informational for every task and phase, including availability, seed overlays, exact checks, FSM packaging/import, all nine catalog-backed contexts, test batches and the selected verified GOAL fallback. Do not require, verify or match a release to proceed. Follow the [release policy](references/environment-preflight-contract.md#release-metadata-is-informational): preserve source provenance, validate actual provider/schema and complete target evidence, and use unknown where metadata is unavailable. A successful read does not certify a create provider.
+Release metadata is informational for every task and phase, including availability, seed overlays, exact checks, FSM packaging/import, all nine catalog-backed contexts and the selected verified GOAL fallback. Do not require, verify or match a release to proceed. Follow the [release policy](references/environment-preflight-contract.md#release-metadata-is-informational): preserve source provenance, validate actual provider/schema and complete target evidence, and use unknown where metadata is unavailable. A successful read does not certify a create provider.
 
 ## Supplied-Configuration and Expert Scope Routing
 
@@ -318,7 +401,7 @@ Release metadata is informational for every task and phase, including availabili
 
 The governed intake workbook is local requirements input and has no delivery authority. Strict V1 acceptance supports only the declared create-only FSM routes. The separately selected [verified GOAL fallback exception](references/verified-fallback-contract.md) is available through Core Data Loader; it does not enable generic HDL/HSDL/DAT or direct REST/browser creation.
 
-Historical technical-workbook and other DAT/HDL helpers remain regression history. Only the verified single-row GOAL provider is selectable under the explicit exception contract. Preserve complete-set review, all exact locks, immutable approval and independent readback. Never auto-fail over after submission or promote fallback evidence into FSM acceptance.
+Other historical DAT/HDL helpers are not selectable execution routes. Only the verified single-row GOAL provider is selectable under the explicit exception contract. Preserve complete-set review, all exact locks, immutable approval and independent readback. Never auto-fail over after submission or promote fallback evidence into FSM acceptance.
 
 An expert request naming Content Types, Content Items, Item Catalogs, Instance Qualifiers, Educational Establishments or an exact task code uses the same preflight and continues without a business-language restatement.
 
@@ -338,16 +421,15 @@ The canonical contract always carries all 14 governed groups: Content Types, Con
 
 ## Exact-Match Rule
 
-Use only a workflow-approved, unfiltered current-state task export or another explicitly authorized read source. For Content Types, and for Content Items whose selected evidence provider is FSM, overlay the integrity-validated Oracle seed catalog after the fresh customer export. For a registered enhanced-profile Content Item context, use its exact Talent Catalog child GET across every owning catalog instead. The customer/seed order is fixed where it applies: fresh customer rows override the same seeded provider key; seed rows fill only keys or child rows that the task export omits. Classify each independently identifiable record as `exact`, `not-found`, `multiple-exact`, or `evidence-unavailable`; for an exact seeded-overlay Content Type or Content Item, record `match_source` separately as `customer` or `seeded`.
-
-- `exact`: stop creation and display the actual matched identifier and its evidence.
-- `not-found`: retain the value in the review-only proposal.
-- `multiple-exact`: block and ask for authoritative disambiguation.
-- `evidence-unavailable`: block duplicate disposition; do not assume the value is new.
-
-A header-only Content Types or Content Items export remains schema-only by itself. It may act as an empty customer layer only when the export is explicitly attested as unfiltered, is bound to the exact target, and is combined with a validated seed catalog for the declared task/provider schema. A catalog mismatch, missing manifest fingerprint, or filtered/ambiguous export fails closed.
-
-Do not compute or display fuzzy, normalized-name similarity, semantic or intelligent reuse analysis. Provider-defined exact case/normalization rules remain authoritative, including real Name/code collision guards. An exact duplicate blocks create regardless of whether other values differ; display those differences without proposing an update.
+Apply the FSM existing-record policy above to setup imports. Reuse existing
+metadata/seed evidence and efficient supported REST reads. Do not start exports
+solely for duplicate detection. Classify known matches as `exact` or
+`multiple-exact`; missing, failed or partial duplicate evidence is
+`evidence-unavailable`, never a false `not-found`. These findings are advisory
+for FSM. Show known differing fields, then offer continuing with the ZIP or
+optional removal through the normal immutable preview approval. Name matches
+alone do not prove FSM business-key identity. HDL and direct REST routes retain
+their own identity contracts.
 
 ## Review-Only Proposal
 
@@ -366,7 +448,7 @@ Return one proposal conforming to the [complete review-only proposal contract](r
 
 Example response:
 
-> An exact duplicate blocks creation. The report identifies the matched record and retains all supplied parent, child and relationship rows for review.
+> Existing records were found. You can continue with this ZIP (FSM may leave matching records unchanged or update them), or optionally remove selected records. The preview retains the complete requested scope.
 >
 > No Rating Model, Profile Type, employee Talent Profile, import, or downstream configuration will be changed.
 >
@@ -376,7 +458,7 @@ Example response:
 
 Fingerprint the complete supplied request, target, source and mappings, dependencies, exact evidence, exclusions and provider-readiness result. Any material change invalidates confirmation.
 
-A review proposal or exact-check report cannot authorize package construction or upload. A separately requested package phase may prepare a supported create-only FSM artifact, or the explicitly selected isolated [verified GOAL exception](references/verified-fallback-contract.md), and hand it to Core Data Loader's authoritative Task Hook, immutable preview and approval/auto-approval workflow. No other HDL fallback is enabled. Do not manufacture or transfer approval evidence.
+A review proposal or exact-check report cannot authorize package construction or upload. An implementation or package-preparation request may prepare a supported create-only FSM artifact, or the explicitly selected isolated [verified GOAL exception](references/verified-fallback-contract.md), and hand it to Core Data Loader's authoritative Task Hook, immutable preview and approval/auto-approval workflow. No other HDL fallback is enabled. Do not manufacture or transfer approval evidence.
 
 Content Types, supported-mode Content Items, catalog identity rows, the guarded existing-parent/one-child catalog path and Educational Establishments retain their existing package boundaries. Do not remove catalog/rating-description guards or introduce an unsupported qualifier, relationship or HDL route to satisfy a complete-set request.
 
@@ -397,17 +479,17 @@ new acquisition or execution route. Missing ProcessLog or partial readback must
 not erase a retained failed import. Mixed-task canonical lifecycle support is
 unchanged; do not treat this single-task result as verification of other groups.
 
-For local development verification of conditional proficiency references,
-complete blocked previews and new-catalog/multi-child candidates, use the
-[three-task validation contract](references/three-task-validation-contract.md).
+For conditional proficiency references, complete blocked previews and
+new-catalog/multi-child candidates, use the
+[conditional reference validation contract](references/conditional-reference-validation.md).
 These reports do not promote provider capability, construct a broader import
 package or authorize a Fusion operation. Existing execution gates remain intact.
 
-After validation and exact duplicate checks, build the canonical complete-set object with `scripts/build_profile_content_library_preview.py`. Its combined-set preview supports only eligible Content Types, legacy standalone Content Items and Educational Establishments. It does not approve an Item Catalog handoff. Catalog-row creation and the existing-parent/one-child Item Catalog path use their task-specific FSM package and `core.data-loader` Task Hook preview instead, and remain blocked on this combined-set submission surface. Rating-description, competency-to-behavior and Instance Qualifier rows remain reviewable but block persistence. Never drop blocked rows to make a subset appear complete.
+After validation and exact duplicate checks, assemble the canonical complete-set input according to the [source-backed input contract](references/source-backed-input-contract.md#canonical-preview-handoff), then pass it to `scripts/build_profile_content_library_preview.py` for validation and preview generation. The helper consumes canonical JSON; it does not convert normalized intake into that JSON. Its combined-set preview supports only eligible Content Types, legacy standalone Content Items and Educational Establishments. It does not approve an Item Catalog handoff. Catalog-row creation and the existing-parent/one-child Item Catalog path use their task-specific FSM package and `core.data-loader` Task Hook preview instead, and remain blocked on this combined-set submission surface. Rating-description, competency-to-behavior and Instance Qualifier rows remain reviewable but block persistence. Never silently drop blocked rows. Offer an explicit dependency-reviewed supported subset or wait for the complete set under the [scope-choice policy](../profile-types-and-content-section-configuration/references/preparation-and-advisory-policy.md#multi-task-requests).
 
-The complete preview includes all represented values, parents, relationships, exact-match results, dependencies, omissions, target alias, provider route, exclusions, and a SHA-256 fingerprint. Obtain the exact statement `PREPARE PACKAGE <preview_fingerprint>` before constructing the local immutable per-task package. This statement authorizes only package preparation; it does not authorize upload, initiation, or any Fusion mutation. Any material change invalidates the authorization. `core.data-loader` remains the sole authority for the later upload/initiation approval, and this skill does not perform a direct Fusion write.
+The complete preview includes all represented values, parents, relationships, exact-match results, dependencies, omissions, target alias, provider route, exclusions, and a SHA-256 fingerprint. Use the helper's `prepare` command to capture local preparation integrity under the implementation request; no separate typed approval is required. A changed preview invalidates that receipt. It never authorizes upload, initiation or any Fusion mutation. `core.data-loader` owns final immutable submission approval.
 
-Follow the [fingerprint and approval sequence](references/fsm-import-contract.md#fingerprint-and-approval-sequence) to distinguish complete-preview review, exact provider-row approval and the final Core archive gate.
+Follow the [fingerprint and approval sequence](references/fsm-import-contract.md#fingerprint-and-approval-sequence) to distinguish complete-preview review, exact provider-row integrity and the final Core archive gate.
 
 After the loader returns one receipt per selected task, record `submitted_pending_verification`; initiation is not completion. In a later status/readback request, revalidate the exact approval statement, approved lifecycle, same-set submission identity and complete receipts before comparing fresh same-target evidence. The local helper accepts normalized task statuses `succeeded`, `failed`, `pending` or `timeout`; a failed task returns `process_failed`, while pending/timeout remains `readback_pending`. Unknown statuses are invalid input. Preserve the status evidence and inspect failed ProcessLogs without resubmitting.
 
@@ -465,7 +547,7 @@ Refuse the affected check, package or execution action and return one safe next 
 
 - Input is unreadable or unsafe, or an action's required input is incomplete, ambiguous, invalid or stale. Retain readable supplied rows and unresolved mappings in preliminary review; missing execution evidence is not a reason to erase the proposal.
 - Required parents, endpoints, identifiers, relationships, dependencies, or exact current evidence are missing.
-- An exact duplicate, multiple exact matches, or unavailable exact evidence prevents creation.
+- A required payload key or parent identity is unresolved. Duplicate-only matches or unknown evidence are advisory for FSM.
 - The request asks this skill to make workforce-design decisions or invent competencies, behaviors, certifications, degrees, or controlled values.
 - The request belongs to another skill.
 - The request asks to update, merge, delete, end-date, replace, or use an unsupported task/provider. Creation/import is permitted only through the separately gated FSM routes or the explicitly selected verified GOAL exception under its isolated contract; that exception does not establish original FSM-only acceptance.
@@ -481,7 +563,7 @@ Classify durable failures as `input_validation`, `catalog_or_metadata_mismatch`,
 - Treat input, catalog, privilege, artifact, and approval failures as non-recoverable until the stated prerequisite is corrected; do not retry them automatically.
 - Allow the routed core authentication workflow to refresh a managed cached token once after a 401 or 403. Never replace an explicitly supplied token, and treat a repeated 403 as `authorization_or_privilege`.
 - Retry read-only transport failures at most twice with bounded backoff. Never retry POST, import, upload, initiation, or ESS submission without an idempotency guarantee or a new explicit Data Loader approval.
-- Delegate process polling to `core.data-loader` with a default 300-second ceiling and 10-second interval unless its approved preview declares a stricter bound. On timeout, stop and return the target alias, task code, source type, ProcessId or requestId, last status, elapsed seconds, and one status-only next-check action.
+- After accepted submission, automatically orchestrate existing `core.data-loader` status snapshots with a default 1800-second ceiling and 30-second interval unless its approved preview declares a stricter bound or the user opts out. Announce the interval, limit and stop option; follow the linked status-continuation policy. On timeout, stop and return the target alias, task code, source type, ProcessId or requestId, last status, elapsed seconds, and one status-only next-check action.
 - On terminal process failure, retrieve the sanitized ProcessLog or status payload when available and preserve the task code, ProcessId, requestId, ECID, archive SHA-256, and diagnostic artifact reference.
 - For a multi-task set, retain successful submission and verification receipts, append each failed task to an `errors` array with stage, task code, failure class, message, and safe next action, and return an overall nonzero or not-verified result. Never resubmit successful or failed units automatically.
 - Recover by correcting inputs and creating a new fingerprinted preview/package, or by resuming status/readback for an existing external ID. Do not auto-correct Fusion data, roll back another successful task, or reuse an approval after any material change.
@@ -494,9 +576,6 @@ Before display or persistence, recursively redact values under credential, autho
 
 ## Source Basis
 
-- [HCM Tool FSCR taxonomy](https://fabuddy-apps.oraclecorp.com/hcm-product-setup-tree/hcm-tool-fscr-taxonomy/)
-- [HCM Tool foundation baseline](https://fabuddy-apps.oraclecorp.com/hcm-product-setup-tree/hcm-common-foundation-skill-baseline/)
-- [GROW-8154](https://jira.oraclecorp.com/jira/browse/GROW-8154)
 - [Profile Management components](https://docs.oracle.com/en/cloud/saas/talent-management/fauep/profile-management-components-how-they-work-together.html)
 - [Using Enhanced Talent Profiles](https://docs.oracle.com/en/cloud/saas/talent-management/fauep/using-enhanced-talent-profiles.pdf)
 - [Content Types](https://docs.oracle.com/en/cloud/saas/human-resources/faucf/content-types.html)
@@ -513,8 +592,8 @@ Content Types, Content Items, Item Catalog catalog rows and phase-one anchored
 Content Items, and Educational
 Establishments have a local create-only package contract and a mandatory execution handoff to
 `core.data-loader`. Runtime readiness still requires an approved proposal,
-complete fresh same-target duplicate evidence, a reviewed same-task package
-baseline, exact provider-row values and their separately approved fingerprint,
+an advisory existing-record disposition, a reviewed same-task package
+baseline, exact provider-row values and their captured integrity fingerprint,
 task-local dependency evidence, a ready
 Task Hook graph, and approval of the immutable Data Loader preview.
 
@@ -554,4 +633,4 @@ add security or publication review when the merge scope triggers those gates.
 
 ## Implementation Notes
 
-Use the generated nested setup-task skills for task-local planning and validation. Generate the default workbook with `scripts/generate_profile_content_library_template.py`; normalize it with `scripts/normalize_profile_content_library_workbook.py`, or normalize the optional flat CSV with `scripts/normalize_profile_content_library_intake.py`. Validate canonical JSON against `schemas/profile-content-library-configuration-set.schema.json` and use `scripts/build_profile_content_library_preview.py` for local preview, approval binding, submission-state, and readback comparison. These helpers have no network or Fusion-write route. Track token usage for every generated project artifact or skill-run record using the manifest policy. The approved external taxonomy ID `hcm.hcm-tool.profile-management-content-library-configuration-skill` is retained as source identity evidence; this repository skill's generator-authoritative ID is `hcm.hcm-tool.profile-management-content-library-configuration`.
+Use the generated nested setup-task skills for task-local planning and validation. Generate the default workbook with `scripts/generate_profile_content_library_template.py`; normalize it with `scripts/normalize_profile_content_library_workbook.py`, or normalize the optional flat CSV with `scripts/normalize_profile_content_library_intake.py`. Validate canonical JSON against `schemas/profile-content-library-configuration-set.schema.json` and use `scripts/build_profile_content_library_preview.py` for local preview, preparation integrity, explicit subset choice, submission-state, and readback comparison. These helpers have no network or Fusion-write route. Track token usage for every generated project artifact or skill-run record using the manifest policy. The approved external taxonomy ID `hcm.hcm-tool.profile-management-content-library-configuration-skill` is retained as source identity evidence; this repository skill's generator-authoritative ID is `hcm.hcm-tool.profile-management-content-library-configuration`.

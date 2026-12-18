@@ -13,6 +13,8 @@ Template-only exports may supplement the complete export for file shape, but mus
 
 ## Standard Defaults
 
+All creation defaults below apply only to CREATE. UPDATE_SHORTHAND_FLAG applies no defaults; require an explicit desired flag and preserve every other target field from the approved baseline.
+
 | Field | Default Value | Applies When | Override User Value? | Source |
 |---|---|---|---|---|
 | KeyFlexfieldCode | GL# | User leaves it blank | No | COA Attributes workbook: Instances row 2 |
@@ -23,7 +25,7 @@ Template-only exports may supplement the complete export for file shape, but mus
 | Description | Derived instance description | User leaves it blank | Yes | COA Attributes workbook: Instances row 7 |
 | EnabledFlag | Y | User leaves it blank | Yes | COA Attributes workbook: Instances row 8 |
 | DynamicCombinationCreationAllowed | Y | User leaves it blank | Yes | COA Attributes workbook: Instances row 9 |
-| ShorthandAliasEnabledFlag | N | User leaves it blank | Yes | COA Attributes workbook: Instances row 10 |
+| ShorthandAliasEnabledFlag | N | CREATE only and user leaves it missing/blank; preserve explicit Y/N | No | COA Attributes workbook: Instances row 10; explicit-user-value preservation |
 | StructureCode | Referenced structure StructureCode | User leaves it blank | No | COA Attributes workbook: Instances row 16 |
 | SegmentCode | Referenced structure SegmentCode | Instance override is supplied | No | COA Attributes workbook: Instance Segments row 5 |
 | RequiredFlag, DisplayFlag | Y, Y | Instance override is supplied | Yes | COA Attributes workbook: Instance Segments rows 7–8 |
@@ -36,4 +38,4 @@ Template-only exports may supplement the complete export for file shape, but mus
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| COAINS.DEFAULT | step | 5 | apply_default | complete->COAINS.BULK | COAINS.LOOKUP | stop | Object absent |
+| COAINS.DEFAULT | step | 6 | apply_default | complete->COAINS.BULK | COAINS.LOOKUP | stop | CREATE and object absent |

@@ -1,5 +1,8 @@
 # Instance Qualifiers Design Enforcement
 
+> For FSM imports, [existing-record policy](../../../profile-types-and-content-section-configuration/references/fsm-existing-record-policy.md) governs duplicate-only checks and reporting: no duplicate-check exports, REST failures are advisory, and users may continue with existing records or optionally remove them. Older duplicate-only blocking rules in this resource are superseded; required payload/provider checks and non-FSM contracts still apply.
+
+
 ## Enforcement Order
 
 | Sequence | Step | What Must Happen |
@@ -35,11 +38,9 @@
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| IQ.ENFORCE_DESIGN | decision | 4 | design_enforcement | compliant->IQ.BUILD_REVIEW_PROPOSAL;blocked->IQ.RETURN_BLOCKED | IQ.CHECK_DEPENDENCIES | stop | A complete supplied-configuration review proposal is being prepared |
+| IQ.ENFORCE_DESIGN | decision | 5 | design_enforcement | compliant->IQ.BUILD_REVIEW_PROPOSAL;blocked->IQ.RETURN_BLOCKED | IQ.CHECK_DEPENDENCIES | stop | A complete supplied-configuration review proposal is being prepared |
 
 ## Sources
 
-- [GROW-8154 FDD v3 AC1-AC7](https://confluence.oraclecorp.com/confluence/pages/viewpage.action?pageId=21882990113)
 
 - [Instance Qualifier Sets](https://docs.oracle.com/en/cloud/saas/human-resources/faucf/instance-qualifier-sets.html)
-- [GROW-8154](https://jira.oraclecorp.com/jira/browse/GROW-8154)

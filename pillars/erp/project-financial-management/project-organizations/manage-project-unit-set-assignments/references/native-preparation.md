@@ -132,38 +132,133 @@ Read/export and verified no-op return no package. A dry-run reports
 `PREPARATION_VALIDATED`; actual original-file creation reports
 `ORIGINAL_INPUT_PREPARED`. Retain its permitted preparation trace and original
 artifact provenance as project outputs. These outputs do not establish a saved
-configuration, import success, session approval or full UI parity.
+configuration, import success or Data Loader approval.
 
 For this project workflow, retain every original producer result with
 `--result-output`, including read/no-op and rejection paths. It exclusive-creates
-a mode-0600 JSON inside the selected project and records actual reached checks;
-it does not capture any Data Loader session object. Result persistence failure
+a mode-0600 JSON inside the selected project and records the preparation checks
+actually reached. Result persistence failure
 is a blocker: preserve the reported original status and any already-created
 package/checksum, resolve storage/path issues, and validate a new attempt rather
 than claiming a missing audit or overwriting an existing artifact.
 
 ## Data Loader handoff and execution
 
-Supply that original ZIP unchanged to the existing persistent Data Loader session
-with the selected project's task-context, exact task name and real positive
-sequence. This original workflow file is allowed to persist under its producer's
-rules. Once captured, keep Data Loader's source bytes/records, mappings, full
-preview, approval objects and generated submission payloads in its live session.
-Do not save or reconstruct them as acceptance artifacts.
+Use `core/data-loader/SKILL.md` and `core/data-loader/task-hook/SKILL.md` for
+the active Run Book task **Manage Project Unit Set Assignments**
+(`PJF_MANAGE_PROJECT_UNIT_SET_ASSIGNMENTS`). The commands run from the repository
+root. Use the selected project's actual paths and the exact positive sequence in
+its generated `artifacts/shared/runbook/current/task-context.json`. Keep the
+project, authorized environment and authenticated profile consistent throughout
+the workflow. Use the owning Data Loader project evidence workflow to preflight
+private paths inside that project for its internal files.
 
-At `awaiting_task_rules`, validate the captured records/native sources, current
-registry and actual rule resources. Do not reopen the load-source ZIP or mistake
-the producer trace for completed Task Hook evaluation. Use declared fresh reads
-to recheck current state at the execution gate; a mismatch invalidates the
-candidate/approval. Aggregate one ordered resource result per planned resource
-and follow Data Loader's preview and contextual authorization protocol. Preserve
-the live process handle; submit once through that session only.
+1. Run Data Loader's task-routed preflight with the unchanged original ZIP.
+   Keep its approval-required output internal until Task Hook validation passes.
 
-Keep the initiation receipt, perform the explicitly requested status/error/log
-checks through Data Loader, and require terminal success. Independently export
-and GET both final assignments, compare the owning options/default and every
-baseline assignment, then reopen the saved configuration in UI for acceptance.
-Never retry an uncertain upload/import or switch transport to complete the task.
+   ```sh
+   python3 core/data-loader/scripts/upload_and_initiate.py "$ORIGINAL_ZIP" --task-routed --preflight-envelope-output "$PREFLIGHT"
+   ```
+
+   Require a newly retained preflight that shows FSM, `taskRouted: true`,
+   `mappingComplete: true`, the selected environment and active Run Book ID.
+   Resolve `FINAL_ZIP` from its `approvedArtifactPath` inside the selected
+   project. Verify that the artifact bytes, preflight SHA-256 and original
+   producer checksum agree. Stop if preflight or any binding is missing or
+   inconsistent.
+
+2. Resolve the exact task through Task Hook.
+
+   ```sh
+   python3 core/data-loader/task-hook/scripts/task_hook.py data-load --task-context "$TASK_CONTEXT" --task-name "Manage Project Unit Set Assignments" --sequence "$SEQUENCE"
+   ```
+
+   Require the exact task code and a ready rule plan. Follow the returned
+   execution guide and evaluate the applicable nodes against the final preflight
+   ZIP and current task evidence. Use the declared fresh reads at the execution
+   gate to compare the current assignments with the baseline. A mismatch
+   blocks the preview. The task's `--dry-run --candidate-zip` check can validate
+   the final ZIP against the resolved intent and current template before
+   approval. Retain actual evidence and one ordered result per planned
+   resource. The preparation trace covers preparation checks.
+
+3. Build the Task Hook preview with `taskContextPath`, `taskName`, `sequence`,
+   the evaluated `ruleResults`, and `finalData.archiveSha256` from preflight.
+   Include the target, unit identity, both current and proposed groups, and
+   applied defaults in the approval evidence. Check the preview's project,
+   environment and Run Book binding against the preflight and selected task.
+   Present the owning Data Loader approval feedback only after these checks pass.
+
+   ```sh
+   python3 core/data-loader/task-hook/scripts/task_hook.py build-data-load-preview --input-stdin < "$PREVIEW_INPUT"
+   ```
+
+4. After the owning workflow obtains approval for that exact operation and
+   artifact, pass its returned preview to the approval command, then pass the
+   returned preview and approval to archive verification.
+
+   ```sh
+   python3 core/data-loader/task-hook/scripts/task_hook.py approve-data-load-preview --input-stdin < "$PREVIEW_RESULT"
+   python3 core/data-loader/task-hook/scripts/task_hook.py verify-approved-data-load-archive --input-stdin --archive "$FINAL_ZIP" < "$APPROVAL_RESULT"
+   ```
+
+   Keep the returned `taskValidationEnvelope` unchanged for Data Loader.
+   Follow the owning skills' project evidence rules for internal envelopes,
+   redacted diagnostics and cleanup.
+
+5. Confirm the verified Task Hook envelope and retained preflight still agree
+   on the artifact digest, target and active Run Book. Require the envelope to
+   identify the selected task. Submit with both internal files and the same
+   explicit environment or Run Book configuration options as preflight when
+   applicable.
+
+   ```sh
+   python3 core/data-loader/scripts/upload_and_initiate.py --approved-preflight-envelope "$PREFLIGHT" --task-validation-envelope "$TASK_VALIDATION_ENVELOPE" --approve-upload
+   ```
+
+   The approved submission uses the retained artifact and context. Changes to
+   the artifact, task, target, Run Book or known current state require fresh
+   validation and approval. Reconcile uncertain acceptance without replaying
+   the load or switching transport.
+
+Retain the initiation identifiers and return the Data Loader report at
+acceptance.
+
+## Post-import verification
+
+1. Use Data Loader's status/error/log workflow to confirm terminal success for
+   the original import.
+2. Through `shared.setup-export.task-level-export`, run fresh populated setup
+   data exports for the assignment task and the owning project-unit options
+   task in the same environment. Retain each export and its process ID, terminal
+   status and available log in the project workspace.
+3. In the assignment CSV, match the verified project-unit name in `Name` and
+   each expected `ReferenceGroupName` (`PJF_DEFINITION` and
+   `PJF_TRANSACTION_TYPES`). Require exactly one row for each group and the
+   exact expected `SetCode` in both rows, including a group omitted from the
+   request whose baseline value must be preserved.
+4. Compare all non-target assignment rows and the owning options/default
+   against the before-state. When a default row was absent before the import,
+   confirm it is still absent in the successful options export.
+5. Record expected and actual values and the export references. Mark verification
+   incomplete if either export fails or is unavailable, or if a required row is
+   missing, duplicated or conflicting, or a preserved value changed. Release
+   downstream setup dependencies only after the export comparisons pass.
+
+Use the task's offline comparison command after confirming both exports
+completed successfully. Supply the retained baseline ZIPs, the fresh ZIPs,
+the verified unit name and both expected Set Codes from the approved intent.
+Retain its result with the export references in the project workspace.
+
+```bash
+python3 pillars/erp/project-financial-management/project-organizations/manage-project-unit-set-assignments/scripts/verify_assignment_exports.py \
+  --before-assignments "$BASELINE_ASSIGNMENTS" --after-assignments "$FRESH_ASSIGNMENTS" \
+  --before-options "$BASELINE_OPTIONS" --after-options "$FRESH_OPTIONS" \
+  --unit "$UNIT_NAME" --definition-set "$DEFINITION_SET" --transaction-types-set "$TRANSACTION_TYPES_SET"
+```
+
+Assignment GETs may supplement the export results with internal Set IDs when
+needed. The populated exports supply the acceptance evidence.
 
 ## Controlled tests
 
@@ -172,6 +267,6 @@ It does not establish current target eligibility or live parity and must not
 produce a live original input through `--output`. Synthetic cases can exercise
 conflicting sources, eligibility boundaries and native duplicate/mislabeled rows
 without manufacturing invalid target state. Report that level separately from
-current-run reads, submission and saved-state/UI evidence. Missing code, explicit
+current-run reads, submission and post-import export evidence. Missing code, explicit
 clearing, unknown sets and stale guards remain normal refusal paths; do not waive
 them merely to obtain a green test result.

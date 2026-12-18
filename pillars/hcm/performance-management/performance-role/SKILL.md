@@ -98,6 +98,8 @@ Provides HCM Performance Management implementation guidance for the Performance 
 
 Use this functional-area skill after Performance Management scope is confirmed and the project needs performance role setup planning, baseline export, import sequencing, or validation checkpoints.
 
+For every performance role response that mentions an attribute, read and use the exact [Performance Role UI labels](performance-roles/references/ui-labels.md). This also applies to informational questions and plain-language prompts. Preserve worker, manager, and participant wording and distinguish the displayed Role Type values from attribute labels.
+
 ## Catalog Metadata
 
 - Pillar: `HCM`
@@ -107,6 +109,16 @@ Use this functional-area skill after Performance Management scope is confirmed a
 ## Setup Tasks
 
 1. [Performance Roles](performance-roles/SKILL.md) (`HRA_MANAGE_PERFORMANCE_ROLES`)
+
+## Related skills — reference only
+
+This reference identifies the lookup owner; it does not invoke that skill or
+authorize lookup creation or changes. Task-local readiness, execution routes,
+and approval gates remain authoritative.
+
+| Skill ID (reference only) | Repository-local skill |
+| --- | --- |
+| `core.fusion-api.apps-common.lookups` | [core.fusion-api.apps-common.lookups](../../../../core/fusion-api/apps-common/lookups/SKILL.md) |
 
 ## Inputs
 

@@ -39,6 +39,7 @@ depends_on:
   - "core.data-loader"
   - "core.fusion-api.rest-api-client"
 uses_core:
+  - "core.runbook"
   - "core.project-mgmt.artifact-version-manager"
   - "core.project-mgmt.artifact-registry-manager"
   - "core.project-mgmt.project-state-manager"
@@ -86,7 +87,8 @@ applicability:
     - "All"
   fusion_releases:
     - "Current Oracle Fusion Cloud release"
-side_effects: []
+side_effects:
+  - "Delegates approved status updates for verified routed variation rows to the Run Book skill."
 required_privileges: []
 ---
 
@@ -95,6 +97,23 @@ required_privileges: []
 ## Purpose
 
 Provides task-specific setup planning, routing, export, import, and validation guidance for `Manage Project Transaction Sources` under `Project Costing Base`.
+
+## Run Book completion for routed variations
+
+Check the current request and task handoff for the originating variation before preparing the execution preview. A direct parent request follows the regular parent workflow and preview. A variation row already in a Run Book is eligible only if the current request and handoff include its catalog task code.
+
+- `PJF_CROSS_CHARGE_INDICATOR_ON_TRANSACTION_DOCUMENT_ENTRIES`
+- `PJF_MANAGE_EXPENSES_SOURCE_DOCUMENTS`
+- `PJF_MANAGE_INVENTORY_SOURCE_DOCUMENTS`
+- `PJF_MANAGE_PAYABLES_SOURCE_DOCUMENTS`
+- `PJF_MANAGE_RECEIVING_SOURCE_DOCUMENTS`
+- `PJF_MANAGE_TRANSACTION_SOURCES_AND_DOCUMENTS`
+
+1. Keep the parent and each requested variation in the plan. Before presenting the parent execution for approval, use the selected Fusion profile and Run Book to resolve their assigned rows by catalog task code. Record the Run Book ID, the parent and variation `ParentWorkerJourneyId` and `WorkerJourneyTaskId` values, and the exact requested change for each variation in the project execution context. If a row is missing or ambiguous, report its unresolved tracking and leave it pending.
+2. Add the exact variation row and proposed **Completed at 100% after successful readback** update to the same preview as the parent execution. Present the setup and Run Book updates for approval together. An explicit end-to-end auto-approval for the current request covers the exact conditional Run Book updates disclosed in this preview. An approval scoped to import covers that import alone.
+3. After the approved parent execution reaches terminal success, independently verify the saved setup for each requested variation through this skill's supported readback. Resume this step from the saved execution context when verification happens in a later turn. Reread the recorded parent and variation rows in the same Run Book.
+4. When the parent is Completed and the exact approved variation is verified and still Not Started, call the [existing Run Book task update](../../../../../core/runbook/SKILL.md#update-the-current-task) with that variation's allocation and task IDs and the payload `{"status":"completed","taskPercentage":100}`. Skip a row already Completed. Leave rows with missing evidence, unexpected status, or a missing approval pending and explain the reason. For an uncertain write, read the row and follow the Run Book recovery procedure before any further action.
+5. Refresh the live Run Book after reconciliation and show its actual statuses. Keep the preview, readback, update result and final Run Book read with the execution evidence.
 
 ## Setup Task Skill Contract
 
@@ -143,8 +162,22 @@ Use this task metadata when invoking those skills:
 - Setup task name: `Manage Project Transaction Sources`
 - Setup task code: `PJF_MANAGE_PREDEFINED_SOURCES_AND_DOCUMENTS`
 
+### Export Approval Preview
 
+Lead the approval question with **Manage Project Transaction Sources** and the
+selected Fusion environment. Describe the purpose of each proposed export.
+List the two exports separately when requesting both.
 
+- **Native CSV template** provides the CSV structure for preparing the load.
+- **Unfiltered setup-data export** provides the existing transaction sources,
+  documents, and entries returned by FSM for duplicate checks, including
+  user-defined third-party setup when present. Report a missing match as absent
+  from the export.
+
+Use the existing `shared.setup-export.task-level-export` workflow and its
+approval gates for each selected export mode. Review the task code, exact
+endpoint, and request payload during preflight. Keep technical task codes,
+REST paths, and raw request JSON out of the user-facing approval message.
 
 ## Inputs
 
@@ -188,9 +221,12 @@ failed lookup. This pure mapper does not fetch data or authorize execution;
 its caller must verify target, locale, freshness and the declared read contract.
 
 Resolve expenditure classes through resolve_transaction_source_expenditure_class
-and scripts/resolve_expenditure_class.py. The service provides mappings observed
-on expenditure types, not a complete class catalog; an absent name remains
-unresolved rather than invalid. Resolve commitment meanings through
+in ora_reference_lookups.md before package capture. Match against the seeded
+class table first. For an unmatched name, use the declared same-target read
+workflow in the request language and require a unique class name/code pair.
+Record the mapping authority and write its code to PJF_TXN_DOC_ENTRY.csv
+SystemLinkageFunction. An unresolved name holds preparation. Resolve commitment
+meanings through
 resolve_transaction_source_commitment_type and scripts/resolve_commitment_type.py.
 Never substitute the unrelated commitment-source classification lookup, infer
 an External default or invent aliases for an older displayed meaning. Resolve
@@ -198,7 +234,8 @@ explicit binary business settings through resolve_transaction_source_boolean_set
 and scripts/resolve_boolean_setting.py using the declared FND YES_NO source.
 Its exact member/field allowlist excludes accounting codes, predefined state
 and unverified native-only settings. Only a documented preparation rule may fill
-an absent business choice; it must preserve explicit user intent and resolve its
+an absent business choice or the documented blank Archive After Import case;
+it must preserve explicit user intent and resolve its
 proposed meaning dynamically, rather than directly inserting N.
 
 The skill validates required inputs, data types, unique parent relationships,
@@ -222,11 +259,9 @@ The task-local qualification scripts validate their fixed experiments only.
 They do not implement a general names-to-codes input mapper or production defaults.
 
 Read-only destination qualification verified the accounting and commitment
-lookup contracts, FND YES_NO serialization for the supported binary settings,
-and an unfiltered expenditure-types acquisition of 500 rows over three pages,
-with nine consistent class name/code pairs. These complete the declared
-name-to-code acquisition contracts for represented values; they do not establish
-an exhaustive class catalog or native defaults. The successful v4 create and independent readback below qualify required-value
+lookup contracts and FND YES_NO serialization for the supported binary settings.
+The shipped expenditure-class table records the verified 26.10 seed definitions.
+The successful v4 create and independent readback below qualify required-value
 and optional-blank serialization for its explicit profile on build 11.13.27.01.0.
 This evidence does not restrict normal class, accounting or processing choices
 to the tested values. Resolve supported supplied/defaulted business meanings and
@@ -238,7 +273,7 @@ evaluates remaining business combinations.
 Normal creation accepts business names, relevant dates and supported business
 choices. Preserve source/document/entry names and derive repeated parent columns
 from the selected hierarchy. Resolve expenditure class, accounting, commitment
-and supported binary meanings through their declared current services. A valid
+and supported binary meanings through their declared lookup rules. A valid
 mapped choice is not restricted to Usages or No; processing set size accepts
 metadata-compatible long integers rather than a fixed 10000. Before serialization,
 scripts/prepare_create_inputs.py applies the Processing Set Size Normalization
@@ -269,8 +304,9 @@ DFF preparation support is implemented, but populated DFF import, rejection and
 saved-state parity have not been verified. Live DFF testing is deferred at the
 user's request; existing blank-DFF regression fixtures establish no such result.
 
-Documented skill preparation defaults apply only to absent keys on new records;
-explicit supplied values always win. Current helper defaults and their exact
+Documented skill preparation defaults apply to absent keys on new records.
+An omitted or blank Archive After Import choice on a new document receives No.
+Preserve supplied Yes or No. Current helper defaults and their exact
 fresh-form conditions belong to ora_defaulting_rules.md. Verified fresh-form
 proposals are processing size 10000; document No for import raw costs unless
 omitted raw is required as Yes by commitment or burdened import; No for allow
@@ -286,21 +322,24 @@ evidence; resolve proposals dynamically and preserve every supplied value.
 The profile qualifies exactly one intended entry. Pass the complete
 document_entry_count when projecting multiple children; reconcile shared parent
 values before capture and reject conflicting projections. Multiple-child create
-remains supported without extending this qualification. Outside that profile
+remains supported without extending this qualification. This profile requires
+an explicit Archive After Import choice of No. Outside that profile
 retain blank native cells with headers. Explicit choices still resolve through
 the declared current lookup. For CommitmentFlag and ModifyInterfaceFlag only,
 resolved No emits blank native_value while lookup_code N and the requested No
 remain in evidence; resolved Yes emits Y. Do not copy lookup_code into those
 CSV cells in place of the resolver's native_value.
 These are proposed business choices, never claims that
-Fusion assigns those values to blank CSV cells. Do not invent defaults for
-names, dates, class, commitment type, hidden native fields or an unverified
-control. Import burdened costs, adjustment journals and entry
+Fusion assigns those values to blank CSV cells. Ask for required values that
+remain missing after documented preparation defaults are applied. Report
+invalid supplied values for correction. Import burdened costs, adjustment
+journals and entry
 reversals were initially disabled: record that observation without inferring
 eligibility or any UI event reset. Archive after import and Reconcile with
-source were not visible on the fresh document form. Obtain the required archive
-choice explicitly; only the qualified saved-state branch can propose an omitted
-Reconcile value. Fresh checked/unchecked closed-period fixtures reopened with
+source were not visible on the fresh document form. Prepare No for an omitted
+or blank Archive After Import choice on create and preserve explicit Yes or No.
+Only the qualified saved-state branch can propose an omitted Reconcile value. Fresh
+checked/unchecked closed-period fixtures reopened with
 different UI states but exported identical native values. This remains an
 unsupported valid UI capability in the current FSM contract; no guessed field
 mapping, direct API or alternate importer is permitted.
@@ -809,8 +848,8 @@ of source consistency or permission to act.
 4. Start at start_node. Require each prerequisite to have passed in this run;
    comma-separated prerequisites are an AND join, never alternatives. Then
    evaluate applicability, and apply only the owning source rule. Reference
-   lookups use only their declared read through the selected Core capability,
-   including pagination, matching and output mapping. Defaults require their
+   lookups use their declared local evidence or the declared read workflow,
+   including pagination, matching and output mapping where applicable. Defaults require their
    documented condition and override policy. Never infer another lookup or write.
 5. Record the observed declared outcome and follow exactly transitions[outcome].
    Unknown outcomes stop. End at the selected terminal. A validation terminal or

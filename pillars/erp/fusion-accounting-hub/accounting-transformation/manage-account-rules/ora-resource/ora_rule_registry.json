@@ -1,0 +1,205 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "XLA_MANAGE_ACCOUNT_RULE",
+      "task_name": "Manage Account Rules",
+      "start_node": "AR.VALIDATE_INPUT",
+      "nodes": [
+        {
+          "id": "AR.VALIDATE_INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "AR.RESOLVE_REFERENCES",
+            "invalid": "AR.HANDLE_ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Before any lookup, conversion, or preview",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 101
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AR.RESOLVE_REFERENCES",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "AR.CHECK_DEPENDENCIES",
+            "blocked": "AR.HANDLE_ERROR",
+            "failure": "AR.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "AR.VALIDATE_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve a REST-described Account Rule parent collection for search or browse; for related-detail search derive one canonical criterion and traverse the required registered child scope with match evidence and continuation state; resolve the exact parent for identity-dependent operations; resolve a limit-1 child-existence result for a Rule Type PATCH, the complete child set for complete GET, complete-rule update, verification, or a same-mode assignment-context PATCH, any supplied Accounting Hub event hierarchy, and every referenced rule, detail source, accounting-source condition operand, explicitly classified condition formula, mapping set, supported Formula detail, COA, segment, value set, and Constant required by each requested or retained detail",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 161
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AR.CHECK_DEPENDENCIES",
+          "node_type": "decision",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "AR.APPLY_DEFAULTS",
+            "blocked": "AR.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "AR.RESOLVE_REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "After reference lookup and before defaulting",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 64
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AR.APPLY_DEFAULTS",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "AR.ENFORCE_DESIGN",
+            "blocked": "AR.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "AR.CHECK_DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "After dependencies are ready and before design enforcement",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 82
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AR.ENFORCE_DESIGN",
+          "node_type": "decision",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "AR.RETURN_VALIDATED",
+            "blocked": "AR.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "AR.APPLY_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validate prepared archive records and applicable business rules before returning ordered ruleResults for core preview and approval",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 106
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AR.RETURN_VALIDATED",
+          "node_type": "terminal",
+          "sequence": 60,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "AR.ENFORCE_DESIGN"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Return operation-applicable validated facts and ordered ruleResults to core before preview and approval; not execution authorization, import success or a Fusion write",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 216
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AR.HANDLE_ERROR",
+          "node_type": "step",
+          "sequence": 70,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "handled": "AR.RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Any validation, lookup, dependency, default, enforcement, approval, or execution failure",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 217
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AR.RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "A blocking issue was classified and disclosed",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 218
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

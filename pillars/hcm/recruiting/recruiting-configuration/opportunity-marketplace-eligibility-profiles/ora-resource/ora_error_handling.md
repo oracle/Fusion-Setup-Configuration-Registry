@@ -1,7 +1,12 @@
 # Execution Gate and Recovery
 
-Inherit the parent immutable preview, standalone approval, error classification, log verification, and no-write-retry rules. The Markdown import workflow verifies the Opportunity Marketplace task identity in the parent preview. The gate is not applicable during preview; live import requires current approval. Evaluation has its own later approval. Monitoring uses only GET requests and retained run context.
-
+Use Core Data Loader's live preview and approval, memory-only capture, error
+classification and no-write-retry rules. The OM session validates task identity
+and consumes approval once; no saved preview or second prompt is used. The gate
+is not applicable during preview. Parent Plan Copy execution owns final status
+and log verification. Retain recovery identifiers only in the host session after
+partial failure. Read-only monitoring requires a separate user request.
+Automated OM evaluation is unavailable.
 Parent contract: [Execution Gate and Recovery](../../../../benefits-configuration/benefits-eligibility/eligibility-profiles/ora-resource/ora_error_handling.md). Load it for this node; the child overrides above take precedence.
 
 ## Task Nodes

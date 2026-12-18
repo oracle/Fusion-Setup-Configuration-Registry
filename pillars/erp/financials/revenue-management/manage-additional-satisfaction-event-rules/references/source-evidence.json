@@ -1,0 +1,382 @@
+{
+  "sources": [
+    {
+      "source_id": "SRC-ASE-AMIMPL",
+      "source_title": "RevenueContingencyAssignServiceAMImpl.java",
+      "exact_source": "Reviewed source file: RevenueContingencyAssignServiceAMImpl.java; Source ID resolves to the private project source register.",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; index observed 2026-12-01",
+      "authority_use": "Lines 206-251: match root rules using AltKey, readXML, commit root then import QueryBuilder graph; lines 354-442 remap VRM_POL_ASE_RULES_<id> by ContingencyName. Context VRM_POL_ASE_RULE, application VRM. No task-specific PL/SQL invocation observed in the reviewed import hook."
+    },
+    {
+      "source_id": "SRC-ASE-AM",
+      "source_title": "RevenueContingencyAssignServiceAM.xml",
+      "exact_source": "Reviewed source file: RevenueContingencyAssignServiceAM.xml; Source ID resolves to the private project source register.",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; index observed 2026-12-01",
+      "authority_use": "ViewUsage revenueContingencyAssignService maps to revenueContingencyAssignServiceVO; QueryBuilderContextServiceAM is a referenced import/export dependency."
+    },
+    {
+      "source_id": "SRC-ASE-VO",
+      "source_title": "revenueContingencyAssignServiceVO.xml",
+      "exact_source": "Reviewed source file: revenueContingencyAssignServiceVO.xml; Source ID resolves to the private project source register.",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; index observed 2026-12-01",
+      "authority_use": "Primary FSM VO maps to RevenueContingenciesEO. AdditionalSeTypeCode, ContingencyName, EnabledFlag, SetId and Priority are nonnull. SetId default 0. AltKey delegates to entity AltKey. No EnabledFlag or InUseFlag default in import VO. StartDate and EndDate are absent from the task import VO and both live CSV packages."
+    },
+    {
+      "source_id": "SRC-ASE-EO",
+      "source_title": "RevenueContingenciesEO.xml",
+      "exact_source": "Reviewed source file: RevenueContingenciesEO.xml; Source ID resolves to the private project source register.",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; index observed 2026-12-01",
+      "authority_use": "ContingencyName length80, Description960; event/basis codes30, EnabledFlag/InUseFlag1; Priority integer precision6 and >0; optional ExpirationDays decimal >0. AltKey=ContingencyName, AltKey1=Priority; both unique validators. Globally unique ContingencyId. COMMON set pattern. Source does not prove a task end-date import operation."
+    },
+    {
+      "source_id": "SRC-ASE-EOIMPL",
+      "source_title": "RevenueContingenciesEOImpl.java",
+      "exact_source": "Reviewed source file: RevenueContingenciesEOImpl.java; Source ID resolves to the private project source register.",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; index observed 2026-12-01",
+      "authority_use": "Reviewed attribute setters and doDML: setters delegate to entity storage. Custom DML_DELETE attempts QueryBuilder deletion for VRM/VRM_POL_ASE_RULE/VRM_POL_ASE_QG/VRM_POL_ASE_RULES_<id>. This deletion code does not establish a supported CSV delete route; no delete execution authorized."
+    },
+    {
+      "source_id": "SRC-ASE-UIVO",
+      "source_title": "RevenueContingenciesUIVO.xml",
+      "exact_source": "Reviewed source file: RevenueContingenciesUIVO.xml; Source ID resolves to the private project source register.",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; index observed 2026-12-01",
+      "authority_use": "Create UI choices bind AdditionalSeTypeCode to ORA_VRM_ADDL_SATIS_EVENTS, basis to ORA_VRM_DATE_ADDL_SATIS_EVENT, EnabledFlag to VRM_YES/NO. UI defaults EnabledFlag=Y and InUseFlag=N, absent from import VO. Display meanings map to LookupCode. UI defaults must not silently be assumed for FSM candidates."
+    },
+    {
+      "source_id": "SRC-ASE-UIROW",
+      "source_title": "RevenueContingenciesUIVORowImpl.java",
+      "exact_source": "Reviewed source file: RevenueContingenciesUIVORowImpl.java; Source ID resolves to the private project source register.",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; index observed 2026-12-01",
+      "authority_use": "Reviewed setters and class ending: attribute access delegates; no custom create initialization found in this file. Exact in-use Y permits row edits to Description, EnabledFlag and Priority only. Condition editor and delete guards have independent scope."
+    },
+    {
+      "source_id": "SRC-ASE-UIIMPL",
+      "source_title": "RevenueContingenciesUIVOImpl.java",
+      "exact_source": "Reviewed source file: RevenueContingenciesUIVOImpl.java; Source ID resolves to the private project source register.",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; index observed 2026-12-01",
+      "authority_use": "Complete class has constructor only; no additional custom create default logic in this class."
+    },
+    {
+      "source_id": "SRC-ASE-LOOKUP-SEED",
+      "source_title": "VrmLookupTypeSD.xml",
+      "exact_source": "Reviewed source file: VrmLookupTypeSD.xml; Source ID resolves to the private project source register.",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; index observed 2026-12-01",
+      "authority_use": "Lines1435-1492 seeded ORA_VRM_ADDL_SATIS_EVENTS (view application10455, set0): ORA_CUSTOMER_ACCEPTANCE, ORA_PAYMENT, ORA_PROOF_OF_DELIVERY. Lines1845-1902 ORA_VRM_DATE_ADDL_SATIS_EVENT: ORA_CONTRACT_DATE, ORA_FIRST_FULFILLMENT_DATE, ORA_FULLY_SATISFIED_DATE. CustomizationLevel S, all reviewed seeded values enabled with start1991-01-01 and no end. Seed evidence is not current customer-environment lookup-state proof."
+    },
+    {
+      "source_id": "SRC-ASE-LOOKUP-VO",
+      "source_title": "VrmLookupVO.xml",
+      "exact_source": "Reviewed source file: VrmLookupVO.xml; Source ID resolves to the private project source register.",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; index observed 2026-12-01",
+      "authority_use": "VRM_LOOKUPS source, LookupTypeCriteria uses BindLookupType; LookupCode maps persisted codes to Meaning. Where filters EnabledFlag=Y and current date within active dates. Import primary VO does not declare these UI list bindings; do not claim the import EO validates membership solely from UI LOV evidence."
+    },
+    {
+      "source_id": "SRC-ASE-QB-AMIMPL",
+      "source_title": "QueryBuilderContextServiceAMImpl.java",
+      "exact_source": "Reviewed source file: QueryBuilderContextServiceAMImpl.java; Source ID resolves to the private project source register.",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; index observed 2026-12-01",
+      "authority_use": "Lines192-299: updates primary keys by AltKey for context, attributes, results, references, reference attributes, query groups, default results, queries. Default ResultId remapped by ResultName. Reads context XML with partialFailureAllowed=false; commits only if no error and root AM. Main task import commits root rules before this graph, so partial business-object success must be retained truthfully."
+    },
+    {
+      "source_id": "SRC-ASE-QB-AM",
+      "source_title": "QueryBuilderContextServiceAM.xml",
+      "exact_source": "Reviewed source file: QueryBuilderContextServiceAM.xml; Source ID resolves to the private project source register.",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; index observed 2026-12-01",
+      "authority_use": "Maps ContextSvc, ContextAttribute, ContextResult, EntityReference, EntityAttributeRef, QueryGroup, DefaultResult and Query to oracle.apps.atk.queryBuilder.service.setup.view VOs and parent-child viewlinks. Those definitions need field-level review before independently creating or modifying seeded context metadata."
+    },
+    {
+      "source_id": "SRC-ASE-BO",
+      "source_title": "SetupBusinessObjectSD.xml",
+      "exact_source": "Reviewed source file: SetupBusinessObjectSD.xml; Source ID resolves to the private project source register.",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; index observed 2026-12-01",
+      "authority_use": "Reviewed task root service and XML mapping VRM_POL_ASE_RULES.xml -> /revenueContingencyAssignServiceVO/revenueContingencyAssignServiceVORow, migration enabled; ContingencyName identity not updateable; Priority alternate-key metadata and update enabled. Source revision299 observed2026-11-25."
+    },
+    {
+      "source_id": "SRC-ASE-TASKBO",
+      "source_title": "SetupTaskBusinessObjectSD.xml",
+      "exact_source": "Reviewed source file: SetupTaskBusinessObjectSD.xml; Source ID resolves to the private project source register.",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; index observed 2026-12-01",
+      "authority_use": "Exact task maps nine enabled business objects: root rule and eight query/context entities. Seed import sequence0 does not supersede fresh package NodeSequence. Source revision298 observed2026-11-25."
+    },
+    {
+      "source_id": "SRC-ASE-RELEASE",
+      "source_title": "Oracle Financials current documentation index",
+      "exact_source": "https://docs.oracle.com/en/cloud/saas/financials/26d/index.html",
+      "release_revision": "26D",
+      "authority_use": "Financials latest landing redirected to26D on2026-12-01."
+    },
+    {
+      "source_id": "SRC-ASE-HELP",
+      "source_title": "Additional Satisfaction Event Rules",
+      "exact_source": "https://docs.oracle.com/en/cloud/saas/financials/26d/fafrm/additional-satisfaction-event-rules.html",
+      "release_revision": "26D",
+      "authority_use": "Name, additional event and priority required; lower number wins. Optional fulfillment basis and days. Customer acceptance, payment and proof of delivery. This describes business behavior, not CSV writeability."
+    },
+    {
+      "source_id": "SRC-ASE-RECOGNITION",
+      "source_title": "Revenue Recognition for Additional Satisfaction Events",
+      "exact_source": "https://docs.oracle.com/en/cloud/saas/financials/26d/fafrm/revenue-recognition-for-additional-satisfaction-events.html",
+      "release_revision": "26D",
+      "authority_use": "Assignment applies during performance-obligation creation; additional-event fulfillment constrains recognition. Transaction additional-subline APIs are distinct from setup rule management."
+    },
+    {
+      "source_id": "SRC-ASE-UI-PAGE",
+      "source_title": "CreateRevenueContingencies.jsff",
+      "exact_source": "Reviewed source file: CreateRevenueContingencies.jsff; Source ID resolves to the private project source register.",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; reviewed 2026-12-01",
+      "authority_use": "Name read-only in edit mode; Name, event, priority, Enabled required; InUseFlag always read-only and visible in edit only. Conditions region appears when Name is not null. UI includes DFF component."
+    },
+    {
+      "source_id": "SRC-ASE-UI-BEAN",
+      "source_title": "RevenueContingenciesBean.java",
+      "exact_source": "Reviewed source file: RevenueContingenciesBean.java; Source ID resolves to the private project source register.",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; reviewed 2026-12-01",
+      "authority_use": "onSaveASERule and onSaveAndClose require expiration validation and at least one condition; VRM_SETUP_ADDL_SE_RULE_COND on absent condition. isViewOnly returns true for InUseFlag=Y in edit; delete rejects in-use rules with VRM_ADDL_SE_RULE_DELETE_IN_USE. getQueryName uses VRM_POL_ASE_RULES_<ContingencyId>."
+    },
+    {
+      "source_id": "SRC-ASE-UI-AM",
+      "source_title": "RevenueContingAMImpl.java",
+      "exact_source": "Reviewed source file: RevenueContingAMImpl.java; Source ID resolves to the private project source register.",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; reviewed 2026-12-01",
+      "authority_use": "validateExpirationdays and validateManageExpdays: any of three supported basis codes requires nonnull ExpirationDays, error VRM_DAYS_AFTER_BASIS_DATE_NULL. validateMandatoryCondition verifies query for same rule id contains WHERE, or falls back getQuery(VRM,VRM_POL_ASE_RULE,VRM_POL_ASE_QG,VRM_POL_ASE_RULES_<id>). These checks are UI AM methods, not invoked by task FSM AM; enforce known business checks locally."
+    },
+    {
+      "source_id": "SRC-ASE-QB-VO",
+      "source_title": "QueryVO.xml",
+      "exact_source": "Reviewed source file: QueryVO.xml; Source ID resolves to the private project source register.",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; reviewed 2026-12-01",
+      "authority_use": "QueryVO maps QueryEO. QueryUserName, SelectStatement, SequenceNum and EnabledFlag nonnull; CreatedBy, CreationDate, LastUpdateDate, LastUpdateLogin and LastUpdatedBy read-only. QueryGroupingLabel and Setid transient. AltKey delegates QueryEOAlternateKey."
+    },
+    {
+      "source_id": "SRC-ASE-QB-EO",
+      "source_title": "QueryEO.xml",
+      "exact_source": "Reviewed source file: QueryEO.xml; Source ID resolves to the private project source register.",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; reviewed 2026-12-01",
+      "authority_use": "QueryId generated with UniqueIdHelper. QueryName max240 and regex [A-Z0-9a-z_]+. EnabledFlag defaultY. SelectStatement required max4000. QueryEOAlternateKey=(QueryGroupId,QueryName). Who fields history-managed. Method validator validateSQLQuery; FND_CMN_INVALID_ATTRB_API_SERV. QueryGroupingLabel/Setid are transient via import VO. New query EnabledFlag defaults to Y."
+    },
+    {
+      "source_id": "SRC-ASE-QB-EOIMPL",
+      "source_title": "QueryEOImpl.java",
+      "exact_source": "Reviewed source file: QueryEOImpl.java; Source ID resolves to the private project source register.",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; reviewed 2026-12-01",
+      "authority_use": "validateSQLQuery lines352-424 prepares and executes nonempty SelectStatement with known bind parameters null; handled bind or execution SQLException returns false. This is a database-executing validation path: generated candidates must use a restricted task-specific SELECT compiler and reject arbitrary SQL or executable expressions; do not forward free-form customer SQL."
+    },
+    {
+      "source_id": "SRC-ASE-LOOKUP-REST",
+      "source_title": "Lookup Codes (ADF) REST Endpoints",
+      "exact_source": "https://docs.oracle.com/en/cloud/saas/applications-common/26d/farca/api-standard-lookups-lookup-codes-adf.html",
+      "release_revision": "26D",
+      "authority_use": "Official GET standardLookups/{LookupType}/child/lookupCodes route. Applicability to VRM view application10455 is unverified; do not infer lookup absence from a generic standardLookups no-match. No live lookup calls made."
+    },
+    {
+      "source_id": "SRC-ASE-KEY-CONTEXT-VO",
+      "source_title": "ContextVO.xml",
+      "exact_source": "Reviewed source file: ContextVO.xml; Source ID resolves to the private project source register.",
+      "source_category": "CodeSearch",
+      "status": "Confirmed",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; reviewed2026-12-01",
+      "authority_use": "AltKey ViewKey delegates primary entity alternate key; exact setup service package mapping reviewed."
+    },
+    {
+      "source_id": "SRC-ASE-KEY-CONTEXT-EO",
+      "source_title": "ContextEO.xml",
+      "exact_source": "Reviewed source file: ContextEO.xml; Source ID resolves to the private project source register.",
+      "source_category": "CodeSearch",
+      "status": "Confirmed",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; reviewed2026-12-01",
+      "authority_use": "Selected AltKey fields: ContextName,ApplicationId. CSV parent portable identities replace source surrogate parent IDs per exact ASM node path. DefaultResult ResultName is explicitly resolved to ResultId in QueryBuilderContextServiceAMImpl before import."
+    },
+    {
+      "source_id": "SRC-ASE-KEY-CONTEXT-ATTRIBUTE-VO",
+      "source_title": "ContextAttributeVO.xml",
+      "exact_source": "Reviewed source file: ContextAttributeVO.xml; Source ID resolves to the private project source register.",
+      "source_category": "CodeSearch",
+      "status": "Confirmed",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; reviewed2026-12-01",
+      "authority_use": "AltKey ViewKey delegates primary entity alternate key; exact setup service package mapping reviewed."
+    },
+    {
+      "source_id": "SRC-ASE-KEY-CONTEXT-ATTRIBUTE-EO",
+      "source_title": "ContextAttributeEO.xml",
+      "exact_source": "Reviewed source file: ContextAttributeEO.xml; Source ID resolves to the private project source register.",
+      "source_category": "CodeSearch",
+      "status": "Confirmed",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; reviewed2026-12-01",
+      "authority_use": "Selected AltKey fields: AttributeName,ContextId. CSV parent portable identities replace source surrogate parent IDs per exact ASM node path. DefaultResult ResultName is explicitly resolved to ResultId in QueryBuilderContextServiceAMImpl before import."
+    },
+    {
+      "source_id": "SRC-ASE-KEY-CONTEXT-RESULT-VO",
+      "source_title": "ContextResultVO.xml",
+      "exact_source": "Reviewed source file: ContextResultVO.xml; Source ID resolves to the private project source register.",
+      "source_category": "CodeSearch",
+      "status": "Confirmed",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; reviewed2026-12-01",
+      "authority_use": "AltKey ViewKey delegates primary entity alternate key; exact setup service package mapping reviewed."
+    },
+    {
+      "source_id": "SRC-ASE-KEY-CONTEXT-RESULT-EO",
+      "source_title": "ContextResultEO.xml",
+      "exact_source": "Reviewed source file: ContextResultEO.xml; Source ID resolves to the private project source register.",
+      "source_category": "CodeSearch",
+      "status": "Confirmed",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; reviewed2026-12-01",
+      "authority_use": "Selected AltKey fields: ContextId,ResultName. CSV parent portable identities replace source surrogate parent IDs per exact ASM node path. DefaultResult ResultName is explicitly resolved to ResultId in QueryBuilderContextServiceAMImpl before import."
+    },
+    {
+      "source_id": "SRC-ASE-KEY-CONTEXT-ENTITY-REFERENCE-VO",
+      "source_title": "EntityReferenceVO.xml",
+      "exact_source": "Reviewed source file: EntityReferenceVO.xml; Source ID resolves to the private project source register.",
+      "source_category": "CodeSearch",
+      "status": "Confirmed",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; reviewed2026-12-01",
+      "authority_use": "AltKey ViewKey delegates primary entity alternate key; exact setup service package mapping reviewed."
+    },
+    {
+      "source_id": "SRC-ASE-KEY-CONTEXT-ENTITY-REFERENCE-EO",
+      "source_title": "EntityReferenceEO.xml",
+      "exact_source": "Reviewed source file: EntityReferenceEO.xml; Source ID resolves to the private project source register.",
+      "source_category": "CodeSearch",
+      "status": "Confirmed",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; reviewed2026-12-01",
+      "authority_use": "Selected AltKey fields: AliasName,ContextId. CSV parent portable identities replace source surrogate parent IDs per exact ASM node path. DefaultResult ResultName is explicitly resolved to ResultId in QueryBuilderContextServiceAMImpl before import."
+    },
+    {
+      "source_id": "SRC-ASE-KEY-CONTEXT-ENTITY-REFERENCE-ATTRIBUTE-VO",
+      "source_title": "EntityAttributeRefVO.xml",
+      "exact_source": "Reviewed source file: EntityAttributeRefVO.xml; Source ID resolves to the private project source register.",
+      "source_category": "CodeSearch",
+      "status": "Confirmed",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; reviewed2026-12-01",
+      "authority_use": "AltKey ViewKey delegates primary entity alternate key; exact setup service package mapping reviewed."
+    },
+    {
+      "source_id": "SRC-ASE-KEY-CONTEXT-ENTITY-REFERENCE-ATTRIBUTE-EO",
+      "source_title": "EntityAttributeReferenceEO.xml",
+      "exact_source": "Reviewed source file: EntityAttributeReferenceEO.xml; Source ID resolves to the private project source register.",
+      "source_category": "CodeSearch",
+      "status": "Confirmed",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; reviewed2026-12-01",
+      "authority_use": "Selected AltKey fields: AttributeReferenceName,EntityReferenceId. CSV parent portable identities replace source surrogate parent IDs per exact ASM node path. DefaultResult ResultName is explicitly resolved to ResultId in QueryBuilderContextServiceAMImpl before import."
+    },
+    {
+      "source_id": "SRC-ASE-KEY-QUERY-GROUP-VO",
+      "source_title": "QueryGroupVO.xml",
+      "exact_source": "Reviewed source file: QueryGroupVO.xml; Source ID resolves to the private project source register.",
+      "source_category": "CodeSearch",
+      "status": "Confirmed",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; reviewed2026-12-01",
+      "authority_use": "AltKey ViewKey delegates primary entity alternate key; exact setup service package mapping reviewed."
+    },
+    {
+      "source_id": "SRC-ASE-KEY-QUERY-GROUP-EO",
+      "source_title": "QueryGroupEO.xml",
+      "exact_source": "Reviewed source file: QueryGroupEO.xml; Source ID resolves to the private project source register.",
+      "source_category": "CodeSearch",
+      "status": "Confirmed",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; reviewed2026-12-01",
+      "authority_use": "Selected AltKey fields: ContextId,QueryGroupName. CSV parent portable identities replace source surrogate parent IDs per exact ASM node path. DefaultResult ResultName is explicitly resolved to ResultId in QueryBuilderContextServiceAMImpl before import."
+    },
+    {
+      "source_id": "SRC-ASE-KEY-QUERY-GROUP-RESULT-VO",
+      "source_title": "DefaultResultVO.xml",
+      "exact_source": "Reviewed source file: DefaultResultVO.xml; Source ID resolves to the private project source register.",
+      "source_category": "CodeSearch",
+      "status": "Confirmed",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; reviewed2026-12-01",
+      "authority_use": "AltKey ViewKey delegates primary entity alternate key; exact setup service package mapping reviewed."
+    },
+    {
+      "source_id": "SRC-ASE-KEY-QUERY-GROUP-RESULT-EO",
+      "source_title": "DefaultResultEO.xml",
+      "exact_source": "Reviewed source file: DefaultResultEO.xml; Source ID resolves to the private project source register.",
+      "source_category": "CodeSearch",
+      "status": "Confirmed",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; reviewed2026-12-01",
+      "authority_use": "Selected AltKey fields: QueryGroupId,ResultId. CSV parent portable identities replace source surrogate parent IDs per exact ASM node path. DefaultResult ResultName is explicitly resolved to ResultId in QueryBuilderContextServiceAMImpl before import."
+    },
+    {
+      "source_id": "SRC-FSM-MIGRATOR-HELPER",
+      "source_title": "MigratorHelper.java",
+      "exact_source": "Reviewed source file; Source ID resolves to private project source register.",
+      "status": "reviewed",
+      "findings": [
+        "Both framework series were read in the side browser. MAIN812-940/PT811-939: a unique alternate-key match supplies existing PK; no match plus fnd:GLOBALLY_UNIQUE=true supplies UniqueIdHelper.getNextId; updates XML primary keys and association child links. The boolean is skipWhere, not a delete flag. Deployed binary equivalence is not independently certified.",
+        "Task AM206-251 commits root before QueryBuilder import, so partial root success is possible.354-367 parses mandatory numeric source ContingencyId before remapping.406-429 maps query prefix old numeric ID through ContingencyName to persisted ID.",
+        "QueryVORowImpl305-315 exports DetailedSelectStatement and imports into DETAILEDSELECTSTATEMENT; QueryEOImpl843-847 parses via QbUtils and regenerates query.",
+        "QbUtils1003-1163 parses WHERE outer parentheses, CXT#ATTRIBUTE# operand, EQUALS operator, a one-token string literal and case flag. QueryCriteriaEOImpl990-1010,1157-1170,1320-1333,1583-1595 plus QueryEO523-587,668-704 define canonical detailed serialization.",
+        "Bounded qualification accepts exactly one case-sensitive EQUALS condition on a uniquely present current STRING context attribute without ValueSetCode. Literal is restricted to ASCII alphanumerics, underscore and hyphen,1-80chars. No arbitrary SQL, grouping, conjunction, whitespace, quotes, placeholders or operator extension.",
+        "Query-only packages are skipped because task AM imports QueryBuilder only inside the root XML branch. Query updates must contain the owning root envelope. Existing in-use rules remain protected.",
+        "Source lookup corrected: task source series does not index the separately versioned framework component. Leads came from source references in codex/manage-performance-obligation-identification-rules-26.10. No adjacent task business values were adopted."
+      ]
+    },
+    {
+      "source_id": "SRC-FSM-MIGRATOR-HELPER-PT",
+      "source_title": "MigratorHelper.java",
+      "exact_source": "Reviewed source file; Source ID resolves to private project source register.",
+      "status": "reviewed",
+      "findings": [
+        "Both framework series were read in the side browser. MAIN812-940/PT811-939: a unique alternate-key match supplies existing PK; no match plus fnd:GLOBALLY_UNIQUE=true supplies UniqueIdHelper.getNextId; updates XML primary keys and association child links. The boolean is skipWhere, not a delete flag. Deployed binary equivalence is not independently certified.",
+        "Task AM206-251 commits root before QueryBuilder import, so partial root success is possible.354-367 parses mandatory numeric source ContingencyId before remapping.406-429 maps query prefix old numeric ID through ContingencyName to persisted ID.",
+        "QueryVORowImpl305-315 exports DetailedSelectStatement and imports into DETAILEDSELECTSTATEMENT; QueryEOImpl843-847 parses via QbUtils and regenerates query.",
+        "QbUtils1003-1163 parses WHERE outer parentheses, CXT#ATTRIBUTE# operand, EQUALS operator, a one-token string literal and case flag. QueryCriteriaEOImpl990-1010,1157-1170,1320-1333,1583-1595 plus QueryEO523-587,668-704 define canonical detailed serialization.",
+        "Bounded qualification accepts exactly one case-sensitive EQUALS condition on a uniquely present current STRING context attribute without ValueSetCode. Literal is restricted to ASCII alphanumerics, underscore and hyphen,1-80chars. No arbitrary SQL, grouping, conjunction, whitespace, quotes, placeholders or operator extension.",
+        "Query-only packages are skipped because task AM imports QueryBuilder only inside the root XML branch. Query updates must contain the owning root envelope. Existing in-use rules remain protected.",
+        "Source lookup corrected: task source series does not index the separately versioned framework component. Leads came from source references in codex/manage-performance-obligation-identification-rules-26.10. No adjacent task business values were adopted."
+      ]
+    },
+    {
+      "source_id": "SRC-ASE-QB-ROW",
+      "source_title": "QueryVORowImpl.java",
+      "exact_source": "Reviewed source file; Source ID resolves to private project source register.",
+      "status": "reviewed",
+      "findings": [
+        "Both framework series were read in the side browser. MAIN812-940/PT811-939: a unique alternate-key match supplies existing PK; no match plus fnd:GLOBALLY_UNIQUE=true supplies UniqueIdHelper.getNextId; updates XML primary keys and association child links. The boolean is skipWhere, not a delete flag. Deployed binary equivalence is not independently certified.",
+        "Task AM206-251 commits root before QueryBuilder import, so partial root success is possible.354-367 parses mandatory numeric source ContingencyId before remapping.406-429 maps query prefix old numeric ID through ContingencyName to persisted ID.",
+        "QueryVORowImpl305-315 exports DetailedSelectStatement and imports into DETAILEDSELECTSTATEMENT; QueryEOImpl843-847 parses via QbUtils and regenerates query.",
+        "QbUtils1003-1163 parses WHERE outer parentheses, CXT#ATTRIBUTE# operand, EQUALS operator, a one-token string literal and case flag. QueryCriteriaEOImpl990-1010,1157-1170,1320-1333,1583-1595 plus QueryEO523-587,668-704 define canonical detailed serialization.",
+        "Bounded qualification accepts exactly one case-sensitive EQUALS condition on a uniquely present current STRING context attribute without ValueSetCode. Literal is restricted to ASCII alphanumerics, underscore and hyphen,1-80chars. No arbitrary SQL, grouping, conjunction, whitespace, quotes, placeholders or operator extension.",
+        "Query-only packages are skipped because task AM imports QueryBuilder only inside the root XML branch. Query updates must contain the owning root envelope. Existing in-use rules remain protected.",
+        "Source lookup corrected: task source series does not index the separately versioned framework component. Leads came from source references in codex/manage-performance-obligation-identification-rules-26.10. No adjacent task business values were adopted."
+      ]
+    },
+    {
+      "source_id": "SRC-ASE-QB-UTIL",
+      "source_title": "QbUtils.java",
+      "exact_source": "Reviewed source file; Source ID resolves to private project source register.",
+      "status": "reviewed",
+      "findings": [
+        "Both framework series were read in the side browser. MAIN812-940/PT811-939: a unique alternate-key match supplies existing PK; no match plus fnd:GLOBALLY_UNIQUE=true supplies UniqueIdHelper.getNextId; updates XML primary keys and association child links. The boolean is skipWhere, not a delete flag. Deployed binary equivalence is not independently certified.",
+        "Task AM206-251 commits root before QueryBuilder import, so partial root success is possible.354-367 parses mandatory numeric source ContingencyId before remapping.406-429 maps query prefix old numeric ID through ContingencyName to persisted ID.",
+        "QueryVORowImpl305-315 exports DetailedSelectStatement and imports into DETAILEDSELECTSTATEMENT; QueryEOImpl843-847 parses via QbUtils and regenerates query.",
+        "QbUtils1003-1163 parses WHERE outer parentheses, CXT#ATTRIBUTE# operand, EQUALS operator, a one-token string literal and case flag. QueryCriteriaEOImpl990-1010,1157-1170,1320-1333,1583-1595 plus QueryEO523-587,668-704 define canonical detailed serialization.",
+        "Bounded qualification accepts exactly one case-sensitive EQUALS condition on a uniquely present current STRING context attribute without ValueSetCode. Literal is restricted to ASCII alphanumerics, underscore and hyphen,1-80chars. No arbitrary SQL, grouping, conjunction, whitespace, quotes, placeholders or operator extension.",
+        "Query-only packages are skipped because task AM imports QueryBuilder only inside the root XML branch. Query updates must contain the owning root envelope. Existing in-use rules remain protected.",
+        "Source lookup corrected: task source series does not index the separately versioned framework component. Leads came from source references in codex/manage-performance-obligation-identification-rules-26.10. No adjacent task business values were adopted."
+      ]
+    },
+    {
+      "source_id": "SRC-ASE-QB-CRITERIA",
+      "source_title": "QueryCriteriaEOImpl.java",
+      "exact_source": "Reviewed source file; Source ID resolves to private project source register.",
+      "status": "reviewed",
+      "findings": [
+        "Both framework series were read in the side browser. MAIN812-940/PT811-939: a unique alternate-key match supplies existing PK; no match plus fnd:GLOBALLY_UNIQUE=true supplies UniqueIdHelper.getNextId; updates XML primary keys and association child links. The boolean is skipWhere, not a delete flag. Deployed binary equivalence is not independently certified.",
+        "Task AM206-251 commits root before QueryBuilder import, so partial root success is possible.354-367 parses mandatory numeric source ContingencyId before remapping.406-429 maps query prefix old numeric ID through ContingencyName to persisted ID.",
+        "QueryVORowImpl305-315 exports DetailedSelectStatement and imports into DETAILEDSELECTSTATEMENT; QueryEOImpl843-847 parses via QbUtils and regenerates query.",
+        "QbUtils1003-1163 parses WHERE outer parentheses, CXT#ATTRIBUTE# operand, EQUALS operator, a one-token string literal and case flag. QueryCriteriaEOImpl990-1010,1157-1170,1320-1333,1583-1595 plus QueryEO523-587,668-704 define canonical detailed serialization.",
+        "Bounded qualification accepts exactly one case-sensitive EQUALS condition on a uniquely present current STRING context attribute without ValueSetCode. Literal is restricted to ASCII alphanumerics, underscore and hyphen,1-80chars. No arbitrary SQL, grouping, conjunction, whitespace, quotes, placeholders or operator extension.",
+        "Query-only packages are skipped because task AM imports QueryBuilder only inside the root XML branch. Query updates must contain the owning root envelope. Existing in-use rules remain protected.",
+        "Source lookup corrected: task source series does not index the separately versioned framework component. Leads came from source references in codex/manage-performance-obligation-identification-rules-26.10. No adjacent task business values were adopted."
+      ]
+    },
+    {
+      "source_id": "SRC-FSM-CSV-XML",
+      "source_title": "CSVXmlTransform.java",
+      "exact_source": "Reviewed source file; Source ID resolves to private project source register.",
+      "status": "reviewed",
+      "findings": [
+        "FSCORE_MAIN_GENERIC817-830 builds parent key to imported row-ID maps and reports missing parents;159-240 creates dynamic VO graph from each CSV; source-owned ancestor rows required."
+      ]
+    }
+  ]
+}

@@ -11,7 +11,7 @@ import json
 import re
 from urllib.parse import urlsplit, unquote
 
-from goal_management_route_selector import select_route
+from goal_management_route_selector import select_route, rest_mutation_policy, batch_record_counts, explicit_rest_batch_intent
 from resolve_goal_management_batch_contract import resolve_batch_contracts
 
 CONTENT_TYPE = "application/vnd.oracle.adf.batch+json"
@@ -135,7 +135,11 @@ def build_preview(*, intent, batch_root, operations, max_parts, combination_cont
     Domain builders/skills remain responsible for business and writable-field
     validation, duplicate checks, fresh IDs, and lifecycle prerequisites.
     """
-    route = select_route([], intent)
+    route = rest_mutation_policy(intent, batch_record_counts(operations))
+    if route["status"] == "READY" and explicit_rest_batch_intent(intent):
+        route["transportIntent"] = "adf_batch"
+    if route.get("status") == "DATA_LOADER_RECOMMENDED":
+        raise ValueError("DATA_LOADER_RECOMMENDED: five or more records per object; do not split or execute REST")
     if route.get("transportIntent") != "adf_batch":
         raise ValueError("Explicit unambiguous REST batch intent required")
     root = _root(batch_root)
@@ -213,7 +217,7 @@ def resolve_and_build_preview(
         runtime_metadata=runtime_metadata,
     )
     if resolved.get("selected") is not True:
-        raise ValueError("Explicit unambiguous REST batch intent required")
+        raise ValueError("REST batch route blocked: " + resolved.get("route", {}).get("status", "Explicit unambiguous REST batch intent required"))
     return build_preview(
         intent=intent,
         batch_root=resolved["batch_root"],

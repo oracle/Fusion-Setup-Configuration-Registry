@@ -23,6 +23,8 @@ outputs:
   - "skill_run_record"
   - "token_usage_record"
 depends_on:
+  - "core.fusion-api.apps-common.profile-options"
+  - "core.fusion-api.apps-common.lookups"
   - "shared.implementation-planning.offering-task-map-builder"
   - "shared.implementation-planning.task-dependency-resolver"
   - "shared.setup-export.functional-area-export"
@@ -122,6 +124,38 @@ Use this functional-area skill after HCM Security scope is confirmed and the pro
 - `validation_checkpoints`
 - `skill_run_record`
 - `token_usage_record`
+
+## Common Applications Provider Dependencies
+
+| Provider | Product and Team | FSCR API Skill | Route | Payload Field |
+|---|---|---|---|---|
+| Application Lookup Foundation Skill | Common Applications / ApplCore | core.fusion-api.apps-common.profile-options.lookup | manage-lookups | lookupType |
+
+The available Common Applications providers are declared in `depends_on`.
+Preserve the existing Manage Administrator Profile Values handoff for profile
+verification. The Application Lookup Foundation entry above is a requested
+provider contract, not an executable dependency: its skill ID and
+`manage-lookups` route remain unresolved and must be confirmed before invocation.
+
+For setup lookups owned by the Application Lookup Foundation Skill, use that
+provider through `manage-lookups` when that API route is exposed. Pass
+the exact `lookupType` required by the selected setup task unchanged. Preserve
+existing task-specific lookup rules and Common lookup handoffs; provider
+execution, CRUD behavior, and setup-task ownership remain with the provider.
+
+The Application Lookup Foundation provider ID and named route are not declared in the checked
+Common Applications provider manifests. Confirm their resolution before
+invocation; do not silently substitute `core.fusion-api.apps-common.lookups`.
+If the selected task supplies no exact `lookupType`, stop the affected lookup
+and report the missing identifier rather than infer it from a display label.
+
+System person type resolution explicitly uses the read-only
+`core.fusion-api.apps-common.lookups` provider through
+`resolve_system_person_type` in the task's
+[reference lookups](configure-public-worker-access/ora-resource/ora_reference_lookups.md).
+This is a declared task-specific provider selection. It does not resolve or
+replace the pending Application Lookup Foundation handoff. Keep the endpoint,
+matching rules, and output mapping in that task resource.
 
 ## Implementation Notes
 

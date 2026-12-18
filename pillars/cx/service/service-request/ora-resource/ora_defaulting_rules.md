@@ -3,9 +3,9 @@
 ## Standard Defaults
 
 | Task Code | Task Name | Field | Default Value | Applies When | Override User Value? | Resolver |
+|---|---|---|---|---|---|---|
 | ORA_SVC_MANAGE_SERVICE_REQUEST_PROFILE_OPTIONS | Manage Service Request Profile Options | Profile option contract fields | Retain the exported FND_APP_PROFILE_OPTION and ORA_FND_APP_PROFILE_OPTION_LEVEL fields. For FND_APP_PROFILE_VALUE, retain the selected profile option identity and exported supported LevelName and LevelValue; default LevelName and LevelValue to SITE only when no supported level is supplied. Set ProfileOptionValue to the customer-required and approved value. | Updating an existing Service Request profile option value | No |  |
 | ORA_SVC_MANAGE_SR_KNOWLEDGE_PROFILE_OPTIONS | Manage Service Request Knowledge Profile Options | Knowledge profile option contract fields | Retain the exported FND_APP_PROFILE_OPTION and ORA_FND_APP_PROFILE_OPTION_LEVEL fields. For FND_APP_PROFILE_VALUE, set ProfileOptionName to SVC_ENABLE_KNOWLEDGE_IN_SR, retain its identity and exported supported LevelName and LevelValue, and default LevelName and LevelValue to SITE only when no supported level is supplied. Set ProfileOptionValue to the customer-required Y or N value. | Updating the existing Knowledge profile option value | No |  |
-|---|---|---|---|---|---|---|
 | ORA_SVC_MANAGE_SR_SEVERITIES_R13 | Manage Service Request Severities | LookupCode | Generate a unique customer-owned code from Meaning and Description without the ORA prefix | Creating a severity and LookupCode is not supplied | Yes |  |
 | ORA_SVC_MANAGE_SR_SEVERITIES_R13 | Manage Service Request Severities | DisplaySequence | Blank | Creating or updating a severity and DisplaySequence is not supplied | Yes |  |
 | ORA_SVC_MANAGE_SR_SEVERITIES_R13 | Manage Service Request Severities | EnabledFlag | Y | Creating or updating a severity and EnabledFlag is not supplied | Yes |  |

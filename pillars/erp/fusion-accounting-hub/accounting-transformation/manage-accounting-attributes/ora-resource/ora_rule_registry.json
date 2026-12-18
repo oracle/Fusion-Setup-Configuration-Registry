@@ -1,0 +1,206 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "XLA_MANAGE_ACCOUNTING_ATTRIBUTES",
+      "task_name": "Manage Accounting Attributes",
+      "start_node": "AA.VALIDATE_INPUT",
+      "nodes": [
+        {
+          "id": "AA.VALIDATE_INPUT",
+          "node_type": "decision",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "AA.RESOLVE_REFERENCES",
+            "invalid": "AA.HANDLE_ERROR",
+            "unsupported": "AA.HANDLE_ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Validate supplied request shape; required final fields may be filled only by the declared lookups/defaults",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 47
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AA.RESOLVE_REFERENCES",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "AA.CHECK_DEPENDENCIES",
+            "blocked": "AA.HANDLE_ERROR",
+            "failure": "AA.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "AA.VALIDATE_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Run only the named lookups applicable to the requested read or mutation; never execute every lookup for a simple browse",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 52
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AA.CHECK_DEPENDENCIES",
+          "node_type": "decision",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "AA.APPLY_DEFAULTS",
+            "blocked": "AA.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "AA.RESOLVE_REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate only dependencies applicable to the selected operation; a browse does not require a loader registration",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 43
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AA.APPLY_DEFAULTS",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "AA.ENFORCE_DESIGN",
+            "blocked": "AA.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "AA.CHECK_DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "For assignment creation, emit the complete Mandatory Mapping Coverage Receipt for all seven policy attributes in each selected class, merge permitted automatic rows, then derive DefaultFlag; missing/blocked outcomes cannot yield applied. Other operations retain their existing defaults only; recheck final required-field shape",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 204
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AA.ENFORCE_DESIGN",
+          "node_type": "decision",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "AA.RETURN_VALIDATED",
+            "blocked": "AA.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "AA.APPLY_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply mutation design checks and require complete seven-attribute-per-class mapping coverage plus archive-record reconciliation for assignment creation; missing evidence blocks passed. GET returns requested facts with their coverage limits",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 70
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AA.RETURN_VALIDATED",
+          "node_type": "terminal",
+          "sequence": 60,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "AA.ENFORCE_DESIGN"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Return task-validation success to the caller; not import success, execution approval, or a Fusion write",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 85
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AA.HANDLE_ERROR",
+          "node_type": "step",
+          "sequence": 70,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "reported": "AA.RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Classify and disclose the failed applicable rule or lookup without retrying a mutation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 86
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AA.RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return blocking issues and safe resume context; no mutation readiness claim",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 87
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

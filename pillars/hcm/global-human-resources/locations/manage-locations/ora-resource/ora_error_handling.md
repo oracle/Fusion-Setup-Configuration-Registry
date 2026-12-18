@@ -77,8 +77,10 @@ Defines task-specific failure classification, disclosure, reconciliation, and re
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| LOC.ROUTE | decision | 8 | execution_gate | read->LOC.DONE;create_or_edit_or_delete_ready->LOC.LOADER_READY;mutation_blocked->LOC.ERROR | LOC.DESIGN | stop | Select read completion or the Core Data Loader handoff |
-| LOC.ERROR | step | 9 | error_handler | stopped->LOC.BLOCKED | none | stop | A prior node returns invalid, missing, ambiguous, blocked, failed, partial, timed-out, uncertain, stale, or unverified |
-| LOC.DONE | terminal | 10 | terminal | none | LOC.ROUTE | continue | Read completed |
-| LOC.LOADER_READY | terminal | 11 | terminal | none | LOC.ROUTE | continue | Mutation rules passed; invoke core.data-loader and follow it through immutable ZIP preview |
-| LOC.BLOCKED | terminal | 12 | terminal | none | none | stop | The request cannot safely continue without correction or reconciliation |
+| LOC.BEST_PRACTICE_DECISION_REQUIRED | terminal | 10 | terminal | none | LOC.BEST_PRACTICE_DECISION | stop | One or more applicable recommendation decisions are missing; return the evidence cards and safe resume context without treating the advisory as a failure or authorizing a mutation |
+| LOC.BEST_PRACTICE_RESTART_REQUIRED | terminal | 11 | terminal | none | LOC.BEST_PRACTICE_DECISION | continue | A recommendation changed the working request; return the exact changed business values and a new request fingerprint, then rerun this same task from its start node so all validation, dependency, lookup, defaulting, and design checks execute again before preview |
+| LOC.ROUTE | decision | 12 | execution_gate | read->LOC.DONE;create_or_edit_or_delete_ready->LOC.LOADER_READY;mutation_blocked->LOC.ERROR | LOC.DESIGN | stop | Select read completion or the Core Data Loader handoff |
+| LOC.ERROR | step | 13 | error_handler | stopped->LOC.BLOCKED | none | stop | A prior node returns invalid, missing, ambiguous, blocked, failed, partial, timed-out, uncertain, stale, or unverified |
+| LOC.DONE | terminal | 14 | terminal | none | LOC.ROUTE | continue | Read completed |
+| LOC.LOADER_READY | terminal | 15 | terminal | none | LOC.ROUTE | continue | Mutation rules passed; invoke core.data-loader and follow it through immutable ZIP preview |
+| LOC.BLOCKED | terminal | 16 | terminal | none | none | stop | The request cannot safely continue without correction or reconciliation |

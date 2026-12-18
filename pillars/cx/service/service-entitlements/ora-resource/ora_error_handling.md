@@ -13,7 +13,7 @@
 ## Error Classifications
 
 | Task Code | Task Name | Result Category | When Used | Next Action |
-|---|---|---|---|
+|---|---|---|---|---|
 | ORA_SVC_MANAGE_MILESTONE_CONFIG | Manage Service Milestone Configuration | input validation | Required field, field length, boolean shape, or condition contract is invalid | Ask for corrected input |
 | ORA_SVC_MANAGE_MILESTONE_CONFIG | Manage Service Milestone Configuration | dependency readiness | Matrix class, default BU, BU scope, or coverage plan is missing | Resolve the prerequisite before preview |
 | ORA_SVC_MANAGE_MILESTONE_CONFIG | Manage Service Milestone Configuration | fusion api | Milestone REST lookup or live write returns an Oracle error | Preserve the request identifiers and stop before retry |

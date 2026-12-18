@@ -19,24 +19,31 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "HCM workforce time management pillar team"
-version: "0.1.1"
+version: "0.3.0"
 inputs:
   - "implementation_objective"
   - "project_context"
   - "setup_task_scope"
   - "setup_data_artifacts"
 outputs:
+  - "template_discovery_result"
+  - "template_source_selection"
+  - "formula_dependency_resolution"
+  - "formula_field_contract"
+  - "template_configuration_resolution"
   - "setup_task_plan"
   - "setup_data_routing"
   - "validation_checkpoints"
   - "skill_run_record"
   - "token_usage_record"
 depends_on:
+  - "hcm.global-payroll.payroll-tools.fast-formulas"
   - "shared.setup-export.task-level-export"
   - "shared.validation.setup-data-validator"
   - "shared.validation.reference-data-validator"
   - "core.data-loader"
 uses_core:
+  - "core.fusion-api.rest-api-client"
   - "core.project-mgmt.artifact-version-manager"
   - "core.project-mgmt.artifact-registry-manager"
   - "core.project-mgmt.project-state-manager"
@@ -90,6 +97,10 @@ required_privileges: []
 
 # Time Rule Templates Setup Task Guidance
 
+## Mandatory Restriction Gate
+
+Before task processing, read [Mandatory Restrictions](ora-resource/ora_design_enforcement.md) and its Restriction Sources. Apply that pre-execution gate to every requested update, field clear and deletion, including direct invocation, prepared-artifact handoff and resumed work. Recheck before preparation and execution when intent, target or evidence changes. Keep the existing graph, release-first order, declared evidence reads and provider approval ownership; passing this gate grants no additional operation or route. Follow its blocked-request disclosure without silently omitting any requested change.
+
 ## Purpose
 
 Provides task-specific setup planning, routing, export, import, and validation guidance for `Time Rule Templates` under `Time and Labor Rules`.
@@ -129,6 +140,75 @@ Use this skill when planning, sequencing, exporting, importing, or validating se
 2. Validate setup task data with `shared.validation.setup-data-validator`.
 3. Validate reference data with `shared.validation.reference-data-validator`.
 4. Import setup task data with `core.data-loader`.
+
+## Formula-Driven Template Configuration
+
+For new-template requests, start with export-first discovery in
+[reference lookups](ora-resource/ora_reference_lookups.md) and follow
+[the task registry](ora-resource/ora_rule_registry.json). Search current exported
+template graphs using the supplied requirement, extract candidate formulas,
+then verify their actual suitability through the owning
+[Fast Formulas skill](../../../global-payroll/payroll-tools/fast-formulas/SKILL.md).
+A suitable formula may support a new template even when the saved template's
+settings differ. When compatible existing templates are found, disclose their
+fit and differences, recommend reuse where appropriate, and ask whether to reuse
+or create new. An initial creation request or supplied template name does not
+confirm that decision. Require confirmation after disclosure, record it, and
+preserve that choice without asking again for unchanged evidence and intent. A supplied formula
+constrains discovery and must not be silently replaced.
+
+Qualify exported evidence using
+[Export Usability with Isolated Omissions](ora-resource/ora_input_validation.md).
+Diagnosed isolated omissions may permit discovery from verified usable records;
+disclose omissions and limit conclusions to that coverage. Unknown integrity
+or usable-record completeness still blocks discovery.
+
+After a successful search finds no candidate or no suitable formula, verify
+the supplied formula directly. Ask for a formula or offer its owning workflow
+only when this fallback has no identity. Failed exports or formula reads stop
+with their actual error and never become no-match results. Search does not
+require the new template name or complete creation settings. Collect those
+through [input validation](ora-resource/ora_input_validation.md) only after
+source selection. Explicit updates retain their saved target, and unchanged
+approved submissions retain the provider-owned execution path without renewed
+discovery or live validation.
+
+Persist `template_discovery_result` and `template_source_selection` in the
+existing blueprint and skill-run outputs. Reuse current verified baselines and
+unchanged recorded choices; invalidate affected evidence on material changes.
+Read-only reuse verifies the saved template and ends without import. New
+creation joins the existing formula field-contract and configuration stages.
+
+Use [dependency readiness](ora-resource/ora_dependency_readiness.md) for
+missing-formula recovery and resume, [design enforcement](ora-resource/ora_design_enforcement.md)
+for suggestions and focused decisions, and [error handling](ora-resource/ora_error_handling.md)
+for blocked outcomes.
+
+Produce `formula_dependency_resolution`, `formula_field_contract`, and
+`template_configuration_resolution` in the existing task-local blueprint and
+skill-run artifacts. Verify formula identity, supported type, scope, effective
+coverage and compilation before inspecting its current source and applicable
+called dependencies. Separate Fusion-supplied runtime inputs, rule parameters,
+returned outputs and referenced header settings. Resolve template settings with
+per-field provenance, evidence, reason, control applicability and any focused
+ambiguity decision. Required flags, Save triggers, display names, value sets and
+additional user-defined outputs are not automatically formula requirements.
+Missing requiredness/default metadata alone does not block confirmed supported
+values; missing identity, unsupported semantics and unresolved required business
+choices do. No package may be generated until the field-level resolution passes.
+
+A missing or invalid formula returns an owning-workflow recovery offer and a
+saved template request; this task never creates or compiles a formula directly.
+A resumed request re-verifies its dependency and invalidates affected bindings
+when fingerprints change. Standalone template creation does not require a Time
+Rule. Keep generated configuration and pending execution/verification context in
+the existing project artifacts; do not create a parallel workflow store.
+
+Use the existing Data Loader and Task Hook services for immutable validation,
+approval, upload and initiation. The task contributes semantic checks and a
+complete business proposal, not another execution or approval service. The
+provider's response and monitoring boundaries take precedence over task-level
+completion wording; initiation alone is not verified completion.
 
 ## Common Applications Provider Contract
 

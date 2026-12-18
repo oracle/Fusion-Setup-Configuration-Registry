@@ -2,22 +2,35 @@
 
 This helper never authenticates, reads token caches, or calls Fusion.
 """
-import importlib.util
+import hashlib
+import os
 from pathlib import Path
-import sys
+import stat
 from urllib.parse import urlsplit
 
 REPOSITORY = Path(__file__).resolve().parents[5]
 DEFAULT_PROPERTIES = REPOSITORY / 'core/auth/fusionEnv.properties'
 
+# Pin the bootstrap source because these checkout scripts also run without an installed package.
+_loader_path = REPOSITORY / "core/security/trusted_module.py"
+if _loader_path.resolve() != _loader_path or not _loader_path.is_file():
+    raise ImportError("The FSCR module loader is missing or redirected.")
+with os.fdopen(os.open(_loader_path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+                      | getattr(os, "O_NONBLOCK", 0)), "rb") as _loader_stream:
+    if not stat.S_ISREG(os.fstat(_loader_stream.fileno()).st_mode):
+        raise ImportError("The FSCR module loader must be a regular file.")
+    _loader_source = _loader_stream.read(65536).replace(b"\r\n", b"\n")
+if hashlib.sha256(_loader_source).hexdigest() != "34e091dd2af0618a6e6f75605feb3ba4fa7a81dbc4eafa9c23f73535e5ce2a1c":
+    raise ImportError("The FSCR module loader does not match the expected source.")
+_loader = {"__name__": "_fscr_trusted_module"}
+exec(compile(_loader_source, str(_loader_path), "exec", dont_inherit=True), _loader)
+_loader["verify_bootstrap"](REPOSITORY, _loader_source)
 
 def environment_from_properties(properties=None):
     path = Path(properties) if properties is not None else DEFAULT_PROPERTIES
-    module_path = REPOSITORY / 'core/auth/fusion-oauth-authentication/scripts/fusion_auth.py'
-    spec = importlib.util.spec_from_file_location('_rsc_fscr_auth', module_path)
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = module
-    spec.loader.exec_module(module)
+    module = _loader["load_trusted_module"](
+        REPOSITORY, "core/auth/fusion-oauth-authentication/scripts/fusion_auth.py", "_rsc_fscr_auth",
+    )
     props = module.read_properties(path)
     module.require_props(props, ['environment', 'restBaseUrl'])
     parsed = urlsplit(props['restBaseUrl'])

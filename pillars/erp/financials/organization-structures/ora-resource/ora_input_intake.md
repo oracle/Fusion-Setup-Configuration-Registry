@@ -41,7 +41,7 @@ Collect named configuration fields. Do not accept vague phrases such as “ABC d
 | FUN_MANAGE_BUSINESS_UNIT | Manage Business Unit | BU.INTAKE | step | 1 | collect_input | complete->BU.VALIDATE | none | stop | A Business Unit create or update is requested |
 | FUN_ASSIGN_BUSINESS_UNIT_BUSINESS_FUNCTION | Assign Business Unit Business Function | BUF.INTAKE | step | 1 | collect_input | complete->BUF.VALIDATE | none | stop | A Business Unit function assignment is requested |
 | FUN_MANAGE_SERVICE_PROVIDER_RELATIONSHIPS | Manage Service Provider Relationships | SPR.INTAKE | step | 1 | collect_input | complete->SPR.VALIDATE | none | stop | A service-provider relationship is requested |
-| FUN_MANAGE_BUSINESS_UNIT_SET_ASSIGNMENT | Manage Business Unit Set Assignment | BUSA.INTAKE | step | 1 | collect_input | complete->BUSA.VALIDATE | none | stop | A Business Unit set assignment is requested |
+| FUN_MANAGE_BUSINESS_UNIT_SET_ASSIGNMENT | Manage Business Unit Set Assignment | BUSA.INTAKE | step | 1 | collect_input | complete->BUSA.SCOPE | none | stop | A Business Unit set assignment is requested; carry every in-scope group-to-set mapping from task input, approved blueprint and current-workflow decisions |
 
 ## Body Field Rules
 
@@ -63,7 +63,7 @@ Collect named configuration fields. Do not accept vague phrases such as “ABC d
 |---|---|---|---|
 | FUN_MANAGE_BUSINESS_UNIT | Manage Business Unit | Create only | Require name and a resolved existing set or new code/name pair; do not require business functions, provider relationships, all reference groups, generated IDs or a populated data export |
 | FUN_ASSIGN_BUSINESS_UNIT_BUSINESS_FUNCTION | Assign Business Unit Business Function | Assign after creation | Accept the saved BU name and requested controlled function codes; resolve the BU now and collect compatible financial foundation values when required |
-| FUN_MANAGE_BUSINESS_UNIT_SET_ASSIGNMENT | Manage Business Unit Set Assignment | Set overrides after creation | Accept saved BU name, requested reference group/object and set code; resolve only those requested groups |
+| FUN_MANAGE_BUSINESS_UNIT_SET_ASSIGNMENT | Manage Business Unit Set Assignment | Set overrides after creation | Accept saved BU name and every in-scope group-to-set mapping from input, approved blueprint and current-workflow decisions; resolve those groups without requiring a follow-up request. Missing or conflicting required mappings block preparation; do not invent assignments |
 | FUN_MANAGE_SERVICE_PROVIDER_RELATIONSHIPS | Manage Service Provider Relationships | Relationship after prerequisites | Accept saved party names and directed controlled functions; select SPR_FSM_ADD_RELATIONSHIP_V1 for its eligible first current-workflow link, otherwise supported maintenance evidence; do not repeat BU creation |
 
 For a combined request, the parent skill sequences these stages. Carry explicit user decisions and verified receipts within the current workflow, while re-reading any saved keys/attributes needed by a later contract. Do not import values from historical runs or assume every initially supplied value is the saved value.

@@ -28,7 +28,7 @@ This task-specific error scope reports Data Loader failures without retrying an 
 
 | Gate | What Must Be Shown |
 |---|---|
-| Before import | Exact target environment and the immutable ZIP identity required by the core Data Loader approval workflow |
+| Before import | Core's returned validation Markdown and exact final confirmation question; retain target and candidate identity internally |
 | After failed or uncertain import | Process status, sanitized identifiers, available log reference, and one safe next action |
 | After successful creation when activation was requested | Creation succeeded. Go to Manage SMS Configuration, open the created configuration, deactivate any currently active SMS configuration, activate the created configuration, and verify exactly one SMS configuration is active |
 | Any failed, timed-out, uncertain, or incomplete activation result | Link Configure SMS for Campaigns and state that it is setup guidance, not evidence that the FSM import or activation completed |

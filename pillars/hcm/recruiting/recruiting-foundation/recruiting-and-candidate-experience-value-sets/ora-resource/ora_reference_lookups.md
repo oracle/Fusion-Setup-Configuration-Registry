@@ -6,7 +6,7 @@ Use `core.fusion-api.apps-common.value-sets` first for every root, validation-ta
 
 | Source | Location | Version or Date | Included | Excluded |
 |---|---|---|---|---|
-| Recruiting and Candidate Experience Supported Modules | `https://confluence.oraclecorp.com/confluence/display/FRCE/Recruiting+and+Candidate+Experience+-+Lookups%2C+Valuesets%2C+Profile+Options#RecruitingandCandidateExperienceLookups%2CValuesets%2CProfileOptions-SupportedModules` | Complete table provided 2026-10-06 | Every concrete LBA ModuleId row | Rows marked `Not found in IRC seed artifacts`, duplicate headers, and the APPLICATION/IRC registration row |
+| Recruiting and Candidate Experience Supported Modules | Source document: Recruiting and Candidate Experience - Lookups, Valuesets, Profile Options; section: Supported Modules | Complete table provided 2026-10-06 | Every concrete LBA ModuleId row | Rows marked `Not found in IRC seed artifacts`, duplicate headers, and the APPLICATION/IRC registration row |
 
 ## Local Lookups
 

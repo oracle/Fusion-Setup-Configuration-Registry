@@ -114,6 +114,8 @@ Provides task-specific setup planning, routing, export, import, and validation g
 
 Use this skill when planning, sequencing, exporting, importing, or validating setup data for `Performance Roles` under `Performance Role`.
 
+Before answering any performance role question that mentions an attribute, read the [Performance Role UI labels](references/ui-labels.md). Use those exact labels in explanations, clarification questions, plans, previews, validation findings, and results, whether the input is a prompt, document, or CSV. Keep native CSV headers, JSON keys, and code identifiers unchanged; pair an identifier with its verified UI label when explaining a technical mapping.
+
 ## Setup Task Metadata
 
 - Task name: `Performance Roles`
@@ -126,6 +128,30 @@ Use this skill when planning, sequencing, exporting, importing, or validating se
 - Business Object: ``
 
 ## CSV Export, Import, and Validation Workflow
+
+### Dependency ownership
+
+This task owns Performance Role definitions. An existing-role request is a
+reference dependency: resolve the exact name/ID and current state through
+[Reference Lookups](ora-resource/ora_reference_lookups.md), then apply the
+requested operation's authorization and in-use restrictions. Missing or
+ambiguous lookup results never turn an update, delete, or reuse request into
+a create request.
+
+When a consuming task explicitly requests a new role, use this task's normal
+validation and approved Data Loader workflow. Preserve the requested role
+type, manager relationship, dates and environment; do not invent a WORKER
+role. Return the verified role reference and outcome to the consumer, which
+owns its own association and approval. A completed role load does not prove
+that a template association has been made. If the consumer fails, preserve the
+role and report partial completion without recreating or deleting it.
+
+Permission to manage a Performance Role is a caller prerequisite, not a
+request to provision security roles or worker/manager assignments. No
+profile-option or external configuration dependency is declared for this
+task. Do not add unrelated setup or a feature-enablement workflow. Stop on
+missing privileges or an unsupported readback route rather than substituting
+a browser or treating loader acceptance as verified completion.
 
 `CSVExportImportSupportedFlag` is `Y` for this task, so route task setup data work through the relevant skills:
 

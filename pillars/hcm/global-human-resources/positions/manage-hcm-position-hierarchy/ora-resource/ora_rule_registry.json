@@ -76,7 +76,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 73
+            "line": 75
           },
           "readiness": {
             "status": "ready",
@@ -230,8 +230,8 @@
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
-            "passed": "POSH.ROUTE",
-            "not_required": "POSH.ROUTE",
+            "passed": "POSH.BEST_PRACTICE",
+            "not_required": "POSH.BEST_PRACTICE",
             "blocked": "POSH.ERROR"
           },
           "prerequisites": [
@@ -242,7 +242,104 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 61
+            "line": 156
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "POSH.BEST_PRACTICE",
+          "node_type": "decision",
+          "sequence": 10,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "decision_required": "POSH.BEST_PRACTICE_DECISION",
+            "not_applicable": "POSH.ROUTE"
+          },
+          "prerequisites": [
+            "POSH.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate the Best-practice Recommendations rows in table order after blocking design checks pass; render one evidence card per applicable recommendation and require one decision per Recommendation ID",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 157
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "POSH.BEST_PRACTICE_DECISION",
+          "node_type": "decision",
+          "sequence": 11,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "change_selected": "POSH.BEST_PRACTICE_RESTART_REQUIRED",
+            "preserve_selected": "POSH.ROUTE",
+            "skip": "POSH.ROUTE",
+            "decision_missing": "POSH.BEST_PRACTICE_DECISION_REQUIRED",
+            "invalid": "POSH.ERROR"
+          },
+          "prerequisites": [
+            "POSH.BEST_PRACTICE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validate a complete decision set using the Recommendation Decision Contract, persist each decision, and map every user-facing choice to one declared internal outcome",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 158
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "POSH.BEST_PRACTICE_DECISION_REQUIRED",
+          "node_type": "terminal",
+          "sequence": 12,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "POSH.BEST_PRACTICE_DECISION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "One or more applicable recommendation decisions are missing; return the evidence cards and safe resume context without treating the advisory as a failure or authorizing a mutation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 73
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "POSH.BEST_PRACTICE_RESTART_REQUIRED",
+          "node_type": "terminal",
+          "sequence": 13,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "POSH.BEST_PRACTICE_DECISION"
+          ],
+          "on_failure": "continue",
+          "applies_when": "A recommendation changed the working request; return the exact changed business values and a new request fingerprint, then rerun this same task from its start node so all validation, dependency, lookup, defaulting, and design checks execute again before preview",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 74
           },
           "readiness": {
             "status": "ready",
@@ -252,7 +349,7 @@
         {
           "id": "POSH.ROUTE",
           "node_type": "decision",
-          "sequence": 10,
+          "sequence": 14,
           "action_type": "execution_gate",
           "execution_route": "local",
           "transitions": {
@@ -268,7 +365,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 74
+            "line": 76
           },
           "readiness": {
             "status": "ready",
@@ -278,7 +375,7 @@
         {
           "id": "POSH.ERROR",
           "node_type": "step",
-          "sequence": 11,
+          "sequence": 15,
           "action_type": "error_handler",
           "execution_route": "local",
           "transitions": {
@@ -290,7 +387,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 75
+            "line": 77
           },
           "readiness": {
             "status": "ready",
@@ -300,7 +397,7 @@
         {
           "id": "POSH.DONE_READ",
           "node_type": "terminal",
-          "sequence": 12,
+          "sequence": 16,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -312,7 +409,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 76
+            "line": 78
           },
           "readiness": {
             "status": "ready",
@@ -322,7 +419,7 @@
         {
           "id": "POSH.DONE_LOADER",
           "node_type": "terminal",
-          "sequence": 13,
+          "sequence": 17,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -334,7 +431,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 77
+            "line": 79
           },
           "readiness": {
             "status": "ready",
@@ -344,7 +441,7 @@
         {
           "id": "POSH.BLOCKED",
           "node_type": "terminal",
-          "sequence": 14,
+          "sequence": 18,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -354,7 +451,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 78
+            "line": 80
           },
           "readiness": {
             "status": "ready",
@@ -364,7 +461,7 @@
         {
           "id": "POSH.DONE_POSITION",
           "node_type": "terminal",
-          "sequence": 15,
+          "sequence": 19,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -376,7 +473,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 79
+            "line": 81
           },
           "readiness": {
             "status": "ready",

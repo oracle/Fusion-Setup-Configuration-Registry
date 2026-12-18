@@ -1,0 +1,1442 @@
+{
+  "release": "26D",
+  "task_name": "Manage Project Process Configurator",
+  "task_code": "ORA_PJF_MANAGE_PROJECT_PROC_CONFIGURATOR",
+  "BusinessProcessCode": "PJB_BILLING",
+  "scope": "Product seed reference; not a current environment export",
+  "business_process": {
+    "LookupCode": "PJB_BILLING",
+    "Meaning": "Project Invoice",
+    "Description": "Process configurator for project invoicing.",
+    "EnabledFlag": "Y",
+    "StartDateActive": "1951-01-01",
+    "EndDateActive": null,
+    "sources": [
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "ASSOC_PRJ_FUND_AMT_CON_CURR",
+        "Name": "Associated Project Funding Amount in Contract Currency",
+        "Description": "Associated project funding amount in contract currency.",
+        "ProcCfgSourceType": "Contract Line ",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "BILL_PLAN_DFF1",
+        "Name": "Bill Plan Descriptive Flexfield 1",
+        "Description": "Bill plan descriptive flexfield 1.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "BILL_PLAN_DFF10",
+        "Name": "Bill Plan Descriptive Flexfield 10",
+        "Description": "Bill plan descriptive flexfield 10.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "BILL_PLAN_DFF11",
+        "Name": "Bill Plan Descriptive Flexfield 11",
+        "Description": "Bill plan descriptive flexfield 11.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "BILL_PLAN_DFF12",
+        "Name": "Bill Plan Descriptive Flexfield 12",
+        "Description": "Bill plan descriptive flexfield 12.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "BILL_PLAN_DFF13",
+        "Name": "Bill Plan Descriptive Flexfield 13",
+        "Description": "Bill plan descriptive flexfield 13.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "BILL_PLAN_DFF14",
+        "Name": "Bill Plan Descriptive Flexfield 14",
+        "Description": "Bill plan descriptive flexfield 14.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "BILL_PLAN_DFF15",
+        "Name": "Bill Plan Descriptive Flexfield 15",
+        "Description": "Bill plan descriptive flexfield 15.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "BILL_PLAN_DFF16",
+        "Name": "Bill Plan Descriptive Flexfield 16",
+        "Description": "Bill Plan descriptive flexfield 16.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "BILL_PLAN_DFF17",
+        "Name": "Bill Plan Descriptive Flexfield 17",
+        "Description": "Bill Plan descriptive flexfield 17.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "BILL_PLAN_DFF18",
+        "Name": "Bill Plan Descriptive Flexfield 18",
+        "Description": "Bill Plan descriptive flexfield 18.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "BILL_PLAN_DFF19",
+        "Name": "Bill Plan Descriptive Flexfield 19",
+        "Description": "Bill Plan descriptive flexfield 19.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "BILL_PLAN_DFF2",
+        "Name": "Bill Plan Descriptive Flexfield 2",
+        "Description": "Bill plan descriptive flexfield 2.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "BILL_PLAN_DFF20",
+        "Name": "Bill Plan Descriptive Flexfield 20",
+        "Description": "Bill Plan descriptive flexfield 20.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "BILL_PLAN_DFF21",
+        "Name": "Bill Plan Descriptive Flexfield 21",
+        "Description": "Bill Plan descriptive flexfield 21.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "BILL_PLAN_DFF22",
+        "Name": "Bill Plan Descriptive Flexfield 22",
+        "Description": "Bill Plan descriptive flexfield 22.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "BILL_PLAN_DFF23",
+        "Name": "Bill Plan Descriptive Flexfield 23",
+        "Description": "Bill Plan descriptive flexfield 23.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "BILL_PLAN_DFF24",
+        "Name": "Bill Plan Descriptive Flexfield 24",
+        "Description": "Bill Plan descriptive flexfield 24.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "BILL_PLAN_DFF25",
+        "Name": "Bill Plan Descriptive Flexfield 25",
+        "Description": "Bill Plan descriptive flexfield 25.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "BILL_PLAN_DFF26",
+        "Name": "Bill Plan Descriptive Flexfield 26",
+        "Description": "Bill Plan descriptive flexfield 26.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "BILL_PLAN_DFF27",
+        "Name": "Bill Plan Descriptive Flexfield 27",
+        "Description": "Bill Plan descriptive flexfield 27.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "BILL_PLAN_DFF28",
+        "Name": "Bill Plan Descriptive Flexfield 28",
+        "Description": "Bill Plan descriptive flexfield 28.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "BILL_PLAN_DFF29",
+        "Name": "Bill Plan Descriptive Flexfield 29",
+        "Description": "Bill Plan descriptive flexfield 29.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "BILL_PLAN_DFF3",
+        "Name": "Bill Plan Descriptive Flexfield 3",
+        "Description": "Bill plan descriptive flexfield 3.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "BILL_PLAN_DFF30",
+        "Name": "Bill Plan Descriptive Flexfield 30",
+        "Description": "Bill Plan descriptive flexfield 30.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "BILL_PLAN_DFF31",
+        "Name": "Bill Plan Descriptive Flexfield 31",
+        "Description": "Bill Plan descriptive flexfield 31.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "BILL_PLAN_DFF32",
+        "Name": "Bill Plan Descriptive Flexfield 32",
+        "Description": "Bill Plan descriptive flexfield 32.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "BILL_PLAN_DFF33",
+        "Name": "Bill Plan Descriptive Flexfield 33",
+        "Description": "Bill Plan descriptive flexfield 33.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "BILL_PLAN_DFF34",
+        "Name": "Bill Plan Descriptive Flexfield 34",
+        "Description": "Bill Plan descriptive flexfield 34.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "BILL_PLAN_DFF35",
+        "Name": "Bill Plan Descriptive Flexfield 35",
+        "Description": "Bill Plan descriptive flexfield 35.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "BILL_PLAN_DFF4",
+        "Name": "Bill Plan Descriptive Flexfield 4",
+        "Description": "Bill plan descriptive flexfield 4.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "BILL_PLAN_DFF5",
+        "Name": "Bill Plan Descriptive Flexfield 5",
+        "Description": "Bill plan descriptive flexfield 5.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "BILL_PLAN_DFF6",
+        "Name": "Bill Plan Descriptive Flexfield 6",
+        "Description": "Bill plan descriptive flexfield 6.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "BILL_PLAN_DFF7",
+        "Name": "Bill Plan Descriptive Flexfield 7",
+        "Description": "Bill plan descriptive flexfield 7.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "BILL_PLAN_DFF8",
+        "Name": "Bill Plan Descriptive Flexfield 8",
+        "Description": "Bill plan descriptive flexfield 8.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "BILL_PLAN_DFF9",
+        "Name": "Bill Plan Descriptive Flexfield 9",
+        "Description": "Bill plan descriptive flexfield 9.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "BILL_PLAN_NUM_DFF1",
+        "Name": "Bill Plan Number Descriptive Flexfield 1",
+        "Description": "Bill plan number descriptive flexfield 1.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "BILL_PLAN_NUM_DFF10",
+        "Name": "Bill Plan Number Descriptive Flexfield 10",
+        "Description": "Bill plan number descriptive flexfield 10.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "BILL_PLAN_NUM_DFF2",
+        "Name": "Bill Plan Number Descriptive Flexfield 2",
+        "Description": "Bill plan number descriptive flexfield 2.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "BILL_PLAN_NUM_DFF3",
+        "Name": "Bill Plan Number Descriptive Flexfield 3",
+        "Description": "Bill plan number descriptive flexfield 3.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "BILL_PLAN_NUM_DFF4",
+        "Name": "Bill Plan Number Descriptive Flexfield 4",
+        "Description": "Bill plan number descriptive flexfield 4.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "BILL_PLAN_NUM_DFF5",
+        "Name": "Bill Plan Number Descriptive Flexfield 5",
+        "Description": "Bill plan number descriptive flexfield 5.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "BILL_PLAN_NUM_DFF6",
+        "Name": "Bill Plan Number Descriptive Flexfield 6",
+        "Description": "Bill plan number descriptive flexfield 6.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "BILL_PLAN_NUM_DFF7",
+        "Name": "Bill Plan Number Descriptive Flexfield 7",
+        "Description": "Bill plan number descriptive flexfield 7.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "BILL_PLAN_NUM_DFF8",
+        "Name": "Bill Plan Number Descriptive Flexfield 8",
+        "Description": "Bill plan number descriptive flexfield 8.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "BILL_PLAN_NUM_DFF9",
+        "Name": "Bill Plan Number Descriptive Flexfield 9",
+        "Description": "Bill plan number descriptive flexfield 9.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CALC_BILL_AMT_CON_CURR_RUN",
+        "Name": "Calculation Level Invoiced Amount in Contract Currency - Run",
+        "Description": "Current run invoiced amount in contract currency at the calculation level, recognized from expenditure items and manual events.",
+        "ProcCfgSourceType": "Calculation Level",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CALC_COST_BILL_AMT_CON_ITD",
+        "Name": "Calculation Level Invoiced Cost Amount in Contract Currency - ITD",
+        "Description": "Inception to date invoiced cost amount in contract currency at the calculation level.",
+        "ProcCfgSourceType": "Cost",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CALC_COST_BILL_AMT_CON_RUN",
+        "Name": "Calculation Level Invoiced Cost Amount in Contract Currency - Run",
+        "Description": "Current run invoiced cost amount in contract currency at the calculation level.",
+        "ProcCfgSourceType": "Cost",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CALC_EVT_AMT_CON_CURR_ITD",
+        "Name": "Calculation Level Event Amount in Contract Currency - ITD",
+        "Description": "Inception to date total event amount in contract currency at the calculation level.",
+        "ProcCfgSourceType": "Event",
+        "DataType": "NUMBER",
+        "filters": [
+          {
+            "ProcCfgFilterSourceCode": "EVENT_TYPE",
+            "Name": "Event Type",
+            "Description": "Identifies the type of billing event.",
+            "DataType": "STRING"
+          }
+        ]
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CALC_EVT_AMT_CON_CURR_PTD",
+        "Name": "Calculation Level Event Amount in Contract Currency - PTD",
+        "Description": "Period to date total event amount in contract currency at the calculation level.",
+        "ProcCfgSourceType": "Event",
+        "DataType": "NUMBER",
+        "filters": [
+          {
+            "ProcCfgFilterSourceCode": "EVENT_TYPE",
+            "Name": "Event Type",
+            "Description": "Identifies the type of billing event.",
+            "DataType": "STRING"
+          }
+        ]
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CALC_EVT_AMT_CON_CURR_RUN",
+        "Name": "Calculation Level Event Amount in Contract Currency - Run",
+        "Description": "Current run total event amount in contract currency at the calculation level.",
+        "ProcCfgSourceType": "Event",
+        "DataType": "NUMBER",
+        "filters": [
+          {
+            "ProcCfgFilterSourceCode": "EVENT_TYPE",
+            "Name": "Event Type",
+            "Description": "Identifies the type of billing event.",
+            "DataType": "STRING"
+          }
+        ]
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CALC_LBR_BILL_AMT_CON_RUN",
+        "Name": "Calculation Level Invoiced Labor Cost Amount in Contract Currency - Run",
+        "Description": "Current run invoiced labor cost amount in contract currency at the calculation level, invoiced from labor expenditure items.",
+        "ProcCfgSourceType": "Cost",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CALC_LBR_BRDND_COST_PFC_ITD",
+        "Name": "Calculation Level Labor Burdened Cost in Project Functional Currency - ITD",
+        "Description": "Inception to date labor burdened cost amount in project functional currency at the calculation level.",
+        "ProcCfgSourceType": "Cost",
+        "DataType": "NUMBER",
+        "filters": [
+          {
+            "ProcCfgFilterSourceCode": "BILLABLE",
+            "Name": "Billable",
+            "Description": "Identifies whether an expenditure item is billable or nonbillable.",
+            "DataType": "STRING"
+          },
+          {
+            "ProcCfgFilterSourceCode": "EXPENDITURE_CATEGORY",
+            "Name": "Expenditure Category",
+            "Description": "Identifies the cost group of expenditure type.",
+            "DataType": "STRING"
+          },
+          {
+            "ProcCfgFilterSourceCode": "EXPENDITURE_TYPE",
+            "Name": "Expenditure Type",
+            "Description": "Identifies the type of expenditure item.",
+            "DataType": "STRING"
+          },
+          {
+            "ProcCfgFilterSourceCode": "EXPENDITURE_TYPE_CLASS",
+            "Name": "Expenditure Type class",
+            "Description": "Identifies the class of expenditure type.",
+            "DataType": "STRING"
+          },
+          {
+            "ProcCfgFilterSourceCode": "PERSON_TYPE",
+            "Name": "Person Type",
+            "Description": "Identifies the type used to classify a person.",
+            "DataType": "STRING"
+          },
+          {
+            "ProcCfgFilterSourceCode": "PERSON_TYPE_CODE",
+            "Name": "Person Type Code",
+            "Description": "Identifies the code used to classify a person.",
+            "DataType": "STRING"
+          },
+          {
+            "ProcCfgFilterSourceCode": "PROJECT_STATUS",
+            "Name": "Project Status",
+            "Description": "Identifies the user status of the project.",
+            "DataType": "STRING"
+          },
+          {
+            "ProcCfgFilterSourceCode": "PROJECT_TYPE",
+            "Name": "Project Type",
+            "Description": "Identifies the project type.",
+            "DataType": "STRING"
+          },
+          {
+            "ProcCfgFilterSourceCode": "REVENUE_CATEGORY",
+            "Name": "Revenue Category",
+            "Description": "Identifies the summary level categorization of expenditure types on expenditure items or of event types on billing events.",
+            "DataType": "STRING"
+          }
+        ]
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CALC_NL_BRDND_COST_PFC_ITD",
+        "Name": "Calculation Level Nonlabor Burdened Cost in Project Functional Currency - ITD",
+        "Description": "Inception to date non-labor burdened cost amount in project functional currency at the calculation level.",
+        "ProcCfgSourceType": "Cost",
+        "DataType": "NUMBER",
+        "filters": [
+          {
+            "ProcCfgFilterSourceCode": "BILLABLE",
+            "Name": "Billable",
+            "Description": "Identifies whether an expenditure item is billable or nonbillable.",
+            "DataType": "STRING"
+          },
+          {
+            "ProcCfgFilterSourceCode": "EXPENDITURE_CATEGORY",
+            "Name": "Expenditure Category",
+            "Description": "Identifies the cost group of expenditure type.",
+            "DataType": "STRING"
+          },
+          {
+            "ProcCfgFilterSourceCode": "EXPENDITURE_TYPE",
+            "Name": "Expenditure Type",
+            "Description": "Identifies the type of expenditure item.",
+            "DataType": "STRING"
+          },
+          {
+            "ProcCfgFilterSourceCode": "EXPENDITURE_TYPE_CLASS",
+            "Name": "Expenditure Type class",
+            "Description": "Identifies the class of expenditure type.",
+            "DataType": "STRING"
+          },
+          {
+            "ProcCfgFilterSourceCode": "NONLABOR_RESOURCE",
+            "Name": "Non-labor Resource",
+            "Description": "Identifies the nonlabor resource.",
+            "DataType": "STRING"
+          },
+          {
+            "ProcCfgFilterSourceCode": "PROJECT_STATUS",
+            "Name": "Project Status",
+            "Description": "Identifies the user status of the project.",
+            "DataType": "STRING"
+          },
+          {
+            "ProcCfgFilterSourceCode": "PROJECT_TYPE",
+            "Name": "Project Type",
+            "Description": "Identifies the project type.",
+            "DataType": "STRING"
+          },
+          {
+            "ProcCfgFilterSourceCode": "REVENUE_CATEGORY",
+            "Name": "Revenue Category",
+            "Description": "Identifies the summary level categorization of expenditure types on expenditure items or of event types on billing events.",
+            "DataType": "STRING"
+          }
+        ]
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CALC_NONLBR_BILL_AMT_CON_RUN",
+        "Name": "Calculation Level Invoiced Nonlabor Cost Amount in Contract Currency - Run",
+        "Description": "Current run invoiced nonlabor cost amount in contract currency at the calculation level, invoiced from nonlabor expenditure items.",
+        "ProcCfgSourceType": "Cost",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CALC_PERCENT_COMPLETE",
+        "Name": "Calculation Level Percent Complete",
+        "Description": "Calculation level percent complete for an associated project or task.",
+        "ProcCfgSourceType": "Calculation Level",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CALC_PLAN_BRDND_COST_PFC",
+        "Name": "Calculation Level Planned Burdened Cost in Project Functional Currency",
+        "Description": "Calculation level planned burdened cost amount in project functional currency.",
+        "ProcCfgSourceType": "Plan",
+        "DataType": "NUMBER",
+        "filters": [
+          {
+            "ProcCfgFilterSourceCode": "EXPENDITURE_CATEGORY",
+            "Name": "Expenditure Category",
+            "Description": "Identifies the cost group of expenditure type.",
+            "DataType": "STRING"
+          },
+          {
+            "ProcCfgFilterSourceCode": "EXPENDITURE_TYPE",
+            "Name": "Expenditure Type",
+            "Description": "Identifies the type of expenditure item.",
+            "DataType": "STRING"
+          },
+          {
+            "ProcCfgFilterSourceCode": "PLAN_TYPE",
+            "Name": "Plan Type",
+            "Description": "Identifies the plan type.",
+            "DataType": "STRING"
+          },
+          {
+            "ProcCfgFilterSourceCode": "PROJECT_STATUS",
+            "Name": "Project Status",
+            "Description": "Identifies the user status of the project.",
+            "DataType": "STRING"
+          },
+          {
+            "ProcCfgFilterSourceCode": "PROJECT_TYPE",
+            "Name": "Project Type",
+            "Description": "Identifies the project type.",
+            "DataType": "STRING"
+          }
+        ]
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_DFF1",
+        "Name": "Contract Descriptive Flexfield 1",
+        "Description": "Contract header descriptive flexfield 1",
+        "ProcCfgSourceType": "Contract",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_DFF10",
+        "Name": "Contract Descriptive Flexfield 10",
+        "Description": "Contract header descriptive flexfield 10",
+        "ProcCfgSourceType": "Contract",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_DFF11",
+        "Name": "Contract Descriptive Flexfield 11",
+        "Description": "Contract header descriptive flexfield 11",
+        "ProcCfgSourceType": "Contract",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_DFF12",
+        "Name": "Contract Descriptive Flexfield 12",
+        "Description": "Contract header descriptive flexfield 12",
+        "ProcCfgSourceType": "Contract",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_DFF13",
+        "Name": "Contract Descriptive Flexfield 13",
+        "Description": "Contract header descriptive flexfield 13",
+        "ProcCfgSourceType": "Contract",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_DFF14",
+        "Name": "Contract Descriptive Flexfield 14",
+        "Description": "Contract header descriptive flexfield 14",
+        "ProcCfgSourceType": "Contract",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_DFF15",
+        "Name": "Contract Descriptive Flexfield 15",
+        "Description": "Contract header descriptive flexfield 15",
+        "ProcCfgSourceType": "Contract",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_DFF16",
+        "Name": "Contract Descriptive Flexfield 16",
+        "Description": "Contract header descriptive flexfield 16",
+        "ProcCfgSourceType": "Contract",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_DFF17",
+        "Name": "Contract Descriptive Flexfield 17",
+        "Description": "Contract header descriptive flexfield 17",
+        "ProcCfgSourceType": "Contract",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_DFF18",
+        "Name": "Contract Descriptive Flexfield 18",
+        "Description": "Contract header descriptive flexfield 18",
+        "ProcCfgSourceType": "Contract",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_DFF19",
+        "Name": "Contract Descriptive Flexfield 19",
+        "Description": "Contract header descriptive flexfield 19",
+        "ProcCfgSourceType": "Contract",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_DFF2",
+        "Name": "Contract Descriptive Flexfield 2",
+        "Description": "Contract header descriptive flexfield 2",
+        "ProcCfgSourceType": "Contract",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_DFF20",
+        "Name": "Contract Descriptive Flexfield 20",
+        "Description": "Contract header descriptive flexfield 20",
+        "ProcCfgSourceType": "Contract",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_DFF21",
+        "Name": "Contract Descriptive Flexfield 21",
+        "Description": "Contract header descriptive flexfield 21",
+        "ProcCfgSourceType": "Contract",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_DFF22",
+        "Name": "Contract Descriptive Flexfield 22",
+        "Description": "Contract header descriptive flexfield 22",
+        "ProcCfgSourceType": "Contract",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_DFF23",
+        "Name": "Contract Descriptive Flexfield 23",
+        "Description": "Contract header descriptive flexfield 23",
+        "ProcCfgSourceType": "Contract",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_DFF24",
+        "Name": "Contract Descriptive Flexfield 24",
+        "Description": "Contract header descriptive flexfield 24",
+        "ProcCfgSourceType": "Contract",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_DFF25",
+        "Name": "Contract Descriptive Flexfield 25",
+        "Description": "Contract header descriptive flexfield 25",
+        "ProcCfgSourceType": "Contract",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_DFF26",
+        "Name": "Contract Descriptive Flexfield 26",
+        "Description": "Contract header descriptive flexfield 26",
+        "ProcCfgSourceType": "Contract",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_DFF27",
+        "Name": "Contract Descriptive Flexfield 27",
+        "Description": "Contract header descriptive flexfield 27",
+        "ProcCfgSourceType": "Contract",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_DFF28",
+        "Name": "Contract Descriptive Flexfield 28",
+        "Description": "Contract header descriptive flexfield 28",
+        "ProcCfgSourceType": "Contract",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_DFF29",
+        "Name": "Contract Descriptive Flexfield 29",
+        "Description": "Contract header descriptive flexfield 29",
+        "ProcCfgSourceType": "Contract",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_DFF3",
+        "Name": "Contract Descriptive Flexfield 3",
+        "Description": "Contract header descriptive flexfield 3",
+        "ProcCfgSourceType": "Contract",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_DFF30",
+        "Name": "Contract Descriptive Flexfield 30",
+        "Description": "Contract header descriptive flexfield 30",
+        "ProcCfgSourceType": "Contract",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_DFF4",
+        "Name": "Contract Descriptive Flexfield 4",
+        "Description": "Contract header descriptive flexfield 4",
+        "ProcCfgSourceType": "Contract",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_DFF5",
+        "Name": "Contract Descriptive Flexfield 5",
+        "Description": "Contract header descriptive flexfield 5",
+        "ProcCfgSourceType": "Contract",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_DFF6",
+        "Name": "Contract Descriptive Flexfield 6",
+        "Description": "Contract header descriptive flexfield 6",
+        "ProcCfgSourceType": "Contract",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_DFF7",
+        "Name": "Contract Descriptive Flexfield 7",
+        "Description": "Contract header descriptive flexfield 7",
+        "ProcCfgSourceType": "Contract",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_DFF8",
+        "Name": "Contract Descriptive Flexfield 8",
+        "Description": "Contract header descriptive flexfield 8",
+        "ProcCfgSourceType": "Contract",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_DFF9",
+        "Name": "Contract Descriptive Flexfield 9",
+        "Description": "Contract header descriptive flexfield 9",
+        "ProcCfgSourceType": "Contract",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_DFF_NUM1",
+        "Name": "Contract Descriptive Number Flexfield 1",
+        "Description": "Contract header descriptive number flexfield 1",
+        "ProcCfgSourceType": "Contract",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_DFF_NUM10",
+        "Name": "Contract Descriptive Number Flexfield 10",
+        "Description": "Contract header descriptive number flexfield 10",
+        "ProcCfgSourceType": "Contract",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_DFF_NUM2",
+        "Name": "Contract Descriptive Number Flexfield 2",
+        "Description": "Contract header descriptive number flexfield 2",
+        "ProcCfgSourceType": "Contract",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_DFF_NUM3",
+        "Name": "Contract Descriptive Number Flexfield 3",
+        "Description": "Contract header descriptive number flexfield 3",
+        "ProcCfgSourceType": "Contract",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_DFF_NUM4",
+        "Name": "Contract Descriptive Number Flexfield 4",
+        "Description": "Contract header descriptive number flexfield 4",
+        "ProcCfgSourceType": "Contract",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_DFF_NUM5",
+        "Name": "Contract Descriptive Number Flexfield 5",
+        "Description": "Contract header descriptive number flexfield 5",
+        "ProcCfgSourceType": "Contract",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_DFF_NUM6",
+        "Name": "Contract Descriptive Number Flexfield 6",
+        "Description": "Contract header descriptive number flexfield 6",
+        "ProcCfgSourceType": "Contract",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_DFF_NUM7",
+        "Name": "Contract Descriptive Number Flexfield 7",
+        "Description": "Contract header descriptive number flexfield 7",
+        "ProcCfgSourceType": "Contract",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_DFF_NUM8",
+        "Name": "Contract Descriptive Number Flexfield 8",
+        "Description": "Contract header descriptive number flexfield 8",
+        "ProcCfgSourceType": "Contract",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_DFF_NUM9",
+        "Name": "Contract Descriptive Number Flexfield 9",
+        "Description": "Contract header descriptive number flexfield 9",
+        "ProcCfgSourceType": "Contract",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_LINE_DFF1",
+        "Name": "Contract Line Descriptive Flexfield 1",
+        "Description": "Contract line descriptive flexfield 1",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_LINE_DFF10",
+        "Name": "Contract Line Descriptive Flexfield 10",
+        "Description": "Contract line descriptive flexfield 10",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_LINE_DFF11",
+        "Name": "Contract Line Descriptive Flexfield 11",
+        "Description": "Contract line descriptive flexfield 11",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_LINE_DFF12",
+        "Name": "Contract Line Descriptive Flexfield 12",
+        "Description": "Contract line descriptive flexfield 12",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_LINE_DFF13",
+        "Name": "Contract Line Descriptive Flexfield 13",
+        "Description": "Contract line descriptive flexfield 13",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_LINE_DFF14",
+        "Name": "Contract Line Descriptive Flexfield 14",
+        "Description": "Contract line descriptive flexfield 14",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_LINE_DFF15",
+        "Name": "Contract Line Descriptive Flexfield 15",
+        "Description": "Contract line descriptive flexfield 15",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_LINE_DFF16",
+        "Name": "Contract Line Descriptive Flexfield 16",
+        "Description": "Contract line descriptive flexfield 16",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_LINE_DFF17",
+        "Name": "Contract Line Descriptive Flexfield 17",
+        "Description": "Contract line descriptive flexfield 17",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_LINE_DFF18",
+        "Name": "Contract Line Descriptive Flexfield 18",
+        "Description": "Contract line descriptive flexfield 18",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_LINE_DFF19",
+        "Name": "Contract Line Descriptive Flexfield 19",
+        "Description": "Contract line descriptive flexfield 19",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_LINE_DFF2",
+        "Name": "Contract Line Descriptive Flexfield 2",
+        "Description": "Contract line descriptive flexfield 2",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_LINE_DFF20",
+        "Name": "Contract Line Descriptive Flexfield 20",
+        "Description": "Contract line descriptive flexfield 20",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_LINE_DFF21",
+        "Name": "Contract Line Descriptive Flexfield 21",
+        "Description": "Contract line descriptive flexfield 21",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_LINE_DFF22",
+        "Name": "Contract Line Descriptive Flexfield 22",
+        "Description": "Contract line descriptive flexfield 22",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_LINE_DFF23",
+        "Name": "Contract Line Descriptive Flexfield 23",
+        "Description": "Contract line descriptive flexfield 23",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_LINE_DFF24",
+        "Name": "Contract Line Descriptive Flexfield 24",
+        "Description": "Contract line descriptive flexfield 24",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_LINE_DFF25",
+        "Name": "Contract Line Descriptive Flexfield 25",
+        "Description": "Contract line descriptive flexfield 25",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_LINE_DFF26",
+        "Name": "Contract Line Descriptive Flexfield 26",
+        "Description": "Contract line descriptive flexfield 26",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_LINE_DFF27",
+        "Name": "Contract Line Descriptive Flexfield 27",
+        "Description": "Contract line descriptive flexfield 27",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_LINE_DFF28",
+        "Name": "Contract Line Descriptive Flexfield 28",
+        "Description": "Contract line descriptive flexfield 28",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_LINE_DFF29",
+        "Name": "Contract Line Descriptive Flexfield 29",
+        "Description": "Contract line descriptive flexfield 29",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_LINE_DFF3",
+        "Name": "Contract Line Descriptive Flexfield 3",
+        "Description": "Contract line descriptive flexfield 3",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_LINE_DFF30",
+        "Name": "Contract Line Descriptive Flexfield 30",
+        "Description": "Contract line descriptive flexfield 30",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_LINE_DFF4",
+        "Name": "Contract Line Descriptive Flexfield 4",
+        "Description": "Contract line descriptive flexfield 4",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_LINE_DFF5",
+        "Name": "Contract Line Descriptive Flexfield 5",
+        "Description": "Contract line descriptive flexfield 5",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_LINE_DFF6",
+        "Name": "Contract Line Descriptive Flexfield 6",
+        "Description": "Contract line descriptive flexfield 6",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_LINE_DFF7",
+        "Name": "Contract Line Descriptive Flexfield 7",
+        "Description": "Contract line descriptive flexfield 7",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_LINE_DFF8",
+        "Name": "Contract Line Descriptive Flexfield 8",
+        "Description": "Contract line descriptive flexfield 8",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_LINE_DFF9",
+        "Name": "Contract Line Descriptive Flexfield 9",
+        "Description": "Contract line descriptive flexfield 9",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_LINE_DFF_NUM1",
+        "Name": "Contract Line Descriptive Number Flexfield 1",
+        "Description": "Contract line descriptive number flexfield 1",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_LINE_DFF_NUM10",
+        "Name": "Contract Line Descriptive Number Flexfield 10",
+        "Description": "Contract line descriptive number flexfield 10",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_LINE_DFF_NUM2",
+        "Name": "Contract Line Descriptive Number Flexfield 2",
+        "Description": "Contract line descriptive number flexfield 2",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_LINE_DFF_NUM3",
+        "Name": "Contract Line Descriptive Number Flexfield 3",
+        "Description": "Contract line descriptive number flexfield 3",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_LINE_DFF_NUM4",
+        "Name": "Contract Line Descriptive Number Flexfield 4",
+        "Description": "Contract line descriptive number flexfield 4",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_LINE_DFF_NUM5",
+        "Name": "Contract Line Descriptive Number Flexfield 5",
+        "Description": "Contract line descriptive number flexfield 5",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_LINE_DFF_NUM6",
+        "Name": "Contract Line Descriptive Number Flexfield 6",
+        "Description": "Contract line descriptive number flexfield 6",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_LINE_DFF_NUM7",
+        "Name": "Contract Line Descriptive Number Flexfield 7",
+        "Description": "Contract line descriptive number flexfield 7",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_LINE_DFF_NUM8",
+        "Name": "Contract Line Descriptive Number Flexfield 8",
+        "Description": "Contract line descriptive number flexfield 8",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_LINE_DFF_NUM9",
+        "Name": "Contract Line Descriptive Number Flexfield 9",
+        "Description": "Contract line descriptive number flexfield 9",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CONTRACT_LINE_PERCENT_COMPLETE",
+        "Name": "Contract Line Percent Complete",
+        "Description": "Percent complete value at contract line level.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CON_INV_AMT_CON_CURR_RUN",
+        "Name": "Contract Invoice Amount in Contract Currency - Run",
+        "Description": "Contract invoice amount in contract currency in the current run which is invoiced from costs and manual events.",
+        "ProcCfgSourceType": "Contract",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJB_BILLING",
+        "ProcCfgSourceCode": "CON_LINE_AMT_CON_CURR",
+        "Name": "Contract Line Amount in Contract Currency",
+        "Description": "Contract line amount in contract currency.",
+        "ProcCfgSourceType": "Contract Line",
+        "DataType": "NUMBER",
+        "filters": []
+      }
+    ]
+  }
+}

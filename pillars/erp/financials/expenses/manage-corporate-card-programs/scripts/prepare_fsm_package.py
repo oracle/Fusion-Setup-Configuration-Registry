@@ -1,4 +1,8 @@
 """Offline CREATE package preparation; no network, approval or import authority."""
+import sys as _artifact_sys
+from pathlib import Path as _ArtifactPath
+_artifact_sys.path.insert(0, str(_ArtifactPath(__file__).resolve().parent))
+from artifact_publication import publish_files as _publish_artifact_files, publish_json as _publish_artifact_json
 import argparse
 import csv
 import hashlib
@@ -23,7 +27,7 @@ ALLOWED = {
               'CardIssuerName', 'CardIssuerSiteName', 'PartyNumber', 'PaymentTermName',
               'PaymentCurrencyCode', 'PaymentDueFromCode', 'ExpenseCcidSegments', 'Name',
               'Address1', 'Address2', 'Address3', 'Address4', 'City', 'Country', 'State',
-              'Province', 'PostalCode'},
+              'Province', 'PostalCode', 'CardAdminName'},
     UPLOAD: {'FileFormatCode', 'CardEmpMatchingRule', 'CcExpTypSumSourceCol', 'MapTypeCode',
              'CcExpTypDtlSourceCol', 'MapTypeCode1', 'MatchEmployeeAcrossBu', 'DetailWaitingDuration'},
 }
@@ -96,7 +100,8 @@ def normalize_design(design):
     if root['CardTypeLookupCode'] != 'TRAVEL' or root['CardBrandLookupCode'] not in FORMATS:
         raise ValueError('Resolve exact type and brand codes before preparation')
     for name, field, maximum in [(ROOT, 'CardProgramName', 80), (ROOT, 'Description', 240),
-                                  (COMPANY, 'CompanyAccountName', 80), (COMPANY, 'CompanyNumber', 30)]:
+                                  (COMPANY, 'CompanyAccountName', 80), (COMPANY, 'CompanyNumber', 30),
+                                  (COMPANY, 'CardAdminName', 240)]:
         if len(rows.get(name, {}).get(field, '')) > maximum:
             raise ValueError('Field exceeds source length: ' + field)
     if root.get('EnableCcTokenFlag') not in {None, 'Y', 'M'}:
@@ -141,7 +146,8 @@ def normalize_design(design):
     return rows, sorted(skipped), derived
 
 
-def build_package(template, baseline, design, environment):
+def build_package(template, baseline, design, environment, administrator=None,
+                  base_url=None, effective_date=None):
     members, template_rows, release = inspect_package(template, environment)
     if any(template_rows.values()):
         raise ValueError('Template must have no data rows')
@@ -149,6 +155,13 @@ def build_package(template, baseline, design, environment):
     if release != baseline_release:
         raise ValueError('Template and baseline releases differ')
     rows, skipped, derived = normalize_design(design)
+    admin_name = rows.get(COMPANY, {}).get('CardAdminName')
+    if admin_name:
+        from ebs_reference_lookup import validate_administrator
+        if not base_url or not effective_date:
+            raise ValueError('Administrator requires selected base URL and Fusion server evaluation date')
+        validate_administrator(administrator, environment, admin_name,
+                               base_url=base_url, effective_date=effective_date)
     requested = rows[ROOT]['CardProgramName'].strip().casefold()
     if any(row['CardProgramName'].strip().casefold() == requested for row in current[ROOT]):
         raise ValueError('CREATE conflicts with an existing program')
@@ -185,6 +198,9 @@ def main():
     parser.add_argument('--environment', required=True, help='Exact FSM ProcessEnv, not the OAuth profile name')
     parser.add_argument('--output', type=Path)
     parser.add_argument('--dry-run', action='store_true')
+    parser.add_argument('--administrator-evidence', type=Path)
+    parser.add_argument('--base-url')
+    parser.add_argument('--effective-date', help='Current Fusion server date for administrator resolution')
     args = parser.parse_args()
     try:
         def unique_pairs(pairs):
@@ -195,12 +211,14 @@ def main():
                 result[key] = value
             return result
         design = json.loads(args.input.read_text(), object_pairs_hook=unique_pairs)
-        payload, report = build_package(args.template, args.baseline, design, args.environment)
+        administrator = (json.loads(args.administrator_evidence.read_text(), object_pairs_hook=unique_pairs)
+                         if args.administrator_evidence else None)
+        payload, report = build_package(args.template, args.baseline, design, args.environment,
+                                       administrator, args.base_url, args.effective_date)
         if not args.dry_run:
             if args.output is None:
                 raise ValueError('--output is required unless --dry-run is used')
-            with args.output.open('xb') as target:
-                target.write(payload)
+            _publish_artifact_files({args.output: payload})
         print(json.dumps(report, indent=2))
         return 0
     except (ValueError, OSError, zipfile.BadZipFile, ET.ParseError, csv.Error) as exc:

@@ -58,8 +58,10 @@ Defines task-specific failure classification, disclosure, reconciliation, and re
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| PNS.ROUTE | decision | 6 | execution_gate | read->PNS.DONE;create_or_edit_ready->PNS.LOADER_READY;mutation_blocked->PNS.ERROR | PNS.ENFORCE | stop | Select read completion or the Core FSM handoff for supported create and ordinary field edit only |
-| PNS.ERROR | step | 7 | error_handler | stopped->PNS.BLOCKED | none | stop | A prior node returns invalid, missing, ambiguous, blocked, failed, partial, timed-out, uncertain, stale, or unverified |
-| PNS.DONE | terminal | 8 | terminal | none | PNS.ROUTE | continue | Read completed |
-| PNS.LOADER_READY | terminal | 9 | terminal | none | PNS.ROUTE | continue | Create or edit rules passed; invoke Core Data Loader and follow the FSM source through immutable ZIP preview |
-| PNS.BLOCKED | terminal | 10 | terminal | none | none | stop | The request cannot safely continue without correction or reconciliation |
+| PNS.BEST_PRACTICE_DECISION_REQUIRED | terminal | 8 | terminal | none | PNS.BEST_PRACTICE_DECISION | stop | One or more applicable recommendation decisions are missing; return the evidence cards and safe resume context without treating the advisory as a failure or authorizing a mutation |
+| PNS.BEST_PRACTICE_RESTART_REQUIRED | terminal | 9 | terminal | none | PNS.BEST_PRACTICE_DECISION | continue | A recommendation changed the working request; return the exact changed business values and a new request fingerprint, then rerun this same task from its start node so all validation, dependency, lookup, defaulting, and design checks execute again before preview |
+| PNS.ROUTE | decision | 10 | execution_gate | read->PNS.DONE;create_or_edit_ready->PNS.LOADER_READY;mutation_blocked->PNS.ERROR | PNS.ENFORCE | stop | Select read completion or the Core FSM handoff for supported create and ordinary field edit only |
+| PNS.ERROR | step | 11 | error_handler | stopped->PNS.BLOCKED | none | stop | A prior node returns invalid, missing, ambiguous, blocked, failed, partial, timed-out, uncertain, stale, or unverified |
+| PNS.DONE | terminal | 12 | terminal | none | PNS.ROUTE | continue | Read completed |
+| PNS.LOADER_READY | terminal | 13 | terminal | none | PNS.ROUTE | continue | Create or edit rules passed; invoke Core Data Loader and follow the FSM source through immutable ZIP preview |
+| PNS.BLOCKED | terminal | 14 | terminal | none | none | stop | The request cannot safely continue without correction or reconciliation |

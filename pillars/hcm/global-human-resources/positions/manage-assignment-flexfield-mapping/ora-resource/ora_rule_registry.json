@@ -25,7 +25,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 56
+            "line": 58
           },
           "readiness": {
             "status": "ready",
@@ -53,7 +53,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 51
+            "line": 62
           },
           "readiness": {
             "status": "ready",
@@ -81,7 +81,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 52
+            "line": 63
           },
           "readiness": {
             "status": "ready",
@@ -110,7 +110,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 53
+            "line": 64
           },
           "readiness": {
             "status": "ready",
@@ -178,8 +178,8 @@
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
-            "passed": "AFM.ROUTE",
-            "not_required": "AFM.ROUTE",
+            "passed": "AFM.BEST_PRACTICE",
+            "not_required": "AFM.BEST_PRACTICE",
             "blocked": "AFM.ERROR"
           },
           "prerequisites": [
@@ -190,7 +190,104 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 55
+            "line": 160
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AFM.BEST_PRACTICE",
+          "node_type": "decision",
+          "sequence": 8,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "decision_required": "AFM.BEST_PRACTICE_DECISION",
+            "not_applicable": "AFM.ROUTE"
+          },
+          "prerequisites": [
+            "AFM.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate the Best-practice Recommendations rows in table order after blocking design checks pass; render one evidence card per applicable recommendation and require one decision per Recommendation ID",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 161
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AFM.BEST_PRACTICE_DECISION",
+          "node_type": "decision",
+          "sequence": 9,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "change_selected": "AFM.BEST_PRACTICE_RESTART_REQUIRED",
+            "preserve_selected": "AFM.ROUTE",
+            "skip": "AFM.ROUTE",
+            "decision_missing": "AFM.BEST_PRACTICE_DECISION_REQUIRED",
+            "invalid": "AFM.ERROR"
+          },
+          "prerequisites": [
+            "AFM.BEST_PRACTICE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validate a complete decision set using the Recommendation Decision Contract, persist each decision, and map every user-facing choice to one declared internal outcome",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 162
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AFM.BEST_PRACTICE_DECISION_REQUIRED",
+          "node_type": "terminal",
+          "sequence": 10,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "AFM.BEST_PRACTICE_DECISION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "One or more applicable recommendation decisions are missing; return the evidence cards and safe resume context without treating the advisory as a failure or authorizing a mutation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 62
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AFM.BEST_PRACTICE_RESTART_REQUIRED",
+          "node_type": "terminal",
+          "sequence": 11,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "AFM.BEST_PRACTICE_DECISION"
+          ],
+          "on_failure": "continue",
+          "applies_when": "A recommendation changed the working request; return the exact changed business values and a new request fingerprint, then rerun this same task from its start node so all validation, dependency, lookup, defaulting, and design checks execute again before preview",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 63
           },
           "readiness": {
             "status": "ready",
@@ -200,7 +297,7 @@
         {
           "id": "AFM.ROUTE",
           "node_type": "decision",
-          "sequence": 8,
+          "sequence": 12,
           "action_type": "execution_gate",
           "execution_route": "local",
           "transitions": {
@@ -216,7 +313,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 61
+            "line": 64
           },
           "readiness": {
             "status": "ready",
@@ -226,7 +323,7 @@
         {
           "id": "AFM.ERROR",
           "node_type": "step",
-          "sequence": 9,
+          "sequence": 13,
           "action_type": "error_handler",
           "execution_route": "local",
           "transitions": {
@@ -238,7 +335,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 62
+            "line": 65
           },
           "readiness": {
             "status": "ready",
@@ -248,7 +345,7 @@
         {
           "id": "AFM.DONE_READ",
           "node_type": "terminal",
-          "sequence": 10,
+          "sequence": 14,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -260,7 +357,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 63
+            "line": 66
           },
           "readiness": {
             "status": "ready",
@@ -270,7 +367,7 @@
         {
           "id": "AFM.LOADER_READY",
           "node_type": "terminal",
-          "sequence": 11,
+          "sequence": 15,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -282,7 +379,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 64
+            "line": 67
           },
           "readiness": {
             "status": "ready",
@@ -292,7 +389,7 @@
         {
           "id": "AFM.BLOCKED",
           "node_type": "terminal",
-          "sequence": 12,
+          "sequence": 16,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -302,7 +399,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 65
+            "line": 68
           },
           "readiness": {
             "status": "ready",

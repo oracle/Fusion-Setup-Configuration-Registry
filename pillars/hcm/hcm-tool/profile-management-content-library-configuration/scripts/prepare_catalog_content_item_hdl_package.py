@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 from datetime import datetime, timedelta, timezone
 import hashlib
+import importlib.util
 import io
 import json
 import os
@@ -30,11 +31,26 @@ if str(SCRIPT_DIR) not in sys.path:
 if str(CONTENT_ITEMS_DIR / "scripts") not in sys.path:
     sys.path.insert(0, str(CONTENT_ITEMS_DIR / "scripts"))
 
-from talent_content_item_catalog_adapter import (  # noqa: E402
-    CATALOG_HDL_PROVIDER,
-    ProviderContractError,
-    load_catalog_hdl_provider,
-)
+# Bind the nested skill's public provider contract to its exact source file.
+_provider_path = (CONTENT_ITEMS_DIR / "scripts/talent_content_item_catalog_adapter.py").resolve(strict=True)
+_provider = sys.modules.get("talent_content_item_catalog_adapter")
+if _provider is not None:
+    if Path(getattr(_provider, "__file__", "")).resolve() != _provider_path:
+        raise ImportError("Content Items provider has an unexpected origin")
+else:
+    _provider_spec = importlib.util.spec_from_file_location("talent_content_item_catalog_adapter", _provider_path)
+    if _provider_spec is None or _provider_spec.loader is None:
+        raise ImportError("Content Items provider is unavailable")
+    _provider = importlib.util.module_from_spec(_provider_spec)
+    sys.modules[_provider_spec.name] = _provider
+    try:
+        _provider_spec.loader.exec_module(_provider)
+    except BaseException:
+        sys.modules.pop(_provider_spec.name, None)
+        raise
+CATALOG_HDL_PROVIDER = _provider.CATALOG_HDL_PROVIDER
+ProviderContractError = _provider.ProviderContractError
+load_catalog_hdl_provider = _provider.load_catalog_hdl_provider
 from profile_content_library_fsm_evidence import (  # noqa: E402
     EvidenceContractError,
     IC_CONTENT_ITEM_MEMBER,

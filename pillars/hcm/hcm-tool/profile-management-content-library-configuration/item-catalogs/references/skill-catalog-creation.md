@@ -31,8 +31,8 @@ Use the existing --preview-new-catalog-set and --prepare-new-catalog-set modes.
 Require one intended-new custom catalog, every supplied portable child, exact
 Content Type evidence, explicit supplier C, dates and confirmed field mappings.
 The authenticated target must be classified non-production under the bound
-new-set contract; general-use, existing-catalog packages through this new-set
-mode, and the one-child composite test-batch runner remain unsupported for SKILL. Predefined/managed
+new-set contract; general-use and existing-catalog packages through this new-set
+mode remain unsupported for SKILL. Predefined/managed
 catalog codes listed in the new-set registry cannot be targets.
 
 Skip pre-import export and reuse a reviewed template under the

@@ -69,7 +69,7 @@
             "TCS.DESIGN_REVIEW"
           ],
           "on_failure": "stop",
-          "applies_when": "Before execution; writable service path, payload contract, and approved execution adapter are TBD.",
+          "applies_when": "Before execution; retained path/hash/session approval, active Run Book, and native FSM adapter must match.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
@@ -88,7 +88,7 @@
             "TCS.EXECUTION_GATE"
           ],
           "on_failure": "continue",
-          "applies_when": "A supported execution contract and all applicable preview gates are available.",
+          "applies_when": "The native FSM adapter and all applicable preview gates are ready.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",

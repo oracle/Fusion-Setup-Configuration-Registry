@@ -83,7 +83,7 @@ applicability:
   countries:
     - "All"
   fusion_releases:
-    - "Current Oracle Fusion Cloud release"
+    - "11.13.26.10.0 or later"
 side_effects: []
 required_privileges: []
 ---
@@ -108,6 +108,23 @@ Provides task-specific setup planning, routing, export, import, and validation g
 - csv_export_import_supported_flag: `Y`
 - source_catalog: `knowledge/setup-task-catalog/effective/setupTasksAll.json`
 
+## Minimum Release Availability
+
+This task requires the exact target environment's current release to be
+**11.13.26.10.0 or later**, inclusive. Before every task-specific operation,
+including costing and reference reads, metadata requests, sample generation,
+export, validation, preparation, preview, or import, execute CPS.LOOKUP_RELEASE
+and CPS.CHECK_RELEASE from the compiled ora-resource graph. The lookup contract
+is owned by ora-resource/ora_reference_lookups.md; eligibility policy is owned
+by ora-resource/ora_design_enforcement.md.
+
+A lower release makes the task unavailable. Missing, invalid, or failed release
+verification blocks execution. Both paths stop at CPS.RELEASE_BLOCKED; no waiver,
+alternate route, or registry-readiness override may bypass eligibility.
+Informational help may explain availability without executing the task. This
+controls FSCR task availability and does not change Fusion server-side API
+permissions.
+
 ## Usage
 
 Use this skill when planning, sequencing, exporting, importing, or validating setup data for `Costing of Payment Sources` under `Payroll Cost Accounting`.
@@ -122,6 +139,8 @@ Use this skill when planning, sequencing, exporting, importing, or validating se
 - CSV export/import routing: `supported`
 
 ## CSV Export, Import, and Validation Workflow
+
+First pass the Minimum Release Availability gate for the exact target environment.
 
 `CSVExportImportSupportedFlag` is `Y` for this task, so route task setup data work through the relevant skills:
 

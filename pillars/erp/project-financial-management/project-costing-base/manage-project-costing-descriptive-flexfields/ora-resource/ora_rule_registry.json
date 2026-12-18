@@ -23,7 +23,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 320
+            "line": 340
           },
           "readiness": {
             "status": "ready",
@@ -44,11 +44,11 @@
             "CDFF.INPUT"
           ],
           "on_failure": "stop",
-          "applies_when": "Acquire the native baseline through find_costing_flexfield_baseline; when a selected completed template has unknown helper status, reconcile through find_costing_flexfield_template_result before classifying acquisition. A not_exported result may proceed only with an independently qualified exact requested identity for REST inspection; it does not satisfy configuration preparation",
+          "applies_when": "Acquire the native baseline through find_costing_flexfield_baseline; when a selected completed template has unknown helper status, reconcile through find_costing_flexfield_template_result. For a completed data export that omits the selected parent, apply Completed Export Missing the Selected Flexfield. REST inspection requires an independently qualified exact identity and cannot satisfy preparation without a native baseline",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 281
+            "line": 309
           },
           "readiness": {
             "status": "ready",
@@ -73,7 +73,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 282
+            "line": 310
           },
           "readiness": {
             "status": "ready",

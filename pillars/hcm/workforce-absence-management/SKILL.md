@@ -8,7 +8,7 @@ offering: "Workforce Absence Management"
 type: "orchestration"
 execution_mode: "assisted"
 owner_team: "HCM Workforce Absence Management pillar team"
-version: "0.2.0"
+version: "0.5.1"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -20,10 +20,12 @@ outputs:
   - "workforce_absence_management_work_products"
   - "token_usage_record"
 depends_on:
+  - "hcm.workforce-absence-management.absence-management-common.manage-descriptive-flexfields"
+  - "hcm.workforce-absence-management.absence-management-common.manage-value-sets"
+  - "hcm.workforce-absence-management.absence-management-common.manage-common-lookups"
   - "shared.project-intake.scope-definition"
   - "shared.implementation-planning.offering-task-map-builder"
 uses_core:
-  - "core.fusion-dev.pillar-skill-gen"
   - "core.project-mgmt.project-state-manager"
   - "core.project-mgmt.artifact-registry-manager"
   - "core.project-mgmt.artifact-version-manager"
@@ -94,15 +96,111 @@ Use this offering-level skill after Workforce Absence Management is in scope and
 - Offering mapping source: `knowledge/setup-task-catalog/effective/pillars-offerings-mapping.json`
 - Setup task catalog source: `knowledge/setup-task-catalog/effective/offering-functional-area-task-catalog.json`
 
+## Product Guidance Consumption
+
+**Use when:** analyzing user input, planning, creating, changing, or validating
+Workforce Absence Management setup, including a standalone setup-task request.
+Every implemented task must apply this contract and its own task-specific
+Product Guidance Consumption section before preparing the design or payload.
+
+1. Read the **Absence Management Setup Document** entry in the existing
+   [Absence Management reference catalog](../../../knowledge/product-guidance/pillars/hcm/absence-management/reference.md#absence-management-setup-document).
+   The knowledge folder retains its legacy name; keep the current offering and
+   task identities above. Consult the linked public Oracle setup document and
+   the applicable topics in its implementation guide. Use the latest available
+   documentation and record its release applicability; examples from a different
+   release do not establish capabilities in the selected environment.
+2. Map the request to the task's business purpose, supplied choices, effective
+   dates, legislation and dependencies where applicable. For maintenance,
+   compare the current configuration with the requested resulting state using
+   only the selected task's declared reads after its readiness checks. Mark
+   current state unverified during offline planning. Ask only for unresolved
+   decisions that affect the requested design.
+3. Use Oracle's [setup sequence](https://docs.oracle.com/en/cloud/saas/human-resources/faiam/how-you-set-up-absence-management.html)
+   to identify applicable prerequisites: common configuration, formulas and
+   rates; plans, certifications and reasons; types and their associations; then
+   categories and type associations. At offering level, hand cross-task planning
+   to the existing functional-area and dependency-resolver workflows. A
+   standalone task checks only the dependencies required by its request; the
+   sequence does not require creating every component or re-running setup.
+4. Use the guide's [setup-task topics](https://docs.oracle.com/en/cloud/saas/human-resources/faiam/setup-tasks-for-implementing-absence-management.html)
+   to explain the applicable product rules and map them to the task's existing
+   validations. In the task's existing plan, validation result or decision
+   record, retain the source topic links, applicability, requested outcome,
+   dependency status, unresolved choices and supported next step. Preserve the
+   user's supplied choices and final decision. An unresolved requirement or
+   source conflict must be reported before the affected execution step.
+5. Product documentation supplies design guidance. Execution remains subject
+   to the task's catalog, current metadata, ora-resource rules, profile checks,
+   provider capabilities, Run Book requirements and approval gates. Do not
+   derive API fields or DAT columns from this guide, add live lookups, create
+   dependencies implicitly, or substitute a REST, browser or import route.
+   Record missing source guidance or an unsupported operation as a workflow gap
+   and stop the affected step through the existing diagnostic workflow.
+
+New task skills under this offering must include an explicit reference-catalog
+link, a task-specific **Use when** rule and the applicable consumption behavior.
+Catalog registration alone does not complete task guidance integration.
+
 ## Routing Responsibility
 
-This skill routes control to functional-area skills created by developers under this folder. Developers should create functional-area skills with `core.fusion-dev.pillar-skill-gen` using the catalog-backed path pattern:
+Apply the [Absence execution routing boundaries](absence/references/execution-routing.md)
+when selecting a business-object executor or an Application Common Features
+provider. Business-data Data Loader instructions do not replace a common
+feature's separately selected configuration or deployment workflow.
+
+This skill routes control to functional-area skills created by developers under this folder. Route to existing functional-area skills using the catalog-backed path pattern:
 
 ```text
 pillars/hcm/workforce-absence-management/{functional-area-slug}/
 ```
 
-When a requested functional area is not yet present under this offering, use the setup catalog below to identify the matching functional area and invoke `core.fusion-dev.pillar-skill-gen` to generate the child skill before adding functional-area-specific guidance.
+When a requested functional area is not yet present under this offering, use the setup catalog below to identify the matching functional area and report the missing child skill as a capability gap. Stop that route until a reviewed child skill is available.
+
+## Absence DFF Configuration Routing
+
+For any Absence DFF definition request, including employee absence recordings
+(`ANC_PER_ABS_ENTRIES_DFF`), route to
+[Absence Management Common → Manage Descriptive Flexfields](absence-management-common/manage-descriptive-flexfields/SKILL.md).
+Use its delivered-DFF table to distinguish categories, plans, reasons, types,
+certifications, type-reason associations and recordings. The common task
+retains the Absence offering context and delegates technical execution to
+`core.fusion-api.apps-common` →
+`core.fusion-api.apps-common.descriptive-flexfields`.
+
+A request to populate an already deployed segment on a setup object or employee
+absence record uses the respective object's declared value workflow. Do not
+route DFF definitions to Compensation, infer a new setup-task skill for
+recordings, or treat a business-record value endpoint as definition setup.
+
+## Absence Value Set Routing
+
+For explicit value-set definition inspection or valid-value management, route
+to [Absence Management Common → Manage Value Sets](absence-management-common/manage-value-sets/SKILL.md).
+That task retains the Absence context and invokes
+`core.fusion-api.apps-common` → `core.fusion-api.apps-common.value-sets`.
+Follow the selected provider's supported operations; child-value support does
+not establish support for creating or changing the definition.
+
+An existing value-set assignment to a DFF segment uses the Absence DFF task
+above. Ordinary task LOV selections and already deployed flexfield record
+values keep the owning business-object workflow. Value-set management is an
+explicit dependency when requested, not an unconditional prerequisite for all
+six Absence setup skills.
+
+## Absence Common Lookup Routing
+
+For explicit common lookup type or code configuration, route to
+[Absence Management Common → Manage Common Lookups](absence-management-common/manage-common-lookups/SKILL.md).
+That task keeps the Absence context and follows the direct
+`core.fusion-api.apps-common` → `core.fusion-api.apps-common.lookups` route.
+Standalone lookup operations do not invoke the setup-task planner or another
+offering's lookup skill. Use the core provider's declared Common lookup
+operations, identity, privilege and approval checks.
+
+Ordinary LOV selection keeps each setup skill's current field-specific
+resolver. Lookup configuration is a separate explicit request or dependency;
+an empty or invalid LOV does not authorize creating or changing its codes.
 
 ## Implemented Functional Areas
 
@@ -173,6 +271,6 @@ Setup task count: `33`
 
 - Keep offering-level planning, scope decisions, sequencing, and cross-functional-area handoffs in this skill.
 - Put functional-area-specific implementation guidance in generated child skills under this offering folder.
-- Use `core.fusion-dev.pillar-skill-gen` for child functional-area skill creation so generated skills follow the repository contract.
-- Use `core.fusion-dev.fusionapps-resource-authoring` after child skill creation when Oracle FusionApps `ora-resource/` guidance is needed.
+- Require catalog-aligned, reviewed child skills before routing functional-area execution.
+- Require source-grounded `ora-resource/` guidance in each child skill before its declared execution steps.
 - Do not create setup-task-specific skills directly under this offering folder unless the user explicitly requests nested task-level skill generation through the pillar skill generator.

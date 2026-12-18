@@ -25,7 +25,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 86
+            "line": 87
           },
           "readiness": {
             "status": "ready",
@@ -79,7 +79,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 87
+            "line": 89
           },
           "readiness": {
             "status": "ready",
@@ -101,7 +101,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 88
+            "line": 90
           },
           "readiness": {
             "status": "ready",
@@ -127,7 +127,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 87
+            "line": 88
           },
           "readiness": {
             "status": "ready",
@@ -153,7 +153,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 88
+            "line": 89
           },
           "readiness": {
             "status": "ready",
@@ -202,11 +202,11 @@
             "LRU.CLASSIFICATION_IDENTITY"
           ],
           "on_failure": "stop",
-          "applies_when": "A classification change has one organizationsLOV-derived OrganizationId, the advanced-search EstablishmentId, both business-facing Yes/No answers, their internal mapping, and the live ManageLegalReportingUnitHcmClassifications loader contract",
+          "applies_when": "A classification change has one organizationsLOV-derived OrganizationId, the advanced-search EstablishmentId, both business-facing answers normalized to lowercase true or false, isTRU and isRE containing only true or false, and the live ManageLegalReportingUnitHcmClassifications loader contract",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 89
+            "line": 91
           },
           "readiness": {
             "status": "ready",
@@ -228,7 +228,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 90
+            "line": 92
           },
           "readiness": {
             "status": "ready",
@@ -485,8 +485,8 @@
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
-            "pass": "LRU.ROUTE",
-            "not_required": "LRU.ROUTE",
+            "pass": "LRU.BEST_PRACTICE",
+            "not_required": "LRU.BEST_PRACTICE",
             "blocked": "LRU.ERROR"
           },
           "prerequisites": [
@@ -497,7 +497,104 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 95
+            "line": 190
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LRU.BEST_PRACTICE",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "decision_required": "LRU.BEST_PRACTICE_DECISION",
+            "not_applicable": "LRU.ROUTE"
+          },
+          "prerequisites": [
+            "LRU.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate the Best-practice Recommendations rows in table order after blocking design checks pass; render one evidence card per applicable recommendation and require one decision per Recommendation ID",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 191
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LRU.BEST_PRACTICE_DECISION",
+          "node_type": "decision",
+          "sequence": 21,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "change_selected": "LRU.BEST_PRACTICE_RESTART_REQUIRED",
+            "preserve_selected": "LRU.ROUTE",
+            "skip": "LRU.ROUTE",
+            "decision_missing": "LRU.BEST_PRACTICE_DECISION_REQUIRED",
+            "invalid": "LRU.ERROR"
+          },
+          "prerequisites": [
+            "LRU.BEST_PRACTICE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validate a complete decision set using the Recommendation Decision Contract, persist each decision, and map every user-facing choice to one declared internal outcome",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 192
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LRU.BEST_PRACTICE_DECISION_REQUIRED",
+          "node_type": "terminal",
+          "sequence": 22,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "LRU.BEST_PRACTICE_DECISION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "One or more applicable recommendation decisions are missing; return the evidence cards and safe resume context without treating the advisory as a failure or authorizing a mutation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 87
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LRU.BEST_PRACTICE_RESTART_REQUIRED",
+          "node_type": "terminal",
+          "sequence": 23,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "LRU.BEST_PRACTICE_DECISION"
+          ],
+          "on_failure": "continue",
+          "applies_when": "A recommendation changed the working request; return the exact changed business values and a new request fingerprint, then rerun this same task from its start node so all validation, dependency, lookup, defaulting, and design checks execute again before preview",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 88
           },
           "readiness": {
             "status": "ready",
@@ -507,7 +604,7 @@
         {
           "id": "LRU.ROUTE",
           "node_type": "decision",
-          "sequence": 20,
+          "sequence": 24,
           "action_type": "execution_gate",
           "execution_route": "local",
           "transitions": {
@@ -523,7 +620,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 91
+            "line": 93
           },
           "readiness": {
             "status": "ready",
@@ -533,7 +630,7 @@
         {
           "id": "LRU.ERROR",
           "node_type": "step",
-          "sequence": 21,
+          "sequence": 25,
           "action_type": "error_handler",
           "execution_route": "local",
           "transitions": {
@@ -545,7 +642,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 92
+            "line": 94
           },
           "readiness": {
             "status": "ready",
@@ -555,7 +652,7 @@
         {
           "id": "LRU.DONE",
           "node_type": "terminal",
-          "sequence": 22,
+          "sequence": 26,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -567,7 +664,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 93
+            "line": 95
           },
           "readiness": {
             "status": "ready",
@@ -577,7 +674,7 @@
         {
           "id": "LRU.LOADER_READY",
           "node_type": "terminal",
-          "sequence": 23,
+          "sequence": 27,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -589,7 +686,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 94
+            "line": 96
           },
           "readiness": {
             "status": "ready",
@@ -599,7 +696,7 @@
         {
           "id": "LRU.BLOCKED",
           "node_type": "terminal",
-          "sequence": 24,
+          "sequence": 28,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -609,7 +706,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 95
+            "line": 97
           },
           "readiness": {
             "status": "ready",

@@ -12,6 +12,7 @@
 |---|---|---|---|---|
 | ActiveFlag | true | Creating a shift and the caller omits ActiveFlag | No; preserve an explicit user-provided value |  |
 | ShiftName | Population or Purpose [Nonregular Shift Type] Shift Start-End Unpaid-Break-Duration | Creating a shift without an explicit Shift Name when start time, end time, and unpaid-break duration are available from supplied values, applicable current-conversation or selected-configuration values, and configured defaults; retain both Population and Purpose in supplied order when both are available, and include Shift Type only when the supplied type is not a regular working shift | No; preserve an explicit user-provided Shift Name. When construction is not possible, ask for Shift Name directly; do not request missing naming inputs |  |
+| Any explicitly cleared field | No default; retain the explicit null defined in ora_input_validation.md | An update explicitly clears a field value; run existing validation rather than filling it from a current value or a create default | No | |
 
 Do not default StartTime, WorkDurationMinutes, BreakDurationMinutes,
 ShiftCategory, EndTime, time offsets, or EndPlusDays. A derived ShiftName must

@@ -5,11 +5,11 @@ from __future__ import annotations
 
 import argparse
 from datetime import date
-from decimal import Decimal, InvalidOperation
 import hashlib
 import json
 from pathlib import Path
-import sys
+import re
+from runpy import run_path
 from typing import Any, Callable, Sequence
 from urllib.parse import urlparse
 
@@ -17,13 +17,18 @@ from urllib.parse import urlparse
 TASK_ROOT = Path(__file__).resolve().parents[1]
 FSCR_ROOT = Path(__file__).resolve().parents[6]
 CONTRACT_PATH = TASK_ROOT / "ora-resource" / "related_fixture_routes.json"
-REST_SCRIPTS = FSCR_ROOT / "core" / "fusion-api" / "rest-api-client" / "scripts"
-AUTH_SCRIPTS = FSCR_ROOT / "core" / "auth" / "fusion-oauth-authentication" / "scripts"
-sys.path.insert(0, str(REST_SCRIPTS))
-sys.path.insert(0, str(AUTH_SCRIPTS))
 
-from fusion_auth import FusionHttpError, get_access_token, read_properties, require_props  # noqa: E402
-from rest_client_common import build_url, request_bytes  # noqa: E402
+load_repo_module = run_path(str(
+    FSCR_ROOT / "pillars/hcm/goal-management/goal-management-common/scripts/repository_module.py"
+))["load_repo_module"]
+_auth = load_repo_module("core/auth/fusion-oauth-authentication/scripts/fusion_auth.py")
+_rest = load_repo_module("core/fusion-api/rest-api-client/scripts/rest_client_common.py")
+FusionHttpError = _auth.FusionHttpError
+get_access_token = _auth.get_access_token
+read_properties = _auth.read_properties
+require_props = _auth.require_props
+build_url = _rest.build_url
+request_bytes = _rest.request_bytes
 
 
 class RouteError(ValueError):
@@ -107,6 +112,89 @@ def _render_finder(route: dict[str, Any], arguments: dict[str, Any]) -> str | No
     return finder
 
 
+def selection_context(route: dict[str, Any], spec: dict[str, Any]) -> dict[str, str] | None:
+    """Validate UI selection inputs before any lookup request is dispatched."""
+    policy = route.get("date_selection")
+    keys = ("template_date_from", "template_date_to", "current_section_id", "current_rating_model_ids")
+    supplied = {key: spec[key] for key in keys if spec.get(key) not in (None, "")}
+    if policy is None:
+        if supplied:
+            raise RouteError("This route does not accept template selection dates or current_section_id")
+        return None
+    if spec.get("as_of") is not None:
+        raise RouteError("UI selection routes do not accept as_of; use template_date_from/template_date_to for range-filtered routes")
+    mode = policy.get("mode")
+    if mode == "unfiltered":
+        if supplied:
+            raise RouteError("This UI selection route has no template date or current-section filter")
+        return {}
+    if mode not in {"template_range", "optional_template_range"}:
+        raise RouteError("Unsupported date-selection policy")
+    result = {}
+    for key in keys[:2]:
+        value = supplied.get(key)
+        if value is None:
+            if mode == "template_range":
+                raise RouteError(f"This route requires {key} from the selected template")
+            continue
+        if not isinstance(value, str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
+            raise RouteError(f"{key} must use YYYY-MM-DD")
+        try:
+            date.fromisoformat(value)
+        except ValueError as error:
+            raise RouteError(f"{key} must be a valid YYYY-MM-DD date") from error
+        result[key] = value
+    if len(result) == 2 and result[keys[0]] > result[keys[1]]:
+        raise RouteError("Template end date must be on or after its start date")
+    if "current_section_id" in supplied:
+        value = supplied["current_section_id"]
+        if (policy.get("current_item_field") != "SectionId" or not isinstance(value, str)
+                or not re.fullmatch(r"[0-9]+", value) or int(value) <= 0):
+            raise RouteError("current_section_id is only allowed for section editing and must be a positive numeric ID")
+        result["current_section_id"] = value
+    if "current_rating_model_ids" in supplied:
+        values = supplied["current_rating_model_ids"]
+        if (policy.get("current_item_field") != "RatingModelId" or not isinstance(values, list)
+                or not values or any(not isinstance(value, str) or not re.fullmatch(r"[0-9]+", value)
+                                     or int(value) <= 0 for value in values)):
+            raise RouteError("current_rating_model_ids requires positive numeric IDs from the current template")
+        result["current_rating_model_ids"] = ",".join(sorted(set(values)))
+    if route.get("match_template_sync") and "template_enable_sync" in spec:
+        result["template_enable_sync"] = _sync_flag(spec["template_enable_sync"])
+    return result
+
+
+def _sync_flag(value: Any) -> str:
+    if value is True or value == "Y":
+        return "Y"
+    if value is False or value == "N":
+        return "N"
+    raise RouteError("Synchronization requires a verified boolean or Y/N value")
+
+
+def apply_selection_query(route: dict[str, Any], selection: dict[str, str] | None, query: dict[str, Any]) -> None:
+    if selection is None or route["date_selection"]["mode"] == "unfiltered":
+        return
+    policy = route["date_selection"]
+    clauses = []
+    for key, field, operator in (
+        ("template_date_from", policy["start"], "<="),
+        ("template_date_to", policy["end"], ">="),
+    ):
+        if key in selection:
+            clause = f"{field} {operator} '{selection[key]}'"
+            if key == "template_date_to" and policy.get("nullable_end"):
+                clause = f"({clause} or {field} is null)"
+            clauses.append(clause)
+    predicate = " and ".join(clauses)
+    if "current_section_id" in selection:
+        predicate = f"({predicate}) or {policy['current_item_field']}={selection['current_section_id']}"
+    if "current_rating_model_ids" in selection:
+        predicate = f"(RatingModelId in ({selection['current_rating_model_ids']}) or ({predicate}))"
+    if predicate:
+        query["q"] = " and ".join(filter(None, [query.get("q"), predicate]))
+
+
 def lookup_binding(spec: dict[str, Any], *, offset: int = 0) -> tuple[dict[str, Any], dict[str, Any]]:
     config = contract()
     route_name = required_string(spec, "route")
@@ -117,7 +205,9 @@ def lookup_binding(spec: dict[str, Any], *, offset: int = 0) -> tuple[dict[str, 
     if match_field not in route["match_fields"]:
         raise RouteError(f"Match field is not allowed for {route_name}: {match_field}")
     match_value = required_string(spec, "match_value")
+    selection = selection_context(route, spec)
     query = dict(route.get("fixed_query", {}))
+    apply_selection_query(route, selection, query)
     query.update({"onlyData": "true", "limit": "499", "offset": str(offset)})
     if route.get("omit_fields") is not True:
         query["fields"] = ",".join(route["fields"])
@@ -140,12 +230,30 @@ def lookup_binding(spec: dict[str, Any], *, offset: int = 0) -> tuple[dict[str, 
     if not isinstance(finder_arguments, dict):
         raise RouteError("finder_arguments must be an object")
     finder = _render_finder(route, finder_arguments)
+    goal_types = route.get("goal_exclusion_by_section_type")
+    if goal_types:
+        kind = spec.get("section_type")
+        if kind == "GOALS":
+            kind = "GOAL"
+        if kind not in goal_types:
+            raise RouteError("Goal content lookup requires section_type GOAL or ORA_DEVGOAL")
+        if finder_arguments["ItemText9"] != goal_types[kind]:
+            raise RouteError("ItemText9 is an exclusion: GOAL requires DEVELOPMENT; ORA_DEVGOAL requires PERFORMANCE")
     if finder:
         query["finder"] = finder
+    path = route["path"]
+    path_arguments = spec.get("path_arguments", {})
+    required_paths = route.get("path_arguments", [])
+    if not isinstance(path_arguments, dict) or set(path_arguments) != set(required_paths):
+        raise RouteError("Path arguments must be exactly: " + ", ".join(required_paths))
+    for key, value in path_arguments.items():
+        if not isinstance(value, str) or not re.fullmatch(r"[0-9]+", value) or int(value) <= 0:
+            raise RouteError(f"Path argument {key} must be a positive numeric identifier")
+        path = path.replace("{" + key + "}", value)
     binding = {
         "environment": validate_environment(required_string(spec, "environment")),
         "method": "GET",
-        "relative_path": route["path"],
+        "relative_path": path,
         "query": query,
         "headers": config["required_headers"],
         "classification": "read_only_lov",
@@ -157,7 +265,9 @@ def lookup_binding(spec: dict[str, Any], *, offset: int = 0) -> tuple[dict[str, 
         "match_field": match_field,
         "match_value": match_value,
         "as_of": spec.get("as_of"),
+        "selection": selection,
         "identity_field": route["identity_field"],
+        "filters": filters,
     }
     return binding, request
 
@@ -168,16 +278,6 @@ def _resource_from_metadata(metadata: dict[str, Any], name: str) -> dict[str, An
     if not isinstance(resource, dict):
         raise RouteError(f"Metadata does not contain Resources.{name}")
     return resource
-
-
-def _declared_action(resource: dict[str, Any], operation: str, method: str) -> None:
-    level = "collection" if operation == "create" else "item"
-    container = resource.get(level)
-    actions = container.get("actions") if isinstance(container, dict) else None
-    action_name = {"create": "create", "update": "update", "delete": "delete"}[operation]
-    matches = [action for action in actions or [] if action.get("name") == action_name and action.get("method") == method]
-    if len(matches) != 1:
-        raise RouteError(f"Fresh metadata does not declare exactly one {method} {operation} action")
 
 
 def _declared_item_get(resource: dict[str, Any]) -> None:
@@ -202,153 +302,11 @@ def _declared_collection_get(resource: dict[str, Any]) -> None:
         raise RouteError("Fresh metadata does not declare exactly one GET collection action")
 
 
-def _validate_setup_payload(resource: dict[str, Any], operation: str, payload: dict[str, Any]) -> None:
-    if operation == "delete":
-        if payload:
-            raise RouteError("Delete does not accept a payload")
-        return
-    if not payload:
-        raise RouteError(f"{operation} requires a nonempty payload")
-    attributes = {
-        item.get("name"): item
-        for item in resource.get("attributes", [])
-        if isinstance(item, dict) and isinstance(item.get("name"), str)
-    }
-    unknown = sorted(set(payload) - set(attributes))
-    if unknown:
-        raise RouteError("Setup payload contains fields absent from fresh metadata: " + ", ".join(unknown))
-    blocked = sorted(
-        name for name in payload
-        if not attributes[name].get("updatable", False)
-        or attributes[name].get("allowChanges") == "never"
-        or operation == "update" and attributes[name].get("allowChanges") == "inCreate"
-    )
-    if blocked:
-        raise RouteError("Setup payload contains fields not writable for this operation: " + ", ".join(blocked))
-    invalid_types = []
-    for name, value in payload.items():
-        attribute = attributes[name]
-        valid = True
-        if value is None:
-            valid = not attribute.get("mandatory", False)
-        elif attribute.get("type") == "boolean":
-            valid = isinstance(value, bool)
-        elif attribute.get("type") == "date":
-            valid = isinstance(value, str)
-            if valid:
-                try:
-                    date.fromisoformat(value)
-                except ValueError:
-                    valid = False
-        elif attribute.get("type") == "string":
-            valid = isinstance(value, str)
-            if valid and attribute.get("format") == "BigInt":
-                valid = value.isdigit()
-            elif valid and attribute.get("format") == "BigDecimal":
-                try:
-                    Decimal(value)
-                except InvalidOperation:
-                    valid = False
-        if not valid:
-            invalid_types.append(name)
-    if invalid_types:
-        raise RouteError("Setup payload values do not match fresh metadata types: " + ", ".join(sorted(invalid_types)))
-    if payload.get("SectionType") == "OS":
-        os_false_fields = {
-            "EnableItemsFlag", "ContentProfileFlag", "FreeFormAllowedFlag",
-            "AddItemsConfirmCritFlag", "RateItemFlag",
-            "UseSectionRatingForPerformanceRatingFlag", "ShowSectionWeightFlag",
-            "ShowSectionMinimumWeightFlag", "ShowMandatoryFlag", "ShowCriticalFlag",
-            "ShowDescriptionFlag", "ShowMeasurementFlag", "ShowDueDateFlag",
-            "ShowReminderDateFlag", "ShowOwnedByFlag", "ShowStatusFlag",
-            "ShowPercentCompleteFlag", "UseProfileFlag", "UseSpecifiedProfileFlag",
-            "UseWorkerGoalsFlag", "UseSpecifiedContentItemFlag",
-            "ShowTargetPerformanceRatingFlag", "ShowTargetProficiencyLevelFlag",
-        }
-        exposed_os_false_fields = os_false_fields.intersection(attributes)
-        missing = sorted(name for name in exposed_os_false_fields if payload.get(name) is not False)
-        if missing:
-            raise RouteError(
-                "Overall Summary requires source-declared false flags: " + ", ".join(missing)
-            )
-        os_null_fields = {
-            "ContentTypeId", "RatingType", "PerformanceRatingModelId",
-            "ItemCalculationCode", "ProfileTypeId", "ProfileId",
-        }
-        populated = sorted(name for name in os_null_fields if payload.get(name) is not None)
-        if populated:
-            raise RouteError("Overall Summary requires null fields: " + ", ".join(populated))
-    if operation == "create":
-        missing = sorted(
-            name for name, item in attributes.items()
-            if item.get("mandatory")
-            and not item.get("hasDefaultValueExpression")
-            and item.get("allowChanges") != "never"
-            and name not in payload
-        )
-        if missing:
-            raise RouteError("Setup create is missing metadata-required fields: " + ", ".join(missing))
-
-
 def setup_preview(spec: dict[str, Any]) -> dict[str, Any]:
-    config = contract()
-    route_name = required_string(spec, "route")
-    route = config["setup_routes"].get(route_name)
-    if not isinstance(route, dict):
-        raise RouteError(f"Setup route is not declared: {route_name}")
-    operation = required_string(spec, "operation")
-    method = route["allowed_operations"].get(operation)
-    if not method:
-        raise RouteError(f"Setup operation is not declared: {operation}")
-    metadata_path = Path(required_string(spec, "metadata_path"))
-    metadata_record = read_object(metadata_path, "fresh metadata record")
-    if metadata_record.get("classification") != "read_only_metadata" or metadata_record.get("route") != route["metadata_route"]:
-        raise RouteError("Setup metadata record does not match the route's declared metadata provider")
-    metadata = metadata_record.get("metadata")
-    if not isinstance(metadata, dict) or metadata_record.get("response_sha256") != digest(metadata):
-        raise RouteError("Setup metadata record is missing or its response digest changed")
-    resource = _resource_from_metadata(metadata, route["resource"])
-    _declared_action(resource, operation, method)
-    payload = spec.get("payload", {})
-    if not isinstance(payload, dict):
-        raise RouteError("payload must be an object")
-    _validate_setup_payload(resource, operation, payload)
-    relative_path = route["path"]
-    identity = spec.get("identity")
-    headers = {
-        "REST-Framework-Version": "9",
-        "Content-Type": "application/vnd.oracle.adf.resourceitem+json",
-    }
-    if operation in {"update", "delete"}:
-        if not isinstance(identity, str) or not identity.isdigit():
-            raise RouteError("Update and delete require a numeric identity string")
-        relative_path += "/" + identity
-        if_match = spec.get("if_match")
-        if not isinstance(if_match, str) or not if_match.strip():
-            raise RouteError("Update and delete require a nonblank fresh if_match value")
-        headers["If-Match"] = if_match.strip()
-    elif identity is not None:
-        raise RouteError("Create must not bind a preexisting identity")
-    binding = {
-        "environment": validate_environment(required_string(spec, "environment")),
-        "method": method,
-        "relative_path": relative_path,
-        "query": {},
-        "headers": headers,
-        "body_sha256": digest(payload) if payload else None,
-        "metadata_response_sha256": metadata_record["response_sha256"],
-        "contract_sha256": hashlib.sha256(CONTRACT_PATH.read_bytes()).hexdigest(),
-        "classification": "writable_setup",
-        "route": route_name,
-        "operation": operation,
-        "provider_skill": route["provider_skill"],
-        "provider_offering": route.get("provider_offering"),
-        "provider_task_code": route.get("provider_task_code"),
-        "identity_field": route["identity_field"],
-    }
-    preview = {"schema_version": "1.0", "binding": binding, "payload": payload or None, "mutation": True}
-    preview["preview_sha256"] = digest(preview)
-    return preview
+    raise RouteError(
+        "Performance Template REST writes are disabled, including related setup resources. "
+        "Delegate prerequisite creation to the owning task's declared workflow."
+    )
 
 
 def setup_read_binding(spec: dict[str, Any]) -> dict[str, Any]:
@@ -481,24 +439,6 @@ def probe_setup_duplicates(
     }
 
 
-def validate_setup_approval(preview: dict[str, Any], approval: dict[str, Any]) -> None:
-    expected_preview = preview.get("preview_sha256")
-    material = dict(preview)
-    material.pop("preview_sha256", None)
-    if expected_preview != digest(material):
-        raise RouteError("Setup preview digest changed")
-    required = {
-        "preview_sha256": expected_preview,
-        "environment": preview["binding"]["environment"],
-        "method": preview["binding"]["method"],
-        "relative_path": preview["binding"]["relative_path"],
-    }
-    if approval.get("approved") is not True or any(approval.get(key) != value for key, value in required.items()):
-        raise RouteError("Setup approval does not match the exact preview")
-    if not approval.get("approved_at") or not approval.get("authorization_source"):
-        raise RouteError("Setup approval must record time and authorization source")
-
-
 def sanitize_provider_error(body: str) -> dict[str, Any] | str:
     """Keep bounded Oracle diagnostics without persisting URLs or credentials."""
     allowed = {"title", "detail", "errorCode", "o:errorCode", "message", "severity"}
@@ -534,7 +474,15 @@ def _parse_date(value: Any, field: str) -> date | None:
         raise RouteError(f"Returned {field} is not an ISO date string") from error
 
 
-def validate_candidate(route: dict[str, Any], item: dict[str, Any], as_of: str | None) -> None:
+def validate_candidate(
+    route: dict[str, Any], item: dict[str, Any], as_of: str | None = None,
+    selection: dict[str, str] | None = None,
+) -> None:
+    if route.get("match_template_sync") and item.get("SectionType") in {"GOAL", "GOALS", "ORA_DEVGOAL"}:
+        if not selection or "template_enable_sync" not in selection:
+            raise RouteError("Goal section selection requires verified template_enable_sync")
+        if _sync_flag(item.get("EnableSyncFlag")) != selection["template_enable_sync"]:
+            raise RouteError("Goal section synchronization does not match the template")
     status = route.get("status")
     if status and item.get(status["field"]) not in status["allowed"]:
         raise RouteError("Exact lookup match is not active")
@@ -544,6 +492,30 @@ def validate_candidate(route: dict[str, Any], item: dict[str, Any], as_of: str |
             actual = str(actual) if actual is not None else actual
         if actual != value:
             raise RouteError(f"Exact lookup match has ineligible {key}")
+    policy = route.get("date_selection")
+    if policy:
+        if selection is None:
+            raise RouteError("UI selection requires validated template selection context")
+        if policy["mode"] == "unfiltered":
+            return
+        current_id = selection.get("current_section_id")
+        if current_id is not None and str(item.get(policy["current_item_field"])) == current_id:
+            return
+        if str(item.get("RatingModelId")) in selection.get("current_rating_model_ids", "").split(","):
+            return
+        for key, field, is_start in (
+            ("template_date_from", policy["start"], True),
+            ("template_date_to", policy["end"], False),
+        ):
+            if key not in selection:
+                continue
+            bound = date.fromisoformat(selection[key])
+            actual = _parse_date(item.get(field), field)
+            if not is_start and actual is None and policy.get("nullable_end"):
+                continue
+            if actual is None or (actual > bound if is_start else actual < bound):
+                raise RouteError("Exact lookup match does not cover the supplied template date range")
+        return
     effectivity = route.get("effectivity")
     if effectivity:
         if not as_of:
@@ -556,6 +528,24 @@ def validate_candidate(route: dict[str, Any], item: dict[str, Any], as_of: str |
         end = _parse_date(item.get(effectivity["end"]), effectivity["end"])
         if start and start > day or end and end < day:
             raise RouteError("Exact lookup match is not effective on as_of")
+
+
+def validate_lookup_context(route: dict[str, Any], item: dict[str, Any], request: dict[str, Any]) -> None:
+    if route.get("match_template_sync"):
+        if not item.get("SectionType"):
+            raise RouteError("Read the section type before validating section eligibility")
+        if item["SectionType"] in {"GOAL", "GOALS", "ORA_DEVGOAL"}:
+            _sync_flag(item.get("EnableSyncFlag"))
+            if "template_enable_sync" not in (request.get("selection") or {}):
+                raise RouteError("Goal section selection requires verified template_enable_sync")
+    for field in route.get("validate_filter_fields", []):
+        if str(item.get(field, "")) != request["filters"][field]:
+            raise RouteError(f"Lookup match belongs to a different {field}")
+    for field in route.get("complete_child_collections", []):
+        child = item.get(field)
+        if (not isinstance(child, dict) or not isinstance(child.get("items"), list)
+                or child.get("hasMore") is not False):
+            raise RouteError(f"Lookup requires a complete {field} child collection")
 
 
 def list_pages(spec: dict[str, Any], fetch: Callable[[dict[str, Any]], dict[str, Any]]) -> dict[str, Any]:
@@ -571,7 +561,7 @@ def list_pages(spec: dict[str, Any], fetch: Callable[[dict[str, Any]], dict[str,
     excluded_ineligible_count = 0
     offset = 0
     while True:
-        binding, _request = lookup_binding(probe, offset=offset)
+        binding, request = lookup_binding(probe, offset=offset)
         body = fetch(binding)
         page_items = body.get("items", [])
         if not isinstance(page_items, list):
@@ -579,16 +569,20 @@ def list_pages(spec: dict[str, Any], fetch: Callable[[dict[str, Any]], dict[str,
         for item in page_items:
             if not isinstance(item, dict):
                 raise RouteError("Lookup response item must be an object")
+            validate_lookup_context(route, item, request)
             try:
-                validate_candidate(route, item, spec.get("as_of"))
+                validate_candidate(route, item, request["as_of"], request["selection"])
             except RouteError:
                 excluded_ineligible_count += 1
                 continue
             items.append(item)
-        pages.append({"offset": offset, "count": len(page_items), "response_sha256": digest(body)})
+        pages.append({"binding_sha256": binding["binding_sha256"], "offset": offset, "count": len(page_items), "response_sha256": digest(body)})
         if not body.get("hasMore"):
             break
-        offset += int(body.get("limit") or len(page_items) or 499)
+        next_offset = body.get("offset", offset) + body.get("limit", len(page_items))
+        if not isinstance(next_offset, int) or next_offset <= offset:
+            raise RouteError("Lookup pagination did not advance")
+        offset = next_offset
     return {
         "status": "listed",
         "classification": "read_only_lov",
@@ -597,6 +591,7 @@ def list_pages(spec: dict[str, Any], fetch: Callable[[dict[str, Any]], dict[str,
         "identity_field": route["identity_field"],
         "items": items,
         "excluded_ineligible_count": excluded_ineligible_count,
+        "selection": request["selection"],
         "pages": pages,
     }
 
@@ -625,7 +620,8 @@ def resolve_pages(
     if len(matches) != 1:
         raise RouteError(f"Lookup returned {len(matches)} exact matches; exactly one is required")
     candidate = matches[0]
-    validate_candidate(route, candidate, request["as_of"])
+    validate_candidate(route, candidate, request["as_of"], request["selection"])
+    validate_lookup_context(route, candidate, request)
     identity = candidate.get(request["identity_field"])
     if identity in {None, ""}:
         raise RouteError("Exact lookup match is missing its declared identity")
@@ -638,6 +634,7 @@ def resolve_pages(
         "match_field": request["match_field"],
         "match_value": request["match_value"],
         "as_of": request["as_of"],
+        "selection": request["selection"],
         "record": candidate,
         "pages": page_audits,
     }
@@ -681,6 +678,43 @@ def _header(headers: dict[str, str], name: str) -> str | None:
 
 def run(spec: dict[str, Any], properties: Path, token_cache: Path) -> dict[str, Any]:
     command = required_string(spec, "command")
+    if command == "profile_capability":
+        # A single no-input, read-only UI action, never a generic POST executor.
+        if set(spec) != {"command", "environment"}:
+            raise RouteError("profile_capability accepts only command and environment")
+        binding = metadata_binding({"route": "check_in_templates_describe", "environment": spec["environment"]})
+        metadata = execute_get(binding, properties, token_cache)
+        resource = _resource_from_metadata(metadata, "talentCheckInTemplates")
+        collection = resource.get("collection", {})
+        groups = [resource.get("actions", []), collection.get("actions", []) if isinstance(collection, dict) else None]
+        if any(not isinstance(group, list) or any(not isinstance(action, dict) for action in group) for group in groups):
+            raise RouteError("Target capability action metadata is malformed")
+        matches = [action for group in groups for action in group
+                   if action.get("name") == "isProfileV2Enabled" and action.get("method") == "POST"]
+        parameters = matches[0].get("parameters", []) if len(matches) == 1 else None
+        if (not isinstance(parameters, list)
+                or any(not isinstance(p, dict) or p.get("mandatory") for p in parameters)):
+            raise RouteError("Target metadata does not declare the no-input isProfileV2Enabled action")
+        props = read_properties(properties)
+        require_props(props, ["environment", "restBaseUrl", "scope"])
+        if props["restBaseUrl"].rstrip("/") != binding["environment"]:
+            raise RouteError("Configured restBaseUrl does not match the request environment")
+        token = get_access_token(props, token_cache=str(token_cache), open_browser=False)
+        path = "/hcmRestApi/resources/11.13.18.05/talentCheckInTemplates/action/isProfileV2Enabled"
+        headers = {**contract()["required_headers"], "Content-Type": "application/vnd.oracle.adf.action+json"}
+        content, _, status = request_bytes(props, build_url(props, path, {}), method="POST",
+                                           access_token=token, headers=headers, json_body={}, timeout=60)
+        if status != 200:
+            raise RouteError(f"Profile capability read returned HTTP {status}")
+        try:
+            body = json.loads(content.decode("utf-8"))
+        except (ValueError, UnicodeError) as error:
+            raise RouteError("Profile capability response is not valid JSON") from error
+        if not isinstance(body, dict) or type(body.get("result")) is not bool:
+            raise RouteError("Profile capability read must return an explicit boolean result")
+        return {"status": "resolved", "classification": "read_only_capability", "environment": binding["environment"],
+                "is_profile_v2_enabled": body["result"], "metadata_sha256": digest(metadata),
+                "response_sha256": digest(body)}
     if command == "metadata":
         binding = metadata_binding(spec)
         body = execute_get(binding, properties, token_cache)
@@ -722,32 +756,8 @@ def run(spec: dict[str, Any], properties: Path, token_cache: Path) -> dict[str, 
             spec, lambda binding: execute_get(binding, properties, token_cache)
         )
     if command == "setup_execute":
-        preview = read_object(Path(required_string(spec, "preview_path")), "setup preview")
-        approval = read_object(Path(required_string(spec, "approval_path")), "setup approval")
-        validate_setup_approval(preview, approval)
-        binding = preview["binding"]
-        props = read_properties(properties)
-        require_props(props, ["environment", "restBaseUrl", "scope"])
-        if props["restBaseUrl"].rstrip("/") != binding["environment"]:
-            raise RouteError("Configured restBaseUrl does not match the approved setup environment")
-        token = get_access_token(props, token_cache=str(token_cache), open_browser=False)
-        url = build_url(props, binding["relative_path"], binding["query"])
-        content, headers, status = request_bytes(
-            props, url, method=binding["method"], access_token=token,
-            headers=binding["headers"], json_body=preview.get("payload"), timeout=60,
-        )
-        try:
-            response = json.loads(content.decode("utf-8")) if content else None
-        except (UnicodeDecodeError, json.JSONDecodeError):
-            response = content.decode("utf-8", errors="replace")
-        return {
-            "status": "submitted",
-            "preview_sha256": preview["preview_sha256"],
-            "http_status": status,
-            "response": response,
-            "write_retried": False,
-            "verification_required": True,
-        }
+        # Reject even previously approved previews before reading credentials or making a request.
+        return setup_preview(spec)
     raise RouteError(f"Unsupported command: {command}")
 
 

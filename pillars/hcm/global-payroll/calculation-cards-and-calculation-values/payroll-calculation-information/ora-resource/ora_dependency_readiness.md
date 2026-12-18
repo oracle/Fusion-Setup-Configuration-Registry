@@ -13,7 +13,7 @@
 | 7 | Classifications | Resolve primary for LDG and applicable date, then resolve secondary selection or explicit all/none intent under that primary |
 | 8 | Components | Resolve eligible components using current group, LDG and reference definitions; preserve each requested inclusion decision |
 | 9 | Complete prior state | Only after identity choices are complete, prove Create absence or exact target/history and preserve unaffected sibling baseline |
-| 10 | Native contract | Core supplies current template/schema validation and final immutable archive to Task Hook; discovery never reaches this stage |
+| 10 | Native contract | Core supplies current template/schema evidence and captured records or nativeSources to Task Hook. For a supplied archive, validate its captured member; a newly generated ZIP is packaged only after approval. Discovery never reaches this stage |
 
 This order expresses dependencies, not a mandatory questionnaire. Ingest a
 complete prompt together and validate its supplied values without re-prompting.
@@ -100,4 +100,4 @@ do not insert a second approval mechanism or automatic refresh/retry loop.
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| WBR.RESOLVE_DEPENDENCIES | decision | 2 | resolve_dependency | ready->WBR.RESOLVE_REFERENCES;needs_input->WBR.HANDLE_ERROR;blocked->WBR.HANDLE_ERROR | WBR.VALIDATE_INPUT | stop | Validate core preflight and the next applicable resolver prerequisites; ready includes LOOKUP_READY during discovery, not write readiness; missing user prerequisites return needs_input; the reference node alone performs reads |
+| WBR.RESOLVE_DEPENDENCIES | decision | 4 | resolve_dependency | ready->WBR.RESOLVE_REFERENCES;needs_input->WBR.HANDLE_ERROR;blocked->WBR.HANDLE_ERROR | WBR.VALIDATE_INPUT | stop | Validate core preflight and the next applicable resolver prerequisites; ready includes LOOKUP_READY during discovery, not write readiness; missing user prerequisites return needs_input; the reference node alone performs reads |

@@ -31,6 +31,7 @@ its absence never blocks this setup task.
 | Dependency ID | Dependency | Mandatory | Applies When | Status | Value Source | Resolver | Why | User Guidance | Values to Fill |
 |---|---|---|---|---|---|---|---|---|---|
 | ETYPE.NATIVE_READY | Current task schema and authoritative absence | Yes | Every create | Verify | Completed exact-target/task export receipts and original native packages | inspect_expenditure_type_native_evidence | An existing or uncertain identity must not become an importer update | Refresh missing or stale evidence through the owning export workflow | NativeSchema, BaselineDigest, AuthoritativeNameAbsent |
+| ETYPE.UPDATE_READY | Current task schema and authoritative existing parent and child rows | Yes | Every update | Verify | Completed exact-target/task native export receipts and original native packages | inspect_expenditure_type_update_evidence | Bind the changes to exact current identities and retain evidence for readback | Obtain fresh complete evidence through the owning export workflow | NativeSchema, BaselineDigest, CurrentRows |
 | ETYPE.REFS_READY | Current selected references | Yes | Every create | Verify | Current target read receipts | resolve_expenditure_type_references | Names alone do not prove selected references exist or are eligible | Resolve exact category/revenue/UOM/class/set; never fabricate prerequisite data | ReferenceReceipts and canonical selections |
 | ETYPE.CURRENCY_RATE | Resolved currency/rate compatibility before rate inquiry | Yes | ResolvedUomCode=DOLLARS and CostRateFlag=Y | Blocked | Resolved canonical UOM and normalized flag | | An incompatible currency request cannot be repaired by finding a schedule | Explain that Currency cannot require a cost rate and request correction; never change the flag silently | Precise currency incompatibility reason |
 | ETYPE.RATE_REQUIRED | Transaction cost-rate requirement | Conditional | CostRateFlag=Y and resolved UOM is compatible | Satisfied | Final normalized flag and canonical UOM | | The flag configures transaction costing behavior without a setup schedule association | Preserve Y and continue type creation without a rate inquiry | CostRateFlag=Y |
@@ -42,7 +43,7 @@ its absence never blocks this setup task.
 |---|---|---|
 | Satisfied | Native absence/schema, selected references and compatible flags are established for every parent | Declared read-only resolution allowed; prepare the requested new-parent batch |
 | Blocked | A required input, reference or baseline remains unknown/conflicting, or currency/rate flags conflict | Hold preview/import; no prerequisite creation or fallback route |
-| Held | An existing-row or other unsupported branch is requested | Explain the approved first-create scope; preserve existing data |
+| Held | A set replacement, another unsupported branch or an uncertain existing target is requested | Explain the specific limitation and preserve existing data |
 
 ## Task Nodes
 

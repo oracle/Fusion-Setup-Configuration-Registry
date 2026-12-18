@@ -10,6 +10,7 @@ import argparse
 from copy import deepcopy
 from datetime import date
 import hashlib
+import io
 import json
 from pathlib import Path
 import re
@@ -28,12 +29,97 @@ HIERARCHY = {
 }
 TYPE_PARENTS = {
     "absenceTypeRegions": "absenceTypes", "plans": "absenceTypes",
-    "reasons": "absenceTypes", "absenceTypeRegionUsages": "absenceTypeRegions",
+    "reasons": "absenceTypes", "certifications": "absenceTypes",
+    "absenceTypeRegionUsages": "absenceTypeRegions",
     "absenceUsageRules": "absenceTypeRegionUsages",
 }
+TYPE_ASSOCIATIONS = {"plans", "reasons", "certifications"}
 PERSONAS = ("Administrator", "Manager", "Employee")
+# Shared Redwood controls, not the ordinary role-specific Display Features.
+# Actual choices still come from the task's live single-persona resolver (or
+# guarded US fallback) and requested edits; never choose a template default here.
+TYPE_SINGLE_PERSONA_USAGES = frozenset({
+    "SUPPL_PRIMARY_CERT_AUTH", "SUPPL_PRIMARY_CERT_DATE",
+    "SUPPL_BLOCKED_LEAVE_CANDIDATE", "SCHED_II_START_DATE", "SUPPL_NOTIF_DATE",
+})
 TYPE_CREATE_OPTIONAL_RULE_FIELDS = frozenset({"EnableRuleEdit", "RuleReferenceDateLookupType"})
 NATIVE_USER_KEYS = "native-user-keys"
+ROOT_CREATE_WITHOUT_ATTRIBUTES = frozenset({
+    "absencePlans", "absenceReasons", "absenceCategories", "absenceCertifications",
+})
+ROOT_CREATE_METADATA_REQUIREMENTS = (
+    "verify Fusion-generated root identity after load",
+    "detailed attribute constraints unavailable; retain task lookup and UI validation",
+)
+PLAN_DEFAULT_EXCLUSIONS = frozenset({
+    "AbsencePlanId", "AbsencePlanName", "AbsencePlanTypeCode", "AbsencePlanStatusCode",
+    "LegislationCode", "LegislativeDataGroupId", "EffectiveStartDate", "EffectiveEndDate",
+    "RestAction", "effectiveOf", "CalendarStartMonth", "CalendarStartDay",
+})
+
+
+def plan_create_defaults(schema, intent):
+    """Consume explicitly supplied policy defaults, never infer a profile from type.
+
+    The task retains requester authorization and live lookup evidence. Identity,
+    jurisdiction, dates, status intent and child contexts have separate gates.
+    """
+    supplied = intent.get("planCreateDefaults", {})
+    if not isinstance(supplied, dict):
+        raise ValueError("planCreateDefaults must be an object of explicitly supplied policy values")
+    if not supplied:
+        return {}
+    if intent.get("businessObject") != "absencePlans":
+        raise ValueError("planCreateDefaults applies only to absencePlans")
+    roots = intent.get("records", [])
+    if not roots or any(not isinstance(n, dict) or n.get("operation") != "create"
+                        or not isinstance(n.get("values", {}), dict)
+                        or n.get("values", {}).get("AbsencePlanTypeCode") != "ORA_ANC_COMP"
+                        or n.get("contextOnly") for n in roots):
+        raise ValueError("planCreateDefaults requires explicitly selected Compensatory parent creates only")
+    headers = set(schema.sections_by_discriminator["absencePlans"].attribute_names)
+    result = {}
+    for field, value in supplied.items():
+        if (field in PLAN_DEFAULT_EXCLUSIONS or field not in headers
+                or field.startswith(("__FLEX", "FLEX:", "SourceRef"))
+                or field in {"CreatedBy", "CreationDate", "LastUpdatedBy", "LastUpdateDate"}):
+            raise ValueError("Unsupported policy default field: " + field)
+        result[field] = scalar(value)
+        if not result[field].strip():
+            raise ValueError("Policy default must be nonblank: " + field)
+    from absence_task_contracts import validate_compensatory_plan_values
+    validate_compensatory_plan_values(result)
+    return result
+
+
+def validate_plan_defaults(model):
+    """Bind each applied default to the exact final parent DAT value."""
+    bindings = model.get("planDefaultIntents", [])
+    if not isinstance(bindings, list):
+        raise ValueError("Invalid plan default evidence")
+    if bindings and model["businessObject"] != "absencePlans":
+        raise ValueError("Plan default evidence applies only to absencePlans")
+    seen = set()
+    for binding in bindings:
+        if not isinstance(binding, dict) or set(binding) != {"rowIndex", "path", "before", "after", "reason"}:
+            raise ValueError("Invalid plan default evidence")
+        index, path = binding["rowIndex"], binding["path"]
+        if (type(index) is not int or index < 0 or not isinstance(path, str)
+                or not path.startswith("absencePlans.") or binding["before"] is not None
+                or not isinstance(binding["after"], str) or not binding["after"].strip()
+                or not isinstance(binding["reason"], str) or not binding["reason"].strip()):
+            raise ValueError("Invalid plan default evidence")
+        key = (index, path)
+        if key in seen:
+            raise ValueError("Duplicate plan default evidence")
+        seen.add(key)
+        rows = model["sections"].get("absencePlans", [])
+        ops = model["operations"].get("absencePlans", [])
+        field = path.removeprefix("absencePlans.")
+        if (index >= len(rows) or index >= len(ops) or ops[index] != "create"
+                or rows[index].get("AbsencePlanTypeCode") != "ORA_ANC_COMP"
+                or field in PLAN_DEFAULT_EXCLUSIONS or rows[index].get(field) != binding["after"]):
+            raise ValueError("Applied plan default differs from final source: " + path)
 
 
 def validate_native_user_key_candidate(schema, model):
@@ -129,6 +215,76 @@ def attributes(schema, section):
     return result
 
 
+NULL_TOKEN = "#NULL"
+
+
+def validate_nullification(schema, section, field, operation):
+    """A clear is explicit and must target an optional, non-identity field."""
+    if operation not in {"create", "update", "correction", "edit"}:
+        raise ValueError("Nullification requires a supported create or edit operation")
+    from absence_source_io import core_modules
+    metadata, _ = core_modules()
+    attrs = attributes(schema, section)
+    attr = attrs.get(field)
+    controls = {"RestAction", "effectiveOf", "EffectiveStartDate", "EffectiveEndDate"}
+    keys = {a["AttributeName"] for a in attrs.values()
+            if a.get("AttributeMapKeyReferenceType") in {"LOCAL", "PARENT"}}
+    keys.update(key for a in attrs.values()
+                if a.get("AttributeMapKeyReferenceType") in {"LOCAL", "PARENT"}
+                for key in user_keys(a))
+    if field in controls | keys:
+        raise ValueError("Cannot nullify an identity or operation control: " + field)
+    if not attr or metadata.is_mandatory(attr) or (
+            operation == "create" and metadata.is_required_for_create(attr)):
+        raise ValueError("Cannot nullify a required or unresolved field: " + field)
+    code = str(attr.get("MandatoryStatusCode") or "").strip()
+    status = str(attr.get("MandatoryStatus") or "").strip().lower()
+    if code not in {"ORA_N", "ORA_W"} and status not in {"no", "for new records"}:
+        raise ValueError("Nullification requires current optional-field metadata: " + field)
+
+
+def resolved_values(schema, section, values, operation, clear_fields=()):
+    if (not isinstance(clear_fields, (list, tuple))
+            or any(not isinstance(field, str) or not field.strip() or field != field.strip()
+                   for field in clear_fields)
+            or len(set(clear_fields)) != len(clear_fields)):
+        raise ValueError("clearFields must list unique resolved fields explicitly requested for clearing")
+    row = {}
+    for field in clear_fields:
+        if field in values and values[field] not in (None, "", NULL_TOKEN):
+            raise ValueError("Clear request conflicts with a supplied value: " + field)
+        validate_nullification(schema, section, field, operation)
+        row[field] = NULL_TOKEN
+    for field, value in values.items():
+        if field in row:
+            continue
+        if value is None or value == NULL_TOKEN:
+            raise ValueError("Explicit user clear request required in clearFields for " + field
+                             + "; omit unset fields instead of inferring a clear from null")
+        row[field] = scalar(value)
+    return row
+
+
+def validate_nullification_intents(model):
+    expected = {(section, index, field) for section, rows in model["sections"].items()
+                for index, row in enumerate(rows) for field, value in row.items() if value == NULL_TOKEN}
+    intents = model.get("nullificationIntents", [])
+    if not isinstance(intents, list):
+        raise ValueError("Nullification intents must be an array")
+    actual = set()
+    for item in intents:
+        if (not isinstance(item, dict) or set(item) != {"section", "rowIndex", "field"}
+                or not isinstance(item["section"], str) or type(item["rowIndex"]) is not int
+                or item["rowIndex"] < 0 or not isinstance(item["field"], str)):
+            raise ValueError("Invalid explicit nullification intent")
+        key = (item["section"], item["rowIndex"], item["field"])
+        if key in actual:
+            raise ValueError("Duplicate explicit nullification intent")
+        actual.add(key)
+    if actual != expected:
+        raise ValueError("Null tokens differ from explicit clearFields intent; regenerate and revalidate")
+
+
 def registered_sections(schema):
     return {s.discriminator: {"component": schema.components.get(s.discriminator, {}),
                               "headers": list(s.attribute_names),
@@ -140,9 +296,66 @@ def registered_sections(schema):
 
 def contract_fingerprint(schema):
     payload = {"businessObject": schema.discriminator,
+               "schemaSource": schema.schema_source,
+               "businessObjectId": schema.business_object_id,
+               "ucmContentId": schema.ucm_content_id,
                "sections": {s.discriminator: list(s.attribute_names) for s in schema.sections},
                "attributes": schema.attributes, "components": schema.components}
     return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+def root_create_metadata_limitations(schema, model):
+    """Accept only a captured, template-backed singleton parent create.
+
+    Native core can return a usable UCM template with an explicitly empty
+    attribute collection. A new root uses task-defined business inputs and a
+    Fusion-generated ID, rather than existing identity or relationship keys.
+    Missing captures, contradictory attributes, children and maintenance still
+    require their native key metadata. Run this during both preparation and
+    exact-source verification; a caller-authored readiness flag is not evidence.
+    """
+    bo = schema.discriminator
+    rows = model["sections"].get(bo, [])
+    if not rows or any(a.get("AttributeMapKeyReferenceType") == "LOCAL"
+                       for a in attributes(schema, bo).values()):
+        return []
+    blocked = "Current registered root LOCAL identity metadata is required"
+    if (bo not in ROOT_CREATE_WITHOUT_ATTRIBUTES
+            or bo not in schema.attributes or schema.attributes[bo]
+            or schema.schema_source != "UCM_TEMPLATE"
+            or not isinstance(schema.business_object_id, str)
+            or not schema.business_object_id.strip()
+            or schema.business_object_id.strip().lower() in {"none", "null"}
+            or not isinstance(schema.ucm_content_id, str)
+            or not schema.ucm_content_id.strip()
+            or schema.ucm_content_id.strip().lower() in {"none", "null"}
+            or set(model["sections"]) != {bo} or len(rows) != 1
+            or model["operations"].get(bo) != ["create"]
+            or model.get("hierarchyKeyStrategy")
+            or model.get("generatedKeys") != []):
+        raise ValueError(blocked + "; empty attributes support only one template-backed parent create without children")
+    component = schema.components.get(bo, {})
+    if (component.get("BusObjFileDiscriminator") != bo
+            or str(component.get("BusinessObjectId", "")) != str(schema.business_object_id)
+            or component.get("ParentBusObjFileDiscriminator")):
+        raise ValueError(blocked + "; retain the matching native root component capture")
+    from absence_task_contracts import ROOT_IDS
+    root_id = ROOT_IDS[bo]
+    headers = set(schema.sections_by_discriminator[bo].attribute_names)
+    if not {root_id, "RestAction", "effectiveOf"}.issubset(headers):
+        raise ValueError(blocked + "; the registered root ID and create control headers are required")
+    row = rows[0]
+    if root_id in row:
+        raise ValueError("Parent-only create must omit the Fusion-generated root ID: " + root_id)
+    if row.get("RestAction") != "POST":
+        raise ValueError("Template-backed parent-only create requires RestAction POST")
+    if bo == "absenceCategories":
+        start = row.get("EffectiveStartDate")
+        if ("EffectiveStartDate" not in headers or not start
+                or row.get("effectiveOf") != "RangeStartDate=" + iso_date(start)):
+            raise ValueError("Empty category attributes require an explicitly resolved physical EffectiveStartDate matching the create date")
+    return [{"section": bo, "reason": "empty-root-attribute-collection",
+             "validationBasis": "registered-UCM-template-and-task-rules"}]
 
 
 def leave_context_fingerprint(contexts):
@@ -209,11 +422,12 @@ def parent_link(schema, section, row, parent_section, parent):
         raise ValueError("No current PARENT key metadata for " + section)
     for attr in refs:
         key = attr["AttributeName"]
-        # Types deliberately use canonical business keys for direct children,
-        # including plans and reasons, even if an existing root ID is known.
-        use_business_keys = schema.discriminator == "absenceTypes" and parent_section == "absenceTypes"
-        if use_business_keys and (key != "AbsenceTypeId" or set(user_keys(attr)) != {"Name", "LegislationCode"}):
+        # New Type hierarchies use native business keys. Existing Type
+        # association POSTs bind to a verified identity-only root carrier.
+        type_parent = schema.discriminator == "absenceTypes" and parent_section == "absenceTypes"
+        if type_parent and (key != "AbsenceTypeId" or set(user_keys(attr)) != {"Name", "LegislationCode"}):
             raise ValueError("Absence type parent-key contract changed; refresh task guidance")
+        use_business_keys = type_parent and not (section in TYPE_ASSOCIATIONS and parent.get(key))
         if parent.get(key) and not use_business_keys:
             require_equal(row, key, parent[key])
         else:
@@ -264,6 +478,31 @@ def validate_graph(schema, sections):
                     raise ValueError("Missing parent carrier in " + section)
 
 
+def validate_type_event_contract(schema, sections, operations):
+    """Keep the MAP event selection separate from the ChildEventTypeCode LOV.
+
+    Template membership is not an alias contract. Current lookup evidence is
+    still required by the task; this check never guesses event codes.
+    """
+    headers = set(schema.sections_by_discriminator["absenceTypes"].attribute_names)
+    for row, operation in zip(sections.get("absenceTypes", []), operations.get("absenceTypes", [])):
+        if operation != "create":
+            continue
+        if row.get("AbsencePatternCode") == "MAP":
+            if "ChildEventTypeCode" in row:
+                raise ValueError("ChildEventTypeCode is not an alias for MapEventTypeCode; "
+                                 "retain the resolved MAP event in MapEventTypeCode only")
+            if "MapEventTypeCode" not in headers:
+                raise ValueError("Catalog mismatch: current loader template does not expose "
+                                 "MapEventTypeCode for MAP. Refresh/reconcile the contract; "
+                                 "never substitute ChildEventTypeCode")
+            if not row.get("MapEventTypeCode", "").strip() or row["MapEventTypeCode"] == NULL_TOKEN:
+                raise ValueError("MAP create requires a resolved nonblank MapEventTypeCode "
+                                 "from ANC_MAP_EVENT_TYPE; confirm the event selection")
+        elif "MapEventTypeCode" in row:
+            raise ValueError("MapEventTypeCode is supported only for the MAP pattern")
+
+
 def validate_type_rows(sections, operations, native_user_keys=False):
     roots = sections.get("absenceTypes", [])
     for section, rows in sections.items():
@@ -286,7 +525,7 @@ def validate_type_rows(sections, operations, native_user_keys=False):
                 if "AbsenceTypeId" in row:
                     raise ValueError("Fusion must generate the absence type root ID")
                 for field in ("Name", "LegislationCode", "LegDataGroupId", "AbsencePatternCode"):
-                    if not row.get(field, "").strip():
+                    if not row.get(field, "").strip() or row[field] == NULL_TOKEN:
                         raise ValueError("Missing resolved type field: " + field)
                 if row["AbsencePatternCode"] not in ("GENERIC", "II", "MAP"):
                     raise ValueError("Unsupported absence pattern")
@@ -296,7 +535,7 @@ def validate_type_rows(sections, operations, native_user_keys=False):
                 missing = [label for field, label in (
                     ("PartialDayCode", "Partial Day Rule"),
                     ("MaximumDuration", "Maximum Duration"),
-                ) if not row.get(field, "").strip()]
+                ) if not row.get(field, "").strip() or row[field] == NULL_TOKEN]
                 if missing:
                     raise ValueError(
                         "Missing resolved create values: " + ", ".join(missing) +
@@ -330,17 +569,38 @@ def validate_type_rows(sections, operations, native_user_keys=False):
                 raise ValueError(
                     "Omit optional EnableFlag from absence-type usage create rows; pattern "
                     "EnableFlagCode is not a loader EnableFlag value. Preserve the three persona UsageCode settings.")
+            if (section == "absenceTypeRegionUsages" and operation == "create"
+                    and (not row.get("AbsenceUsageCode", "").strip() or row["AbsenceUsageCode"] == NULL_TOKEN)):
+                raise ValueError("Usage create requires its resolved AbsenceUsageCode from the pattern template")
+            if (section == "absenceTypeRegionUsages" and operation in ("create", "update", "correction")
+                    and row.get("AbsenceUsageCode") in TYPE_SINGLE_PERSONA_USAGES):
+                for suffix in ("UsageCode", "LookupType"):
+                    values = [row.get(persona + suffix, "") for persona in PERSONAS]
+                    if any(not value.strip() or value == NULL_TOKEN for value in values) or len(set(values)) != 1:
+                        raise ValueError(
+                            "Single-persona control " + row["AbsenceUsageCode"] + " requires the same nonblank "
+                            + suffix + " for Employee, Manager and Administrator. Apply the resolved "
+                            "single-persona overlay before user edits and prepare again; do not copy "
+                            "differing master-template defaults or infer a shared choice.")
             if section == "plans":
                 if "AbsenceTypePlanId" in row:
                     raise ValueError("Do not supply an AbsenceTypePlanId")
                 for field in ("AbsencePlanId", "Priority", "PlanStatusCode"):
-                    if not row.get(field):
+                    if not row.get(field) or row[field] == NULL_TOKEN:
                         raise ValueError("Missing resolved plan association field: " + field)
                 if row["PlanStatusCode"] in ("C", "P"):
                     raise ValueError("Invalid type-plan association status")
             if section == "reasons" and operation == "create":
                 if not row.get("AbsenceReasonId") or row.get("DefaultFlag") not in ("true", "false"):
                     raise ValueError("Reason association needs verified reason and explicit boolean DefaultFlag")
+            if section in TYPE_ASSOCIATIONS and operation == "create" and not any(
+                    op == "create" for op in operations.get("absenceTypes", [])):
+                carriers = [root for root, op in zip(roots, operations.get("absenceTypes", []))
+                            if op == "correction" and root.get("AbsenceTypeId") == row.get("AbsenceTypeId")]
+                if (len(carriers) != 1 or set(carriers[0]) != {"AbsenceTypeId", "RestAction", "effectiveOf"}
+                        or carriers[0].get("effectiveOf") != "RangeMode=CORRECTION;" + row["effectiveOf"]):
+                    noun = {"plans": "plan", "reasons": "reason", "certifications": "certification"}[section]
+                    raise ValueError(f"Adding a {noun} to an existing type requires one identity-only CORRECTION parent carrier at the association date")
             if section in HIERARCHY and operation != "create":
                 if roots:
                     raise ValueError("Existing Display Features require a metadata-only type root")
@@ -369,6 +629,23 @@ def validate_type_rows(sections, operations, native_user_keys=False):
         raise ValueError("Duplicate create hierarchy LOCAL key")
 
 
+def validate_plan_status_intents(model):
+    """Keep plan creation status bound to resolved intake, not staged rows."""
+    rows = model["sections"].get("absencePlans", [])
+    operations = model["operations"].get("absencePlans", [])
+    expected = [i for i, op in enumerate(operations) if op == "create"]
+    bindings = model.get("planStatusIntents", [])
+    if not isinstance(bindings, list) or len(bindings) != len(expected):
+        raise ValueError("Plan create requires requestedStatus evidence for every parent row")
+    for index, binding in zip(expected, bindings):
+        if (not isinstance(binding, dict) or set(binding) != {"rowIndex", "statusCode"}
+                or type(binding["rowIndex"]) is not int or binding["rowIndex"] != index
+                or not isinstance(binding["statusCode"], str) or not binding["statusCode"].strip()):
+            raise ValueError("Invalid requestedStatus evidence for plan create")
+        if index >= len(rows) or rows[index].get("AbsencePlanStatusCode") != binding["statusCode"]:
+            raise ValueError("Plan status differs from requestedStatus; temporary status substitution is forbidden")
+
+
 def validate_model(schema, model):
     sections, operations = model["sections"], model["operations"]
     if model["businessObject"] != schema.discriminator:
@@ -379,8 +656,30 @@ def validate_model(schema, model):
         raise ValueError("Unsupported hierarchy key strategy")
     if set(sections) != set(operations):
         raise ValueError("Missing section operation evidence")
+    validate_nullification_intents(model)
+    validate_plan_status_intents(model)
+    validate_plan_defaults(model)
+    plan_type_contexts = model.get("planTypeContexts", [])
+    if not isinstance(plan_type_contexts, list):
+        raise ValueError("Plan type contexts must be an array")
+    if plan_type_contexts or "planTypeContextSha256" in model:
+        if (model["businessObject"] != "absencePlans"
+                or model.get("planTypeContextSha256") != leave_context_fingerprint(plan_type_contexts)):
+            raise ValueError("Plan type context fingerprint differs; reread the target and prepare again")
     if not any(sections.values()):
         raise ValueError("The source must contain at least one mutation row")
+    requirements = model.get("requires", [])
+    if not isinstance(requirements, list) or any(not isinstance(value, str) or not value.strip()
+                                                for value in requirements):
+        raise ValueError("Prepared model requirements must be an array of nonblank strings")
+    limitations = root_create_metadata_limitations(schema, model)
+    if model.get("metadataLimitations", []) != limitations:
+        raise ValueError("Prepared metadata limitations differ from the current captured contract")
+    if limitations and any(requirement not in requirements
+                           for requirement in ROOT_CREATE_METADATA_REQUIREMENTS):
+        raise ValueError("Template-backed parent create must retain its metadata limitations and root readback requirements")
+    if schema.discriminator == "absenceTypes":
+        validate_type_event_contract(schema, sections, operations)
     for section, rows in sections.items():
         header = set(schema.sections_by_discriminator[section].attribute_names)
         if len(rows) != len(operations[section]):
@@ -388,9 +687,12 @@ def validate_model(schema, model):
         targets = set()
         local_ids = [a["AttributeName"] for a in attributes(schema, section).values()
                      if a.get("AttributeMapKeyReferenceType") == "LOCAL"]
-        for row in rows:
+        for row, operation in zip(rows, operations[section]):
             if set(row) - header:
                 raise ValueError("Unsupported current template fields in " + section)
+            for field, value in row.items():
+                if value == NULL_TOKEN:
+                    validate_nullification(schema, section, field, operation)
             if any(k in row for k in ("CreatedBy", "CreationDate", "LastUpdatedBy", "LastUpdateDate")):
                 raise ValueError("Audit fields are not resolved mutation input")
             if local_ids and all(row.get(k) for k in local_ids):
@@ -409,7 +711,8 @@ def validate_model(schema, model):
         from absence_task_contracts import validate_task_rows
         validate_task_rows(schema.discriminator, sections, operations,
                            registered_sections=registered_sections(schema),
-                           certification_contexts=model.get("certificationUiContexts"))
+                           certification_contexts=model.get("certificationUiContexts"),
+                           plan_type_contexts=plan_type_contexts)
         if schema.discriminator == "absenceCertifications":
             contexts = model.get("certificationUiContexts", {})
             if model.get("certificationUiContextSha256") != leave_context_fingerprint(contexts):
@@ -498,12 +801,17 @@ def build_model(schema, intent):
     if strategy not in (None, NATIVE_USER_KEYS) or (strategy and bo != "absenceTypes"):
         raise ValueError("Unsupported hierarchy key strategy")
     sections, operations, generated = {bo: []}, {bo: []}, set()
+    nullification_intents = []
     leave_contexts = []
+    plan_status_intents = []
+    defaults = plan_create_defaults(schema, intent)
+    plan_default_intents = []
+    plan_type_contexts = []
     certification_contexts = {}
 
     def visit(section, node, parent_section=None, parent=None, inherited=None):
         if not isinstance(node, dict) or set(node) - {
-            "operation", "effectiveStartDate", "effectiveEndDate", "storedStartDate", "values", "children", "contextOnly", "uiContext"
+            "operation", "effectiveStartDate", "effectiveEndDate", "storedStartDate", "values", "children", "contextOnly", "uiContext", "requestedStatus", "resolvedPlanTypeCode", "clearFields"
         }:
             raise ValueError("Unknown or malformed resolved record input")
         if section not in schema.sections_by_discriminator:
@@ -534,7 +842,51 @@ def build_model(schema, intent):
         if (bo == "absenceTypes" and section in HIERARCHY and op == "create" and inherited
                 and start != inherited[1]):
             raise ValueError("New type hierarchy inherits the parent create date; a different child date is unsupported")
-        row = {k: scalar(v) for k, v in node.get("values", {}).items()}
+        row = resolved_values(schema, section, node.get("values", {}), op, node.get("clearFields", []))
+        plan_create = bo == "absencePlans" and section == bo and op == "create"
+        plan_fixed_maintenance = (bo == "absencePlans" and section == bo
+                                  and op in {"update", "correction", "end-date", "delete-changes", "zap"}
+                                  and any(field in row for field in ("AbsencePlanUOM", "ProcessingLevelCode")))
+        if "resolvedPlanTypeCode" in node or plan_fixed_maintenance:
+            from absence_task_contracts import PLAN_TYPE_CODES
+            resolved_type = node.get("resolvedPlanTypeCode")
+            if not plan_fixed_maintenance:
+                raise ValueError("resolvedPlanTypeCode applies only to existing plan rows supplying Unit of Measure or Processing Level")
+            if not isinstance(resolved_type, str) or resolved_type not in PLAN_TYPE_CODES:
+                raise ValueError("Plan maintenance requires resolvedPlanTypeCode from the exact target before supplying Unit of Measure or Processing Level")
+            identity = row.get("AbsencePlanId")
+            if not identity or not re.fullmatch(r"[1-9][0-9]*", identity):
+                raise ValueError("Resolved plan type context requires the exact returned plan identity")
+            plan_type_contexts.append({"rowIndex": len(sections[bo]),
+                                       "AbsencePlanId": identity, "AbsencePlanTypeCode": resolved_type})
+        if "requestedStatus" in node and not plan_create:
+            raise ValueError("requestedStatus is only supported on a plan parent create")
+        if plan_create:
+            requested_status = node.get("requestedStatus")
+            if not isinstance(requested_status, str) or not requested_status.strip():
+                raise ValueError("Plan create requires requestedStatus from resolved intake")
+            # Intake resolves an explicit choice, or Active when omitted, via
+            # the existing live lookup. Never derive this from a staged row.
+            row.setdefault("AbsencePlanStatusCode", requested_status)
+            if row["AbsencePlanStatusCode"] != requested_status:
+                raise ValueError("Plan status differs from requestedStatus; temporary status substitution is forbidden")
+            plan_status_intents.append({"rowIndex": len(sections[bo]), "statusCode": requested_status})
+            for field, value in defaults.items():
+                if field not in row:
+                    row[field] = value
+                    label = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", field)
+                    plan_default_intents.append({"rowIndex": len(sections[bo]),
+                        "path": "absencePlans." + field, "before": None, "after": value,
+                        "reason": label + ": requester-supplied omitted-value default"})
+            if row.get("AbsencePlanTypeCode") == "ORA_ANC_COMP":
+                from absence_task_contracts import COMPENSATORY_PLAN_FIXED_VALUES
+                for field, value in COMPENSATORY_PLAN_FIXED_VALUES.items():
+                    if field not in row:
+                        row[field] = value
+                        label = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", field)
+                        plan_default_intents.append({"rowIndex": len(sections[bo]),
+                            "path": "absencePlans." + field, "before": None, "after": value,
+                            "reason": label + ": fixed Compensatory plan setting from the UI contract"})
         if "uiContext" in node and bo != "absenceCertifications":
             raise ValueError("uiContext applies only to certification Redwood field validation")
         if stored_start is not None:
@@ -550,6 +902,9 @@ def build_model(schema, intent):
             if pattern in ("GENERIC", "II", "MAP"):
                 row.setdefault("PartialDayCode", "N" if pattern == "MAP" else "A")
                 row.setdefault("MaximumDuration", "4160")
+        if (bo == "absencePlans" and section == bo and op == "create"
+                and row.get("AbsencePlanTypeCode") == "A"):
+            row.setdefault("RoundingRule", "ORA_ANC_RND_NONE")
         if "RestAction" in row or "effectiveOf" in row:
             raise ValueError("Supply semantic operation/date, never caller-authored controls")
         details = attributes(schema, section)
@@ -569,8 +924,6 @@ def build_model(schema, intent):
         else:
             if op is None:
                 raise ValueError("An explicit operation is required")
-            if section == bo and not any(a.get("AttributeMapKeyReferenceType") == "LOCAL" for a in details.values()):
-                raise ValueError("Current registered root LOCAL identity metadata is required")
             for field, attr in details.items():
                 if attr.get("AttributeMapKeyReferenceType") != "LOCAL":
                     continue
@@ -616,6 +969,8 @@ def build_model(schema, intent):
             row.update(controls)
             sections.setdefault(section, []).append(row)
             operations.setdefault(section, []).append(op)
+            nullification_intents.extend({"section": section, "rowIndex": len(sections[section]) - 1,
+                                         "field": field} for field in node.get("clearFields", []))
             if bo == "absenceCertifications":
                 certification_contexts.setdefault(section, []).append(deepcopy(node.get("uiContext", {})))
         for child, nodes in node.get("children", {}).items():
@@ -637,6 +992,18 @@ def build_model(schema, intent):
     if strategy:
         model["hierarchyKeyStrategy"] = strategy
         model["requires"].append("complete post-load hierarchy reconciliation")
+    if nullification_intents:
+        model["nullificationIntents"] = nullification_intents
+        model["requires"].append("verify explicitly cleared fields read back as null after load")
+    if plan_status_intents:
+        model["planStatusIntents"] = plan_status_intents
+        model["requires"].append("verify saved plan status matches requestedStatus after load")
+    if plan_default_intents:
+        model["planDefaultIntents"] = plan_default_intents
+    if plan_type_contexts:
+        model["planTypeContexts"] = plan_type_contexts
+        model["planTypeContextSha256"] = leave_context_fingerprint(plan_type_contexts)
+        model["requires"].append("verify resolved plan type against the exact target identity and operation date before preview")
     if bo == "absenceCertifications":
         model["certificationUiContexts"] = certification_contexts
         model["certificationUiContextSha256"] = leave_context_fingerprint(certification_contexts)
@@ -656,6 +1023,10 @@ def build_model(schema, intent):
                 if row.get("EffectiveStartDate"):
                     model["requires"].append(
                         f"current {bo}/{section}/{operations[section][index]} Fusion evidence for dual date population before preview")
+    limitations = root_create_metadata_limitations(schema, model)
+    if limitations:
+        model["metadataLimitations"] = limitations
+        model["requires"].extend(ROOT_CREATE_METADATA_REQUIREMENTS)
     validate_model(schema, model)
     resolutions = resolve_type_create_rule_cells(schema, model)
     if resolutions:
@@ -677,6 +1048,7 @@ def check_exact_source(schema, model, content):
     return {"status": "offline_source_verified_not_approved", "sha256": hashlib.sha256(content).hexdigest(),
             "contractSha256": model["contractSha256"],
             "requires": model["requires"],
+            "metadataLimitations": model.get("metadataLimitations", []),
             "fieldResolutions": model.get("fieldResolutions", []),
             "rowCounts": {k: len(v) for k, v in actual.items()}}
 
@@ -690,7 +1062,17 @@ def main(argv=None):
     parser.add_argument("--verify", type=Path, help="Exact DAT or single-DAT ZIP to check offline")
     args = parser.parse_args(argv)
     try:
-        from absence_source_io import load_contract, render_rows
+        from absence_source_io import checked_local_path, load_contract, render_rows, write_new_artifact
+        # Check every selected path before importing Core or reading input data.
+        args.contract = checked_local_path(args.contract)
+        for name in ("intent", "model", "verify"):
+            value = getattr(args, name)
+            if value is not None:
+                setattr(args, name, checked_local_path(value))
+        if args.output_dir is not None:
+            args.output_dir = checked_local_path(args.output_dir, must_exist=False, directory=True)
+            if args.output_dir.exists():
+                raise ValueError("Preparation output directory already exists; never overwrite an earlier run")
         schema = load_contract(args.contract)
         if args.verify:
             if not args.model or args.intent or args.output_dir:
@@ -698,10 +1080,18 @@ def main(argv=None):
             model = json.loads(args.model.read_text(encoding="utf-8"))
             raw = args.verify.read_bytes()
             if args.verify.suffix.lower() == ".zip":
-                with zipfile.ZipFile(args.verify) as archive:
+                # Parse the same captured bytes used for the archive digest.
+                with zipfile.ZipFile(io.BytesIO(raw)) as archive:
                     entries = archive.infolist()
                     if len(entries) != 1 or not entries[0].filename.lower().endswith(".dat"):
                         raise ValueError("Expected exactly one DAT member and no other ZIP entries")
+                    member = entries[0]
+                    member_path = Path(member.filename.replace("\\", "/"))
+                    if (member_path.is_absolute() or re.match(r"^[A-Za-z]:", member.filename)
+                            or ".." in member_path.parts
+                            or (member.external_attr >> 16) & 0o170000 == 0o120000
+                            or member.flag_bits & 1):
+                        raise ValueError("Unsafe or encrypted DAT archive member")
                     if entries[0].file_size > 50_000_000:
                         raise ValueError("DAT exceeds the 50 MB local verification limit")
                     content = archive.read(entries[0])
@@ -715,10 +1105,13 @@ def main(argv=None):
             model = build_model(schema, json.loads(args.intent.read_text(encoding="utf-8")))
             content = render_rows(schema, model["sections"])
             receipt = check_exact_source(schema, model, content)
-            args.output_dir.mkdir(parents=True, exist_ok=False)
-            (args.output_dir / (schema.discriminator + ".dat")).write_bytes(content)
-            (args.output_dir / "prepared-model.json").write_text(json.dumps(model, indent=2) + "\n", encoding="utf-8")
-            (args.output_dir / "source-validation.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+            args.output_dir.mkdir(mode=0o700, parents=True, exist_ok=False)
+            for name, data in (
+                (schema.discriminator + ".dat", content),
+                ("prepared-model.json", (json.dumps(model, indent=2) + "\n").encode("utf-8")),
+                ("source-validation.json", (json.dumps(receipt, indent=2) + "\n").encode("utf-8")),
+            ):
+                write_new_artifact(args.output_dir / name, data)
         print(json.dumps(receipt))
         return 0
     except (ValueError, OSError, KeyError, TypeError, zipfile.BadZipFile) as exc:

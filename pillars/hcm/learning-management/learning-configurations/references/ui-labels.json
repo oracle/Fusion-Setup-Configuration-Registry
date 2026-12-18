@@ -1,0 +1,360 @@
+{
+  "language": "en",
+  "description": "English setup UI labels. Confirm target applicability, visibility and editability before use.",
+  "mappings": {
+    "catalogLearnerInitialAssignmentStatus": {
+      "label": "Initial Learning Record Status",
+      "group": "Assignment defaults — learner"
+    },
+    "catalogLearnerRequestFormEnabled": {
+      "label": "Show Enrollment Form",
+      "group": "Assignment defaults — learner"
+    },
+    "catalogLearnerRequestAutoActivationEnabled": {
+      "label": "Activate enrollment requests automatically after approval",
+      "group": "Learner Self-Service Settings",
+      "valueLabels": {
+        "ORA_AUTOMATIC": "Yes",
+        "ORA_MANUAL": "No"
+      },
+      "previousGroups": [
+        "Assignment defaults — learner"
+      ]
+    },
+    "catalogLearnerEnrollmentQuestionnaireEnabled": {
+      "label": "Show Enrollment Questionnaire",
+      "group": "Assignment defaults — learner"
+    },
+    "catalogLearnerPendingPrerequisiteWithdrawalDays": {
+      "label": "Number of days a learner has to complete prerequisites before they're withdrawn",
+      "group": "Assignment defaults — learner"
+    },
+    "catalogManagerInitialAssignmentStatus": {
+      "label": "Initial Learning Record Status",
+      "group": "Assignment defaults — manager"
+    },
+    "catalogManagerRequestFormEnabled": {
+      "label": "Show Enrollment Form",
+      "group": "Assignment defaults — manager"
+    },
+    "catalogManagerRequestAutoActivationEnabled": {
+      "label": "Activate enrollment requests automatically after approval",
+      "group": "Assignment defaults — manager"
+    },
+    "catalogManagerEnrollmentQuestionnaireEnabled": {
+      "label": "Show Enrollment Questionnaire",
+      "group": "Assignment defaults — manager"
+    },
+    "catalogManagerPendingPrerequisiteWithdrawalDays": {
+      "label": "Number of days a learner has to complete prerequisites before they're withdrawn",
+      "group": "Assignment defaults — manager"
+    },
+    "catalogAdministratorInitialAssignmentStatus": {
+      "label": "Created by Learning Administrator"
+    },
+    "catalogPathCourseInitialAssignmentStatus": {
+      "label": "For Courses in a Specialization"
+    },
+    "catalogSSViewMode": {
+      "label": "View Mode"
+    },
+    "catalogLearnerPrerequisiteAssignmentsEnabled": {
+      "label": "Allow enrollment when required prerequisites aren't achieved"
+    },
+    "catalogManagerCompletionEnabled": {
+      "label": "Allow a Manager to Mark Enrollments as Complete"
+    },
+    "catalogVILTAutomaticCompletionEnabled": {
+      "label": "Enable virtual instructor led activity completion rules."
+    },
+    "catalogVILTAutomaticCompletionPercent": {
+      "label": "Percent of virtual activity duration the learner must participate in to be marked complete."
+    },
+    "catalogVILTClassOverrideEnabled": {
+      "label": "Allow completion rules to be overridden at offering level"
+    },
+    "catalogPendingPaymentExpirationEnabled": {
+      "label": "Expire assignments in pending payment status"
+    },
+    "catalogPendingPaymentExpirationDays": {
+      "label": "Number of days an assignment can be in the pending payment status before expiring"
+    },
+    "catalogOfferingRefundEnabled": {
+      "label": "Enable refunds on withdrawal from instructor-led and blended offerings"
+    },
+    "catalogOfferingRefundCutoffDays": {
+      "label": "The minimum number of days before the offering start date, that an assignment is still eligible for a refund"
+    },
+    "catalogSelfPacedRefundEnabled": {
+      "label": "Enable refunds on withdrawal from self-paced offerings"
+    },
+    "catalogSelfPacedRefundWindowDays": {
+      "label": "Days after the assignment start date, the assignment will no longer be eligible for a refund"
+    },
+    "catalogManagerCourseCompletionExpirationRule": {
+      "label": "Learners with Existing Completions and Bypassed Completions",
+      "group": "Manager defaults — Completed course assignments"
+    },
+    "catalogManagerCourseCompletionConflictRule": {
+      "label": "Learners Who Need to Retake, Expire Their Completion",
+      "group": "Manager defaults — Completed course assignments"
+    },
+    "catalogManagerPathCompletionConflictRule": {
+      "label": "Learners with Existing Completions and Bypassed Completions",
+      "group": "Manager defaults — Completed specialization assignments"
+    },
+    "learnerCommunityCourseCompletionExpirationRule": {
+      "label": "Learners with Existing Completions and Bypassed Completions",
+      "group": "Community defaults — Completed course assignments"
+    },
+    "learnerCommunityCourseCompletionConflictRule": {
+      "label": "Learners Who Need to Retake, Expire Their Completion",
+      "group": "Community defaults — Completed course assignments"
+    },
+    "learnerCommunityPathCompletionConflictRule": {
+      "label": "Learners with Existing Completions and Bypassed Completions",
+      "group": "Community defaults — Completed specialization assignments"
+    },
+    "alertClassActivityUpdatesEnabled": {
+      "label": "Enable alerts to assignees for classroom changes"
+    },
+    "alertDateActivityUpdatesEnabled": {
+      "label": "Enable alerts to assignees for changes to activity dates"
+    },
+    "alertInstructorLedReminderDays": {
+      "label": "Days before the start of training to send instructors an alert reminder"
+    },
+    "alertInstructorActivityChangeEnabled": {
+      "label": "Enable alerts to instructors when instructor-led activities change"
+    },
+    "alertActivityAddRemoveEnabled": {
+      "label": "Enable alerts to assignees for added or removed activities"
+    },
+    "alertCalendarOrganizerEmail": {
+      "label": "Default Organizer for Calendar Meeting Invites"
+    },
+    "alertUsePrimaryOfferingCoordinatorEnabled": {
+      "label": "When Available, Use Primary Offering Coordinator as the Organizer for Calendar Meeting Invites"
+    },
+    "processingAssignmentsReconciliationMaximumParallelJobs": {
+      "label": "Maximum Number of Parallel Bulk Scheduled Jobs",
+      "group": "Learning Assignments Processing"
+    },
+    "processingAssignmentsExpansionMaximumParallelJobs": {
+      "label": "Maximum Number of Parallel Ad Hoc UI Jobs",
+      "group": "Learning Assignments Processing"
+    },
+    "processingAssignmentsReconciliationMaximumThreads": {
+      "label": "Maximum Number of Parallel Threads per Bulk Scheduled Job",
+      "group": "Learning Assignments Processing"
+    },
+    "processingAssignmentsExpansionMaximumThreads": {
+      "label": "Maximum Number of Parallel Threads per Ad Hoc UI Job",
+      "group": "Learning Assignments Processing"
+    },
+    "processingAssignmentsAutoScheduleEnabled": {
+      "label": "Process immediately after user saves changes",
+      "group": "Learning Assignments Processing"
+    },
+    "processingRecommendationsReconciliationMaximumParallelJobs": {
+      "label": "Maximum Number of Parallel Bulk Scheduled Jobs",
+      "group": "Learning Recommendation Processing"
+    },
+    "processingRecommendationsExpansionMaximumParallelJobs": {
+      "label": "Maximum Number of Parallel Ad Hoc UI Jobs",
+      "group": "Learning Recommendation Processing"
+    },
+    "processingRecommendationsReconciliationMaximumThreads": {
+      "label": "Maximum Number of Parallel Threads per Bulk Scheduled Job",
+      "group": "Learning Recommendation Processing"
+    },
+    "processingRecommendationsExpansionMaximumThreads": {
+      "label": "Maximum Number of Parallel Threads per Ad Hoc UI Job",
+      "group": "Learning Recommendation Processing"
+    },
+    "processingRecommendationsAutoScheduleEnabled": {
+      "label": "Process immediately after user saves changes",
+      "group": "Learning Recommendation Processing"
+    },
+    "processingUserAccessReconciliationMaximumParallelJobs": {
+      "label": "Maximum Number of Parallel Bulk Scheduled Jobs",
+      "group": "Learning Access Processing"
+    },
+    "processingUserAccessExpansionMaximumParallelJobs": {
+      "label": "Maximum Number of Parallel Ad Hoc UI Jobs",
+      "group": "Learning Access Processing"
+    },
+    "processingUserAccessReconciliationMaximumThreads": {
+      "label": "Maximum Number of Parallel Threads per Bulk Scheduled Job",
+      "group": "Learning Access Processing"
+    },
+    "processingUserAccessExpansionMaximumThreads": {
+      "label": "Maximum Number of Parallel Threads per Ad Hoc UI Job",
+      "group": "Learning Access Processing"
+    },
+    "processingUserAccessAutoScheduleEnabled": {
+      "label": "Process immediately after user saves changes",
+      "group": "Learning Access Processing"
+    },
+    "processingLearningPlanRecordsReconciliationMaximumParallelJobs": {
+      "label": "Maximum Number of Parallel Bulk Scheduled Jobs",
+      "group": "Learning Program Plan Records Processing"
+    },
+    "processingLearningPlanRecordsExpansionMaximumParallelJobs": {
+      "label": "Maximum Number of Parallel Ad Hoc UI Jobs",
+      "group": "Learning Program Plan Records Processing"
+    },
+    "processingLearningPlanRecordsReconciliationMaximumThreads": {
+      "label": "Maximum Number of Parallel Threads per Bulk Scheduled Job",
+      "group": "Learning Program Plan Records Processing"
+    },
+    "processingLearningPlanRecordsExpansionMaximumThreads": {
+      "label": "Maximum Number of Parallel Threads per Ad Hoc UI Job",
+      "group": "Learning Program Plan Records Processing"
+    },
+    "processingLearningPlanRecordsAutoScheduleEnabled": {
+      "label": "Process immediately after user saves changes",
+      "group": "Learning Program Plan Records Processing"
+    },
+    "processingRunAsConfigurationEnabled": {
+      "label": "Override Default Expansion and Reconciliation - Run as User",
+      "group": "Execution Details"
+    },
+    "processingDefaultRunAsPersonId": {
+      "label": "Default Run as User",
+      "group": "Execution Details"
+    },
+    "processingRunAsOverrideAllowed": {
+      "label": "Allow Default Run as User to Be Overridden by Learning Specialist",
+      "group": "Execution Details"
+    },
+    "processingLearningOrganizationMaximumParallelJobs": {
+      "label": "Maximum Number of Parallel Jobs",
+      "group": "User Groups Processing"
+    },
+    "processingLearningOrganizationMaximumThreads": {
+      "label": "Maximum Number of Parallel Threads per Job",
+      "group": "User Groups Processing"
+    },
+    "processingLearningIndexMaximumConcurrentProcesses": {
+      "label": "Maximum Number of Concurrent ESS Processes",
+      "group": "Rebuild Learning Item Indexes"
+    },
+    "processingVideoTranscodingAutoScheduleEnabled": {
+      "label": "Run Video Transcoding Job Immediately After Users Upload Video",
+      "group": "Video Transcoding"
+    },
+    "processingVideoTranscodingMaximumConcurrentProcesses": {
+      "label": "Maximum Number of Concurrent Video Transcoding Jobs",
+      "group": "Video Transcoding"
+    },
+    "processingVideoTranscodingQualityCode": {
+      "label": "Video Transcoding Strategy",
+      "group": "Video Transcoding"
+    },
+    "processingCoverArtAutoScheduleEnabled": {
+      "label": "Run Cover Art Processing Job Immediately After Users Upload Cover Art",
+      "group": "Cover art process"
+    },
+    "processingCoverArtMaximumConcurrentProcesses": {
+      "label": "Maximum Number of Concurrent Cover Art Processing Jobs",
+      "group": "Cover art process"
+    },
+    "processingElearningPackageAutoScheduleEnabled": {
+      "label": "Run eLearning Package Processing Job Immediately After Users Upload eLearning Packages",
+      "group": "Process eLearning package"
+    },
+    "processingElearningPackageMaximumConcurrentProcesses": {
+      "label": "Maximum Number of Concurrent eLearning Package Processing Jobs",
+      "group": "Process eLearning package"
+    },
+    "processingElearningBulkAutoScheduleEnabled": {
+      "label": "Process Immediately During Bulk Upload",
+      "group": "Process learning catalog items — bulk"
+    },
+    "learnerAssignAs": {
+      "label": "Assign As",
+      "group": "Learning Assignment"
+    },
+    "learnerNote": {
+      "label": "With this note",
+      "group": "Learning Assignment"
+    },
+    "learnerDueDateOffsetDays": {
+      "label": "Due Date",
+      "group": "Learning Assignment"
+    },
+    "selfServiceFeaturedLearningEnabled": {
+      "label": "Featured Learning"
+    },
+    "selfServiceHighestRatedEnabled": {
+      "label": "Highest Rated"
+    },
+    "selfServiceCategoriesEnabled": {
+      "label": "Categories"
+    },
+    "selfServicePreferredLanguageFilterEnabled": {
+      "label": "Set the language filter to a user's preferred language when they're in the available offerings list view."
+    },
+    "conversationsSSEnabled": {
+      "label": "Enable social conversations in self-service",
+      "group": "Conversations — self-service"
+    },
+    "conversationsCourseSSUsersEnabled": {
+      "label": "Enable conversations for self service users on the catalog page",
+      "group": "Conversations — Course"
+    },
+    "conversationsPathSSUsersEnabled": {
+      "label": "Enable conversations for self service users on the catalog page",
+      "group": "Conversations — Specialization"
+    },
+    "conversationsCatalogCommunitySSUsersEnabled": {
+      "label": "Enable conversations for self service users on the catalog page",
+      "group": "Conversations — Catalog learning community"
+    },
+    "conversationsOfferingILTEnrolleesEnabled": {
+      "label": "Enable conversations for active and completed enrollees on the enrollment page",
+      "group": "Conversations — Instructor-Led Offering"
+    },
+    "conversationsOfferingBlendedEnrolleesEnabled": {
+      "label": "Enable conversations for active and completed enrollees on the enrollment page",
+      "group": "Conversations — Blended Offering"
+    },
+    "conversationsOfferingSPEnrolleesEnabled": {
+      "label": "Enable conversations for active and completed enrollees on the enrollment page",
+      "group": "Conversations — Self-Paced Offering"
+    },
+    "conversationsPathEnrolleesEnabled": {
+      "label": "Enable conversations for active and completed enrollees on the enrollment page",
+      "group": "Conversations — Specialization"
+    },
+    "conversationsSSLearningItemSSUsersEnabled": {
+      "label": "Enable conversations for self service users on video and learning journey",
+      "group": "Conversations — Self Service Learning Items"
+    },
+    "conversationsCommunitySSUsersEnabled": {
+      "label": "Enable conversations for self service users on learning communities",
+      "group": "Conversations — Self Service Learning Items"
+    },
+    "conversationsCommunityManagersEnabled": {
+      "label": "Enable conversations for managers on learning communities",
+      "group": "Conversations — Self Service Learning Items"
+    },
+    "processingElearningUIVideoMaximumConcurrentProcesses": {
+      "label": "Video content",
+      "group": "Process learning catalog items — ad hoc"
+    },
+    "processingElearningUIOtherContentMaximumConcurrentProcesses": {
+      "label": "Other content types",
+      "group": "Process learning catalog items — ad hoc"
+    },
+    "processingElearningBulkVideoMaximumConcurrentProcesses": {
+      "label": "Video content",
+      "group": "Process learning catalog items — bulk"
+    },
+    "processingElearningBulkOtherContentMaximumConcurrentProcesses": {
+      "label": "Other content types",
+      "group": "Process learning catalog items — bulk"
+    }
+  }
+}

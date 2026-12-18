@@ -1,5 +1,17 @@
 # Service Providers FSM Task-CSV Import Gates and Error Handling
 
+## Active Workflow and Historical Reference
+
+Use the task's [Supported Execution Route](../SKILL.md#supported-execution-route)
+and [FSM-Only Route Enforcement](ora_input_validation.md#fsm-only-route-enforcement)
+for current setup work. Retained REST-write and operator-setup descriptions are
+grouped in [Historical Setup Reference](#historical-setup-reference) below;
+they are not selectable preparation, approval, dispatch, retry or browser-save
+instructions. Missing native FSM coverage remains a specific blocker.
+Declared read-only lookups and historical-result verification retain their
+existing scopes. The separately selected Customer Acceptance workflow retains
+its own execution and approval contract.
+
 ## Native Definition Creation Results
 
 | Situation | What Should Happen |
@@ -19,6 +31,35 @@ Oracle's task-CSV import flow starts an import with the task code, monitors the
 returned process identifier, and retrieves the process log after completion.
 The process log is the evidence for whether the import contains the required
 setup data. [S1]
+
+## Actionable Blocker Disclosure
+
+Apply this disclosure to unresolved findings at the bound issue, selection,
+review and source-required terminals. It changes neither the terminal outcome
+nor its eligibility, transition, approval or stop rules. Optional skip choices
+and supported no-change results remain optional or unchanged.
+
+| Situation | What Should Happen |
+|---|---|
+| A blocker is returned | Identify the current business component and operation, stage, exact affected field or parent/child relationship, and the owning failed check. Bind composition findings to the retained requirementId/sourceRef and intentId when available. Do not return only unsupported, invalid input or qualification gap. If the failing predicate was not captured, say it is unresolved; do not invent a field or root cause |
+| Required versus observed evidence | State the evidence or supported representation required by the owning rule and the actual observed result, missing item, mismatch or unreadable check. Distinguish absent from not checked, and unknown from rejected. Cite the owning resource heading/resolver and sanitized evidence reference in diagnostics; use business labels in routine messages |
+| Supplied input and completed work | Retain the original request/source fingerprint, exact supplied nonsecret values and set/clear/preserve/unspecified states in the permitted private workflow context. Keep valid selections, successful checks and verified partial effects. Reference protected evidence instead of copying its payload; never echo or persist credentials. Do not restart intake, discard a requested field, replace the provider or transport, or convert create into update/reuse |
+| Business input is genuinely missing or ambiguous | Ask only for the unresolved business choice and offer current readable choices when the declared lookup produced them. Retain the selected parents and other supplied values. A failed lookup or missing authoring contract is not a request for the customer to supply an internal ID, technical URL, CSV column or rule fix |
+| Continuation needs authoring, access or environment work | State who can take the next action: implementer for a business choice, authorized administrator for access/feature/service recovery, or task author for a field/relationship/preparation contract. Name the concrete evidence or implementation change needed and the existing resume stage. If no supported continuation exists, say so and identify the missing contract; do not promise that more customer input or an export alone will enable it |
+| A new-parent relationship is unqualified | Identify both business components, the requested edge and its existing versus intended parent source. Retain the complete requested package. Name the missing native key/column, compatibility or same-target qualification evidence under the owning relationship rule. A task author must establish that bounded contract/evidence; use a governed exception only where the existing rule already permits it. Do not split the request, force creation of an existing parent or waive another check |
+| Process, verification or uncertain-write failure | Keep actual submission/processing status separate from saved-state verification and preservation findings. Retain known external references only in permitted diagnostics. Name the missing result/log or exact differing intended cell/link and the declared read-only reconciliation stage. Preserve unknown and partial outcomes; no automatic retry, substitute route or rollback inference |
+| Required operational diagnostics | Retain task/environment binding, operation/profile, stage, failure class, affected component/field/edge, required-versus-observed finding, sanitized evidence references, retained-request reference, known side effects, next action/owner and resume context. Mark unavailable facts unknown rather than fabricating them. Use the existing error classifications and project persistence/redaction contracts; this adds no new storage destination or output format |
+| Exact provider-duplicate message or executor-owned report applies | Preserve its exact required message/report, including any rule forbidding extra prose. Put additional actionable context only in the permitted sanitized operational record or existing handoff; never append this template to a Core-owned preview, initiation/status/error report or exact duplicate message. This disclosure grants no lookup, export, import, browser, retry or cross-task execution authority |
+
+## Provider Blocker Continuation
+
+| Situation | What Should Happen |
+|---|---|
+| A requested delivery setting has no supported native field or value | Name the setting and selected Email/File Export/other transport scope; retain its supplied state. Identify the missing native column, encoding or transport prerequisite under the selected delivery preparation contract. The task author needs current source-backed representation and qualification before preparation; do not omit the setting, collect secrets or propose another channel |
+| An external-format path, message file or document-operation join cannot qualify | Identify the exact requested path/file or document/direction/mode relationship and whether the cause is missing representation, unresolved reference or failed read. Retain literal-file evidence privately by reference. Resume the selected Native FSM External Definition Inputs or XSL Message Preparation contract after its mapping/reference evidence is available; no guessed columns, filenames or joins |
+| Existing-provider chain reference qualification is incomplete | Preserve the saved provider choice and zero provider-create intent. Name the unresolved component/predicate and available current reference evidence under Existing Provider Custom XSL Chain Construction Profile in ora_reference_lookups.md. Service recovery alone does not resolve a previously uncaptured inbound predicate; resume that declared reference check and require its actual result before package preparation |
+| A requested connection update, clear or activation is outside the selected profile | Identify the supplied field/state and precise profile boundary. Retain the intended change without treating blank as clear. Name the missing qualified update/clear/activation contract and its required reference/conflict evidence; no create substitute, implicit activation or changed-value omission |
+| A provider-create name conflicts | Preserve the exact duplicate-message rule in Create/Update Preparation Failures. Keep supplied inputs and strict create intent in the permitted private record; continuation requires a customer-selected nonconflicting name and the normal current duplicate checks, not automatic update/reuse or another submission |
 
 ## Error Situations
 
@@ -199,22 +240,22 @@ Do not persist protected business labels in tracked repository/project reports.
 |---|---|---|---|---|---|---|---|
 | CMKSP.IMPORT_GATE | step | 21 | execution_gate | ready_for_approval->CMKSP.READY_FOR_APPROVAL;blocked->RETURN_ISSUES | CMKSP.CHECK_CONNECTION_ACTIVATION | stop | Before upload or import initiation |
 | CMKSP.READY_FOR_APPROVAL | terminal | 31 | terminal | none | CMKSP.IMPORT_GATE | continue | All read-only import gates have passed Apply Customer Result Presentation using current-request evidence; preserve the full operational result. Apply Business Name Presentation. |
-| RETURN_ISSUES | terminal | 117 | terminal | none | none | continue | A validation or execution gate blocks import. Apply Feature State Presentation when the blocker concerns the Simplified B2B Messaging feature. Apply Business Name Presentation. |
-| CMKSP.PROVIDER_TYPE_REQUIRED | terminal | 59 | terminal | none | CMKSP.RESOLVE_PROVIDER_TYPES | continue | Provider Type is missing or invalid; return MISSING with live choices and preserved other inputs Apply Customer Result Presentation using current-request evidence; preserve the full operational result. Apply Business Name Presentation. |
-| CMKSP.ID_TYPE_REQUIRED | terminal | 60 | terminal | none | CMKSP.RESOLVE_PROVIDER_ID_TYPES | continue | Required ID Type is missing or invalid; return MISSING with live choices and preserved other inputs Apply Customer Result Presentation using current-request evidence; preserve the full operational result. Apply Business Name Presentation. |
-| CMKSP.CONNECTION_DOCUMENT_REQUIRED | terminal | 42 | terminal | none | CMKSP.CONNECTION_DOCUMENT | continue | Return MISSING: apply Connection Choice Presentation for Document in ora_reference_lookups.md; preserve other supplied values and derive Direction only after selection Apply Customer Result Presentation using current-request evidence; preserve the full operational result. Apply Business Name Presentation. |
-| CMKSP.CONNECTION_PROVIDER_REQUIRED | terminal | 43 | terminal | none | CMKSP.CONNECTION_PROVIDER | continue | Return MISSING: apply Connection Choice Presentation for Provider in ora_reference_lookups.md; retain selected Document and derived Direction when applicable; standalone delivery setup retains its provider request without asking for Document Apply Customer Result Presentation using current-request evidence; preserve the full operational result. Apply Business Name Presentation. |
-| CMKSP.CONNECTION_MESSAGE_REQUIRED | terminal | 44 | terminal | none | CMKSP.CONNECTION_MESSAGE | continue | Return MISSING: ask only for missing transformation mode, then apply Connection Choice Presentation for Message Definition in ora_reference_lookups.md; do not create a definition Apply Customer Result Presentation using current-request evidence; preserve the full operational result. Apply Business Name Presentation. |
-| CMKSP.CONNECTION_STATUS_REQUIRED | terminal | 45 | terminal | none | CMKSP.CONNECTION_STATUS | continue | Return MISSING: apply immediate Status choices under Connection Choice Presentation in ora_reference_lookups.md; retain resolved Document, Provider and Message Definition Apply Customer Result Presentation using current-request evidence; preserve the full operational result. Apply Business Name Presentation. |
-| CMKSP.CONNECTION_DELIVERY_REQUIRED | terminal | 46 | terminal | none | CMKSP.CONNECTION_DELIVERY | continue | Return MISSING for outbound only: apply Connection Choice Presentation for the requested primary/alternate Delivery Method in ora_reference_lookups.md, retaining applicable skip behavior Apply Customer Result Presentation using current-request evidence; preserve the full operational result. Apply Business Name Presentation. |
+| RETURN_ISSUES | terminal | 117 | terminal | none | none | continue | A validation or execution gate blocks import. Apply Feature State Presentation when the blocker concerns the Simplified B2B Messaging feature. Apply Business Name Presentation. Apply Actionable Blocker Disclosure and Provider Blocker Continuation for unresolved findings; retain the existing terminal outcome and exact-message exceptions. |
+| CMKSP.PROVIDER_TYPE_REQUIRED | terminal | 59 | terminal | none | CMKSP.RESOLVE_PROVIDER_TYPES | continue | Provider Type is missing or invalid; return MISSING with live choices and preserved other inputs Apply Customer Result Presentation using current-request evidence; preserve the full operational result. Apply Business Name Presentation. Apply Actionable Blocker Disclosure and Provider Blocker Continuation for unresolved findings; retain the existing terminal outcome and exact-message exceptions. |
+| CMKSP.ID_TYPE_REQUIRED | terminal | 60 | terminal | none | CMKSP.RESOLVE_PROVIDER_ID_TYPES | continue | Required ID Type is missing or invalid; return MISSING with live choices and preserved other inputs Apply Customer Result Presentation using current-request evidence; preserve the full operational result. Apply Business Name Presentation. Apply Actionable Blocker Disclosure and Provider Blocker Continuation for unresolved findings; retain the existing terminal outcome and exact-message exceptions. |
+| CMKSP.CONNECTION_DOCUMENT_REQUIRED | terminal | 42 | terminal | none | CMKSP.CONNECTION_DOCUMENT | continue | Return MISSING: apply Connection Choice Presentation for Document in ora_reference_lookups.md; preserve other supplied values and derive Direction only after selection Apply Customer Result Presentation using current-request evidence; preserve the full operational result. Apply Business Name Presentation. Apply Actionable Blocker Disclosure and Provider Blocker Continuation for unresolved findings; retain the existing terminal outcome and exact-message exceptions. |
+| CMKSP.CONNECTION_PROVIDER_REQUIRED | terminal | 43 | terminal | none | CMKSP.CONNECTION_PROVIDER | continue | Return MISSING: apply Connection Choice Presentation for Provider in ora_reference_lookups.md; retain selected Document and derived Direction when applicable; standalone delivery setup retains its provider request without asking for Document Apply Customer Result Presentation using current-request evidence; preserve the full operational result. Apply Business Name Presentation. Apply Actionable Blocker Disclosure and Provider Blocker Continuation for unresolved findings; retain the existing terminal outcome and exact-message exceptions. |
+| CMKSP.CONNECTION_MESSAGE_REQUIRED | terminal | 44 | terminal | none | CMKSP.CONNECTION_MESSAGE | continue | Return MISSING: ask only for missing transformation mode, then apply Connection Choice Presentation for Message Definition in ora_reference_lookups.md; do not create a definition Apply Customer Result Presentation using current-request evidence; preserve the full operational result. Apply Business Name Presentation. Apply Actionable Blocker Disclosure and Provider Blocker Continuation for unresolved findings; retain the existing terminal outcome and exact-message exceptions. |
+| CMKSP.CONNECTION_STATUS_REQUIRED | terminal | 45 | terminal | none | CMKSP.CONNECTION_STATUS | continue | Return MISSING: apply immediate Status choices under Connection Choice Presentation in ora_reference_lookups.md; retain resolved Document, Provider and Message Definition Apply Customer Result Presentation using current-request evidence; preserve the full operational result. Apply Business Name Presentation. Apply Actionable Blocker Disclosure and Provider Blocker Continuation for unresolved findings; retain the existing terminal outcome and exact-message exceptions. |
+| CMKSP.CONNECTION_DELIVERY_REQUIRED | terminal | 46 | terminal | none | CMKSP.CONNECTION_DELIVERY | continue | Return MISSING for outbound only: apply Connection Choice Presentation for the requested primary/alternate Delivery Method in ora_reference_lookups.md, retaining applicable skip behavior Apply Customer Result Presentation using current-request evidence; preserve the full operational result. Apply Business Name Presentation. Apply Actionable Blocker Disclosure and Provider Blocker Continuation for unresolved findings; retain the existing terminal outcome and exact-message exceptions. |
 | CMKSP.VERIFICATION_DONE | terminal | 24 | terminal | none | CMKSP.VERIFY_CONNECTION_STATE | continue | Return verified requested connection state and per-field coverage for the existing completed import. No claim of new insertion, whole-environment preservation or business invoice exchange; no import replay Apply Customer Result Presentation using current-request evidence; preserve the full operational result. Apply Business Name Presentation. |
 | CMKSP.REUSE_DONE | terminal | 27 | terminal | none | CMKSP.RECONCILE_SETUP | continue | Return reused_and_verified for this requested-state scope with matched and preserved coverage, no changes and no broader historical-import claim Apply Customer Result Presentation using current-request evidence; preserve the full operational result. Apply Business Name Presentation. |
 | CMKSP.CREATE_NEEDED | terminal | 28 | terminal | none | CMKSP.RECONCILE_SETUP | continue | Return create_needed and the validated private request/evidence to the invoking Run Book's existing create workflow; no mutation or import approval here Apply Customer Result Presentation using current-request evidence; preserve the full operational result. Apply Business Name Presentation. |
-| CMKSP.REVIEW_REQUIRED | terminal | 29 | terminal | none | CMKSP.RECONCILE_SETUP | continue | Return meaningful differences, exact missing decision or unsupported change and safe next action; no implicit update or create replay Apply Customer Result Presentation using current-request evidence; preserve the full operational result. Apply Business Name Presentation. |
+| CMKSP.REVIEW_REQUIRED | terminal | 29 | terminal | none | CMKSP.RECONCILE_SETUP | continue | Return meaningful differences, exact missing decision or unsupported change and safe next action; no implicit update or create replay Apply Customer Result Presentation using current-request evidence; preserve the full operational result. Apply Business Name Presentation. Apply Actionable Blocker Disclosure and Provider Blocker Continuation for unresolved findings; retain the existing terminal outcome and exact-message exceptions. |
 | CMKSP.DELIVERY_REUSED | terminal | 47 | terminal | none | CMKSP.DELIVERY_STATE | continue | Return reused_and_verified only for ensure_delivery_method_setup with current matched/preserved coverage. No import was required for this scope. Do not use this terminal for strict post-import verification or infer no historical changes; apply Customer Result Presentation Apply Business Name Presentation. |
 | CMKSP.DELIVERY_CREATE_NEEDED | terminal | 48 | terminal | none | CMKSP.APPLY_DELIVERY_DEFAULTS | continue | Return create_needed with supported DM4/DM5 preparation scope and retained private business inputs/evidence to the existing Run Book Prepare Delivery Method CSV ZIP step. End this rule evaluation only: the invoking Run Book continues the selected task into source_export or preparation without asking whether to proceed. Obtain a missing exact-task template through the shared exporter and its approval, then prepare the single-row ZIP and run Data Loader preflight. No creation or import approval is claimed; existing operation-specific approval gates remain mandatory. Unsupported settings follow RETURN_ISSUES instead Apply Business Name Presentation. |
-| CMKSP.DELIVERY_REVIEW_REQUIRED | terminal | 49 | terminal | none | CMKSP.DELIVERY_RECONCILE | continue | Return review_required with supplied/current business differences and supported next action; no overwrite, duplicate create or fabricated update Apply Business Name Presentation. |
-| CMKSP.DELIVERY_INPUT_REQUIRED | terminal | 50 | terminal | none | CMKSP.DELIVERY_TYPE | continue | Return MISSING with readable fresh Type choices and preserved other inputs; ask only for that business choice Apply Business Name Presentation. |
+| CMKSP.DELIVERY_REVIEW_REQUIRED | terminal | 49 | terminal | none | CMKSP.DELIVERY_RECONCILE | continue | Return review_required with supplied/current business differences and supported next action; no overwrite, duplicate create or fabricated update Apply Business Name Presentation. Apply Actionable Blocker Disclosure and Provider Blocker Continuation for unresolved findings; retain the existing terminal outcome and exact-message exceptions. |
+| CMKSP.DELIVERY_INPUT_REQUIRED | terminal | 50 | terminal | none | CMKSP.DELIVERY_TYPE | continue | Return MISSING with readable fresh Type choices and preserved other inputs; ask only for that business choice Apply Business Name Presentation. Apply Actionable Blocker Disclosure and Provider Blocker Continuation for unresolved findings; retain the existing terminal outcome and exact-message exceptions. |
 
 
 ## Sources
@@ -356,7 +397,7 @@ diagnostic evidence only.
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| CMKSP.DELIVERY_FIELDS_REQUIRED | terminal | 52 | terminal | none | CMKSP.DELIVERY_PREPARATION_CHECK | continue | Return MISSING with only the unresolved transport-specific business field, such as email recipients after Email was selected. Retain all current selections; do not request a developer ZIP, task code, internal ID or unsupported setting Apply Business Name Presentation. |
+| CMKSP.DELIVERY_FIELDS_REQUIRED | terminal | 52 | terminal | none | CMKSP.DELIVERY_PREPARATION_CHECK | continue | Return MISSING with only the unresolved transport-specific business field, such as email recipients after Email was selected. Retain all current selections; do not request a developer ZIP, task code, internal ID or unsupported setting Apply Business Name Presentation. Apply Actionable Blocker Disclosure and Provider Blocker Continuation for unresolved findings; retain the existing terminal outcome and exact-message exceptions. |
 
 
 ## Delivery Import and Verification Results
@@ -394,7 +435,7 @@ diagnostic evidence only.
 |---|---|---|---|---|---|---|---|
 | CMKSP.MESSAGE_PREPARATION_READY | terminal | 55 | terminal | none | CMKSP.MESSAGE_REFERENCES | continue | Return validated private definition inputs and reference fingerprints to the existing Run Book CSV/ZIP processing step for the selected XSL message or native external definition; continue preparation without another proceed question. Keep the selected object and exact one-row scope. This is not creation or import approval Apply Business Name Presentation. |
 | CMKSP.MESSAGE_REFERENCE_EXPORT | terminal | 56 | terminal | none | CMKSP.MESSAGE_REFERENCES | continue | Return source_export_required to the invoking Run Book: obtain the missing exact-task populated reference or header-only create template through the shared exporter and its normal approval, keep the create seed separate from populated reference rows, then resume MESSAGE_REFERENCES with retained inputs. Do not ask for an internal document or developer-generated ZIP Apply Business Name Presentation. |
-| CMKSP.MESSAGE_FIELDS_REQUIRED | terminal | 57 | terminal | none | CMKSP.MESSAGE_REFERENCES | continue | Return only the unresolved readable Document/original/external-definition selection or native external-format business field, retaining valid inputs. Do not request DocOperationId or reinterpret a failed read as invalid customer data Apply Business Name Presentation. |
+| CMKSP.MESSAGE_FIELDS_REQUIRED | terminal | 57 | terminal | none | CMKSP.MESSAGE_REFERENCES | continue | Return only the unresolved readable Document/original/external-definition selection or native external-format business field, retaining valid inputs. Do not request DocOperationId or reinterpret a failed read as invalid customer data Apply Business Name Presentation. Apply Actionable Blocker Disclosure and Provider Blocker Continuation for unresolved findings; retain the existing terminal outcome and exact-message exceptions. |
 
 
 ## Task Nodes
@@ -403,15 +444,6 @@ diagnostic evidence only.
 |---|---|---|---|---|---|---|---|
 | CMKSP.MESSAGE_VERIFIED | terminal | 58 | terminal | none | CMKSP.MESSAGE_STATE | continue | Return verified saved message settings and intended scalar/file coverage, preserving import processing status separately. Do not call this reuse, PO delivery success or approval to configure another object Apply Business Name Presentation. |
 
-
-## Declared REST Processing Gate
-
-| Situation | What Should Happen |
-|---|---|
-| Preflight passes | The invoking Run Book prepares and reviews the exact private payload through its declared Core workflow. Readiness is not mutation approval |
-| A write is accepted | Preserve the actual action result and use the declared safe read for requested-state coverage. Do not start an import afterward, infer reuse or report delivery of a business document |
-| Dispatch is rejected or uncertain | Preserve the exact operation/stage and sanitized result; no automatic write retry, route substitution, rollback or fresh create. Reconcile only through the selected read before another approved action |
-| Verification is incomplete | Retain accepted mutation separately from the failed comparison. State exactly what was verified; do not suppress a write-only or credential coverage gap |
 
 ## Task Nodes
 
@@ -427,17 +459,6 @@ diagnostic evidence only.
 |---|---|---|---|---|---|---|---|
 | CMKSP.REST_VERIFIED | terminal | 65 | terminal | none | CMKSP.REST_VERIFY | continue | Return actual action outcome and verified requested-state coverage separately. Preserve any credential/connectivity or partial-result boundary; do not claim another component is ready, infer no changes or report a PO delivered Apply Business Name Presentation. |
 
-
-## Assisted Delivery Outcomes
-
-| Situation | What Should Happen |
-|---|---|
-| The requested PDF option or credential setup selected the assisted route at intake | Continue through its context/design/review nodes and the documented operator step. Do not report an API/CSV field gap for this route or demand an existing credential binding |
-| Current screen, provider or method context has not been confirmed | Return the precise nonsecret operator step and retain the business request; do not ask for credentials, internal documents, REST routes or a developer-generated archive |
-| Save is failed or uncertain | Preserve the actual action outcome. Stop writes, reopen the same row for safe confirmation and use the verification branch; do not automatically click Save, submit REST or import a ZIP |
-| Credential replacement has no direct-entry/save confirmation | Return the credential confirmation step without asking for the value. A masked password or pre-existing record is insufficient; do not label credentials or authentication verified |
-| PDF setting was not observed after reopen | Return the explicit reopened-screen checkbox confirmation. A REST response without the field or a renamed ZIP extension cannot pass verification |
-| Configuration matches after an uncertain save | Report state confirmed with action uncertain; retain that outcome and do not infer creation or replay the save |
 
 ## Task Nodes
 
@@ -476,7 +497,7 @@ diagnostic evidence only.
 | CMKSP.ACCEPTANCE_PROCESS_READY | terminal | 84 | terminal | none | CMKSP.ACCEPTANCE_GATE | continue | Return exact browser processing handoff and immutable scope. No implicit retry or completion claim Apply Business Name Presentation. |
 | CMKSP.ACCEPTANCE_PASSED | terminal | 86 | terminal | none | CMKSP.ACCEPTANCE_RESULT | continue | Record the positive case passed only at its observed execution level, with receipt separately Apply Business Name Presentation. |
 | CMKSP.ACCEPTANCE_REJECTED | terminal | 87 | terminal | none | CMKSP.ACCEPTANCE_RESULT | continue | Record the negative case passed only when the expected rejection actually occurred; preserve its validation or processing level Apply Business Name Presentation. |
-| CMKSP.ACCEPTANCE_BLOCKED | terminal | 88 | terminal | none | none | stop | Record the actual input, auth/authz, transport/environment, catalog mismatch or approval blocker and one concrete resume action. No synthetic passing result Apply Business Name Presentation. |
+| CMKSP.ACCEPTANCE_BLOCKED | terminal | 88 | terminal | none | none | stop | Record the actual input, auth/authz, transport/environment, catalog mismatch or approval blocker and one concrete resume action. No synthetic passing result Apply Business Name Presentation. Apply Actionable Blocker Disclosure and Provider Blocker Continuation for unresolved findings; retain the existing terminal outcome and exact-message exceptions. |
 | CMKSP.ACCEPTANCE_UNCERTAIN | terminal | 89 | terminal | none | CMKSP.ACCEPTANCE_RESULT | stop | Preserve uncertain processing and reconcile through current visible history; never replay the action Apply Business Name Presentation. |
 
 ## Task Nodes
@@ -484,8 +505,8 @@ diagnostic evidence only.
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
 | CMKSP.PROVIDER_REVIEWED | terminal | 91 | terminal | none | CMKSP.PROVIDER_REVIEW | continue | Return observed matching identity/type and limited coverage; provider reuse, delivery and receipt remain unverified Apply Business Name Presentation. |
-| CMKSP.PROVIDER_NOT_FOUND | terminal | 92 | terminal | none | CMKSP.PROVIDER_REVIEW | continue | Return business provider name not found after complete live read; preserve request and ask for corrected name or separately scoped create, never create a supplier Apply Business Name Presentation. |
-| CMKSP.PROVIDER_SELECTION_REQUIRED | terminal | 93 | terminal | none | CMKSP.PROVIDER_REVIEW | continue | Return readable current choices or ambiguity for the business user; no arbitrary first-row selection or technical IDs Apply Business Name Presentation. |
+| CMKSP.PROVIDER_NOT_FOUND | terminal | 92 | terminal | none | CMKSP.PROVIDER_REVIEW | continue | Return business provider name not found after complete live read; preserve request and ask for corrected name or separately scoped create, never create a supplier Apply Business Name Presentation. Apply Actionable Blocker Disclosure and Provider Blocker Continuation for unresolved findings; retain the existing terminal outcome and exact-message exceptions. |
+| CMKSP.PROVIDER_SELECTION_REQUIRED | terminal | 93 | terminal | none | CMKSP.PROVIDER_REVIEW | continue | Return readable current choices or ambiguity for the business user; no arbitrary first-row selection or technical IDs Apply Business Name Presentation. Apply Actionable Blocker Disclosure and Provider Blocker Continuation for unresolved findings; retain the existing terminal outcome and exact-message exceptions. |
 
 ## All Object Error Situations
 
@@ -523,45 +544,11 @@ diagnostic evidence only.
 |---|---|---|---|---|---|---|---|
 | CMKSP.CONNECTION_EXPORT_VERIFIED | terminal | 97 | terminal | none | CMKSP.CONNECTION_EXPORT_STATE | continue | Return successful import processing and exact exported business-state coverage separately, including matched fields, strict-create before/after identity counts and preserved rows. Do not report unobserved REST IDs, credentials, external delivery or PO receipt. Apply Business Name Presentation. |
 
-## Published REST XML File Rejection
-
-Public file contract: [Create message definitions](https://docs.oracle.com/en/cloud/saas/supply-chain-and-manufacturing/26c/fasrp/op-b2bmessagedefinitions-post.html).
+## Connection Association Import Failure
 
 | Situation | What Should Happen |
 |---|---|
-| Fusion returns CMK_MSG_DEFN_VALID_XSL_FILE or CMK_MSG_DEFN_VALID_TEMPLATE | Preserve the rejected result and private immutable request. Decode the approved byte fields according to the public contract and check exact UTF-8/declared encoding, well-formed XML and the required XSL root without executing transformations or fetching external resources. Report actual local validation and Fusion rejection separately; do not call valid customer XML malformed solely because the generic server message says so |
-| Locally valid base64 XML is still rejected | Classify a Fusion API/deployed-contract compatibility blocker for the selected operation, with exact field/error identifiers, target release, framework version and sanitized proof. Reconcile current name/state before any separately approved correction. Do not guess another encoding, double-encode, change REST framework version, strip customer content, remove a requested file or switch to UI/import after the failed public operation |
-| A compatibility hypothesis changes owned synthetic inputs | Retain the original and corrected immutable requests separately, compare their XML trees and exact bytes, bind any distinct test to its own current preview/approval and send once. A repeated same rejection does not establish a fix. Never turn a hypothesis into an automatic customer-file rewrite |
-| Customer message creation remains blocked | Name the unresolved target file-acceptance contract and continue independent tests. Do not substitute an empty transformation, claim message creation from an export/read, ask for internal documents or present this as a customer business-data correction. A working supported current contract or environment correction is required before this positive case passes |
 | New connection import returns CMK-4215069 for an existing association | Preserve final job status, counts and ProcessLog, reconcile actual saved state through the declared task export, and retain partial results. Add/recheck the exact-association preapproval guard; a distinct name or Inactive status does not remove this known conflict. Do not replay the failed archive or silently alter the existing connection |
-
-
-## Qualified LOB Rejection After Local Validation
-
-The existing error-handler and REST result nodes classify a current HTTP 400
-on XsltFile or PayloadTemplate with CMK-4215327 / CMK-4215326 as a Fusion API rejection,
-separately from local XML/JSON well-formedness and request acceptance.
-Preserve the exact immutable hash, environment, current schema and tuple,
-file origin/hash/encoding, explicit request headers, error code/path and
-fresh same-scope absence/preservation result. Local validity or an Oracle
-exported sample does not override the actual rejection or prove a server
-root cause. A rejected export-sourced file test must remain visible alongside
-an earlier synthetic-file test. Do not strip requested content, omit files,
-change byte encoding/protocol, use UI/import as a fallback, or count an export,
-reuse or preservation check as new configuration creation.
-
-After a confirmed rejection, the owning declared verification branch may
-read the complete exact-name/scope resource to establish absence and compare
-prior readable state. An uncertain result instead remains uncertain until
-reconciled. No write replay is permitted. One explicitly selected immutable
-media-type compatibility test is governed by its separate input profile;
-failure of that test ends that hypothesis. The integration owner must obtain
-supported current write-contract or environment-repair evidence before a
-new preparation and separately approved attempt. Report the operation as
-blocked for this target while preserving working independent task routes.
-Customer guidance names the failing configuration operation and correction
-owner; it never asks the customer to invent IDs, use private documentation,
-change application code or repeat the failed request.
 
 
 ## Combined Import Qualification Failures
@@ -605,13 +592,35 @@ change application code or repeat the failed request.
 | CMKSP.IDENTIFIER_UPDATE_UNCHANGED | terminal | 110 | terminal | none | CMKSP.IDENTIFIER_UPDATE_REFERENCES | continue | Return unchanged with current field equality; no import required or submitted Apply Business Name Presentation. |
 
 
+## Verified Connection Reference Handoff
+
+This returns the upstream processing and reference-evidence levels separately
+to the invoking Run Book. It performs no new lookup, export or mutation and
+creates no additional prerequisite for already supported current-reference
+qualification. Accept the existing Core result/evidence artifacts; a new
+handoff filename or bespoke receipt is not required.
+
+| Situation | What Should Happen |
+|---|---|
+| Before successful native completion | Return pending_upstream with original requested provider/connection names, document/direction/message/mode and requested status (Inactive for existing profiles; explicitly qualified Active for native_new_provider_active_file_messages_fsm or native_new_provider_active_email_messages_fsm), source/request fingerprints and pending requirement links. No generated ID or saved-reference claim is available; do not ask the business user for internal IDs or label this expected dependency unsupported customer setup |
+| Native import succeeded but upstream saved-state comparison is pending | Retain the actual successful terminal process and approved artifact binding. Return refresh_required with expected natural-key tuples and saved_state_not_verified, so the invoking Run Book can use Configuration's already declared current saved-reference checks. Do not require a new full verification export solely to permit those reference reads. Keep upstream full-preservation verification pending and never claim requested rows saved from process status alone |
+| Provider composition is verified | Return a reference handoff derived only from the already verified evidence: current project, environment/host, active Run Book, both exact task identities, original request/source fingerprints, approved provider ZIP/hash and actual successful process ID, complete before/after evidence references and hashes, and every requested provider/connection natural-key tuple with its verified saved fields and per-record outcome. Include verified direction/document/mode/provider ownership and requested status (Inactive for existing profiles; exact qualified Active code for native_new_provider_active_file_messages_fsm or native_new_provider_active_email_messages_fsm); do not derive ConnectionId from CSV or create a new numeric identity. Return refresh_required for dependent current-reference qualification, not a replacement for it |
+| Failed, partial, unknown or stale upstream evidence | Retain actual per-record saved effects and process status. The handoff cannot authorize downstream preparation even if a subset appears saved. Return reconciliation through the existing provider result workflow; never auto-replay, recreate successful rows, reduce the downstream request or convert partial success into a successful handoff |
+| Return to the invoking Run Book | The Run Book retains all pending downstream intent and supplies the existing upstream result and any verified comparisons to the already selected Configuration task. Configuration validates binding and refreshes saved references using its own declared resolvers. This task graph does not start, reorder, approve or execute another task |
+
 ## Provider Composition Results and Recovery
 
 | Situation | What Should Happen |
 |---|---|
+| All-new messaging has incomplete source or edge coverage | Apply Verified Connection Reference Handoff for any selected downstream dependency, retaining pending_upstream while this task is unresolved. Return distinct input/source, component-reference and package-relationship findings, retaining every requested create and Email/variant/direction/Inactive choice. Identify parent/child intent and native key columns for each unqualified edge, with owner and evidence needed. Do not describe a File Export example, a compiled graph or a source template as native acceptance of the broader package. Authored coverage, native acceptance and saved-state verification are independent; no live import is performed to discover an unspecified mapping |
+
+| Situation | What Should Happen |
+|---|---|
 | Requirement result is returned | Return one result for every original requirementId/sourceRef with linked intentIds, business identity, requested and observed field comparison, processing outcome, saved-state outcome, evidence references, blocker and next action. Technical fingerprints remain in the private workflow evidence. A requirement spanning multiple rows succeeds only when every linked row and field is verified; shared intents do not inflate creation counts |
-| Outcome classification | Use pending before submission, blocked for an unresolved prerequisite, submitted after accepted initiation, processing while the known job remains nonterminal, verified for an exact saved-state match after an actual mutation, failed for an observed rejection or mismatch, and unknown where terminal or saved evidence is incomplete. Keep processing and saved-state outcomes separate. Existing create collisions are blocked; never silently convert a create into unchanged or update |
+| Outcome classification | Apply Verified Connection Reference Handoff when downstream creation dependencies were selected; keep native processing and saved-state evidence levels separate. Use pending before submission, blocked for an unresolved prerequisite, submitted after accepted initiation, processing while the known job remains nonterminal, verified for an exact saved-state match after an actual mutation, failed for an observed rejection or mismatch, and unknown where terminal or saved evidence is incomplete. Keep processing and saved-state outcomes separate. Existing create collisions are blocked; never silently convert a create into unchanged or update |
 | Saved-state comparison | For creates require zero matching native keys before and exactly one after with every intended field/default and relationship equal. Compare all six task datasets as decoded row multisets, permitting only approved additions and qualified service-owned differences. Report every unrequested addition, deletion or changed cell as a preservation mismatch; do not hide duplicate rows with set comparison |
+| Existing-provider profile is selected | Do not return a blanket new-provider requirement or request an experimental waiver solely because the provider already exists. Apply Existing Provider Custom XSL Chain Construction Profile and report the precise failed saved-provider, component, key, schema or evidence check. Retain the existing-provider request and all other requirements; do not add a provider, silently split the package or select a new profile after failure |
+| Existing-provider chain result is returned | Classify supported_existing_provider_custom_xsl_chain as authored construction readiness only. After actual native success and requested comparison, require all intended additions and three package-new links plus exact preservation of the saved provider and previous task rows. Report the provider as reused, not created, and distinguish submitted, processing, native success, verified, failed and unknown. A declined verification export remains not_run for saved-state evidence; it is not an import failure or a verified pass |
 | Failed or partial native result | Compare available saved state even when the job failed. Preserve each independently verified saved effect and every failed or unknown component. Overall composition remains failed or unknown until all required native and saved-state evidence passes; per-object processed counts cannot override a native failure. Never assume rollback or turn partial success into overall completion |
 | Timeout or uncertain initiation | Preserve the exact approved artifact and known request/process identity. Return status retrieval and read-only reconciliation through the owning Core/shared workflow as the next action. Do not prepare a retry candidate until the original attempt's saved outcome is known; never replay an uncertain mutation |
 | Recovery after reconciliation | Retain the original requirement coverage and verified successful rows. Classify each unresolved row against fresh current state: absent, exactly matching, conflicting or unknown. Report matching rows as already satisfied by the original attempt with its evidence, not as a new create or an unrelated no-op. A corrected candidate may contain only explicitly accepted remaining changes; preserve successful rows as references, rerun dependency/collision/design/package checks and obtain a new immutable Core preview and approval. Do not auto-split, reparent, change operation, retry unchanged bytes or recreate successful rows |
@@ -624,5 +633,172 @@ change application code or repeat the failed request.
 |---|---|---|---|---|---|---|---|
 | CMKSP.COMPOSITION_PREPARE | terminal | 404 | terminal | none | CMKSP.COMPOSITION_PACKAGE | stop | Return the qualified requested row vector and per-component results to the active Run Book assisted Prepare Provider Task Composition CSV ZIP step; continue preparation without another proceed question. This is not creation, approval or live qualification |
 | CMKSP.COMPOSITION_LOAD_READY | terminal | 405 | terminal | none | CMKSP.COMPOSITION_PACKAGE | stop | Return one immutable exact-task ZIP with request-derived changed-row counts, exact target/Run Book, all component/design results and source/intent/reference hashes to Core Data Loader and Task Hook. Preserve their approval and initiation terminal; experimental edges remain overridden, not qualified or verified |
-| CMKSP.COMPOSITION_VERIFIED | terminal | 407 | terminal | none | CMKSP.COMPOSITION_STATE | stop | Apply Provider Composition Results and Recovery. Return actual one-job/per-object processing and every approved component disposition, exact original-intent/saved-cell comparisons and complete six-object preservation coverage. Derive counts from approved intent; report partial failures and unchanged settings separately. No activation, transmission, transformation execution or rollback claim |
-| CMKSP.COMPOSITION_ISSUES | terminal | 408 | terminal | none | CMKSP.REQUEST_SHAPE | stop | Apply Provider Composition Results and Recovery. Return the exact failing composition input/reference/package/job/cell check, actual per-component saved side effects and errors, complete source/request fingerprints and safe resume context. Do not omit scope, infer approval or retry a mutation |
+| CMKSP.COMPOSITION_VERIFIED | terminal | 407 | terminal | none | CMKSP.COMPOSITION_STATE | stop | Apply Active File Export Provider Results or Active Email Provider Results for its selected profile, Provider Composition Results and Recovery and Verified Connection Reference Handoff when downstream intent is present. Return actual one-job/per-object processing and every approved component disposition, exact original-intent/saved-cell comparisons and complete six-object preservation coverage. Derive counts from approved intent; report partial failures and unchanged settings separately. No activation beyond the explicitly approved and verified connection-create status, transmission, transformation execution or rollback claim |
+| CMKSP.COMPOSITION_ISSUES | terminal | 408 | terminal | none | CMKSP.REQUEST_SHAPE | stop | Apply Provider Composition Results and Recovery. Return the exact failing composition input/reference/package/job/cell check, actual per-component saved side effects and errors, complete source/request fingerprints and safe resume context. Do not omit scope, infer approval or retry a mutation Apply Actionable Blocker Disclosure and Provider Blocker Continuation for unresolved findings; retain the existing terminal outcome and exact-message exceptions. |
+
+## Historical Setup Reference
+
+The sections below retain earlier REST-write, operator-setup and diagnostic
+contracts for interpreting existing evidence. They do not authorize a new
+setup action, a new approval request, a compatibility retest or a fallback
+from FSM. References to preparation, dispatch, Save or a future attempt in
+these retained descriptions belong to the historical contract only.
+
+The existing rule graph continues to reject new REST and assisted setup at
+its entry gate. Historical verification may classify an already recorded
+result only through its declared verification branch; it cannot replay the
+action or count as native FSM acceptance. Field/reference evidence may support
+an active native FSM profile only where that profile explicitly qualifies it.
+Task Nodes remain in their existing owning files with unchanged identities,
+conditions, transitions and approval boundaries.
+
+## Declared REST Processing Gate
+
+Historical reference only; no new setup execution is authorized.
+
+| Situation | What Should Happen |
+|---|---|
+| Preflight passes | The invoking Run Book prepares and reviews the exact private payload through its declared Core workflow. Readiness is not mutation approval |
+| A write is accepted | Preserve the actual action result and use the declared safe read for requested-state coverage. Do not start an import afterward, infer reuse or report delivery of a business document |
+| Dispatch is rejected or uncertain | Preserve the exact operation/stage and sanitized result; no automatic write retry, route substitution, rollback or fresh create. Reconcile only through the selected read before another approved action |
+| Verification is incomplete | Retain accepted mutation separately from the failed comparison. State exactly what was verified; do not suppress a write-only or credential coverage gap |
+
+## Assisted Delivery Outcomes
+
+Historical reference only; no new setup execution is authorized.
+
+| Situation | What Should Happen |
+|---|---|
+| The requested PDF option or credential setup selected the assisted route at intake | Continue through its context/design/review nodes and the documented operator step. Do not report an API/CSV field gap for this route or demand an existing credential binding |
+| Current screen, provider or method context has not been confirmed | Return the precise nonsecret operator step and retain the business request; do not ask for credentials, internal documents, REST routes or a developer-generated archive |
+| Save is failed or uncertain | Preserve the actual action outcome. Stop writes, reopen the same row for safe confirmation and use the verification branch; do not automatically click Save, submit REST or import a ZIP |
+| Credential replacement has no direct-entry/save confirmation | Return the credential confirmation step without asking for the value. A masked password or pre-existing record is insufficient; do not label credentials or authentication verified |
+| PDF setting was not observed after reopen | Return the explicit reopened-screen checkbox confirmation. A REST response without the field or a renamed ZIP extension cannot pass verification |
+| Configuration matches after an uncertain save | Report state confirmed with action uncertain; retain that outcome and do not infer creation or replay the save |
+
+## Qualified LOB Rejection After Local Validation
+
+Apply this guidance when verifying a recorded Fusion API rejection.
+
+The existing error-handler and REST result nodes classify a current HTTP 400
+on XsltFile or PayloadTemplate with CMK-4215327 / CMK-4215326 as a Fusion API rejection,
+separately from local XML/JSON well-formedness and request acceptance.
+Preserve the exact immutable hash, environment, current schema and tuple,
+file origin/hash/encoding, explicit request headers, error code/path and
+fresh same-scope absence/preservation result. Record the local validation
+result separately from the Fusion rejection and leave the server root cause
+unconfirmed without supporting evidence. Preserve all requested content, files,
+byte encoding and protocol. Stop before any UI or import fallback. Report
+exports, reuse and preservation checks as evidence of their observed outcomes.
+Require a verified saved record before reporting new configuration creation.
+
+After a confirmed rejection, the owning declared verification branch may
+read the complete exact-name/scope resource to establish absence and compare
+prior readable state. An uncertain result instead remains uncertain until
+reconciled. No write replay is permitted. One explicitly selected immutable
+media-type compatibility test is governed by its separate input profile;
+failure of that test ends that hypothesis. The integration owner must obtain
+supported current write-contract or environment-repair evidence before a
+new preparation and separately approved attempt. Report the operation as
+blocked for this target while preserving working independent task routes.
+Customer guidance names the failing configuration operation and correction
+owner; it never asks the customer to invent IDs, use private documentation,
+change application code or repeat the failed request.
+
+## Published REST XML File Rejection
+
+Apply this guidance when reconciling the result of a recorded request.
+
+Public file contract: [Create message definitions](https://docs.oracle.com/en/cloud/saas/supply-chain-and-manufacturing/26c/fasrp/op-b2bmessagedefinitions-post.html).
+
+| Situation | What Should Happen |
+|---|---|
+| Fusion returns CMK_MSG_DEFN_VALID_XSL_FILE or CMK_MSG_DEFN_VALID_TEMPLATE | Preserve the rejected result and private immutable request. Decode the approved byte fields according to the public contract and check exact UTF-8/declared encoding, well-formed XML and the required XSL root without executing transformations or fetching external resources. Report actual local validation and Fusion rejection separately; do not call valid customer XML malformed solely because the generic server message says so |
+| Locally valid base64 XML is still rejected | Classify a Fusion API/deployed-contract compatibility blocker for the selected operation, with exact field/error identifiers, target release, framework version and sanitized proof. Reconcile current name/state before any separately approved correction. Do not guess another encoding, double-encode, change REST framework version, strip customer content, remove a requested file or switch to UI/import after the failed public operation |
+| A separately governed compatibility test requires a changed request | Retain the original and proposed immutable requests separately and compare their XML trees and exact bytes. Require a current preview and approval for the distinct test and submit it once through its declared profile. Treat a repeated rejection as unresolved and preserve the customer file |
+| Customer message creation remains blocked | Name the unresolved target file-acceptance contract and continue independent tests. Do not substitute an empty transformation, claim message creation from an export/read, ask for internal documents or present this as a customer business-data correction. A working supported current contract or environment correction is required before this positive case passes |
+
+## Transformation Source Export Failures
+
+| Situation | What Should Happen |
+|---|---|
+| Null file field with an enclosure link | Preserve link and typed null as diagnosis; do not infer downloadable content, internal mapping absence or retry an earlier failed file GET |
+| Source-only approval missing | Return SOURCE_EXPORT_PREVIEW and exact target/action/body hash; do not call the action or reuse an FSM/import approval |
+| Action failed or result uncertain | Preserve source-specific status and sanitized Fusion/transport/auth failure evidence, successes and errors separately. Stop before replay; no automatic POST retry or setup-write fallback |
+| Source result invalid or incomplete | Classify malformed result/ZIP or persistence failure precisely, retain actual action acceptance separately, and keep missing-source blockers. Never substitute fixture bytes, another definition or a missing sample |
+| Source bytes qualify | Report source acquisition only. Downstream mapping fitness, requested new-definition creation, native acceptance and saved-state comparison remain independently required |
+
+## Task Nodes
+
+| Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
+|---|---|---|---|---|---|---|---|
+| CMKSP.SOURCE_EXPORT_GATE | decision | 502 | execution_gate | approval_needed->CMKSP.SOURCE_EXPORT_PREVIEW;approved->CMKSP.SOURCE_EXPORT_READY;blocked->CMKSP.SOURCE_EXPORT_ISSUES | CMKSP.SOURCE_EXPORT_REFERENCES | stop | Apply Transformation Source Export Gate: prepare the exact source-only preview under the owning execution reference. Missing approval returns approval_needed without POST; matching current explicit approval returns approved for one bound Run Book/Core dispatch only; invalid qualification or changed intent blocks |
+| CMKSP.SOURCE_EXPORT_PREVIEW | terminal | 503 | terminal | none | CMKSP.SOURCE_EXPORT_GATE | stop | Return MISSING approval with exact immutable per-source action preview; no POST, source-byte success, setup change or import readiness |
+| CMKSP.SOURCE_EXPORT_READY | terminal | 504 | terminal | none | CMKSP.SOURCE_EXPORT_GATE | stop | Return approved source-only handoff to the invoking Run Book for one Core REST client action as declared in SKILL.md and its execution reference. This terminal performs no dispatch; re-enter verification with the actual result. No setup-write route, automatic replay or import approval |
+| CMKSP.SOURCE_EXPORT_VERIFIED | terminal | 506 | terminal | none | CMKSP.SOURCE_EXPORT_RESULT | stop | Return verified source acquisition only with actual approved response, safe ZIP and required source bytes. Record native source-export acceptance separately from semantic fitness, native FSM import acceptance, saved-state verification and runtime message behavior; preserve remaining composition blockers |
+| CMKSP.SOURCE_EXPORT_ISSUES | terminal | 507 | terminal | none | CMKSP.REQUEST_SHAPE | stop | Apply Transformation Source Export Failures and existing actionable blocker disclosure. Return exact source, failed stage, failure class, artifact coverage and safe next action; no source success, setup write, automatic retry or scope substitution |
+
+## Active File Export Provider Results
+
+### Service-populated fields for Active File Export
+
+Successful native imports and their complete readbacks in the 11.13.26.10.0
+model independently observed the following values for both supported
+projections of native_new_provider_active_file_messages_fsm. The approved
+CSV left those cells blank. Apply only the rows for the selected projection
+and exact row identity. This saved-state contract does not set preparation
+defaults.
+
+| Projection | Business Object | Qualified row identity | Field | Exact service-populated value |
+|---|---|---|---|---|
+| Both supported projections | ORA_CMK_COLLAB_MSG_DELV_MTHD | Standard ORA_UCMFileExport method newly created under the intended new provider | AttachXmlFlag | No |
+| PO Outbound plus Invoice Inbound | ORA_CMK_OUT_COLLAB_PARTNER_MSG_DEF | Active PROCESS_PO_OUT with existing Oracle definition OAGIS_10.1_PROCESS_PO_OUT, ORA_CMK_XSLT, and the qualified same-provider File Export primary | AttachmentProcessing | InPayload |
+| PO Outbound plus Invoice Inbound | ORA_CMK_IN_COLLAB_PARTNER_MSG_DEF | Active PROCESS_INVOICE_IN with existing Oracle definition OAGIS_10.1_PROCESS_INVOICE_IN, ORA_CMK_XSLT, under the intended new provider | ApplPtnrCodeXpath | ProcessInvoice/DataArea/Invoice/InvoiceHeader/ShipToParty/Location/ID |
+| Invoice Outbound only | ORA_CMK_OUT_COLLAB_PARTNER_MSG_DEF | Active PROCESS_INVOICE_OUT with existing Oracle definition OAGIS_10.1_PROCESS_INVOICE_OUT, ORA_CMK_XSLT, and the qualified same-provider File Export primary | AttachmentProcessing | InPayload |
+
+Apply a row only when the original approved field-state evidence explicitly
+records unspecified, the exact approved CSV cell is empty, the cell is present
+in the fresh saved row, and the saved value matches the listed literal exactly.
+Keep the original approval and field state unchanged. An explicitly set or
+clear value, a blank with no recorded field state, a different profile or
+message definition, an incompatible model/schema, and an existing row do not
+qualify. Keep strict comparison for every other field, key, relationship and
+prior row. Retain the previous strict mismatch in the audit record. Report a
+qualifying difference as a separately observed service-populated value with
+the current rule and native evidence references, never as a requested value.
+
+| Situation | What Should Happen |
+|---|---|
+| Qualification or approval is incomplete | Return the exact missing schema, enum, seeded-definition, namespace, full baseline, conflict or artifact check with complete retained intent for the selected projection. Authored supported_new_provider_active_file_messages is construction qualification only. Never replace Active with Inactive or split the request to make it pass |
+| Actual import completed and comparison requested | Apply Provider Composition Results and Recovery to every original requirement and all six before/after row multisets. Require every intended addition exactly once with all approved values and parent keys: four rows for the PO Outbound/Invoice Inbound projection or three rows for Invoice Outbound alone. Evaluate differences only under Service-populated fields for Active File Export for the selected projection. Require every requested OverrideStatus cell to equal the approved current Active code, correct document/direction/mode and same-provider File Export primary. Require no inbound delivery, no new inbound row for Invoice Outbound alone, and unchanged existing definitions plus unrelated rows. Refresh current status/definition/feature evidence through the already declared owning reference workflow if needed; comparison itself performs no GET. Native success without these saved comparisons remains unverified |
+| Failed, denied, partial or uncertain import | Preserve actual request acceptance or its absence, exact failure class, per-object logs and any saved effects. No automatic retry, profile change, duplicate create or rollback assumption. A denied initiation without accepted request ID is not an in-flight job and does not authorize another initiation; follow the owning Core Data Loader recovery/approval path after current reconciliation |
+| Verified result returns to caller | Return original and observed Active intent with exact provider/connection natural keys, immutable artifact/result/source bindings and full preservation result through Verified Connection Reference Handoff. This confirms saved configuration only; it neither enables supplier routing nor proves transmission, invoice processing or end-to-end acceptance |
+
+## Active Email Provider Results
+
+Only native_new_provider_active_email_messages_fsm may use this saved-state comparison contract
+for its exact PO Outbound plus Invoice Inbound projection in the 11.13.26.10.0
+native model. Qualify these saved representations with current same-model
+Email witnesses under qualify_cmk_existing_message_provider_composition
+before approval. This evidence supports comparison, while live processing and
+the exact new rows still need to qualify. Email Attach Payload defaults to
+enabled in the [Oracle 26D delivery method guide](https://docs.oracle.com/en/cloud/saas/supply-chain-and-manufacturing/26d/facmm/define-delivery-methods.html).
+The native Yes encoding and exact connection values require the joined
+native witness separately.
+
+| Business Object | Qualified row identity | Field | Exact service-populated value |
+|---|---|---|---|
+| ORA_CMK_COLLAB_MSG_DELV_MTHD | New qualified Email method under the intended provider | AttachXmlFlag | Yes |
+| ORA_CMK_OUT_COLLAB_PARTNER_MSG_DEF | Exact Active OAGIS_10.1_PROCESS_PO_OUT XSLT connection with the intended same-provider Email primary | AttachmentProcessing | InPayload |
+| ORA_CMK_IN_COLLAB_PARTNER_MSG_DEF | Exact Active OAGIS_10.1_PROCESS_INVOICE_IN XSLT connection under the intended provider | ApplPtnrCodeXpath | ProcessInvoice/DataArea/Invoice/InvoiceHeader/ShipToParty/Location/ID |
+
+Apply these values only for an approved unspecified field with an empty
+approved cell, a recorded current qualified native witness, and an exact
+present saved literal. Preserve the approved field state and report the
+actual difference separately. Do not accept a changed recipient, explicit
+value or clear, another field, mismatched model, alternate method or extra
+row. Require one successful exact approved import, four intended saved
+rows, both statuses equal to the current approved Active code, and all six
+dataset comparisons. Compare only saved setup and preserve any failed or
+partial native results for reconciliation. The verifier sends no messages
+and does not prepare a retry.

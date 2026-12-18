@@ -25,7 +25,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 81
+            "line": 88
           },
           "readiness": {
             "status": "ready",
@@ -51,7 +51,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 37
+            "line": 101
           },
           "readiness": {
             "status": "ready",
@@ -77,7 +77,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 38
+            "line": 102
           },
           "readiness": {
             "status": "ready",
@@ -103,7 +103,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 39
+            "line": 103
           },
           "readiness": {
             "status": "ready",
@@ -129,7 +129,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 40
+            "line": 104
           },
           "readiness": {
             "status": "ready",
@@ -155,7 +155,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 41
+            "line": 105
           },
           "readiness": {
             "status": "ready",
@@ -181,7 +181,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 42
+            "line": 106
           },
           "readiness": {
             "status": "ready",
@@ -195,8 +195,8 @@
           "action_type": "apply_default",
           "execution_route": "local",
           "transitions": {
-            "defaulted": "WDD.CHECK_CREATE_DEPENDENCIES",
-            "not_applicable": "WDD.CHECK_CREATE_DEPENDENCIES"
+            "defaulted": "WDD.SEARCH_CREATE_DEFINITION",
+            "not_applicable": "WDD.SEARCH_CREATE_DEFINITION"
           },
           "prerequisites": [
             "WDD.RESOLVE_CREATE_EARNED_RULE"
@@ -206,7 +206,7 @@
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 20
+            "line": 27
           },
           "readiness": {
             "status": "ready",
@@ -231,7 +231,7 @@
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 21
+            "line": 28
           },
           "readiness": {
             "status": "ready",
@@ -239,25 +239,24 @@
           }
         },
         {
-          "id": "WDD.CHECK_CREATE_DEPENDENCIES",
-          "node_type": "step",
+          "id": "WDD.SEARCH_CREATE_DEFINITION",
+          "node_type": "decision",
           "sequence": 22,
-          "action_type": "resolve_dependency",
-          "execution_route": "local",
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
           "transitions": {
-            "ready": "WDD.ENFORCE_CREATE_DESIGN",
-            "needs_input": "WDD.HANDLE_INPUT_ISSUE",
+            "reviewed": "WDD.CONFIRM_CREATE_INTENT",
             "unresolved": "WDD.HANDLE_LOOKUP_ISSUE"
           },
           "prerequisites": [
             "WDD.APPLY_CREATE_DEFAULTS"
           ],
           "on_failure": "stop",
-          "applies_when": "A valid create request has completed defaulting",
+          "applies_when": "Use existing find_workday_definitions_by_text or valid same-workflow evidence under Create Search Evidence and Naming Resolution",
           "source": {
-            "file": "ora_dependency_readiness.md",
+            "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 40
+            "line": 107
           },
           "readiness": {
             "status": "ready",
@@ -283,7 +282,59 @@
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 41
+            "line": 45
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "WDD.CONFIRM_CREATE_INTENT",
+          "node_type": "decision",
+          "sequence": 24,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "confirmed": "WDD.CHECK_CREATE_DEPENDENCIES",
+            "reuse_confirmed": "WDD.RETURN_REUSED",
+            "blocked": "WDD.HANDLE_LOOKUP_ISSUE"
+          },
+          "prerequisites": [
+            "WDD.SEARCH_CREATE_DEFINITION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve suitability and naming, then reuse a valid prior decision or obtain explicit creation or reuse confirmation",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 46
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "WDD.CHECK_CREATE_DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 25,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "WDD.ENFORCE_CREATE_DESIGN",
+            "needs_input": "WDD.HANDLE_INPUT_ISSUE",
+            "unresolved": "WDD.HANDLE_LOOKUP_ISSUE"
+          },
+          "prerequisites": [
+            "WDD.CONFIRM_CREATE_INTENT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "A valid create request has complete search evidence, resolved naming, confirmed creation intent, and applicable defaults",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 44
           },
           "readiness": {
             "status": "ready",
@@ -308,7 +359,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 37
+            "line": 69
           },
           "readiness": {
             "status": "ready",
@@ -333,7 +384,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 38
+            "line": 70
           },
           "readiness": {
             "status": "ready",
@@ -358,7 +409,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 39
+            "line": 71
           },
           "readiness": {
             "status": "ready",
@@ -383,7 +434,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 82
+            "line": 89
           },
           "readiness": {
             "status": "ready",
@@ -408,7 +459,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 83
+            "line": 90
           },
           "readiness": {
             "status": "ready",
@@ -433,7 +484,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 84
+            "line": 91
           },
           "readiness": {
             "status": "ready",
@@ -455,7 +506,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 59
+            "line": 68
           },
           "readiness": {
             "status": "ready",
@@ -477,7 +528,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 60
+            "line": 69
           },
           "readiness": {
             "status": "ready",
@@ -499,7 +550,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 61
+            "line": 70
           },
           "readiness": {
             "status": "ready",
@@ -521,7 +572,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 62
+            "line": 71
           },
           "readiness": {
             "status": "ready",
@@ -543,7 +594,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 63
+            "line": 72
           },
           "readiness": {
             "status": "ready",
@@ -563,7 +614,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 64
+            "line": 73
           },
           "readiness": {
             "status": "ready",
@@ -585,7 +636,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 65
+            "line": 74
           },
           "readiness": {
             "status": "ready",
@@ -607,7 +658,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 66
+            "line": 75
           },
           "readiness": {
             "status": "ready",
@@ -629,7 +680,29 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 67
+            "line": 76
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "WDD.RETURN_REUSED",
+          "node_type": "terminal",
+          "sequence": 98,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "WDD.CONFIRM_CREATE_INTENT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return the confirmed suitable saved Name and configuration summary for reuse; no create, update, delete, or downstream association",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 77
           },
           "readiness": {
             "status": "ready",

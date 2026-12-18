@@ -35,7 +35,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 - `ChannelShortName`: Retain the exact exported channel short name for an existing channel. For an approved new channel, generate it from AccountName by converting the user-friendly account name to uppercase and removing spaces. Verify that the generated value is unique in the same-task export before preparing the package.
 - `ChannelTypeCd`: Retain the exported channel type for an existing channel. For a new or changed channel, use the Common skill to pull and validate the ORA_SVC_CHANNEL_TYPE_CD lookup, then use the approved lookup code; do not infer a channel type from the display name, account name, or endpoint.
 - `NetworkTypeCd`: Retain the exported value. When it is blank in the same-task export, keep it blank; do not infer or populate a network type.
-- `AccountName`: Retain the exported account name for an existing channel. For a new channel, use the approved account name; do not derive it from the display name or channel short name.
+- `AccountName`: Retain the exported account name unless an approved account-name change targets the existing channel. For a new channel or an approved update, use the approved account name; do not derive it from the display name or channel short name. Preserve the existing ChannelShortName when AccountName changes.
 - `DisplayName`: Retain the exported value unless an approved display-name change targets the channel. For an approved new channel, when DisplayName is not provided, default it to AccountName.
 - `PrivatePToPAllowedFlag`: Retain the exported value unless an approved channel policy change targets it. For an approved new channel, default to Y.
 - `OriginalSystemReference`: Retain the exported value for an existing channel. For an approved new channel, default to blank unless it is explicitly required by the same-task export or approved source-system design.
@@ -57,7 +57,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 - `AuthToken`: Do not place an authentication token or other secret in the FSM package. Retain a blank exported value and default to blank for a new channel.
 - `OpenSrCount`: Retain the exported value unless an approved channel behavior change targets it. For an approved new channel, default to blank.
 - `ChannelTypeCdLovSwitcher`: Retain the exact exported list-of-values switcher. When it is not provided, leave it blank; do not generate or substitute it.
-- `StripeCd`: Retain the exact exported stripe code for an existing channel. For a new or changed channel, use the Common skill to pull and validate the ORA_SVC_STRIPE_CD lookup, then use the approved lookup code; do not infer or substitute a code.
+- `StripeCd`: Retain the exact exported stripe code unless an approved stripe-code change targets the existing channel. For a new channel or an approved stripe-code update, use the Common skill to pull and validate the ORA_SVC_STRIPE_CD lookup, then use the approved lookup code; do not infer or substitute a code.
 - `BUOrgId`: Retain the exported business-unit organization ID for an existing channel. For a new or changed channel, use the Business Unit skill to pull the approved business-unit organization ID and use the exact ID required by the same-task export contract.
 - `BusinessUnitName`: Retain the exported business-unit name for an existing channel. For a new channel, leave it blank.
 - `BusinessUnitNameTransientForLOV`: Retain the exported value for an existing channel. For a new channel, leave it blank.
@@ -114,16 +114,16 @@ Create a communication channel with its required identity, type, Stripe Code, pu
 
 ### Update Communication Channel
 
-Update a communication channel's editable purpose or display name.
+Update a communication channel's purpose, display name, account name, and/or Stripe Code.
 
 1. Resolve the selected channel with core.fusion-api.rest-api-client using exactly one of ChannelId, ChannelShortName, or DisplayName; require exactly one match for a name selector.
-2. Treat Stripe Code, Channel Type, Account Name, and Channel Code as read-only identity values in this workflow; stop if a change to one of them is requested.
-3. Confirm the approved Purpose and/or Display Name change.
+2. Treat Channel Type and Channel Code as read-only identity values in this workflow; stop if a change to either is requested. Preserve ChannelShortName when AccountName or StripeCd changes.
+3. Confirm the approved Purpose, Display Name, Account Name, and/or Stripe Code changes. For a Stripe Code change, use the Common skill to validate the requested code against ORA_SVC_STRIPE_CD. Use the explicitly approved Account Name without deriving it from another field.
 4. Export communication-channel setup data with shared.setup-export.task-level-export.
 5. Use the completed export of the same setup task as the package baseline; retain the selected channel identity and modify only the approved editable fields.
 6. Validate the FSM package with shared.validation.setup-data-validator.
 7. Import the approved ZIP with core.data-loader.
-8. Verify the updated channel with a fresh Channels REST read.
+8. Verify the updated channel with a fresh Channels REST read using its retained ChannelId or ChannelShortName; confirm all approved field changes and unchanged ChannelTypeCd and ChannelShortName.
 
 ### Delete Communication Channel
 

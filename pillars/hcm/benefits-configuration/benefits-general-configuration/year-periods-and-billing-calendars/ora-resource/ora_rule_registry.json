@@ -19,11 +19,11 @@
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Validate task scope, target context, object identity, and exact HDL source",
+          "applies_when": "Normalize supplied dates under Date Normalization before date validation, user-key checks, lookups, or artifact preparation; validate task scope, target context, business object, and the resulting exact HDL source; for Update or Delete validate whether the current record satisfies the supplied user key without requiring separate exact record identity",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 36
+            "line": 73
           },
           "readiness": {
             "status": "ready",
@@ -44,11 +44,11 @@
             "BEN_YR.VALIDATE_REQUEST"
           ],
           "on_failure": "stop",
-          "applies_when": "Verify target context, immutable Data Loader validation artifact, and approval readiness",
+          "applies_when": "Verify target context and exact preliminary metadata-validated source; load approval is checked only by Core Data Loader after recommendations and final preview",
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 34
+            "line": 35
           },
           "readiness": {
             "status": "ready",
@@ -60,7 +60,7 @@
           "node_type": "decision",
           "sequence": 25,
           "action_type": "reference_lookup",
-          "execution_route": "core.fusion-api.rest-api-client",
+          "execution_route": "fusion-rest",
           "transitions": {
             "matched": "BEN_YR.ENFORCE_DESIGN",
             "skipped": "BEN_YR.ENFORCE_DESIGN",
@@ -71,11 +71,11 @@
             "BEN_YR.CHECK_READINESS"
           ],
           "on_failure": "continue",
-          "applies_when": "Validate each supplied benefitYearPeriods.PeriodTypeMeaning through BEN_PERD_TYP; 403 records unverified_forbidden",
+          "applies_when": "Validate each supplied benefitYearPeriods.PeriodTypeMeaning through BEN_PERD_TYP and populate PeriodType from the uniquely matched nonempty LookupCode under Period Type Output Mapping; missing or conflicting codes fail; 403 records unverified_forbidden without populating PeriodType",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 39
+            "line": 94
           },
           "readiness": {
             "status": "ready",
@@ -89,18 +89,150 @@
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
-            "compliant": "BEN_YR.GATE_EXECUTION",
+            "compliant": "BEN_YR.LOOKUP_DATE_PAIR",
             "blocked": "BEN_YR.HANDLE_ISSUE"
           },
           "prerequisites": [
             "BEN_YR.LOOKUP_PERIOD_TYPE"
           ],
           "on_failure": "stop",
-          "applies_when": "Enforce the confirmed object boundary, metadata validation, and HDL Data Loader route",
+          "applies_when": "Enforce mandatory object, metadata, period-type, and HDL Data Loader route boundaries; date best practices are advisory",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 28
+            "line": 64
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_YR.LOOKUP_DATE_PAIR",
+          "node_type": "decision",
+          "sequence": 32,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "checked": "BEN_YR.REVIEW_PRACTICES",
+            "unverified": "BEN_YR.REVIEW_PRACTICES",
+            "skipped": "BEN_YR.REVIEW_PRACTICES"
+          },
+          "prerequisites": [
+            "BEN_YR.ENFORCE_DESIGN"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Run resolve_year_period_pair for Create or an edit explicitly changing StartDate or EndDate; disclose unavailable advisory evidence; skip other operations",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 95
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_YR.REVIEW_PRACTICES",
+          "node_type": "decision",
+          "sequence": 34,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "clear": "BEN_YR.RECHECK_DECISION",
+            "apply": "BEN_YR.RECHECK_DECISION",
+            "keep": "BEN_YR.RECHECK_DECISION",
+            "skip": "BEN_YR.RECHECK_DECISION",
+            "pending": "BEN_YR.HANDLE_ISSUE"
+          },
+          "prerequisites": [
+            "BEN_YR.LOOKUP_DATE_PAIR"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate both applicable date practices; display Recommendation Presentation Contract and record exact proposals and per-row decisions; clear only if inapplicable or no recommendation fails",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 65
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_YR.RECHECK_DECISION",
+          "node_type": "decision",
+          "sequence": 36,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "BEN_YR.REFRESH_DATE_PAIR",
+            "invalid": "BEN_YR.HANDLE_ISSUE"
+          },
+          "prerequisites": [
+            "BEN_YR.REVIEW_PRACTICES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Stage only exact displayed selected Apply dates; normalize selected dates under Date Normalization and revalidate calendar format, metadata, original validated user key, keys and source integrity; recheck ordering and all input pairs as advisory evidence; Keep as configured and Skip preserve input",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 74
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_YR.REFRESH_DATE_PAIR",
+          "node_type": "decision",
+          "sequence": 38,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "checked": "BEN_YR.FINAL_WARNINGS",
+            "unverified": "BEN_YR.FINAL_WARNINGS",
+            "unchanged": "BEN_YR.FINAL_WARNINGS",
+            "skipped": "BEN_YR.FINAL_WARNINGS"
+          },
+          "prerequisites": [
+            "BEN_YR.RECHECK_DECISION"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Requery changed or stale final pairs through resolve_year_period_pair after Apply; retain unchanged evidence only while current; unresolved advisory evidence continues to final warnings",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 96
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_YR.FINAL_WARNINGS",
+          "node_type": "decision",
+          "sequence": 39,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "clear": "BEN_YR.GATE_EXECUTION",
+            "acknowledged": "BEN_YR.GATE_EXECUTION",
+            "pending": "BEN_YR.HANDLE_ISSUE"
+          },
+          "prerequisites": [
+            "BEN_YR.REFRESH_DATE_PAIR"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate final ordering, all input pairs and refreshed application evidence; require acceptance only of warnings whose final evidence is not already acknowledged before loader preview; another Apply starts a new persisted pass",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 66
           },
           "readiness": {
             "status": "ready",
@@ -114,18 +246,18 @@
           "action_type": "execution_gate",
           "execution_route": "local",
           "transitions": {
-            "approved": "BEN_YR.READY_FOR_LOAD",
+            "ready": "BEN_YR.READY_FOR_LOAD",
             "blocked": "BEN_YR.HANDLE_ISSUE"
           },
           "prerequisites": [
-            "BEN_YR.ENFORCE_DESIGN"
+            "BEN_YR.FINAL_WARNINGS"
           ],
           "on_failure": "stop",
-          "applies_when": "Confirm approval is current and bound to the exact validated artifact and target",
+          "applies_when": "Confirm final artifact and target, mandatory readiness, recorded decisions and accepted final warnings before core.data-loader handoff; loader owns preview and separate approval before mutation",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 50
+            "line": 55
           },
           "readiness": {
             "status": "ready",
@@ -143,11 +275,11 @@
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "A validation, dependency, design, or approval gate blocks progress",
+          "applies_when": "Disclose mandatory blockers or preserve pending recommendation decisions and warning acknowledgement for resume; acknowledged best-practice failures are not blockers",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 51
+            "line": 56
           },
           "readiness": {
             "status": "ready",
@@ -165,11 +297,11 @@
             "BEN_YR.GATE_EXECUTION"
           ],
           "on_failure": "stop",
-          "applies_when": "Every task-local gate passed; core.data-loader owns any approved load",
+          "applies_when": "Task-local review complete; hand off final artifact to core.data-loader for validation, preview, separate approval and any approved load; this terminal authorizes no mutation",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 52
+            "line": 57
           },
           "readiness": {
             "status": "ready",
@@ -189,7 +321,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 53
+            "line": 58
           },
           "readiness": {
             "status": "ready",

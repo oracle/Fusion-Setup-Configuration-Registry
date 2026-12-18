@@ -1,5 +1,20 @@
 # Job Costing Design Enforcement
 
+HDL service references in this file use the provider defined in
+[HDL Service Ownership and Apps Common Boundary](ora_dependency_readiness.md#hdl-service-ownership-and-apps-common-boundary).
+
+## Minimum Release Design Rules
+
+| Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
+|---|---|---|---|---|---|
+| Minimum-release eligibility is checked by JCP.CHECK_RELEASE | Blocker | find_target_environment_release | Current releaseVersion is missing, malformed, unverified for the exact target, or lower than 11.13.26.10.0 | Compare the five numeric components as an integer tuple against (11, 13, 26, 10, 0), inclusively; never compare version strings lexicographically. A lower release is unavailable; unknown or invalid evidence is blocked. Stop at JCP.RELEASE_BLOCKED before task input validation, costing or reference reads, metadata, sample generation, export, preparation, preview, approval, or import. No waiver, alternate route, or registry-readiness override may bypass eligibility. | No |
+
+## Minimum Release Lookup Requirements
+
+| Resolver | When Required | Values Needed | Source File |
+|---|---|---|---|
+| find_target_environment_release | Every task operation before task-specific reads or artifacts | Verified current target releaseVersion and target identity | ora_reference_lookups.md |
+
 ## Enforcement Order
 
 | Sequence | Step | What Must Happen |
@@ -8,7 +23,7 @@
 | 2 | Resolve identities | Resolve exact JobCode and JobId, then jobsLov-derived SetCode with JSON boolean hasMore=false and LDG through one bounded Name LIKE candidate request, and bind them into sealed context. For Create, normalize the date, prove active absence and future absence in that order, stop immediately on either blocked branch, and only then resolve KFF, Job qualifiers, and supplied account Value Sets. Use GET for supported non-Create current state and preserve their existing lookup order. For Correct MERGE, Correct child DELETE, End Date, and Zap, aggregate PayCostSearchVO from offset 0 through JSON boolean hasMore=false with sealed request/response paging and freshness, traverse every sealed history split through its Generic Costing item GET, and seal complete details bound to CostAllocationId, EffectiveStartDate, EffectiveEndDate, LDG, JobId-derived SourceId, JOB, CostAllocationRecordId, and complete child expansion. For Correct MERGE, use a positive REST-resolved sequence when present or ask the user for the exact positive HDL value; never infer it. Correct child DELETE accepts no caller account facts: it selects exactly one bound child by ID and effective date. |
 | 3 | Build package | For Create, reject an explicit SourceSubType other than COST; default an omitted subtype to COST and accept explicit COST. For Create and effective-dated Update, enforce SourceType JOB and the established COST account shape, then render official HDL keys, canonical `Segment<N>` attributes for every supplied validated segment, and both DAT members with MERGE; generate only SubTypeSequence serials 1 through N. Reject supplied account SourceType other than JOB and #NULL, JSON null, or blank segment values. For Correct MERGE, render one action with the positive REST-resolved or user-provided SubTypeSequence. A Correct child DELETE is limited to one sealed non-orphaning child and uses returned physical identity, SourceSubType, and proportion without a manufactured SubTypeSequence. For End Date, render the parent-only MERGE with ReplaceLastEffectiveEndDate=Y. For Zap, render DELETE rows for every resolved account child and then the logical parent after JSON boolean true confirmation. |
 | 4 | Protect Update | Put SET PURGE_FUTURE_CHANGES N at the beginning of each Update DAT member. |
-| 5 | Gate handoff | Require source/schema validation, Task Hook validation, immutable fingerprint, and fresh approval before core.data-loader handoff. |
+| 5 | Gate handoff | Require source/schema validation, Task Hook validation, immutable fingerprint, and fresh approval before the HDL service provider handoff. |
 | 6 | Report and optionally verify | After accepted handoff, report initiated or pending without polling. Only after an explicit user status or verification request and terminal success may the matching read-only verification GET run. |
 
 ## Design Rules
@@ -49,4 +64,9 @@
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
+| JCP.CHECK_RELEASE | decision | 2 | design_enforcement | supported->JCP.VALIDATE_INPUT;unsupported->JCP.RELEASE_BLOCKED;blocked->JCP.RELEASE_BLOCKED | JCP.LOOKUP_RELEASE | stop | Every task operation; evaluate only minimum-release eligibility, not later costing design rules |
 | JCP.ENFORCE_DESIGN | decision | 50 | design_enforcement | query_only->JCP.VERIFY_QUERY;check_create_status->JCP.RESULT_CREATE;check_update_status->JCP.RESULT_UPDATE;check_correct_status->JCP.RESULT_CORRECT;check_end_date_status->JCP.RESULT_END_DATE;check_zap_status->JCP.RESULT_ZAP;ready_create->JCP.HDL_GATE_CREATE;ready_update->JCP.HDL_GATE_UPDATE;ready_correct_merge->JCP.HDL_GATE_CORRECT;ready_correct_child_delete->JCP.HDL_GATE_CORRECT;ready_end_date->JCP.HDL_GATE_END_DATE;ready_zap->JCP.HDL_GATE_ZAP;blocked->JCP.HANDLE_ERROR | JCP.APPLY_DEFAULTS | stop | Select exactly one discovery, explicit prior-handoff status/verification, Create, Update, one-action Correct MERGE or sealed child DELETE, End Date, or Zap branch. Missing Correct MERGE sequence input takes the blocked path and requests the value from the user. |
+
+## Minimum Release Enforcement Source
+
+- Developer instruction: all Payroll Cost Accounting tasks must be unavailable in environments below 11.13.26.10.0. Only release-discovery preflight may run before eligibility passes. Informational help may explain availability without executing the tasks.

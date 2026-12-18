@@ -1,0 +1,257 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "XLA_MANAGE_SUBLEDGER_ACCOUNTING_OPTIONS",
+      "task_name": "Manage Subledger Accounting Options",
+      "start_node": "MSAO.VERIFY_REFERENCES",
+      "nodes": [
+        {
+          "id": "MSAO.VERIFY_REFERENCES",
+          "node_type": "step",
+          "sequence": 5,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "verified": "MSAO.CHECK_EVIDENCE",
+            "not_required": "MSAO.CHECK_EVIDENCE",
+            "blocked": "MSAO.HANDLE_ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Own Live Lookups, Source Domain Mappings, UI Value Resolution and Conditional Evidence Producers; run only necessary declared GETs through core with bounded retry; preserve source_contract versus target_domain outcomes and not_required for unrelated facts. Reference exports remain separately delegated before captured-source validation",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 323
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MSAO.CHECK_EVIDENCE",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "verified": "MSAO.VALIDATE_INPUT",
+            "blocked": "MSAO.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "MSAO.VERIFY_REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Own Local Lookups and producer completeness; require native scoped baseline and relevant context/TAD evidence, apply UI domain policy without a technical-mapping question, and stop only dependent unsupported-capability changes; no external calls or captured-source rewriting",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 324
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MSAO.VALIDATE_INPUT",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "MSAO.CHECK_DEPENDENCIES",
+            "blocked": "MSAO.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "MSAO.CHECK_EVIDENCE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply UI Component Coverage, Numeric and Intent Normalization and FSCR TAD Assignment Policy: reject requested nonblank TAD assignments when canonical numeric ApplicationId > 30000; unresolved or invalid IDs block identity resolution. ApplicationId <= 30000 continues through ordinary eligibility checks without a separate FAH classification lookup. Preserve omitted assignments and validate paired clears separately. Validate exact object/region and final Stop/ErrorLimit pair, preserve omission versus explicit clear and reject invalid final states. Normalize intent before source capture; validate prepared archive values without rewriting them",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 244
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MSAO.CHECK_DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "MSAO.APPLY_DEFAULTS",
+            "blocked": "MSAO.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "MSAO.VALIDATE_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Classify applicable prerequisites using the resolved artifact facts; never create missing dependencies",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 43
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MSAO.APPLY_DEFAULTS",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "resolved": "MSAO.ENFORCE_DESIGN",
+            "blocked": "MSAO.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "MSAO.CHECK_DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Preserve omitted storage and nulls; never default an explicitly blank attribute or turn an explicit clear into omission, zero, false or an inherited display value",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 34
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MSAO.ENFORCE_DESIGN",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "MSAO.CORE_GATE",
+            "blocked": "MSAO.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "MSAO.APPLY_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Enforce source-backed context restrictions and the native FSM boundary, and prepare material warnings for core's preview",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 51
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MSAO.CORE_GATE",
+          "node_type": "decision",
+          "sequence": 60,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "MSAO.READY_FOR_CORE",
+            "blocked": "MSAO.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "MSAO.ENFORCE_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require resolved checks, the selected FSM route and active core runbook binding; return preflight facts for core's own validation/approval without uploading or requiring a duplicate pillar approval",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 132
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MSAO.READY_FOR_CORE",
+          "node_type": "terminal",
+          "sequence": 70,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "MSAO.CORE_GATE"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Return VALIDATED_FOR_CORE with validated scope and warnings; this is not import completion, approval, or post-import verification",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 133
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MSAO.HANDLE_ERROR",
+          "node_type": "step",
+          "sequence": 90,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "reported": "MSAO.RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Classify a failed gate, missing evidence or executor failure without retrying a mutation. Apply Disclosure Rules: never expose application IDs or classification thresholds in user-facing blockers or diagnostic excerpts; report a TAD application-policy rejection as TAD assignment is supported only for seeded applications",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 134
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MSAO.RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 100,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "MSAO.HANDLE_ERROR"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return BLOCKED with affected business scope, failure class, missing business evidence and one safe next action under Disclosure Rules; no application IDs or internal classification threshold",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 135
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

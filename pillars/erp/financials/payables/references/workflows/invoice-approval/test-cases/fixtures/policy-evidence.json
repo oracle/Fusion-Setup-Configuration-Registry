@@ -1,0 +1,42 @@
+{
+  "policySha256": "527aa7fa15e4fd991d56dad2af41136e71058eebb95b09bac130a31f60432036",
+  "rulesSha256": "1884cbcaa247ff1c528fe649cef7a139076425d0d4c16b5283905350207f9438",
+  "blocks": {
+    "Auto_Approval": [
+      "line:10",
+      "line:11",
+      "line:18"
+    ],
+    "Manager_Approval": [
+      "line:15",
+      "line:20",
+      "line:23",
+      "line:24"
+    ],
+    "Finance_First_Response": [
+      "line:12",
+      "line:13",
+      "line:35",
+      "line:36"
+    ],
+    "Finance_Unanimous": [
+      "line:15",
+      "line:35",
+      "line:36"
+    ],
+    "Audit_Notification": [
+      "line:16",
+      "line:17",
+      "line:20",
+      "line:37"
+    ],
+    "Policy_Request_Stage": [
+      "line:5",
+      "line:40",
+      "line:85"
+    ]
+  },
+  "unresolved": [],
+  "syntheticFixture": true,
+  "runtimeRequirements": "See workflow profile; no live identity or routing proof"
+}

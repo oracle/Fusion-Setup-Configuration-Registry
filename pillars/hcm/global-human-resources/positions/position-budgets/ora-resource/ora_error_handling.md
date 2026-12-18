@@ -63,8 +63,10 @@ Defines task-specific failure classification, disclosure, reconciliation, and re
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| PB.ROUTE | decision | 45 | execution_gate | read->PB.DONE;create_or_edit_or_delete_ready->PB.LOADER_READY;mutation_blocked->PB.ERROR | PB.ENFORCE_ALLOCATION | stop | Select read completion or the Core Data Loader handoff |
-| PB.ERROR | step | 50 | error_handler | stopped->PB.BLOCKED | none | stop | A prior node returns invalid, missing, ambiguous, blocked, failed, partial, timed-out, uncertain, stale, or unsupported |
-| PB.DONE | terminal | 60 | terminal | none | PB.ROUTE | continue | Read completed |
-| PB.LOADER_READY | terminal | 65 | terminal | none | PB.ROUTE | continue | Mutation rules passed; return PB.LOADER_READY to the task skill |
-| PB.BLOCKED | terminal | 70 | terminal | none | none | stop | The request cannot safely continue without correction or reconciliation |
+| PB.BEST_PRACTICE_DECISION_REQUIRED | terminal | 43 | terminal | none | PB.BEST_PRACTICE_DECISION | stop | One or more applicable recommendation decisions are missing; return the evidence cards and safe resume context without treating the advisory as a failure or authorizing a mutation |
+| PB.BEST_PRACTICE_RESTART_REQUIRED | terminal | 44 | terminal | none | PB.BEST_PRACTICE_DECISION | continue | A recommendation changed the working request; return the exact changed business values and a new request fingerprint, then rerun this same task from its start node so all validation, dependency, lookup, defaulting, and design checks execute again before preview |
+| PB.ROUTE | decision | 49 | execution_gate | read->PB.DONE;create_or_edit_or_delete_ready->PB.LOADER_READY;mutation_blocked->PB.ERROR | PB.ENFORCE_ALLOCATION | stop | Select read completion or the Core Data Loader handoff |
+| PB.ERROR | step | 54 | error_handler | stopped->PB.BLOCKED | none | stop | A prior node returns invalid, missing, ambiguous, blocked, failed, partial, timed-out, uncertain, stale, or unsupported |
+| PB.DONE | terminal | 64 | terminal | none | PB.ROUTE | continue | Read completed |
+| PB.LOADER_READY | terminal | 69 | terminal | none | PB.ROUTE | continue | Mutation rules passed; return PB.LOADER_READY to the task skill |
+| PB.BLOCKED | terminal | 74 | terminal | none | none | stop | The request cannot safely continue without correction or reconciliation |

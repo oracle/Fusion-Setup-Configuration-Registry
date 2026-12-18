@@ -1,5 +1,11 @@
 # Elements Error Handling
 
+## Minimum Release Error Situations
+
+| Situation | What Should Happen |
+|---|---|
+| Verified target release is below 11.13.27.01.0, or release verification is missing, invalid, or failed | Return ELE.RELEASE_BLOCKED. For a verified lower release, classify as input_validation and report status unavailable with detected and required versions. Unknown or invalid evidence returns status blocked with input_validation; classify retrieval failures under their actual auth/authz, transport/environment, Fusion API, or timeout failure class. Stop before task-specific reads, metadata, sample generation, export, validation, preparation, preview, approval, or import; no waiver or alternate route may bypass eligibility. |
+
 ## Error Situations
 
 | Situation | What Should Happen |
@@ -43,7 +49,8 @@
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| ELE.HDL_GATE | decision | 8 | execution_gate | ready->ELE.RETURN_PREPARED;blocked->ELE.HANDLE_ERROR | ELE.CHECK_DESIGN | stop | Require confirmed answers and active Run Book, then hand off to core.data-loader for live metadata preflight and exact-artifact approval. This gate does not submit HDL. |
-| ELE.HANDLE_ERROR | step | 9 | error_handler | reported->ELE.RETURN_ISSUES | none | stop | Classify missing input, no-match, ambiguity, auth/transport, metadata and approval blockers with redacted guidance. |
-| ELE.RETURN_ISSUES | terminal | 10 | terminal | none | none | stop | Return blocking issue and one safe next action. |
-| ELE.RETURN_PREPARED | terminal | 11 | terminal | none | ELE.HDL_GATE | stop | Return a validated handoff to core.data-loader; only that workflow may approve and submit HDL. |
+| ELE.RELEASE_BLOCKED | terminal | 23 | terminal | none | none | stop | Release eligibility failed; disclose unavailable with detected and required versions for a lower release, or blocked with the actual failure class for missing, invalid, or failed verification; no task-specific operation is authorized |
+| ELE.HDL_GATE | decision | 10 | execution_gate | ready->ELE.RETURN_PREPARED;blocked->ELE.HANDLE_ERROR | ELE.CHECK_DESIGN | stop | Require confirmed answers and active Run Book, then hand off to core.data-loader for live metadata preflight and exact-artifact approval. This gate does not submit HDL. |
+| ELE.HANDLE_ERROR | step | 11 | error_handler | reported->ELE.RETURN_ISSUES | none | stop | Classify missing input, no-match, ambiguity, auth/transport, metadata and approval blockers with redacted guidance. |
+| ELE.RETURN_ISSUES | terminal | 12 | terminal | none | none | stop | Return blocking issue and one safe next action. |
+| ELE.RETURN_PREPARED | terminal | 13 | terminal | none | ELE.HDL_GATE | stop | Return a validated handoff to core.data-loader; only that workflow may approve and submit HDL. |

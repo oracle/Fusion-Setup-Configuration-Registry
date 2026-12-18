@@ -5,12 +5,141 @@
     {
       "task_code": "ORA_HWM_MANAGE_RULE_SETS",
       "task_name": "Time Rule Sets",
-      "start_node": "RULESET.APPLY_DEFAULTS",
+      "start_node": "RULESET.SEARCH_CANDIDATES",
       "nodes": [
+        {
+          "id": "RULESET.SEARCH_CANDIDATES",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "searched": "RULESET.CHOOSE_REUSE_OR_CREATE",
+            "not_applicable": "RULESET.CHOOSE_REUSE_OR_CREATE",
+            "needs_details": "RULESET.INPUT_REQUIRED",
+            "failed": "RULESET.SEARCH_ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "A new-set request authorizes the required read-only search and setup exports under the Task-Request Authorization Boundary; preserve unchanged recorded choices and bypass search only for existing supported operations or approved continuation",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 91
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RULESET.CHOOSE_REUSE_OR_CREATE",
+          "node_type": "decision",
+          "sequence": 2,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "reuse": "RULESET.VERIFY_REUSE",
+            "create_new": "RULESET.COLLECT_CREATION_DETAILS",
+            "awaiting_choice": "RULESET.CHOICE_REQUIRED",
+            "not_applicable": "RULESET.COLLECT_CREATION_DETAILS"
+          },
+          "prerequisites": [
+            "RULESET.SEARCH_CANDIDATES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Candidates or no-candidate result are available, or an unchanged choice or supported continuation is recorded",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 245
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RULESET.VERIFY_REUSE",
+          "node_type": "step",
+          "sequence": 3,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "verified": "RULESET.REUSED",
+            "needs_details": "RULESET.INPUT_REQUIRED",
+            "incompatible": "RULESET.CHOICE_REQUIRED",
+            "failed": "RULESET.SEARCH_ERROR"
+          },
+          "prerequisites": [
+            "RULESET.CHOOSE_REUSE_OR_CREATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "User selected an existing Rule Set for read-only reuse",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 92
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RULESET.COLLECT_CREATION_DETAILS",
+          "node_type": "step",
+          "sequence": 4,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "RULESET.CONFIRM_EFFECTIVE_DATE",
+            "missing": "RULESET.INPUT_REQUIRED"
+          },
+          "prerequisites": [
+            "RULESET.CHOOSE_REUSE_OR_CREATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "User chose creation, or an existing supported operation continues with its applicable inputs",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 95
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RULESET.CONFIRM_EFFECTIVE_DATE",
+          "node_type": "decision",
+          "sequence": 5,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "confirmed": "RULESET.APPLY_DEFAULTS",
+            "awaiting_confirmation": "RULESET.INPUT_REQUIRED"
+          },
+          "prerequisites": [
+            "RULESET.COLLECT_CREATION_DETAILS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Creation, explicit update, or member addition needs an effective date; retain an unchanged confirmation across resumed or approved stages",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 246
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
         {
           "id": "RULESET.APPLY_DEFAULTS",
           "node_type": "step",
-          "sequence": 1,
+          "sequence": 6,
           "action_type": "apply_default",
           "execution_route": "local",
           "transitions": {
@@ -18,13 +147,15 @@
             "not_applicable": "RULESET.RESOLVE_MEMBER_PARENT",
             "failed": "RULESET.DEFAULT_ERROR"
           },
-          "prerequisites": [],
+          "prerequisites": [
+            "RULESET.CONFIRM_EFFECTIVE_DATE"
+          ],
           "on_failure": "stop",
-          "applies_when": "A Time Rule Set parent CSV row is prepared",
+          "applies_when": "A Time Rule Set parent CSV row is prepared after effective-date confirmation, or an unchanged approved operation continues with its confirmed date",
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 29
+            "line": 34
           },
           "readiness": {
             "status": "ready",
@@ -34,7 +165,7 @@
         {
           "id": "RULESET.RESOLVE_MEMBER_PARENT",
           "node_type": "step",
-          "sequence": 2,
+          "sequence": 7,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -51,11 +182,11 @@
             "RULESET.APPLY_DEFAULTS"
           ],
           "on_failure": "stop",
-          "applies_when": "A Time Rule Set member CSV row is prepared",
+          "applies_when": "A Time Rule Set member CSV row is prepared; when a category is supplied or required, resolve_member_time_category performs its declared read-only REST lookup under Time Category Lookup Execution before dependent preparation",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 26
+            "line": 93
           },
           "readiness": {
             "status": "ready",
@@ -65,7 +196,7 @@
         {
           "id": "RULESET.APPLY_MEMBER_DEFAULTS",
           "node_type": "step",
-          "sequence": 3,
+          "sequence": 8,
           "action_type": "apply_default",
           "execution_route": "local",
           "transitions": {
@@ -81,7 +212,7 @@
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 30
+            "line": 35
           },
           "readiness": {
             "status": "ready",
@@ -91,22 +222,77 @@
         {
           "id": "RULESET.VALIDATE_INPUT",
           "node_type": "step",
-          "sequence": 4,
+          "sequence": 9,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
-            "valid": "RULESET.DEPENDENCY",
+            "valid": "RULESET.VALIDATE_MEMBER_TYPES",
             "invalid": "RULESET.INPUT_ERROR"
           },
           "prerequisites": [
             "RULESET.APPLY_MEMBER_DEFAULTS"
           ],
           "on_failure": "stop",
-          "applies_when": "A Time Rule Sets CSV package is prepared",
+          "applies_when": "Creating a set, adding or replacing members, preparing an import, or changing the parent Type, before package preparation",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 72
+            "line": 96
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RULESET.VALIDATE_MEMBER_TYPES",
+          "node_type": "decision",
+          "sequence": 10,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "matched": "RULESET.VALIDATE_NESTED_GRAPH",
+            "not_applicable": "RULESET.VALIDATE_NESTED_GRAPH",
+            "missing": "RULESET.INPUT_ERROR",
+            "unresolved": "RULESET.INPUT_ERROR",
+            "mismatched": "RULESET.INPUT_ERROR"
+          },
+          "prerequisites": [
+            "RULESET.VALIDATE_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Creating a set, adding or replacing members, preparing any import, or changing the parent Type, before package preparation; validate every resulting member including retained members",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 244
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RULESET.VALIDATE_NESTED_GRAPH",
+          "node_type": "decision",
+          "sequence": 11,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "acyclic": "RULESET.DEPENDENCY",
+            "not_applicable": "RULESET.DEPENDENCY",
+            "cycle": "RULESET.INPUT_ERROR",
+            "unresolved": "RULESET.INPUT_ERROR"
+          },
+          "prerequisites": [
+            "RULESET.VALIDATE_MEMBER_TYPES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Before creation, any membership change, or any parent or member import; validate every reachable nested branch of the complete resulting graph",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 243
           },
           "readiness": {
             "status": "ready",
@@ -116,7 +302,7 @@
         {
           "id": "RULESET.DEPENDENCY",
           "node_type": "step",
-          "sequence": 5,
+          "sequence": 12,
           "action_type": "resolve_dependency",
           "execution_route": "local",
           "transitions": {
@@ -124,14 +310,14 @@
             "blocked": "RULESET.DEPENDENCY_ERROR"
           },
           "prerequisites": [
-            "RULESET.VALIDATE_INPUT"
+            "RULESET.VALIDATE_NESTED_GRAPH"
           ],
           "on_failure": "stop",
-          "applies_when": "Input validation passed",
+          "applies_when": "Input validation, exact Type equality, and complete nested-branch validation passed",
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 56
+            "line": 59
           },
           "readiness": {
             "status": "ready",
@@ -141,7 +327,7 @@
         {
           "id": "RULESET.COMPLETE_SUMMARY",
           "node_type": "step",
-          "sequence": 6,
+          "sequence": 13,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
@@ -156,7 +342,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 66
+            "line": 247
           },
           "readiness": {
             "status": "ready",
@@ -166,7 +352,7 @@
         {
           "id": "RULESET.PRESENT_VALIDATED_PACKAGE",
           "node_type": "step",
-          "sequence": 7,
+          "sequence": 14,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
@@ -181,7 +367,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 67
+            "line": 248
           },
           "readiness": {
             "status": "ready",
@@ -191,7 +377,7 @@
         {
           "id": "RULESET.INPUT_ERROR",
           "node_type": "terminal",
-          "sequence": 8,
+          "sequence": 15,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -201,7 +387,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 107
+            "line": 122
           },
           "readiness": {
             "status": "ready",
@@ -211,7 +397,7 @@
         {
           "id": "RULESET.DEPENDENCY_ERROR",
           "node_type": "terminal",
-          "sequence": 9,
+          "sequence": 16,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -223,7 +409,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 108
+            "line": 123
           },
           "readiness": {
             "status": "ready",
@@ -233,7 +419,7 @@
         {
           "id": "RULESET.IMPORT_HANDOFF_READY",
           "node_type": "terminal",
-          "sequence": 10,
+          "sequence": 17,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -245,7 +431,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 109
+            "line": 124
           },
           "readiness": {
             "status": "ready",
@@ -255,7 +441,7 @@
         {
           "id": "RULESET.FINAL_COMPLETION",
           "node_type": "step",
-          "sequence": 11,
+          "sequence": 18,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -274,7 +460,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 27
+            "line": 94
           },
           "readiness": {
             "status": "ready",
@@ -284,7 +470,7 @@
         {
           "id": "RULESET.FINAL_COMPLETION_ERROR",
           "node_type": "terminal",
-          "sequence": 12,
+          "sequence": 19,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -294,7 +480,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 110
+            "line": 125
           },
           "readiness": {
             "status": "ready",
@@ -304,7 +490,7 @@
         {
           "id": "RULESET.FINAL_COMPLETION_SUCCESS",
           "node_type": "terminal",
-          "sequence": 13,
+          "sequence": 20,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -316,7 +502,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 111
+            "line": 126
           },
           "readiness": {
             "status": "ready",
@@ -326,7 +512,7 @@
         {
           "id": "RULESET.EXPORT_MONITOR",
           "node_type": "step",
-          "sequence": 14,
+          "sequence": 21,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -344,7 +530,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 28
+            "line": 95
           },
           "readiness": {
             "status": "ready",
@@ -354,7 +540,7 @@
         {
           "id": "RULESET.EXPORT_READY",
           "node_type": "terminal",
-          "sequence": 15,
+          "sequence": 22,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -366,7 +552,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 112
+            "line": 127
           },
           "readiness": {
             "status": "ready",
@@ -376,7 +562,7 @@
         {
           "id": "RULESET.EXPORT_ERROR",
           "node_type": "terminal",
-          "sequence": 16,
+          "sequence": 23,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -386,7 +572,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 113
+            "line": 128
           },
           "readiness": {
             "status": "ready",
@@ -396,7 +582,7 @@
         {
           "id": "RULESET.DEFAULT_ERROR",
           "node_type": "terminal",
-          "sequence": 17,
+          "sequence": 24,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -406,7 +592,89 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 106
+            "line": 121
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RULESET.REUSED",
+          "node_type": "terminal",
+          "sequence": 25,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "RULESET.VERIFY_REUSE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Selected Rule Set is verified and returned with effective dates and ordered members without import or modification",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 117
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RULESET.CHOICE_REQUIRED",
+          "node_type": "terminal",
+          "sequence": 26,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "User must choose reuse of a specific set or creation; preserve suggestions and differences for resume",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 118
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RULESET.INPUT_REQUIRED",
+          "node_type": "terminal",
+          "sequence": 27,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "A focused search clarification, reuse suitability detail, or missing creation input is required; preserve the request and choice",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 119
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RULESET.SEARCH_ERROR",
+          "node_type": "terminal",
+          "sequence": 28,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Declared candidate search or selected-set lookup failed; do not report no candidates or submit an import",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 120
           },
           "readiness": {
             "status": "ready",

@@ -22,7 +22,6 @@ depends_on:
   - "shared.project-intake.scope-definition"
   - "shared.implementation-planning.offering-task-map-builder"
 uses_core:
-  - "core.fusion-dev.pillar-skill-gen"
   - "core.project-mgmt.project-state-manager"
 persists_project_state: true
 token_usage_tracking:
@@ -73,7 +72,10 @@ Coordinates implementation work for offering `HCM Security` (`ORA_HCM_SECURITY`)
 
 ## Routing Responsibility
 
-Use `core.fusion-dev.pillar-skill-gen` to create functional-area child skills registered under this offering in the effective catalog.
+Use the effective catalog to identify in-scope functional areas and route
+implementation work to their existing child skills listed below. If a required
+child skill is missing, report the missing skill and stop the affected work;
+skill generation is not an implementation step.
 
 ## Functional Areas From Effective Catalog
 
@@ -82,7 +84,7 @@ Offering code: `ORA_HCM_SECURITY`
 Functional area count: `4`
 Setup task count: `20`
 
-- `ORA_HCM_SECURITY_PROFILE`: HCM Security Profile
-- `ORA_CONFIGURE_PUBLIC_WORKERS_FOR_ORACLE_SEARCH`: Configure Public Workers for Oracle Search
-- `ORA_HCM_DATA_ROLE`: HCM Data Role
-- `ORA_HCM_SECURITY_COMMON`: HCM Security Common
+- `ORA_HCM_SECURITY_PROFILE`: [HCM Security Profile](hcm-security-profile/SKILL.md)
+- `ORA_CONFIGURE_PUBLIC_WORKERS_FOR_ORACLE_SEARCH`: [Configure Public Workers for Oracle Search](configure-public-workers-for-oracle-search/SKILL.md)
+- `ORA_HCM_DATA_ROLE`: [HCM Data Role](hcm-data-role/SKILL.md)
+- `ORA_HCM_SECURITY_COMMON`: [HCM Security Common](hcm-security-common/SKILL.md)

@@ -1,6 +1,6 @@
 # Common default policy
 
-Source: FDD GB-07 and existing profile/lookup guidance. Business recommendations
+Source: the packaged profile/lookup decision guidance. Business recommendations
 are not automatic defaults. This resource has no implicit Oracle payload defaults;
 provider-specific transport/deployment defaults stay with their owning provider.
 

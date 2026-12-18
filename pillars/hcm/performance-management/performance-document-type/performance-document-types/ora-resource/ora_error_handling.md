@@ -6,12 +6,16 @@ Source: Oracle Fusion Cloud Talent Management, Overview of Performance Document 
 
 | Situation | What Should Happen |
 |---|---|
+| Standalone document-type creation has no template or goal-plan association yet | Continue the valid document-type workflow without creating consumers. Report downstream association/date compatibility as pending, not completed. |
+| A consumer requests reuse but the document-type reference cannot be verified | Hold the handoff and report the exact lookup/readback gap. Do not infer creation intent, copy an identifier, or substitute a different type. |
+| Document-type creation succeeds but a consumer association fails | Report partial completion; preserve the verified type and return the association to its owning workflow. Do not automatically replay or delete the type. |
+| Name exceeds 240 characters or Description exceeds 4000 characters | Stop before preview, approval, or import and ask for a shorter value. Do not silently truncate on create or update. |
 | An FSM CSV member uses blanket quoting | Stop before approval or import; remove quotes from headers and values that do not require CSV escaping, preserve quotes only for values containing a comma, double quote, carriage return, or line feed, then rebuild and revalidate the ZIP. |
 | Document type dates do not contain the date range of a performance template that uses the document type | Stop and align the document type or template dates before associating them. |
 | A document type that must be available has status other than Active | Stop and set the status to Active. |
-| A performance template has no performance document type | Stop and select a document type on the General tab. |
-| A template using interim evaluations has no associated document type for its document period | Stop and associate at least one document type and applicable review periods. |
-| A goal plan intended for performance documents has no associated document type | Stop and associate the document type and review period with the goal plan. |
+| A performance template has no performance document type | Hold the requested template-association outcome and hand the verified reference to the Performance Templates owner; do not block unrelated standalone type creation. |
+| A template using interim evaluations has no associated document type for its document period | Hold the interim-association outcome and return it to the Performance Templates owner; do not mutate its document periods here. |
+| A goal plan intended for performance documents has no associated document type | Hold the goal-plan association outcome and return it to the Goal Plans owner; do not mutate the goal plan here. |
 | A request sets an in-use document type to Inactive | Stop; a document type used by a template or goal plan cannot be set to Inactive. |
 | A CSV import is requested for this CSV-enabled task | Use a validated task export/template and the `core.data-loader` route; the CSV export/import flag is the route authorization. |
 | A non-CSV live operation is requested, or CSV creation has no comparable export/template | Stop; the writable endpoint, payload, or source record set is not established. |

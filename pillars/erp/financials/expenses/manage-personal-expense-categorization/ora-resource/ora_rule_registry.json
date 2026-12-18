@@ -1,0 +1,204 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "ORA_EXM_MANAGE_PERSONAL_EXPENSE",
+      "task_name": "Manage Personal Expense Categorization",
+      "start_node": "PE_INPUT",
+      "nodes": [
+        {
+          "id": "PE_INPUT",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "success": "PE_DEP"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Read the two input sheets from row 5",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 9
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PE_DEP",
+          "node_type": "step",
+          "sequence": 2,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "success": "PE_LOOKUP"
+          },
+          "prerequisites": [
+            "PE_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Use the selected Fusion environment and the project\u2019s matching FSM current-data export and template",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 9
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PE_LOOKUP",
+          "node_type": "step",
+          "sequence": 3,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "success": "PE_DEFAULT"
+          },
+          "prerequisites": [
+            "PE_DEP"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Use a read-only GET on `/fscmRestApi/resources/11.13.18.05/standardLookups/{LookupType}/child/lookupCodes`",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 9
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PE_DEFAULT",
+          "node_type": "step",
+          "sequence": 4,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "success": "PE_DESIGN"
+          },
+          "prerequisites": [
+            "PE_LOOKUP"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require an explicit Personal choice",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 9
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PE_DESIGN",
+          "node_type": "step",
+          "sequence": 5,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "success": "PE_GATE"
+          },
+          "prerequisites": [
+            "PE_DEFAULT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Prepare only changes to the intended type/code pair and Personal flag",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 9
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PE_GATE",
+          "node_type": "step",
+          "sequence": 6,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "approved": "PE_READY",
+            "pending": "PE_WAIT"
+          },
+          "prerequisites": [
+            "PE_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Report workbook errors by sheet and row",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 9
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PE_READY",
+          "node_type": "terminal",
+          "sequence": 7,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PE_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Proceed through approved core Data Loader",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 10
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PE_WAIT",
+          "node_type": "terminal",
+          "sequence": 8,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PE_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Wait for the Data Loader approval",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 11
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

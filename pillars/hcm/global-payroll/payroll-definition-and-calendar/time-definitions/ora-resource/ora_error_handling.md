@@ -4,6 +4,7 @@
 
 | Situation | What Should Happen |
 |---|---|
+| Verified target release is below 11.13.26.10.0, or release verification is missing, invalid, or failed | Return TD.ERROR_HANDLE. For a verified lower release, classify as input_validation and report status unavailable with detected and required versions. Unknown or invalid evidence returns status blocked with input_validation; classify retrieval failures under their actual auth/authz, transport/environment, Fusion API, or timeout failure class. Stop before task-specific reads, metadata, sample generation, export, validation, preparation, preview, approval, or import; no waiver or alternate route may bypass eligibility. |
 | Required parent or child identity or documented type-dependent input is missing | Name operation, component, row/key, field, and supplied value; stop before DAT construction. |
 | Direct parent business value or UsageType is unfamiliar | Preserve the trimmed value and continue; do not require an allowlist override or substitute a lookup code. |
 | Local task context is absent | Bootstrap and validate it from exact active-project, catalog, and nested-skill values without separate approval. |

@@ -14,8 +14,8 @@ Always use this Benefits-only entry point for plan requests under this skill's
 standing routing exception. Do not ask for route permission again, require a
 core route declaration, or modify core files. Retain all validation, active
 Run Book, immutable preview and exact submission-approval checks; this is not
-auto-approval. Use the same adapter and selection after the user approves the
-preview. Direct local `validate` and
+auto-approval. Retain one live session and send approval to its current preview ID.
+Never start a second importer process to submit. Direct local `validate` and
 `report` operations do not import data and remain available on the pillar wrapper.
 
 ## Plan source intake
@@ -42,10 +42,11 @@ Eligibility Profiles task, hand-write a context, or bypass import approval.
 
 1. Validate the ZIP and the reviewed OpenAPI contract locally.
 2. Build an immutable approval preview containing the target, effective date,
-   metadata, ZIP SHA-256, OpenAPI SHA-256, and package inventory. No Fusion
-   write occurs during preview.
-3. After a later standalone `approve`, re-read the same ZIP and OpenAPI files
-   and verify that their hashes still match the preview.
+   metadata, ZIP SHA-256, OpenAPI SHA-256, and package inventory in the live process. No Fusion
+   write occurs during preview and no preview artifact is saved.
+3. After a later contextual affirmative, send `approve` with the pending preview ID
+   on the retained connection. Verify captured-plan and preview integrity; do not
+   reread ZIP, OpenAPI, task context or environment files. Approval is consumed once.
 4. `POST /hcmRestApi/resources/latest/benefitPlanCopyParameters` with
    `ComponentObjType=PLN` and `RequestSource=FDOS`.
 5. `PUT` the ZIP bytes to the new row's `enclosure/PackageContent` endpoint.
@@ -62,8 +63,8 @@ Eligibility Profiles task, hand-write a context, or bypass import approval.
    error in that log makes the import a failure, regardless of ESS or parent
    status. A successful import requires a non-empty log with no recognized
    errors in addition to ESS success and `ImportPlDesign=12`.
-9. Parse the post-import `RequestLogs` Plan Copy Report and save its object
-   inventory and log hash. Present the summary defined in
+9. Parse the post-import `RequestLogs` Plan Copy Report in memory. Return its object
+   inventory and log hash without saving session artifacts. Present the summary defined in
    `../SKILL.md#required-user-facing-after-import-summary` directly in the final
    response: business plan name, approved target/date, process status, and an
    inline `Object` / `Count` table using only import-log counts and their total.
@@ -104,15 +105,15 @@ Keep server-issued IDs and the exact approved metadata `Name` in internal
 recovery state. Conversational previews, progress and completion identify the
 plan by its business name from `planNames`, not the internal import or export
 name. Do not show repository or FDOS branding to end users. Machine events and immutable
-approval artifacts retain their original values; do not rewrite them for display.
+approval-bound plans retain their original values; do not rewrite them for display.
 
 ## Greenfield template packages
 
 Select `--template 401k` for `Greenfield 401k Plan.zip` (renamed archive;
 the embedded export log still uses its original `_PLN.log` name), or
 `--template commuter` for `Greenfield Commuter Benefits Plan.zip`.
-Each template has its own log-derived date, inventory and preview filename.
-Use the exact emitted preview path and same selection during approved import;
+Each template has its own log-derived date and inventory.
+Use the same retained process and current preview ID during approved import;
 approval for one package never authorizes the other.
 
 The `child/logs` collection is supplemental diagnostic data. It is not a
@@ -128,8 +129,23 @@ before/after columns, or comparison commentary. Do not use the
 
 Build the inventory from the embedded Plan Copy export log and require it to
 match the nested XML package before presenting the preview. Retain the complete
-inventory in the immutable artifact, but show only these log-derived counts to
-the user: Plan, Plan Type, Option, Year Period, Eligibility Profile, Benefit
-Group, and Age Factor. Omit zero-count objects from CLI and conversational
-previews. This is display-only filtering; preserve the complete inventory in
-the immutable approval artifact and retain internal machine evidence without displaying ZIP comparisons.
+inventory in the in-memory approval plan. The Benefits-owned approval preview
+shows the captured business plan name, target hostname, effective date, and
+nonzero primary setup-object counts and its single final approval question.
+Do not display the Business Object Validation section or task/file validation
+table in plan previews; internal task validation and blockers remain enforced.
+Display the complete returned Markdown. These are source-package counts;
+related configuration is also included and actual imported counts come only
+from RequestLogs after execution. Never reread sources to reconstruct the
+preview. Keep hashes, internal IDs, raw payloads and authentication settings
+internal; central Data Loader components and approval checks are unchanged.
+
+## Session lifecycle
+
+Start the Benefits `plan` adapter with `--interactive-session`, an exact source,
+`--task-context` and positive `--sequence`. Evaluate rules from captured sources,
+then send `rules` and `preview` on the same connection. Display the complete Benefits preview
+verbatim. Changes, cancellation, EOF, lost handles and 30-minute inactivity expiry
+require fresh validation and approval; saved approval files are unsupported.
+Failure JSON events preserve confirmed write stages and known recovery IDs.
+Reconcile an uncertain import read-only before considering a newly approved retry.

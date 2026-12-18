@@ -139,6 +139,23 @@ Use this skill when planning, sequencing, exporting, importing, or validating se
 - Never use direct REST, UI automation, FSM, export/import, or another route to bypass an unsupported root or child request.
 - Persist only sanitized run, approval, diagnostic, and token-usage evidence in the active project workspace.
 
+## Preflight, Failure Handling, and Redaction
+
+Before external operations, apply the task-local input, lookup, and design rules
+and Common Value Sets preflight for environment, privileges, identifiers, body,
+and approval. Retain exact ValueSetCode routing, current ModuleId ownership,
+supported child fields, and the immutable approval immediately before one mutation.
+
+Follow `ora-resource/ora_error_handling.md` and the delegated provider's failure
+classification and permitted recovery. Stop on ambiguous identity, unsupported
+capability, uncertain mutation, or verification mismatch; never retry a mutation
+automatically. Preserve sanitized diagnostics and do not claim completion if
+required project evidence cannot be persisted.
+
+Redact credentials, tokens, headers, and sensitive value-set values from previews,
+diagnostics, and project records; retain only the sanitized evidence needed for
+approval, verification, failure classification, and the recommended next action.
+
 ## Task-Local Resource Read Order
 
 1. `ora-resource/ora_input_validation.md`

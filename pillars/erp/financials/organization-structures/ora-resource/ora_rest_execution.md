@@ -35,7 +35,7 @@ Treat API process completion as incomplete evidence until the downloaded `Proces
   <!-- -->
 
 
-Full populated data export is prohibited by the parent BU policy and ora_design_enforcement.md for this resource and all delegates. The task template establishes shape; packaged rules and permitted current-state sources supply values. Native reference-set creation remains the separately declared setIdSets prerequisite in ora_reference_lookups.md; this file does not authorize a direct REST mutation of any BU task.
+Full populated data export is prohibited by the parent BU policy and ora_design_enforcement.md for this resource and all delegates. The task template establishes shape; packaged rules and permitted current-state sources supply values. New reference-set creation remains the separately delegated Performance Management task prerequisite in ora_reference_lookups.md; this file does not authorize a direct REST mutation for reference sets or any BU task.
 
 
 ## Operation-Specific Preparation and Resume

@@ -1,5 +1,17 @@
 # Design Enforcement
 
+## Active Workflow and Historical Reference
+
+Use the task's [Supported Execution Route](../SKILL.md#supported-execution-route)
+and [FSM-Only Route Enforcement](ora_input_validation.md#fsm-only-route-enforcement)
+for current setup work. Retained REST-write and operator-setup descriptions are
+grouped in [Historical Setup Reference](#historical-setup-reference) below;
+they are not selectable preparation, approval, dispatch, retry or browser-save
+instructions. Missing native FSM coverage remains a specific blocker.
+Declared read-only lookups and historical-result verification retain their
+existing scopes. The separately selected Customer Acceptance workflow retains
+its own execution and approval contract.
+
 ## Source
 
 - Oracle readiness: Streamline the Import and Export of Messaging Setup Data, 26C, https://docs.oracle.com/en/cloud/saas/readiness/scm/26c/sccv26c/26C-sccv-wn-f46531.htm
@@ -77,14 +89,6 @@ Business-Goal Journey policy in this owning design resource. Cross-task planning
 remains with the invoking roadmap and Run Book, outside this task graph.
 
 
-## Assisted Configuration Design
-
-| Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
-|---|---|---|---|---|---|
-| Any declared assisted configuration setup | Blocking | | Current configured context, feature/model availability, privileges or exact object/scope cannot be established | Retain supplied inputs and obtain current operator-confirmed page/scope; no opaque URL is a customer prerequisite | No |
-| Assisted partner update/create | Blocking | | Create collides, selected site/account belongs to another partner, provider/BU scope conflicts or effective provider-dependent property rules fail | Apply the existing partner key and optional-field business rules to current screen selections before review; do not transfer supplier/customer key roles | No |
-| Assisted document assignment | Blocking | | Direction is inbound, connection/document/direction disagree, connection is not eligible/active or assignment widens beyond approved partner/default scope | Preserve exact document and assignment scope, correct the explicit requested mismatch before Save; no hidden activation or default changes | No |
-
 ## Task Nodes
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
@@ -98,20 +102,6 @@ remains with the invoking roadmap and Run Book, outside this task graph.
 | Creating or changing any object in the task inventory | Blocking | | Business-input/key/relationship/preparation contract is absent for that object or an internal ID is being invented | Record the specific skill gap. Preserve the business requirement, research customer-accessible public guidance and requalify before preparing rows. Do not tell the customer to supply undocumented importer internals | No |
 | Unchanged populated exported objects | Blocking | | Protected parent/child IDs, structured decision data, parameter identity or template metadata was manually rewritten without a qualified rule | Preserve original package relationships and use its declared migration route; task flags do not authorize a hand-built replacement | No |
 | Customer acceptance scope | Blocking | | A local header check, Oracle UI validation or one provider read is presented as all-object live success | Report actual execution level and per-object evidence. Keep blocked and not-run cases visible | No |
-
-## Additional Assisted Object Design
-
-| Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
-|---|---|---|---|---|---|
-| Account or ship-to setup | Blocking | | Supplier/site/BU or account/location relationship is unresolved, cross-scope, duplicated or already assigned under a strict-create request | Resolve current business identities and requested create/update intent before review; never silently widen ship-to assignment scope | No |
-| Processing or delivery-size setting | Blocking | | Field/unit/range is unconfirmed, unrelated setting is changed, or request is being translated into an invented parameter/type primary key | Use current documented setting semantics and preserve every unrequested value; verify exact fields rather than a broad saved-success statement | No |
-
-## Public Account and Location Design
-
-| Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
-|---|---|---|---|---|---|
-| Public account/ship-to creation | Blocking | verify_cmksc_runbook_rest_preflight | Account exists in the same scope, supplier/site/BU or location relationship is unresolved, nested schema cannot represent requested assignments, or derived IDs are being allocated | Resolve exact current business scope and absence before review; block unsupported assignment representation rather than creating an incomplete account | No |
-| Public location creation | Blocking | verify_cmksc_runbook_rest_preflight | Code/scope is duplicated or ambiguous, customer/site relationship is unverified, or payload includes derived address/flag/ID fields | Resolve current existing customer/site; submit only qualified business references and preserve the full current scope | No |
 
 ## Native Initial Settings Design
 
@@ -148,6 +138,13 @@ qualify_cmksc_combined_account_ship_to in ora_reference_lookups.md.
 | The account/physical projection is supported_account_physical | Informational | | None for the same-package new-account relationship itself | Treat the package-local account dependency as satisfied for preparation without a historical project evidence link or experimental exception. Apply this in both the bounded two-row workflow and the full task composition; other components retain their own rules. A new project or Run Book does not invalidate this supported construction contract | No |
 | A supported account/physical package is ready for execution | Blocking | | Current package validation, Task Hook preview or exact-package Core Data Loader approval is missing, or import success is being inferred from supported construction | Retain the normal immutable-package approval and actual terminal-result/saved-state verification gates. Supported construction does not activate routing or connections, guarantee rollback, or verify this execution | No |
 
+## Customer Assignment Representation Boundary
+
+| Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
+|---|---|---|---|---|---|
+| A customer/account document requirement is included in complete setup coverage | Blocking | resolve_cmksc_document_assignment_scope,assess_cmksc_customer_document_assignment,qualify_cmksc_customer_routing_scope | A logical assignment has no qualified native representation, a PARTNER_PROP association is being counted as document assignment, or customer-level product guidance is being promoted to account-specific native mapping, or unrelated account context is being promoted to a document-level restriction | Resolve document scope from original business authority and accepted clarification, not selected-master context or header availability. Preserve the original requirement and account/site granularity. Apply qualify_cmksc_customer_routing_scope and its exact current per-document context, field/identity, status, collision and read-back qualification. Only a resolved account assignment requires CUSTOMER_ACCOUNT on that document; a resolved customer assignment uses CUSTOMER without account fields; never borrow another document header or broaden to CUSTOMER. Retain scope_not_available when absent; preserve global defaults and do not manufacture routing JSON or use a classic UI fallback | No |
+| An Inactive inbound connection is used to justify an inbound simplified routing assignment | Blocking | assess_cmksc_customer_document_assignment | Simplified Assign Connections is being applied to an inbound document or setup readiness is being confused with activation | Retain the inbound connection and its Inactive status. Assess classic customer/account document association separately when that is the actual requirement; do not invent an inbound routing row or activate the connection | No |
+
 ## Configuration Composition Design
 
 These are FSCR package policy checks, not claims of Oracle importer behavior.
@@ -159,9 +156,32 @@ the existing reference resolvers; a declared row is not proof of saved setup.
 |---|---|---|---|---|---|
 | A requested package contains related rows | Blocking | | Build a dependency graph using exact typed native parent keys and field mappings. Each edge must resolve to exactly one verified existing parent or one intended parent in this same task package. Missing, duplicate, conflicting or cyclic parents block the complete package. Never equate customer location, physical location, B2B account and master-account identities or invent generated IDs | Retain per-edge parent source, native key/column mapping, exact target/task and evidence fingerprints; report the precise failing row/relationship | No |
 | A parent outside Supported Same Package Account Relationship is intended in this package | Blocking | | Current same-target native relationship qualification or an explicit recorded task-rule waiver accepting this exact unqualified edge is missing. Example counts, graph readiness, metadata order and a broad package request do not qualify same-package parent resolution. Never borrow a cross-task or unfinished-import parent | First apply Supported Same Package Account Relationship when its exact component projection qualifies; otherwise apply Configuration Composition Qualification to this exact relationship and retain its evidence classification. General CSV documentation alone is not qualification. Keep an unqualified edge blocked unless the existing Task Hook exception path permits the exact experimental attempt; retain its original overridden status through preview and result | No |
-| A component contract supports the requested scope | Blocking | | Another component's defaults, transport, direction or activation choices are copied into this row, or an unrelated row is added to satisfy an example | Apply defaults per component only; retain explicit field states and require all requested connections Inactive and routing Disabled within these composition profiles | No |
+| A component contract supports the requested scope | Blocking | | Another component's defaults, transport, direction or activation choices are copied into this row, or an unrelated row is added to satisfy an example | Apply defaults per component only; retain explicit field states. For ordinary composition keep all requested connections Inactive and routing Disabled. Apply Combined Enabled Supplier PO Design only to native_supplier_po_enabled_composition_fsm. Apply Combined Enabled Customer Invoice Design only to native_customer_invoice_enabled_composition_fsm | No |
 | Any row or reference is blocked | Blocking | | The request is silently split, a row is omitted, or existing configuration is replayed/recreated to satisfy a package shape | Return complete row-level findings and one next action; changing scope requires an explicit user decision and a fresh immutable preview | No |
 
+
+## Staged Supplier PO Design
+
+This bounded task-local staging policy was explicitly authorized for cases
+requiring saved-account verification before mapping. It does not alter default
+one-package composition or qualify unknown native update/merge semantics.
+
+| Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
+|---|---|---|---|---|---|
+| A staged plan is selected | Blocking | qualify_cmksc_staged_supplier_po | Full request coverage, explicit stage selection, prior successful native result or required saved-state evidence is missing; current stage is not the first unverified stage | Keep all requirements visible; stop this stage and every dependent write. A plan is orchestration authority only. Resume the same stage after correction and fresh validation, never silently repartition, bypass or recreate a verified predecessor | No |
+| Mapping follows new account creation | Blocking | qualify_cmksc_staged_supplier_po | Account import or all-field saved-account verification is missing, failed, uncertain or belongs to another account/site/BU/target | Require saved account verification before mapping preparation and refresh its current native identity. The combined intended-account profile is expressly inapplicable to this staged sequence | No |
+| A separate provider association is requested | Blocking | qualify_cmksc_staged_supplier_po | Existing natural scope or alternate identifier tuple collides, or the requested effect requires changing the saved blank-provider row | Preserve the original site property and every identifier/type cell. Do not copy identifiers to create a duplicate, clear an existing value, or infer importer merge/update semantics. Return unsupported_existing_supplier_association_update when the create contract cannot represent the requested effect | No |
+| An Enabled supplier PO rule is prepared | Blocking | qualify_cmksc_enabled_supplier_po | Current Enabled status/native witness, Active exact saved outbound connection, current provider-owned primary delivery (File Export or the exact qualified staged Email method and recipient), complete header/JSON schema, no-existing-site-rule proof or all required predecessor readbacks is missing | Retain explicit Enabled and Active intent and bind every current prerequisite to the stage. The scoped authored construction contract does not prove native acceptance, callback success or message delivery | No |
+| Final routing payment gate | Blocking | read_cmksc_supplier_site_payment_state | PayOnReceiptFlag is not JSON false, PayOnUseFlag is not JSON false, InvoiceSummaryLevelCode or InvoiceSummaryLevel is missing or is neither JSON null nor the empty string, site Status is not current ACTIVE, or current site/BU binding differs | Require both Off flags and blank code/meaning from the final current read. Null booleans, zero, string false, whitespace and omitted fields do not pass. Stop without changing payments. Preserve current B2B method as before-state and disclose the native routing callback; a current NONE value is not itself a blocker to that declared callback | No |
+| Routing stage has passed its final payment read | Blocking | | Another mutation, context change, changed artifact or resumed validation attempt intervenes before preview/submission, or old payment evidence is reused | Invalidate that stage preflight and restart normal validation with a fresh final payment read. Keep Core approval-bound validation rules: do not quietly refresh or change an already-approved artifact/envelope. Do not add a post-approval mutation or duplicate approval lifecycle | No |
+| Explicit preservation of the selected site default ship-to is requested | Blocking | | The first stage lacks the bound complete before observation, or the final comparison is missing, inconclusive or differs | Use the assignment-level observations from the staged reference checks. Verify every in-scope client BU default against the original observation. The B2B mapping may change while these separate defaults stay unchanged. Do not rebaseline after a mutation | No |
+| Stage or final result is reported | Blocking | verify_cmksc_configuration_stage | Intermediate stage success is called complete, old stages are only badge-checked, or final callback/payment/property preservation is unverified | Report stage_verified with remaining requirements. Only full final comparison can return complete. Retain actual native and saved-state results separately; a backend task status is an observation and cannot prove the entire plan complete | No |
+
+## Task Nodes
+
+| Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
+|---|---|---|---|---|---|---|---|
+| CMKSC.STAGED_DESIGN | decision | 602 | design_enforcement | passed->CMKSC.STAGED_PACKAGE;blocked->CMKSC.STAGED_ISSUES | CMKSC.STAGED_REFERENCES | stop | Apply Staged Supplier PO Design to the complete plan and current qualified stage; final routing payment checks occur at STAGED_PAYMENT after immutable artifact preparation. No payment predicate may be marked not_applicable for routing |
 
 ## Configuration Composition Qualification
 
@@ -176,4 +196,75 @@ the existing reference resolvers; a declared row is not proof of saved setup.
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| CMKSC.COMPOSITION_DESIGN | decision | 402 | design_enforcement | passed->CMKSC.COMPOSITION_PACKAGE;blocked->CMKSC.COMPOSITION_ISSUES | CMKSC.COMPOSITION_REFERENCES | stop | Only the selected composition: apply Supported Same Package Account Relationship, Configuration Composition Design and Configuration Composition Qualification to the complete requested row dependency graph. A supported_account_physical edge needs no historical project bundle or exception; other edges retain per-edge qualification or explicit Task Hook exception evidence. Fixed example counts do not select or split the package; no mutation |
+| CMKSC.COMPOSITION_DESIGN | decision | 402 | design_enforcement | passed->CMKSC.COMPOSITION_PACKAGE;blocked->CMKSC.COMPOSITION_ISSUES | CMKSC.COMPOSITION_REFERENCES | stop | Only the selected composition: apply Customer Assignment Representation Boundary when applicable, then First Customer Account Property Design for its selected component, Supported Same Package Account Relationship, Configuration Composition Design and Configuration Composition Qualification to the complete requested row dependency graph. For native_supplier_po_enabled_composition_fsm also apply Combined Enabled Supplier PO Design. For native_customer_invoice_enabled_composition_fsm apply Combined Enabled Customer Invoice Design. A supported_account_physical edge needs no historical project bundle or exception; other edges retain per-edge qualification or explicit Task Hook exception evidence. Fixed example counts do not select or split the package; no mutation |
+
+## Historical Setup Reference
+
+The sections below retain earlier REST-write, operator-setup and diagnostic
+contracts for interpreting existing evidence. They do not authorize a new
+setup action, a new approval request, a compatibility retest or a fallback
+from FSM. References to preparation, dispatch, Save or a future attempt in
+these retained descriptions belong to the historical contract only.
+
+The existing rule graph continues to reject new REST and assisted setup at
+its entry gate. Historical verification may classify an already recorded
+result only through its declared verification branch; it cannot replay the
+action or count as native FSM acceptance. Field/reference evidence may support
+an active native FSM profile only where that profile explicitly qualifies it.
+Task Nodes remain in their existing owning files with unchanged identities,
+conditions, transitions and approval boundaries.
+
+## Assisted Configuration Design
+
+Historical reference only; no new setup execution is authorized.
+
+| Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
+|---|---|---|---|---|---|
+| Any declared assisted configuration setup | Blocking | | Current configured context, feature/model availability, privileges or exact object/scope cannot be established | Retain supplied inputs and obtain current operator-confirmed page/scope; no opaque URL is a customer prerequisite | No |
+| Assisted partner update/create | Blocking | | Create collides, selected site/account belongs to another partner, provider/BU scope conflicts or effective provider-dependent property rules fail | Apply the existing partner key and optional-field business rules to current screen selections before review; do not transfer supplier/customer key roles | No |
+| Assisted document assignment | Blocking | | Direction is inbound, connection/document/direction disagree, connection is not eligible/active or assignment widens beyond approved partner/default scope | Preserve exact document and assignment scope, correct the explicit requested mismatch before Save; no hidden activation or default changes | No |
+
+## Additional Assisted Object Design
+
+Historical reference only; no new setup execution is authorized.
+
+| Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
+|---|---|---|---|---|---|
+| Account or ship-to setup | Blocking | | Supplier/site/BU or account/location relationship is unresolved, cross-scope, duplicated or already assigned under a strict-create request | Resolve current business identities and requested create/update intent before review; never silently widen ship-to assignment scope | No |
+| Processing or delivery-size setting | Blocking | | Field/unit/range is unconfirmed, unrelated setting is changed, or request is being translated into an invented parameter/type primary key | Use current documented setting semantics and preserve every unrequested value; verify exact fields rather than a broad saved-success statement | No |
+
+## Public Account and Location Design
+
+Historical reference only; no new setup execution is authorized.
+
+| Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
+|---|---|---|---|---|---|
+| Public account/ship-to creation | Blocking | verify_cmksc_runbook_rest_preflight | Account exists in the same scope, supplier/site/BU or location relationship is unresolved, nested schema cannot represent requested assignments, or derived IDs are being allocated | Resolve exact current business scope and absence before review; block unsupported assignment representation rather than creating an incomplete account | No |
+| Public location creation | Blocking | verify_cmksc_runbook_rest_preflight | Code/scope is duplicated or ambiguous, customer/site relationship is unverified, or payload includes derived address/flag/ID fields | Resolve current existing customer/site; submit only qualified business references and preserve the full current scope | No |
+
+## First Customer Account Property Design
+
+| Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
+|---|---|---|---|---|---|
+| Selected first-create customer/account association | Blocking | qualify_cmksc_first_customer_property | Any independent identity/provider/code/feature/complete-namespace conflict check failed, supplied scope was removed, a property witness/dummy row is demanded, or template/schema alone is treated as a qualified association | Accept the source-qualified fifteen-column first-create representation only after all checks pass. Keep current setup on FSM/Core Data Loader with normal Task Hook, immutable approval and actual native/readback evidence. Other project issues, provider saved-state differences, BU/site qualification and export approval remain separate unresolved checks; no whole-project readiness is implied | No |
+
+## Task Nodes
+
+| Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
+|---|---|---|---|---|---|---|---|
+| CMKSC.FIRST_PROPERTY_DESIGN | decision | 502 | design_enforcement | passed->CMKSC.FIRST_PROPERTY_PACKAGE;blocked->CMKSC.FIRST_PROPERTY_ISSUES | CMKSC.FIRST_PROPERTY_REFERENCES | stop | Apply First Customer Account Property Design and applicable existing partner design rules; zero prior association is not a defect. Preserve unsupported supplied fields and all other project blockers; no waiver or write |
+
+## Combined Enabled Supplier PO Design
+
+| Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
+|---|---|---|---|---|
+| The exact supplier site and Procurement BU are resolved at business_intake | Blocking | read_cmksc_supplier_site_payment_state | Current exact-site observations fail any status, ownership, payment or invoice-summary predicate from the Final routing payment gate in Staged Supplier PO Design, or required observations are unavailable | Report the exact field state and site/BU before Configuration source exports or ZIP preparation. A passing observation does not satisfy the final freshness or immutable package binding | No |
+| The combined Enabled supplier PO profile is selected | Blocking | qualify_cmksc_combined_account_ship_to,qualify_cmksc_enabled_supplier_po | The account and assignment do not resolve as supported_account_physical, the routing row does not match the same exact supplier/site/BU, the PO rule collides regardless of current rule status, or its native Enabled representation and saved provider-owned Active PO connection and its requested primary File Export or qualified Email delivery method and recipient are unqualified | Qualify the account/assignment edge in the package and the rule against its independently saved supplier site and connection. The routing Data has supplier/site/connection fields and no account or assignment key. Keep the shared site/BU binding without inventing a third package-local parent edge. Preserve existing rows and disclose that combined native acceptance is unverified until live processing and readback | No |
+| The original scope includes a new supplier partner property | Blocking | check_cmksc_partner_property_duplicate | The exact fifteen-cell supplier property is unqualified, differs in supplier/site/BU or saved provider, has a native or importer-key collision, or would update or remove an existing property | Apply the existing supplier partner design and create-only collision contract. The property and routing rule independently reference saved supplier/site/BU and the same saved provider; the route uses that provider’s saved Active PO connection. The only package-local parent edge is the account and physical assignment. Keep every prior property outside the change set, including associations with a different provider. Compare every row and the coupled site effect after one actual native import | No |
+| The immutable combined ZIP is ready for preview | Blocking | read_cmksc_supplier_site_payment_state | Fresh bound observations fail the final routing payment predicates or freshness rule in Staged Supplier PO Design | Apply the same payment predicates to the exact combined package immediately before its preview. Include the expected CMK callback in the preview. Follow the normal immutable Task Hook and Core Data Loader approval lifecycle | No |
+
+## Combined Enabled Customer Invoice Design
+
+| Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
+|---|---|---|---|---|---|
+| The combined Enabled customer invoice profile is selected | Blocking | | The first-create association or Enabled outbound invoice rule is unqualified, the customer/account/provider bindings differ, the Active saved connection is missing or belongs to a different provider/document, or either component has a collision | Retain both qualified create intents for the same existing customer account and provider. Require the current customer-account invoice header, exact saved Active outbound connection, and complete native and public collision evidence. Neither row depends on a generated key from the other. Apply normal immutable Core approval. Record combined native acceptance only after one successful import and both saved-state comparisons | No |

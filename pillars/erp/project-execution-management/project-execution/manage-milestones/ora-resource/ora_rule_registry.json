@@ -1,0 +1,711 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "PJT_MANAGE_MILESTONES",
+      "task_name": "Manage Milestones",
+      "start_node": "PJT.MILESTONE.SELECT_OPERATION",
+      "nodes": [
+        {
+          "id": "PJT.MILESTONE.SELECT_OPERATION",
+          "node_type": "decision",
+          "sequence": 10,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "local": "PJT.MILESTONE.VALIDATE_REQUEST",
+            "extension": "PJT.MILESTONE.RESOLVE_EXTENSION",
+            "export": "PJT.MILESTONE.CHECK_EXPORT",
+            "task_hook": "PJT.MILESTONE.CHECK_EXECUTION_CONTEXT",
+            "submission_recheck": "PJT.MILESTONE.CHECK_SUBMISSION",
+            "dff_continuation": "PJT.MILESTONE.CHECK_DFF_CONTINUATION",
+            "unsupported": "RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Select the initial extension planning branch, native branch, native submission recheck or deferred DFF continuation for the exact caller task step.",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 38
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.MILESTONE.VALIDATE_REQUEST",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PJT.MILESTONE.APPLY_DEFAULTS",
+            "invalid": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PJT.MILESTONE.SELECT_OPERATION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validate scope, exact identities and allowed fields. Check all bulk rows and block repeated identities before writing an archive.",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 27
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.MILESTONE.RESOLVE_EXTENSION",
+          "node_type": "decision",
+          "sequence": 24,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "complete": "PJT.MILESTONE.PLAN_EXTENSION",
+            "blocked": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PJT.MILESTONE.SELECT_OPERATION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply resolve_milestone_extension and retain complete read-only baseline and metadata evidence for the requested preview.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 34
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.MILESTONE.CHECK_EXECUTION_CONTEXT",
+          "node_type": "decision",
+          "sequence": 25,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "eligible": "PJT.MILESTONE.CHECK_ARCHIVE",
+            "held": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PJT.MILESTONE.SELECT_OPERATION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require an explicit native-only code create or update request, the active Run Book for the exact project and task, the verified target and the owning Loader preflight. Hold lookup type and DFF intent.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 36
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.MILESTONE.PLAN_EXTENSION",
+          "node_type": "decision",
+          "sequence": 26,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "preview": "PJT.MILESTONE.EXTENSION_PREVIEWED",
+            "staged": "PJT.MILESTONE.EXTENSION_STAGE_PREPARED",
+            "blocked": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PJT.MILESTONE.RESOLVE_EXTENSION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply the task-local planner to the complete read-only evidence. For a bulk request evaluate all original ordered rows. Return the preview or no-op by default. Return a staged plan only for an explicitly accepted DFF execution request that meets the design rules.",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 39
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.MILESTONE.CHECK_DFF_CONTINUATION",
+          "node_type": "decision",
+          "sequence": 27,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "eligible": "PJT.MILESTONE.RESOLVE_DEFERRED_SAVED",
+            "held": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PJT.MILESTONE.SELECT_OPERATION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require a retained staged DFF request, exact project and target, and current write window. If the plan requires a native phase, require the owning Loader's terminal success and verified native saved state for the approved archive and retain its request identifier.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 37
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.MILESTONE.APPLY_DEFAULTS",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "next": "PJT.MILESTONE.RESOLVE_PARENT"
+          },
+          "prerequisites": [
+            "PJT.MILESTONE.VALIDATE_REQUEST"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply the fixed lookup scope and explicit create flag. Preserve omitted edit values when the saved row is resolved.",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 23
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.MILESTONE.CHECK_EXPORT",
+          "node_type": "decision",
+          "sequence": 35,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "eligible": "PJT.MILESTONE.DELEGATE_EXPORT",
+            "blocked": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PJT.MILESTONE.SELECT_OPERATION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve the selected project, authorized target, exact task, template mode and catalog support.",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 31
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.MILESTONE.RESOLVE_PARENT",
+          "node_type": "decision",
+          "sequence": 40,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "exact": "PJT.MILESTONE.RESOLVE_CODES",
+            "blocked": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PJT.MILESTONE.APPLY_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply resolve_milestone_lookup_parent to the authorized baseline supplied by the owning workflow.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 35
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.MILESTONE.RESOLVE_CODES",
+          "node_type": "decision",
+          "sequence": 50,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "complete": "PJT.MILESTONE.PLAN_ROW",
+            "blocked": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PJT.MILESTONE.RESOLVE_PARENT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply resolve_milestone_codes to the complete baseline and retain saved fields.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 36
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.MILESTONE.RESOLVE_DEFERRED_SAVED",
+          "node_type": "decision",
+          "sequence": 52,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "complete": "PJT.MILESTONE.COMPARE_DEFERRED_STATE",
+            "blocked": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PJT.MILESTONE.CHECK_DFF_CONTINUATION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply resolve_milestone_dff_continuation and retain separately acquired evidence beside the original plan.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 37
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.MILESTONE.PLAN_ROW",
+          "node_type": "decision",
+          "sequence": 60,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "preview": "PJT.MILESTONE.PREVIEWED",
+            "prepare": "PJT.MILESTONE.CHECK_TEMPLATE",
+            "verify": "PJT.MILESTONE.COMPARE_SAVED_STATE",
+            "already_matches": "PJT.MILESTONE.ALREADY_MATCHES",
+            "blocked": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PJT.MILESTONE.RESOLVE_CODES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve each exact code against the verified baseline and retain request order for planned bulk rows.",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 40
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.MILESTONE.CHECK_ARCHIVE",
+          "node_type": "decision",
+          "sequence": 62,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "checked": "PJT.MILESTONE.ARCHIVE_CHECKED",
+            "blocked": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PJT.MILESTONE.CHECK_EXECUTION_CONTEXT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Run the task helper check on the Data Loader immutable archive against the exact request, complete baseline and verified template. Return its actual digest and rule result.",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 41
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.MILESTONE.CHECK_SUBMISSION",
+          "node_type": "decision",
+          "sequence": 63,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "rechecked": "PJT.MILESTONE.SUBMISSION_RECHECKED",
+            "blocked": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PJT.MILESTONE.SELECT_OPERATION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "The milestone caller runs this gate for every live native code write before entering Data Loader approved submission, including for same-prompt approval. Require the confirmed write window and a distinct complete snapshot acquired under the approved profile after approval. Run recheck-submission with the approved baseline, fresh snapshot, exact request, template, approved archive and digest. Hold the whole handoff on drift.",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 42
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.MILESTONE.CHECK_TEMPLATE",
+          "node_type": "decision",
+          "sequence": 65,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "PJT.MILESTONE.PREPARED",
+            "blocked": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PJT.MILESTONE.PLAN_ROW"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Verify the completed template receipt and native archive before producing a local candidate.",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 32
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.MILESTONE.COMPARE_SAVED_STATE",
+          "node_type": "decision",
+          "sequence": 70,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "matched": "PJT.MILESTONE.VERIFIED",
+            "differs": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PJT.MILESTONE.PLAN_ROW"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Compare the independent same-target snapshot with the planned values, preserved fields, parent and siblings.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 38
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.MILESTONE.COMPARE_DEFERRED_STATE",
+          "node_type": "decision",
+          "sequence": 72,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "pending": "PJT.MILESTONE.DFF_READY",
+            "matched": "PJT.MILESTONE.DFF_MATCHED",
+            "differs": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PJT.MILESTONE.RESOLVE_DEFERRED_SAVED"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Compare saved native fields against the retained plan, verify existing DFF preservation, and compute exact pending items. When approval exists, recheck its item, body and expected values or verify the saved result.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 39
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.MILESTONE.DELEGATE_EXPORT",
+          "node_type": "terminal",
+          "sequence": 75,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJT.MILESTONE.CHECK_EXPORT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Hand the exact task to Task Level Export in template-only mode.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 38
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.MILESTONE.PREVIEWED",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJT.MILESTONE.PLAN_ROW"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return the exact operation, code and planned fields.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 39
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.MILESTONE.ALREADY_MATCHES",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJT.MILESTONE.PLAN_ROW"
+          ],
+          "on_failure": "stop",
+          "applies_when": "The independently read values satisfy the request. Return ALREADY_MATCHES before preparing a ZIP.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 40
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.MILESTONE.PREPARED",
+          "node_type": "terminal",
+          "sequence": 100,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJT.MILESTONE.CHECK_TEMPLATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return the local candidate and SHA-256 for review.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 41
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.MILESTONE.ARCHIVE_CHECKED",
+          "node_type": "terminal",
+          "sequence": 105,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJT.MILESTONE.CHECK_ARCHIVE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Retain the validated archive digest and hand the actual ordered results back to Task Hook for its approval workflow.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 42
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.MILESTONE.EXTENSION_PREVIEWED",
+          "node_type": "terminal",
+          "sequence": 106,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJT.MILESTONE.PLAN_EXTENSION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return the read-only preview or full-request no-op.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 43
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.MILESTONE.SUBMISSION_RECHECKED",
+          "node_type": "terminal",
+          "sequence": 107,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJT.MILESTONE.CHECK_SUBMISSION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return RECHECKED and the approved digest for the unchanged archive while the reserved window is current.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 44
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.MILESTONE.EXTENSION_STAGE_PREPARED",
+          "node_type": "terminal",
+          "sequence": 108,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJT.MILESTONE.PLAN_EXTENSION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return the verified native-only request and deferred DFF intent for orchestration. A preparation result establishes neither approval nor completion.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 45
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.MILESTONE.VERIFIED",
+          "node_type": "terminal",
+          "sequence": 110,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJT.MILESTONE.COMPARE_SAVED_STATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return the saved-state comparison alongside any separate process outcome.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 46
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.MILESTONE.DFF_READY",
+          "node_type": "terminal",
+          "sequence": 111,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJT.MILESTONE.COMPARE_DEFERRED_STATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return the remaining exact item proposals for separate approval or return the rechecked approved proposals. Apps Common Lookups owns the external write.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 47
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.MILESTONE.DFF_MATCHED",
+          "node_type": "terminal",
+          "sequence": 112,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJT.MILESTONE.COMPARE_DEFERRED_STATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return the independently verified matching DFF items alongside the native phase result. A matching item requires no further write.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 48
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 120,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Consolidate issues by cause and identify dependent checks that remain unassessed.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 49
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

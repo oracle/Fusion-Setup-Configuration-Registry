@@ -21,6 +21,7 @@ execution_mode: "hybrid"
 owner_team: "HCM goal management pillar team"
 version: "0.1.3"
 inputs:
+  - "goal_management_rest_execution_preview"
   - "implementation_objective"
   - "project_context"
   - "setup_task_scope"
@@ -29,6 +30,8 @@ inputs:
   - "assignment_effective_date"
   - "ess_execution_options"
 outputs:
+  - "goal_management_completion_check"
+  - "goal_management_rest_execution_result"
   - "setup_task_plan"
   - "setup_data_routing"
   - "validation_checkpoints"
@@ -42,6 +45,8 @@ depends_on:
   - "shared.validation.reference-data-validator"
   - "core.data-loader"
 uses_core:
+  - "core.runbook"
+  - "core.fusion-api.rest-api-client"
   - "core.fusion-api.ess-job-submitter"
   - "core.project-mgmt.artifact-version-manager"
   - "core.project-mgmt.artifact-registry-manager"
@@ -105,6 +110,16 @@ Regular Goal Plan work requires an active Review Period. Validate that
 prerequisite and obtain executable order from the shared
 implementation-planning services rather than from source-document layout.
 
+## Business completion evidence
+
+Apply [Goal Management business-completion evidence](../../goal-management-common/task-completion-evidence.md)
+to Goal Library and Goal Plans task handoff. Require all approved nested business
+outcomes and final completion confirmation before declaring the task complete.
+Core Run Book remains authoritative for its observed task status; an early COM
+never establishes identity, association, lifecycle or assignment correctness.
+Consume the existing approved workflow plan and Core services. This local
+postcondition does not own workflow state, polling, approvals or Run Book writes.
+
 ## Purpose
 
 For create-status intent and post-create activation decisions, follow
@@ -136,12 +151,37 @@ lifecycle checklists. The reference is advisory; current Oracle documentation,
 target-tenant behavior, and this task's exact REST and approval contract take
 precedence. Configuration and assignment remain separate operations.
 
+## Default create/update provider selection
+
+For the registered `goalPlans` ADF_REST provider, call
+`scripts/goal_plan_payload.py:prepare_goal_plan_loader_row` on the validated
+business row before passing populated values to Core source generation. This
+encodes actual Booleans as lowercase `true`/`false` before Core stringifies
+values. Keep the typed business row separately for business validation.
+Before semantic decoding or approval, call `validate_goal_plan_loader_booleans`
+with each exact Core-captured row and its corresponding typed business row.
+Reject noncanonical tokens such as `False`/`True`; never approve based only on a
+case-insensitive normalized copy or change captured bytes. Regenerate a source
+and obtain fresh approval after a rejection. These helpers do not apply to
+native `GoalPlan` HDL, whose target-verified Boolean contract remains separate.
+
+Use supported Core Data Loader operations with current owner validations and
+Core approval. Evaluate native HDL first. If capability evidence shows a gap,
+or native preflight fails and no load was submitted, evaluate FSCR HDL under its
+own checks. Retain sanitized diagnostics and reconcile uncertain submissions
+before a new attempt.
+Direct REST mutations and saved REST recovery choices are unsupported. If no
+loader contract supports the operation, report a capability gap. Existing read,
+FSM, ESS and Common provider handoffs retain their declared contracts.
+
 ## Greenfield HDL DAT route
 
 `csv_export` and `csv_import` are FSM setup-data operations. They are not a
 route for creating a new Goal Plan or its children. Enter this route only when
 the Goal Management router returns `hdl_generate` or `hdl_dat_preflight`.
-REST remains the normal-volume default. For `hdl_generate`, first resolve and
+This section governs the selected native HDL route only; use the provider
+selection rules above for explicit REST, including a user-selected recovery route.
+For `hdl_generate`, first resolve and
 validate every Goal Plan business row, apply the same required-field,
 defaulting, reference, duplicate, date, key, population, and child rules as the
 REST route, then pass those rows to `core.data-loader` to generate a current
@@ -186,11 +226,11 @@ scoped source or user-key identity, current mandatory fields, existing-parent
 evidence when needed, and structured target evidence. Include an internally
 generated `validationTime`; evidence is
 non-waivable when it is later than that time or older than the allowed window
-(24 hours by default). Pass the resulting error-free report in
-`finalData.hdlValidation` and set `finalData.format=goal-management-hdl-dat`.
-After creating the exact immutable archive, `core.data-loader` must add its
-SHA-256 as `finalData.archiveSha256` before Task Hook preview. Task preflight
-must never fabricate a digest for a future archive.
+(24 hours by default). Retain the resulting error-free execution report in the owning workflow.
+Validate the Core-captured source against that report and rerun applicable
+checks on fresh evidence before approval dispatch. Core binds the captured
+source and execution-plan digest in memory; it creates DAT/ZIP only after
+approval. Do not require a pre-approval archive or use the retired file-preview API.
 No validation failure is waivable.
 
 For HDL Goal and GoalPlanGoal rows, resolve the complete worker-goal user key
@@ -334,8 +374,10 @@ custom-action flag. HDL batch upload remains separate.
   confirmed active `AssignmentId`, and an explicit `CascadingLevel` normalized
   from the local domain contract.
   Omitted CascadingLevel defaults to string `"0"` (Self); a supplied value must
-  match the local contract in `ora-resource/ora_defaulting_rules.md` and any
-  non-Self scope requires current advertised hierarchy evidence.
+  match the local contract in `ora-resource/ora_defaulting_rules.md`. Saving
+  any supported scope configures one selector; report enumeration, report counts
+  and hierarchy-response availability are not prerequisites. ESS resolves the
+  selected population during assignment.
   `ManagerAssignmentId` is never an included-worker payload field: it is only
   an optional assignee-search filter.
 - Reject population and assignment operations for Primary Goal Plans.
@@ -504,8 +546,25 @@ ID/status, poll within the configured timeout, and never replay an ambiguous
 submission. Execute the approved request in two durable phases. First invoke
 the Goal Management adapter `scripts/goal_plan_ess_handoff.py` with the approved
 `--payload-file`, `--environment` (REST host), stable project-local `--run-dir`,
-and `--approved` after all existing readiness and approval gates pass. The
-adapter owns recovery records and calls the unchanged Core submitter with
+and `--approved` after all existing readiness and approval gates pass.
+At preview, put the exact plan and population evidence in the assignment
+envelope and calculate `preview_assignment_digest` from
+`scripts/goal_plan_runtime.py`. Bind the configured REST host and HTTPS
+origin, the selected plan and its impact evidence, the ordered Scheduler
+payload with `retries: 0`, and `execution_options` containing `retries` (0),
+`wait_seconds`, `recovery` (false for initial submission), and `run_dir`
+(the absolute resolved project run directory).
+The envelope uses `goal_plan_id`, `goal_plan_name`, `mass_request_id`,
+`process_type`, `effective_date`, `population_selector`, `plan`, and
+`impact_evidence`. Store `approved_digest` in the independent approval
+record after explicit approval. Rebuild the envelope from fresh evidence
+and pass it via `--assignment-evidence-file` with the independent
+`--approval-file`. A changed envelope requires fresh approval. Verify
+deployment through a read-only Scheduler request under
+`/ess/rest/scheduler/v1/query/EarHcmEss/requests` filtered to the exact job
+definition. An empty success verifies routing only.
+The
+adapter owns recovery records and uses the Core submitter single-attempt path with
 `--submit-only --retries 0` and a separate submission-result `--output`.
 Core does not support a `--submission-checkpoint` argument. Retain
 and poll the same local command session until it exits when the execution tool
@@ -532,6 +591,23 @@ diagnostic and review, never automatic resubmission or deletion. Likewise, do
 not claim the overall Run Book is closed solely from completed child tasks when
 the owning workflow's current overall status is unavailable.
 
+An exception to the no-replay rule is permitted only for the reviewed legacy
+Goal Plans handoff that passed a repository-local OAuth token-cache path and
+failed Core validation before the ESS HTTP routine. The same run directory
+must retain its original attempt, request, and result. The owner must persist
+read-only recent-request reconciliation and an exact-source proof that Core
+rejected the old cache path before `submit_job_request`; an empty recent search
+alone is insufficient. After a fresh exact payload and environment preflight,
+obtain **new explicit approval** for one corrected ESS submission. Pass the
+approved clearance through `goal_plan_ess_handoff.py` with
+`--recovery-clearance-file` and `--recovery-approved`. The adapter appends a
+second dispatch claim and separate result in the same directory before calling
+Core with its managed token cache. Missing or mismatched proof, any uncertain
+post-dispatch outcome, or a second failed recovery remains
+`UNKNOWN_AFTER_SUBMISSION`; never create another run directory or send another
+POST. This exception does not apply to other auth, transport, HTTP, timeout,
+or process failures.
+
 Redact access tokens, refresh tokens, authorization headers, client secrets,
 credentials, and token-cache contents from previews, diagnostics, execution
 results, and audit artifacts. Persist only the approved business payload,
@@ -554,3 +630,72 @@ Return exactly one of `READ`, `CREATED_INACTIVE`, `UPDATED`, `ACTIVATED`,
 ## Business duplicate comparison
 
 Before any HDL or standard create, follow [the shared duplicate identity contract](../../goal-management-common/duplicate-identity.md). Use its executable helper for candidate comparison and incoming-row checks. A name search returns candidates; an exact Goal Plan name is a duplicate only when its associated Review Period also matches.
+
+## Goal Management mutation execution boundary
+
+Use [the loader-only execution boundary](../../goal-management-common/rest-execution.md). Direct REST writes, batches
+and saved REST recovery approvals cannot execute. Existing REST payload and
+preview guidance describes domain validation only. Use the registered Core Data
+Loader operation with all owning business checks and Core approval; stop with a
+capability gap if that operation is unsupported. Read/search and delegated
+provider workflows retain their declared contracts.
+
+## Required loader validation handoff
+
+For every Data Loader mutation, use
+[the shared loader validation contract](../../goal-management-common/loader-validation.md)
+and `goal_management_loader_guard.py:GuardedApproval` around the existing Core
+persistent session. This includes generated and supplied sources. Preserve
+all owning-task business rules; no skipped guidance or validation override is
+allowed. Refresh applicable business evidence and parent execution control
+immediately before forwarding the user's Core preview approval. Core retains
+transport, serialization and its single contextual approval.
+
+## HR plan-goal edit permission
+
+Apply the create-only `AllowKeyAttrUpdateFlag=false` default in
+`ora-resource/ora_defaulting_rules.md` for both library and independent HR
+performance goals. Use the shared business rule in REST payload construction
+and the permission-capture contract in `goal-management-common/loader-validation.md`
+for native/FSCR loaders. Missing mapping or capture evidence blocks preview.
+Include the permission in post-create verification before completion/assignment.
+
+
+## Existing-plan native template-goal package
+
+For new goals added to existing regular plans, use `goal_plan_template_goal`
+validation and capability `packageProfile`, with the native registered `Goal`
+object. Supply Goal and its matching GoalPlanGoal rows together in Goal.dat,
+with each parent preceding its child. Resolve and verify the existing Goal Plan
+external ID; do not create a dummy GoalPlan.dat or relabel Goal as GoalPlan.
+Use GoalWorkerPersonNumber/GoalWorkerAssignmentNumber in Goal.dat associations.
+Parent-plan maintenance retains GoalPlan; association-only GoalPlan.dat updates
+retain their verified existing-goal requirements. Keep the false edit permission
+and all current identity, key, approval and verification checks.
+
+When Core Data Loader marks the Goal Plans Run Book task Completed after the
+parent create, a planned library-goal association may continue under that exact
+task only with fresh owner verification of the created plan, active source goal,
+empty target child collection, approved plan fingerprint, and the pending
+association's exact plan and library-goal IDs. Bind those IDs and the passed
+two-row native preflight into the Goal Management loader guard. Also require
+the complete operation evidence and exact `taskOperation` in
+[business-completion evidence](../../goal-management-common/task-completion-evidence.md);
+the legacy pending-association marker alone is insufficient. Record the verified
+association result before final task review; a Completed task alone
+does not authorize a new or unrelated mutation.
+
+After a failed package, reconcile both root goals and plan children before a
+new preview. Compare current version-type metadata with current documentation;
+record any conflict and its resolution. Never convert a template goal into an
+ACTIVE worker goal to bypass a template failure. A generic server error does
+not prove unsupported capability. Reconcile the result, then evaluate the next
+HDL provider under the common mutation-routing contract; never select REST automatically.
+
+## Shared reference execution requirement
+
+Apply [Review Period and Goal Plan reference resolution](../../goal-management-common/goal-object-reference-resolution.md)
+at the LOOKUPS node for every selected transport. Use the shared adapter to
+resolve supplied meanings and IDs, bind the final captured rows, and repeat
+reference reads during approval refresh. This also applies to supported child
+operations; retain all existing owner business rules and identity checks.

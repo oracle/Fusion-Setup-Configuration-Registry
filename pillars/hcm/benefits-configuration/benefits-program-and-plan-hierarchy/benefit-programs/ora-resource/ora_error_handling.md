@@ -1,6 +1,6 @@
 # Approval and Error Handling
 
-Do not mutate Fusion before a later standalone exact `approve`. Never retry a
+Do not mutate Fusion before approval of the current preview on the retained live session, following the core Data Loader authorization contract. Never retry a
 live POST, PUT, or action automatically. Preserve Plan Copy and ESS identifiers
 after partial failure. Treat `ImportPlDesign=10`, unresolved mappings, failed
 ESS, or timeout as failure; success requires `ImportPlDesign=12`.

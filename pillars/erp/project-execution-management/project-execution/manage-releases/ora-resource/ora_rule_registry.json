@@ -1,0 +1,540 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "PJT_MANAGE_RELEASES",
+      "task_name": "Manage Releases",
+      "start_node": "PJT.RELEASES.SELECT_SCOPE",
+      "nodes": [
+        {
+          "id": "PJT.RELEASES.SELECT_SCOPE",
+          "node_type": "decision",
+          "sequence": 10,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "eligible": "PJT.RELEASES.DEFAULT_MODE",
+            "change": "PJT.RELEASES.VALIDATE_CHANGE",
+            "submission_recheck": "PJT.RELEASES.CHECK_SUBMISSION",
+            "readback": "PJT.RELEASES.CHECK_READBACK",
+            "held": "RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Route the export, create or update, post-approval submission recheck, or requested verification for this exact task",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 38
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.RELEASES.DEFAULT_MODE",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "resolved": "PJT.RELEASES.VALIDATE_REQUEST"
+          },
+          "prerequisites": [
+            "PJT.RELEASES.SELECT_SCOPE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve the eligible new export mode or use the original receipt mode",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 16
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.RELEASES.VALIDATE_REQUEST",
+          "node_type": "decision",
+          "sequence": 30,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PJT.RELEASES.CHECK_READINESS",
+            "invalid": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PJT.RELEASES.DEFAULT_MODE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validate the required groups and the task code and mode",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 40
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.RELEASES.CHECK_READINESS",
+          "node_type": "decision",
+          "sequence": 40,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "handoff": "PJT.RELEASES.READY_FOR_HANDOFF",
+            "download": "PJT.RELEASES.VERIFY_PACKAGE",
+            "blocked": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PJT.RELEASES.VALIDATE_REQUEST"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve readiness for the requested export stage using the dependency rules",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 85
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.RELEASES.VERIFY_PACKAGE",
+          "node_type": "decision",
+          "sequence": 50,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PJT.RELEASES.VERIFY_TRANSLATIONS",
+            "invalid": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PJT.RELEASES.CHECK_READINESS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validate the completed export artifact, native metadata, headers and applicable body checks before resolving any translation links",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 41
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.RELEASES.VERIFY_TRANSLATIONS",
+          "node_type": "decision",
+          "sequence": 60,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PJT.RELEASES.VERIFIED",
+            "invalid": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PJT.RELEASES.VERIFY_PACKAGE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply find_release_translation_parent to the downloaded CSV members. An empty translation member with the native header has zero links to verify",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 20
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.RELEASES.READY_FOR_HANDOFF",
+          "node_type": "terminal",
+          "sequence": 70,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJT.RELEASES.CHECK_READINESS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return verified local prerequisites to the owning export workflow for its creation or result path",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 45
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.RELEASES.VERIFIED",
+          "node_type": "terminal",
+          "sequence": 75,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJT.RELEASES.VERIFY_TRANSLATIONS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return verified package counts and the bound artifact reference",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 46
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.RELEASES.VALIDATE_CHANGE",
+          "node_type": "decision",
+          "sequence": 100,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PJT.RELEASES.RESOLVE_BASELINE",
+            "invalid": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PJT.RELEASES.SELECT_SCOPE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validate the requested operation, business fields and current selectors before any export or handoff",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 42
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.RELEASES.RESOLVE_BASELINE",
+          "node_type": "decision",
+          "sequence": 110,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "PJT.RELEASES.PLAN_CHANGE",
+            "required": "PJT.RELEASES.NEED_BASELINE",
+            "blocked": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PJT.RELEASES.VALIDATE_CHANGE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve the fresh, cleanly completed unfiltered populated baseline in the verified context. Apply Verified baseline reuse before requesting status. Request the baseline when needed. For zero base rows apply Zero-row populated exports. Block an incomplete, mismatched or unqualified result",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 86
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.RELEASES.PLAN_CHANGE",
+          "node_type": "decision",
+          "sequence": 120,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "planned": "PJT.RELEASES.CHECK_CANDIDATE",
+            "already_matches": "PJT.RELEASES.ALREADY_MATCHES",
+            "needs_confirmation": "PJT.RELEASES.CONFIRM_UPDATE_TARGET",
+            "blocked": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PJT.RELEASES.RESOLVE_BASELINE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "For an update use suggest_saved_release before preparation. Return needs_confirmation when an exact singleton is unavailable. Apply the exact identity and preservation rules after selection and for all creates",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 39
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.RELEASES.CHECK_CANDIDATE",
+          "node_type": "decision",
+          "sequence": 130,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PJT.RELEASES.CHANGE_READY",
+            "invalid": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PJT.RELEASES.PLAN_CHANGE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validate the candidate rows in request order against the bound request and baseline. In Task Hook use the Loader's exact final immutable archive",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 43
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.RELEASES.NEED_BASELINE",
+          "node_type": "terminal",
+          "sequence": 140,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJT.RELEASES.RESOLVE_BASELINE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return the eligible request and populated-export handoff to Task Level Export",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 47
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.RELEASES.ALREADY_MATCHES",
+          "node_type": "terminal",
+          "sequence": 145,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJT.RELEASES.PLAN_CHANGE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Report the matching saved release and end the change",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 48
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.RELEASES.CONFIRM_UPDATE_TARGET",
+          "node_type": "terminal",
+          "sequence": 146,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJT.RELEASES.PLAN_CHANGE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Present suggested saved Name and Number pairs and wait for explicit selection before preparing a candidate. When none are available request exact saved identifiers",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 49
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.RELEASES.CHANGE_READY",
+          "node_type": "terminal",
+          "sequence": 150,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJT.RELEASES.CHECK_CANDIDATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return the verified local candidate or Task Hook findings to the owning Data Loader workflow",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 50
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.RELEASES.CHECK_SUBMISSION",
+          "node_type": "decision",
+          "sequence": 155,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PJT.RELEASES.SUBMISSION_READY",
+            "invalid": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PJT.RELEASES.SELECT_SCOPE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "After import approval, compare every approved row with the distinct verified unfiltered export and verify the original archive. Require the same target and approved profile and a valid reserved write window before Data Loader submission. For a create with zero base rows in either export, apply Zero-row populated exports from Dependency Readiness and block submission when that evidence is missing",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 44
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.RELEASES.SUBMISSION_READY",
+          "node_type": "terminal",
+          "sequence": 157,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJT.RELEASES.CHECK_SUBMISSION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return the verified submission recheck for the unchanged approved archive to the owning Data Loader workflow",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 51
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.RELEASES.CHECK_READBACK",
+          "node_type": "decision",
+          "sequence": 160,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "verified": "PJT.RELEASES.CHANGE_VERIFIED",
+            "pending": "PJT.RELEASES.BATCH_RECONCILIATION",
+            "invalid": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PJT.RELEASES.SELECT_SCOPE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Verify exact planned rows and applicable update language rows after successful Loader processing. For a batch that has stopped writing, reconcile each row if processing was incomplete, failed or uncertain, or if any planned row is missing or conflicting",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 21
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.RELEASES.CHANGE_VERIFIED",
+          "node_type": "terminal",
+          "sequence": 170,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJT.RELEASES.CHECK_READBACK"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return the verified saved release results and bound readback reference",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 52
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJT.RELEASES.BATCH_RECONCILIATION",
+          "node_type": "terminal",
+          "sequence": 175,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJT.RELEASES.CHECK_READBACK"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return the pending batch with the saved, missing and conflicting rows in request order",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 53
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 180,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return the established causes and next actions. Mark checks that depend on missing evidence as not assessed",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 54
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

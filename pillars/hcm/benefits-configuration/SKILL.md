@@ -9,7 +9,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/Offerings_catalog.json"
 type: "orchestration"
 execution_mode: "assisted"
 owner_team: "HCM Benefits Configuration pillar team"
-version: "0.1.0"
+version: "0.1.1"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -22,7 +22,6 @@ depends_on:
   - "shared.project-intake.scope-definition"
   - "shared.implementation-planning.offering-task-map-builder"
 uses_core:
-  - "core.fusion-dev.pillar-skill-gen"
   - "core.project-mgmt.project-state-manager"
 persists_project_state: true
 token_usage_tracking:
@@ -67,13 +66,27 @@ required_privileges: []
 
 # Benefits Configuration
 
+## Shared Benefits Knowledge
+
+For requirements, design or validation guidance, read the applicable checks in
+[Benefits base practices](../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/benefits-base-practices.md) and use the
+[Benefits reference index](../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/reference.md) for Oracle sources.
+Select practices relevant to this task; record findings with their IDs and
+supporting evidence in the task's existing output when applicable. Shared
+knowledge is advisory: retain this skill's implemented scope, validation,
+execution route and approval gates. Placeholder capabilities remain unsupported.
+
 ## Purpose
 
 Coordinates implementation work for offering `Benefits Configuration` (`ORA_BENEFITS_CONFIG`) under the `HCM` pillar.
 
 ## Routing Responsibility
 
-Use `core.fusion-dev.pillar-skill-gen` to create functional-area child skills registered under this offering in the effective catalog.
+Match the requested functional area against the effective catalog and route to
+its existing child `SKILL.md` under this offering. If the matching child skill
+is missing or ambiguous, record the workflow gap in the project workspace and
+stop that route. Report the blocker and the next action required to provide or
+identify a supported child skill before continuing.
 
 ## Functional Areas From Effective Catalog
 

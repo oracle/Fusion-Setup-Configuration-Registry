@@ -30,7 +30,8 @@
 ## Design Rules
 
 | Rule ID | Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
-|---|---|---|---|---|---|---|
+|---|---|---|---|---|---|
+| Minimum-release eligibility is checked by LEC.CHECK_RELEASE | Blocker | find_target_environment_release | Current releaseVersion is missing, malformed, unverified for the exact target, or lower than 11.13.26.10.0 | Compare the five numeric components as an integer tuple against (11, 13, 26, 10, 0), inclusively; never compare version strings lexicographically. A lower release is unavailable; unknown or invalid evidence is blocked. Stop at LEC.DONE_BLOCKED before task input validation, owner, LDG, card, component, or reference reads, metadata, sample generation, export, preparation, preview, approval, or import. No waiver, alternate route, or registry-readiness override may bypass eligibility. | No |---|
 | LEC.SCOPE | Every request | Blocker | None | Task code or task name differs from the nested skill manifest | Use the Legal Entity Calculation Cards task metadata | Yes |
 | LEC.LAUNCH_SCOPE | FSM launch URL is supplied | Blocker | parse_legal_entity_launch_scope | FS_SCOPEINFOS is missing, malformed, or does not include a LEGAL_ENTITY_ID group | Provide a redacted launch URL or extracted scope values | Yes |
 | LEC.PSU_REQUIRED | Card-specific review or edit | Blocker | resolve_payroll_statutory_unit | Payroll statutory unit is missing or ambiguous after launch-scope parsing | Supply a unique payroll statutory unit reference or approved verification source | Yes |
@@ -66,7 +67,8 @@
 ## Design Lookup Requirements
 
 | Rule ID | Resolver | When Required | Values Needed | Source File |
-|---|---|---|---|---|
+|---|---|---|---|
+| find_target_environment_release | Every task operation before task-specific reads or artifacts | Verified current target releaseVersion and target identity | ora_reference_lookups.md |---|
 | LEC.LAUNCH_SCOPE | parse_legal_entity_launch_scope | FSM launch URL is supplied | Scope type, legal entity ID, legal entity display value | ora_reference_lookups.md |
 | LEC.PSU_REQUIRED | resolve_payroll_statutory_unit | Card-specific request | Payroll statutory unit ID and display name | ora_reference_lookups.md |
 | LEC.LE_AVAILABILITY_SELECTION | find_legal_entities_by_advanced_search_query | Legal entity availability or name-first PSU resolution | Ordered candidate names, selected LegalEntityId, PsuFlag, and effective dates | ora_reference_lookups.md |
@@ -104,4 +106,9 @@
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| LEC.ENFORCE | decision | 5 | design_enforcement | passed->LEC.PREVIEW_BLOCK;blocked->LEC.DONE_BLOCKED | LEC.LOOKUP | stop | Before preview or execution |
+| LEC.CHECK_RELEASE | decision | 2 | design_enforcement | supported->LEC.COLLECT;unsupported->LEC.DONE_BLOCKED;blocked->LEC.DONE_BLOCKED | LEC.LOOKUP_RELEASE | stop | Every task operation; evaluate only minimum-release eligibility, not later card design rules |
+| LEC.ENFORCE | decision | 7 | design_enforcement | passed->LEC.PREVIEW_BLOCK;blocked->LEC.DONE_BLOCKED | LEC.LOOKUP | stop | Before preview or execution |
+
+## Minimum Release Enforcement Source
+
+- Developer instruction: all Payroll Organization Cards tasks must be unavailable in environments below 11.13.26.10.0. Only release-discovery preflight may run before eligibility passes. Informational help may explain availability without executing the tasks.

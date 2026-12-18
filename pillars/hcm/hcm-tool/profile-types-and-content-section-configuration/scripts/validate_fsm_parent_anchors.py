@@ -14,10 +14,15 @@ import csv
 import hashlib
 import io
 import json
+import shutil
+import tempfile
 import sys
 import zipfile
 from pathlib import Path
 from typing import Any, Iterable, Mapping
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import profile_input_limits as input_limits
 
 
 SECTION_MEMBER = "ORA_HRT_PROFILE_TYPE_SECTIONS.csv"
@@ -85,7 +90,7 @@ def _read_sections(
     archive_path: Path,
 ) -> tuple[list[str], list[dict[str, str]], str, bool]:
     try:
-        with zipfile.ZipFile(archive_path) as archive:
+        with input_limits.open_archive(archive_path, ParentAnchorError) as archive:
             member = _archive_member(archive, SECTION_MEMBER)
             text, has_bom = _decode_csv(archive.read(member))
     except (OSError, zipfile.BadZipFile) as error:
@@ -104,7 +109,7 @@ def _read_sections(
 
 def _read_metadata(archive_path: Path) -> tuple[str, bytes]:
     try:
-        with zipfile.ZipFile(archive_path) as archive:
+        with input_limits.open_archive(archive_path, ParentAnchorError) as archive:
             member = _archive_member(archive, METADATA_MEMBER)
             return member, archive.read(member)
     except (OSError, zipfile.BadZipFile) as error:
@@ -337,6 +342,7 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+@input_limits.scoped
 def normalize_archive(
     archive_path: Path,
     source_archive_path: Path,
@@ -362,32 +368,41 @@ def normalize_archive(
 
     _source_metadata_member, source_metadata = _read_metadata(source_archive_path)
     try:
-        with zipfile.ZipFile(archive_path) as source_archive:
-            metadata_member = _archive_member(source_archive, METADATA_MEMBER)
-            with zipfile.ZipFile(output_path, "x") as output_archive:
-                for info in source_archive.infolist():
-                    if info.filename == section_member:
-                        payload = section_payload
-                    elif info.filename == metadata_member:
-                        payload = source_metadata
-                    else:
-                        payload = source_archive.read(info.filename)
-                    output_archive.writestr(info, payload)
-        with zipfile.ZipFile(output_path) as normalized_archive:
-            metadata_after = normalized_archive.read(metadata_member)
+        # Validate the complete normalized candidate before publishing a result.
+        with tempfile.TemporaryDirectory(prefix=".profile-normalize-", dir=output_path.parent) as directory:
+            staged = Path(directory) / "candidate.zip"
+            with input_limits.open_archive(archive_path, ParentAnchorError) as source_archive:
+                metadata_member = _archive_member(source_archive, METADATA_MEMBER)
+                with zipfile.ZipFile(staged, "x") as output_archive:
+                    for info in source_archive.infolist():
+                        if info.filename == section_member:
+                            payload = section_payload
+                        elif info.filename == metadata_member:
+                            payload = source_metadata
+                        else:
+                            payload = source_archive.read(info.filename)
+                        output_archive.writestr(info, payload)
+            with input_limits.open_archive(staged, ParentAnchorError) as normalized_archive:
+                metadata_after = normalized_archive.read(metadata_member)
+            if source_metadata != metadata_after:
+                raise ParentAnchorError("Normalization failed to preserve source metadata bytes.")
+            _header, output_rows, _member, _bom = _read_sections(staged)
+            validations = validate_rows(
+                output_rows, source_rows, parent_lookup, source_section_context
+            )
+            created = False
+            try:
+                with output_path.open("xb") as output:
+                    created = True
+                    with staged.open("rb") as source:
+                        shutil.copyfileobj(source, output)
+            except BaseException:
+                if created:
+                    output_path.unlink()
+                raise
     except (OSError, zipfile.BadZipFile) as error:
         raise ParentAnchorError(f"Unable to write normalized FSM ZIP: {error}") from error
 
-    if source_metadata != metadata_after:
-        raise ParentAnchorError(
-            f"Normalization failed to preserve source {METADATA_MEMBER} bytes; "
-            "discard the output archive."
-        )
-
-    _header, output_rows, _member, _bom = _read_sections(output_path)
-    validations = validate_rows(
-        output_rows, source_rows, parent_lookup, source_section_context
-    )
     return {
         "status": "normalized",
         "output": str(output_path),
@@ -398,6 +413,7 @@ def normalize_archive(
     }
 
 
+@input_limits.scoped
 def validate_archive(
     archive_path: Path,
     source_archive_path: Path,
@@ -431,14 +447,17 @@ def validate_rest_rows(candidate_rows, parent_lookup, evidence):
         raise ParentAnchorError("REST evidence requires explicit section selections.")
     parents = _lookup_items(parent_lookup)
     content_types = _lookup_items(evidence.get("content_types", {}))
-    targets = _lookup_items(evidence.get("target_sections", {}))
+    try:
+        targets = _lookup_items(evidence.get("target_sections", {}))
+    except ParentAnchorError:
+        targets = None  # Duplicate-only lookup failure is advisory.
     profile_ids = {"JOB": "2", "POSITION": "3", "ORGANIZATION": "4", "TEMPLATE": "5",
                    "REQUISITION": "10", "PREREQUISITE": "11", "GUIDE": "12"}
     target_id = str(evidence.get("target_profile_type_id"))
     if profile_ids.get(evidence.get("target_profile_type_code")) != target_id:
         raise ParentAnchorError("REST target profile ID/code pair is invalid.")
-    if any(str(t.get("ProfileTypeId", target_id)) != target_id for t in targets):
-        raise ParentAnchorError("REST target collection contains another profile type.")
+    if targets is not None and any(str(t.get("ProfileTypeId", target_id)) != target_id for t in targets):
+        targets = None
     validations = []
     model_rows = [r for r in candidate_rows if r.get("ProfileTypeCode") != "PERSON"]
     if (not model_rows or len(requests) != len(model_rows) or
@@ -463,11 +482,11 @@ def validate_rest_rows(candidate_rows, parent_lookup, evidence):
         types = [t for t in content_types if str(t.get("ContentTypeId")) == str(parent.get("ContentTypeId"))]
         if len(types) != 1 or not types[0].get("ContextName") or types[0]["ContextName"] != row.get("ContentTypeContextName"):
             raise ParentAnchorError("REST parent content type/context does not match the candidate.")
-        if any(t.get("SectionContext") == row.get("SectionContext") or
-               str(t.get("ParentSectionId")) == str(parent["SectionId"]) or
-               t.get("ParentSectionContext", t.get("ParentSectionSectionContext")) == parent["SectionContext"]
-               for t in targets):
-            raise ParentAnchorError("The model section or its Person parent is already represented in the target.")
+        existing = None if targets is None else any(
+            t.get("SectionContext") == row.get("SectionContext") or
+            str(t.get("ParentSectionId")) == str(parent["SectionId"]) or
+            t.get("ParentSectionContext", t.get("ParentSectionSectionContext")) == parent["SectionContext"]
+            for t in targets)
         expected = {"ParentSectionProfileTypeCode": "PERSON",
                     "ParentSectionContextName": types[0]["ContextName"],
                     "ParentSectionSectionContext": parent["SectionContext"],
@@ -475,10 +494,13 @@ def validate_rest_rows(candidate_rows, parent_lookup, evidence):
                     "TemplateBasedSectionFlag": "Y"}
         if any(row.get(k, "") != v for k, v in expected.items()):
             raise ParentAnchorError("Candidate has an invalid REST-derived parent anchor.")
-        validations.append({"profileTypeCode": code, "sectionContext": row["SectionContext"], "parentAnchor": expected})
+        validations.append({"profileTypeCode": code, "sectionContext": row["SectionContext"], "parentAnchor": expected,
+                            "existingRecordAdvisory": {"found": existing, "blocking": False,
+                                                       "choices": ["continue_with_zip", "optionally_remove_existing"]}})
     return validations
 
 
+@input_limits.scoped
 def validate_rest_archive(archive_path, source_archive_path, parent_lookup, evidence):
     _validate_metadata_matches_source(archive_path, source_archive_path)
     _header, rows, _member, _bom = _read_sections(archive_path)

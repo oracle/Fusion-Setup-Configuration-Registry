@@ -1,0 +1,778 @@
+{
+  "reviewedOn": "2026-11-10",
+  "sources": [
+    {
+      "source_id": "SRC-ATO-AM",
+      "source_title": "FSM ApplicationTaxOptionsServiceAM.xml",
+      "exact_source": "Fusion Applications source revision/path: FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64/fusionapps/fin/components/financialCommon/zx/configuration/event/eventService/src/oracle/apps/financials/tax/configuration/event/eventService/applicationModule/ApplicationTaxOptionsServiceAM.xml",
+      "source_category": "CodeSearch implementation",
+      "status": "Confirmed",
+      "authority_use": "Lines 10-39 accessors; 55 service CanCreate/CanUpdate/CanMerge. No delete contract.",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; reviewed 2026-11-10",
+      "notes_evidence_gap": "Source-level contract; not live import proof."
+    },
+    {
+      "source_id": "SRC-ATO-IMPORT",
+      "source_title": "FSM ApplicationTaxOptionsServiceAMImpl.java",
+      "exact_source": "Fusion Applications source revision/path: FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64/fusionapps/fin/components/financialCommon/zx/configuration/event/eventService/src/oracle/apps/financials/tax/configuration/event/eventService/applicationModule/ApplicationTaxOptionsServiceAMImpl.java",
+      "source_category": "CodeSearch implementation",
+      "status": "Confirmed",
+      "authority_use": "importData 263-427: BU name+EnterpriseId resolves OrgId; ApplicationShortName resolves ApplicationId; event tuple resolves EventClassMappingId; AltKey identifies row; readXML then commit. Missing BU removes row with warning and counts it processed.",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; reviewed 2026-11-10",
+      "notes_evidence_gap": "Source-level contract; not live import proof."
+    },
+    {
+      "source_id": "SRC-ATO-SERVICE-VO",
+      "source_title": "FSM ApplicationTaxOptionsVO.xml",
+      "exact_source": "Fusion Applications source revision/path: FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64/fusionapps/fin/components/financialCommon/zx/configuration/event/eventService/src/oracle/apps/financials/tax/configuration/event/eventService/view/ApplicationTaxOptionsVO.xml",
+      "source_category": "CodeSearch implementation",
+      "status": "Confirmed",
+      "authority_use": "Main writable ApplicationTaxOptionsEO, read-only BU/application/event reference EOs; audit readonly; AltKey refers to UnquiComposite.",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; reviewed 2026-11-10",
+      "notes_evidence_gap": "Source-level contract; not live import proof."
+    },
+    {
+      "source_id": "SRC-ATO-EO",
+      "source_title": "ApplicationTaxOptionsEO.xml",
+      "exact_source": "Fusion Applications source revision/path: FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64/fusionapps/fin/components/financialCommon/zx/configuration/event/model/src/oracle/apps/financials/tax/configuration/event/model/entity/ApplicationTaxOptionsEO.xml",
+      "source_category": "CodeSearch implementation",
+      "status": "Confirmed",
+      "authority_use": "Root ZX_PRODUCT_OPTIONS_ALL; typed fields; three EO defaults; history-managed audit; ProductOptionsId generated; UnquiComposite ApplicationId,OrgId,EventClassMappingId,WhtTaxFlag; validators and LOV accessors.",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; reviewed 2026-11-10",
+      "notes_evidence_gap": "Source-level contract; not live import proof."
+    },
+    {
+      "source_id": "SRC-ATO-EO-JAVA",
+      "source_title": "ApplicationTaxOptionsEOImpl.java",
+      "exact_source": "Fusion Applications source revision/path: FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64/fusionapps/fin/components/financialCommon/zx/configuration/event/model/src/oracle/apps/financials/tax/configuration/event/model/entity/ApplicationTaxOptionsEOImpl.java",
+      "source_category": "CodeSearch implementation",
+      "status": "Confirmed",
+      "authority_use": "251-269 application hierarchy; 979-1019 no skipped default order; 1027-1062 MAU/precision; 1359-1429 conditional classification; 1439-1480 validateEntity and classification clearing.",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; reviewed 2026-11-10",
+      "notes_evidence_gap": "Source-level contract; not live import proof."
+    },
+    {
+      "source_id": "SRC-ATO-UI-VO",
+      "source_title": "UI ApplicationTaxOptionsVO.xml",
+      "exact_source": "Fusion Applications source revision/path: FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64/fusionapps/fin/components/financialCommon/zx/configuration/event/model/src/oracle/apps/financials/tax/configuration/event/uiModel/view/ApplicationTaxOptionsVO.xml",
+      "source_category": "CodeSearch implementation",
+      "status": "Confirmed",
+      "authority_use": "UI field and LOV bindings; tax method EBTAX; BU and application display values differ from CSV portable keys.",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; reviewed 2026-11-10",
+      "notes_evidence_gap": "Source-level contract; not live import proof."
+    },
+    {
+      "source_id": "SRC-ATO-UI-AM",
+      "source_title": "ApplicationTaxOptionsAM.xml",
+      "exact_source": "Fusion Applications source revision/path: FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64/fusionapps/fin/components/financialCommon/zx/configuration/event/model/src/oracle/apps/financials/tax/configuration/event/uiModel/applicationModule/ApplicationTaxOptionsAM.xml",
+      "source_category": "CodeSearch implementation",
+      "status": "Confirmed",
+      "authority_use": "UI ApplicationTaxOptionsVO instance.",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; reviewed 2026-11-10",
+      "notes_evidence_gap": "Source-level contract; not live import proof."
+    },
+    {
+      "source_id": "SRC-ATO-UI-AM-JAVA",
+      "source_title": "ApplicationTaxOptionsAMImpl.java",
+      "exact_source": "Fusion Applications source revision/path: FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64/fusionapps/fin/components/financialCommon/zx/configuration/event/model/src/oracle/apps/financials/tax/configuration/event/uiModel/applicationModule/ApplicationTaxOptionsAMImpl.java",
+      "source_category": "CodeSearch implementation",
+      "status": "Confirmed",
+      "authority_use": "145-188 UI BU default via MOAC; application default is commented out; privilege ZX_MANAGE_APPLICATION_TAX_OPTIONS_DATA; 324+ hierarchy mappings.",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; reviewed 2026-11-10",
+      "notes_evidence_gap": "Source-level contract; not live import proof."
+    },
+    {
+      "source_id": "SRC-ATO-PAGEDEF",
+      "source_title": "ApplicationTaxOptionsCreatePageDef.xml",
+      "exact_source": "Fusion Applications source revision/path: FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64/fusionapps/fin/components/financialCommon/zx/configuration/event/ui/adfmsrc/oracle/apps/financials/tax/configuration/event/ui/page/ApplicationTaxOptionsCreatePageDef.xml",
+      "source_category": "CodeSearch implementation",
+      "status": "Confirmed",
+      "authority_use": "Iterator and LOV bindings at 7,62-84,89-112.",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; reviewed 2026-11-10",
+      "notes_evidence_gap": "Source-level contract; not live import proof."
+    },
+    {
+      "source_id": "SRC-ATO-PAGE",
+      "source_title": "ApplicationTaxOptionsCreate.jsff",
+      "exact_source": "Fusion Applications source revision/path: FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64/fusionapps/fin/components/financialCommon/zx/configuration/event/ui/public_html/oracle/apps/financials/tax/configuration/event/ui/page/ApplicationTaxOptionsCreate.jsff",
+      "source_category": "CodeSearch implementation",
+      "status": "Confirmed",
+      "authority_use": "Tax method shown for AR; currency shown for EBTAX; precision/MAU disabled only for EBTAX with missing currency.",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; reviewed 2026-11-10",
+      "notes_evidence_gap": "Source-level contract; not live import proof."
+    },
+    {
+      "source_id": "SRC-ATO-BU-LOV",
+      "source_title": "BusinessUnitVVO.xml",
+      "exact_source": "Fusion Applications source revision/path: FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64/fusionapps/fin/components/financialCommon/zx/configuration/event/model/src/oracle/apps/financials/tax/configuration/event/model/view/BusinessUnitVVO.xml",
+      "source_category": "CodeSearch implementation",
+      "status": "Confirmed",
+      "authority_use": "FUN_ALL_BUSINESS_UNITS_V active STATUS=A; BU name,BU_ID,enterprise context.",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; reviewed 2026-11-10",
+      "notes_evidence_gap": "Source-level contract; not live import proof."
+    },
+    {
+      "source_id": "SRC-ATO-APP-LOV",
+      "source_title": "ApplicationNameVVO.xml",
+      "exact_source": "Fusion Applications source revision/path: FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64/fusionapps/fin/components/financialCommon/zx/configuration/event/model/src/oracle/apps/financials/tax/configuration/event/model/view/ApplicationNameVVO.xml",
+      "source_category": "CodeSearch implementation",
+      "status": "Confirmed",
+      "authority_use": "FND_APPL_TAXONOMY_VL MODULE_TYPE=APPLICATION; ALTERNATIVE_ID 222,200,201,10016,10035; UserModuleName is display label.",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; reviewed 2026-11-10",
+      "notes_evidence_gap": "Source-level contract; not live import proof."
+    },
+    {
+      "source_id": "SRC-ATO-HIER-LOV",
+      "source_title": "LookUpHier2VVO.xml",
+      "exact_source": "Fusion Applications source revision/path: FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64/fusionapps/fin/components/financialCommon/zx/configuration/event/model/src/oracle/apps/financials/tax/configuration/event/model/view/LookUpHier2VVO.xml",
+      "source_category": "CodeSearch implementation",
+      "status": "Confirmed",
+      "authority_use": "FND_LOOKUPS; application-selected lookup type; excludes REVENUE_ACCOUNT and NATURAL_ACCOUNT; each order filters preceding selections. Code inventory not exhaustively reviewed.",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; reviewed 2026-11-10",
+      "notes_evidence_gap": "Source-level contract; not live import proof."
+    },
+    {
+      "source_id": "SRC-ATO-CURRENCY-LOV",
+      "source_title": "CurrencyLovVO.xml",
+      "exact_source": "Fusion Applications source revision/path: FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64/fusionapps/fin/components/financialCommon/zx/configuration/event/model/src/oracle/apps/financials/tax/configuration/event/model/view/CurrencyLovVO.xml",
+      "source_category": "CodeSearch implementation",
+      "status": "Confirmed",
+      "authority_use": "FND_CURRENCIES_VL with outer GL_CURRENCY_PREFERENCES lookup. Active/enabled predicates on preference lookup must not be generalized to currency table.",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; reviewed 2026-11-10",
+      "notes_evidence_gap": "Source-level contract; not live import proof."
+    },
+    {
+      "source_id": "SRC-ATO-CLASS-OUT",
+      "source_title": "TaxClassificationCodeVVO.xml",
+      "exact_source": "Fusion Applications source revision/path: FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64/fusionapps/fin/components/financialCommon/zx/configuration/event/model/src/oracle/apps/financials/tax/configuration/event/model/view/TaxClassificationCodeVVO.xml",
+      "source_category": "CodeSearch implementation",
+      "status": "Confirmed",
+      "authority_use": "ZX_OUTPUT_CLASSIFICATIONS_V; enabled and effective code filters.",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; reviewed 2026-11-10",
+      "notes_evidence_gap": "Source-level contract; not live import proof."
+    },
+    {
+      "source_id": "SRC-ATO-CLASS-IN",
+      "source_title": "TaxInputClassificationCodeVVO.xml",
+      "exact_source": "Fusion Applications source revision/path: FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64/fusionapps/fin/components/financialCommon/zx/configuration/event/model/src/oracle/apps/financials/tax/configuration/event/model/view/TaxInputClassificationCodeVVO.xml",
+      "source_category": "CodeSearch implementation",
+      "status": "Confirmed",
+      "authority_use": "ZX_INPUT_CLASSIFICATIONS_V; enabled/effective codes; set_id resolved with ZX_TDS_UTILITIES_PKG.get_setid_from_cache or common 0, or BU context null.",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; reviewed 2026-11-10",
+      "notes_evidence_gap": "Source-level contract; not live import proof."
+    },
+    {
+      "source_id": "SRC-ATO-DUP-VO",
+      "source_title": "ApplicationTaxOptionVVO.xml",
+      "exact_source": "Fusion Applications source revision/path: FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64/fusionapps/fin/components/financialCommon/zx/configuration/event/model/src/oracle/apps/financials/tax/configuration/event/model/view/ApplicationTaxOptionVVO.xml",
+      "source_category": "CodeSearch implementation",
+      "status": "Confirmed",
+      "authority_use": "Duplicate query: OrgId/ApplicationId/EventClassMappingId, excludes current ProductOptionsId, UseTaxClassificationFlag=Y. Distinct from full database unique key.",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; reviewed 2026-11-10",
+      "notes_evidence_gap": "Source-level contract; not live import proof."
+    },
+    {
+      "source_id": "SRC-ATO-EVENT-VO",
+      "source_title": "ApplicationEventClassMappingVO.xml",
+      "exact_source": "Fusion Applications source revision/path: FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64/fusionapps/fin/components/financialCommon/zx/configuration/event/eventService/src/oracle/apps/financials/tax/configuration/event/eventService/view/ApplicationEventClassMappingVO.xml",
+      "source_category": "CodeSearch implementation",
+      "status": "Confirmed",
+      "authority_use": "Event mapping import lookup exposes code/entity/application and mapping ID; AltKey references its EO AltKey. EO key not fully reviewed.",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; reviewed 2026-11-10",
+      "notes_evidence_gap": "Source-level contract; not live import proof."
+    },
+    {
+      "source_id": "SRC-ATO-SEED",
+      "source_title": "SetupBusinessObjectSD.xml",
+      "exact_source": "Fusion Applications source revision/path: FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64/fusionapps/fin/fun/db/data/FinFunShared/SetupBusinessObjectSD.xml",
+      "source_category": "CodeSearch implementation",
+      "status": "Confirmed",
+      "authority_use": "116343-116398: exact BO, service, XML path; BUSINESS_UNIT_NAME maps Name; alternate key Y update-enabled N. Seed single attribute is not complete persisted uniqueness.",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; reviewed 2026-11-10",
+      "notes_evidence_gap": "Source-level contract; not live import proof."
+    },
+    {
+      "source_id": "SRC-ATO-SEED-REF",
+      "source_title": "SetupBOReferenceAttributeSD.xml",
+      "exact_source": "Fusion Applications source revision/path: FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64/fusionapps/fin/fun/db/data/FinFunShared/SetupBOReferenceAttributeSD.xml",
+      "source_category": "CodeSearch implementation",
+      "status": "Confirmed",
+      "authority_use": "27163-27175: BusinessUnitName references FUN_BUSINESS_UNIT.BUSINESS_UNIT_NAME.",
+      "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64; reviewed 2026-11-10",
+      "notes_evidence_gap": "Source-level contract; not live import proof."
+    },
+    {
+      "source_id": "SRC-ATO-EDM",
+      "source_title": "ZX_PRODUCT_OPTIONS_ALL 26D",
+      "exact_source": "https://docs.oracle.com/en/cloud/saas/financials/26d/oedmf/zxproductoptionsall-9508.html",
+      "source_category": "Oracle Enterprise Data Model",
+      "status": "Confirmed",
+      "authority_use": "WHT_TAX_FLAG I/W; currency length15 vs package/EO30; unique OrgId,ApplicationId,EventClassMappingId,WhtTaxFlag. Schema meaning, not label-to-code authority.",
+      "release_revision": "26D; reviewed 2026-11-10",
+      "notes_evidence_gap": "Source-level contract; not live import proof."
+    },
+    {
+      "source_id": "SRC-ATO-HELP",
+      "source_title": "Apply Tax According to Customer 26D",
+      "exact_source": "https://docs.oracle.com/en/cloud/saas/supply-chain-and-manufacturing/26d/faiom/apply-tax-according-to-customer.html",
+      "source_category": "Oracle Help",
+      "status": "Confirmed",
+      "authority_use": "Illustrates task, BU+Receivables and Customer/CustomerSite/Product hierarchy. Example does not establish package codes.",
+      "release_revision": "26D; reviewed 2026-11-10",
+      "notes_evidence_gap": "Source-level contract; not live import proof."
+    },
+    {
+      "source_id": "USER-ATO-CREATE-ONLY",
+      "source_title": "User-defined create-only skill scope",
+      "exact_source": "User instruction: update the skill and make it create-only",
+      "source_category": "User scope decision",
+      "status": "Confirmed",
+      "authority_use": "Only create missing setups; skip existing rows; reject update/delete/end-date/rollback.",
+      "release_revision": "Skill scope, independent of Fusion release",
+      "notes_evidence_gap": "Underlying product service may support additional operations; they are not exposed by this skill."
+    }
+  ],
+  "resolvers": [
+    {
+      "requirement_id": "ATO-RES-01",
+      "resolver": "resolve_business_unit",
+      "setup_type": "resolve business unit",
+      "resolution_mode": "fsm_import_resolved",
+      "resolver_source_kind": "table_or_view",
+      "value_population": "customer_configured",
+      "environment_verification_required": true,
+      "runtime_verification_method": "FSM import validation with fresh-export readback; exact preflight evidence when available",
+      "public_preflight_policy": "optional_when_fsm_import_confirmed",
+      "applicable_attributes": [
+        "ZX_APPLICATION_TAX_OPTIONS.Name",
+        "ZX_APPLICATION_TAX_OPTIONS.EnterpriseId"
+      ],
+      "input_keys": [
+        "Name",
+        "EnterpriseId"
+      ],
+      "method": "FSM internal resolution (not a callable REST URL)",
+      "exact_path": "ApplicationTaxOptionsServiceAMImpl.importData -> BusinessUnitPVO.findByAltKey BuAltKeyByName [Name,EnterpriseId]",
+      "query_keys": [
+        "Name",
+        "EnterpriseId"
+      ],
+      "response_fields": [
+        "Name",
+        "EnterpriseId"
+      ],
+      "match_rule": "Exact context and unique match; do not select first match",
+      "value_mapping": "Retain canonical CSV code and reference evidence; internal IDs remain server-derived",
+      "zero_match_behavior": "Stop affected row; Zero match removes row with warning; processed count includes skipped row. Multiple matches must be rejected before submission; helper behavior not separately reviewed.",
+      "multiple_match_behavior": "Block ambiguous target; never select first",
+      "failure_behavior": "Zero match removes row with warning; processed count includes skipped row. Multiple matches must be rejected before submission; helper behavior not separately reviewed.",
+      "read_only": true,
+      "evidence_source_ids": [
+        "SRC-ATO-IMPORT"
+      ],
+      "status": "Confirmed",
+      "limitations": "Internal source confirms mechanism, not existence in a target environment.",
+      "next_action": "Use current target evidence; resolve partial field-specific gap before claiming validated input."
+    },
+    {
+      "requirement_id": "ATO-RES-02",
+      "resolver": "resolve_application",
+      "setup_type": "resolve application",
+      "resolution_mode": "fsm_import_resolved",
+      "resolver_source_kind": "table_or_view",
+      "value_population": "customer_configured",
+      "environment_verification_required": true,
+      "runtime_verification_method": "FSM import validation with fresh-export readback; exact preflight evidence when available",
+      "public_preflight_policy": "optional_when_fsm_import_confirmed",
+      "applicable_attributes": [
+        "ZX_APPLICATION_TAX_OPTIONS.ApplicationShortName"
+      ],
+      "input_keys": [
+        "ApplicationShortName"
+      ],
+      "method": "FSM internal resolution (not a callable REST URL)",
+      "exact_path": "ApplicationPVO.findByAltKey ApplicationShortName",
+      "query_keys": [
+        "ApplicationShortName"
+      ],
+      "response_fields": [
+        "ApplicationShortName"
+      ],
+      "match_rule": "Exact context and unique match; do not select first match",
+      "value_mapping": "Retain canonical CSV code and reference evidence; internal IDs remain server-derived",
+      "zero_match_behavior": "Stop affected row; No match leaves ApplicationId unresolved; downstream validation rejects or reports failure; exact friendly diagnostic unverified.",
+      "multiple_match_behavior": "Block ambiguous target; never select first",
+      "failure_behavior": "No match leaves ApplicationId unresolved; downstream validation rejects or reports failure; exact friendly diagnostic unverified.",
+      "read_only": true,
+      "evidence_source_ids": [
+        "SRC-ATO-IMPORT"
+      ],
+      "status": "Confirmed",
+      "limitations": "Internal source confirms mechanism, not existence in a target environment.",
+      "next_action": "Use current target evidence; resolve partial field-specific gap before claiming validated input."
+    },
+    {
+      "requirement_id": "ATO-RES-03",
+      "resolver": "resolve_event_context",
+      "setup_type": "resolve event context",
+      "resolution_mode": "fsm_import_resolved",
+      "resolver_source_kind": "table_or_view",
+      "value_population": "customer_configured",
+      "environment_verification_required": true,
+      "runtime_verification_method": "FSM import validation with fresh-export readback; exact preflight evidence when available",
+      "public_preflight_policy": "not_applicable",
+      "applicable_attributes": [
+        "ZX_APPLICATION_TAX_OPTIONS.EventClassCode",
+        "ZX_APPLICATION_TAX_OPTIONS.EntityCode"
+      ],
+      "input_keys": [
+        "EventClassCode",
+        "EntityCode"
+      ],
+      "method": "FSM internal resolution (not a callable REST URL)",
+      "exact_path": "ApplicationEventClassMappingVO.findByAltKey [EventClassCode,ApplicationId,EntityCode]",
+      "query_keys": [
+        "EventClassCode",
+        "EntityCode"
+      ],
+      "response_fields": [
+        "EventClassCode",
+        "EntityCode"
+      ],
+      "match_rule": "Exact context and unique match; do not select first match",
+      "value_mapping": "Retain canonical CSV code and reference evidence; internal IDs remain server-derived",
+      "zero_match_behavior": "Stop affected row; No match leaves mapping unresolved; nullable identity and WHT distinction require exact evidence. Full mapping EO key unresolved.",
+      "multiple_match_behavior": "Block ambiguous target; never select first",
+      "failure_behavior": "No match leaves mapping unresolved; nullable identity and WHT distinction require exact evidence. Full mapping EO key unresolved.",
+      "read_only": true,
+      "evidence_source_ids": [
+        "SRC-ATO-IMPORT"
+      ],
+      "status": "Partial",
+      "limitations": "No live verification; partial mechanisms cannot be presented as validated reference existence.",
+      "next_action": "Use current target evidence; resolve partial field-specific gap before claiming validated input."
+    },
+    {
+      "requirement_id": "ATO-RES-04",
+      "resolver": "resolve_hierarchy",
+      "setup_type": "resolve hierarchy",
+      "resolution_mode": "fsm_import_validated",
+      "resolver_source_kind": "lookup_type",
+      "value_population": "mixed",
+      "environment_verification_required": true,
+      "runtime_verification_method": "FSM import validation with fresh-export readback; exact preflight evidence when available",
+      "public_preflight_policy": "not_applicable",
+      "applicable_attributes": [
+        "ZX_APPLICATION_TAX_OPTIONS.DefOptionHier1Code",
+        "ZX_APPLICATION_TAX_OPTIONS.DefOptionHier2Code",
+        "ZX_APPLICATION_TAX_OPTIONS.DefOptionHier3Code",
+        "ZX_APPLICATION_TAX_OPTIONS.DefOptionHier4Code",
+        "ZX_APPLICATION_TAX_OPTIONS.DefOptionHier5Code",
+        "ZX_APPLICATION_TAX_OPTIONS.DefOptionHier6Code",
+        "ZX_APPLICATION_TAX_OPTIONS.DefOptionHier7Code"
+      ],
+      "input_keys": [
+        "DefOptionHier1Code",
+        "DefOptionHier2Code",
+        "DefOptionHier3Code",
+        "DefOptionHier4Code",
+        "DefOptionHier5Code",
+        "DefOptionHier6Code",
+        "DefOptionHier7Code"
+      ],
+      "method": "FSM internal resolution (not a callable REST URL)",
+      "exact_path": "LookUpHier2VVO / application-selected lookup type; prior selection filters",
+      "query_keys": [
+        "DefOptionHier1Code",
+        "DefOptionHier2Code",
+        "DefOptionHier3Code",
+        "DefOptionHier4Code",
+        "DefOptionHier5Code",
+        "DefOptionHier6Code",
+        "DefOptionHier7Code"
+      ],
+      "response_fields": [
+        "DefOptionHier1Code",
+        "DefOptionHier2Code",
+        "DefOptionHier3Code",
+        "DefOptionHier4Code",
+        "DefOptionHier5Code",
+        "DefOptionHier6Code",
+        "DefOptionHier7Code"
+      ],
+      "match_rule": "Exact context and unique match; do not select first match",
+      "value_mapping": "Retain canonical CSV code and reference evidence; internal IDs remain server-derived",
+      "zero_match_behavior": "Stop affected row; UI source proves LOV filtering; complete FSM membership rejection and order7 domain are not demonstrated. Preserve gap; do not claim arbitrary code is validated.",
+      "multiple_match_behavior": "Block ambiguous target; never select first",
+      "failure_behavior": "UI source proves LOV filtering; complete FSM membership rejection and order7 domain are not demonstrated. Preserve gap; do not claim arbitrary code is validated.",
+      "read_only": true,
+      "evidence_source_ids": [
+        "SRC-ATO-HIER-LOV"
+      ],
+      "status": "Partial",
+      "limitations": "No live verification; partial mechanisms cannot be presented as validated reference existence.",
+      "next_action": "Use current target evidence; resolve partial field-specific gap before claiming validated input."
+    },
+    {
+      "requirement_id": "ATO-RES-05",
+      "resolver": "resolve_choice_flags",
+      "setup_type": "resolve choice flags",
+      "resolution_mode": "fsm_import_validated",
+      "resolver_source_kind": "lookup_type",
+      "value_population": "mixed",
+      "environment_verification_required": true,
+      "runtime_verification_method": "FSM import validation with fresh-export readback; exact preflight evidence when available",
+      "public_preflight_policy": "optional_when_fsm_import_confirmed",
+      "applicable_attributes": [
+        "ZX_APPLICATION_TAX_OPTIONS.InclusiveTaxUsedFlag",
+        "ZX_APPLICATION_TAX_OPTIONS.TaxUseCustomerExemptFlag",
+        "ZX_APPLICATION_TAX_OPTIONS.TaxUseProductExemptFlag",
+        "ZX_APPLICATION_TAX_OPTIONS.TaxUseLocExcRateFlag",
+        "ZX_APPLICATION_TAX_OPTIONS.TaxAllowCompoundFlag",
+        "ZX_APPLICATION_TAX_OPTIONS.UseTaxClassificationFlag",
+        "ZX_APPLICATION_TAX_OPTIONS.AllowTaxRoundingOvrdFlag",
+        "ZX_APPLICATION_TAX_OPTIONS.HomeCountryDefaultFlag"
+      ],
+      "input_keys": [
+        "InclusiveTaxUsedFlag",
+        "TaxUseCustomerExemptFlag",
+        "TaxUseProductExemptFlag",
+        "TaxUseLocExcRateFlag",
+        "TaxAllowCompoundFlag",
+        "UseTaxClassificationFlag",
+        "AllowTaxRoundingOvrdFlag",
+        "HomeCountryDefaultFlag"
+      ],
+      "method": "FSM internal resolution (not a callable REST URL)",
+      "exact_path": "ZX_YES_NO EO ListValidation",
+      "query_keys": [
+        "InclusiveTaxUsedFlag",
+        "TaxUseCustomerExemptFlag",
+        "TaxUseProductExemptFlag",
+        "TaxUseLocExcRateFlag",
+        "TaxAllowCompoundFlag",
+        "UseTaxClassificationFlag",
+        "AllowTaxRoundingOvrdFlag",
+        "HomeCountryDefaultFlag"
+      ],
+      "response_fields": [
+        "InclusiveTaxUsedFlag",
+        "TaxUseCustomerExemptFlag",
+        "TaxUseProductExemptFlag",
+        "TaxUseLocExcRateFlag",
+        "TaxAllowCompoundFlag",
+        "UseTaxClassificationFlag",
+        "AllowTaxRoundingOvrdFlag",
+        "HomeCountryDefaultFlag"
+      ],
+      "match_rule": "Exact context and unique match; do not select first match",
+      "value_mapping": "Retain canonical CSV code and reference evidence; internal IDs remain server-derived",
+      "zero_match_behavior": "Stop affected row; Invalid code raises ZX_INVALID_VALUE.",
+      "multiple_match_behavior": "Block ambiguous target; never select first",
+      "failure_behavior": "Invalid code raises ZX_INVALID_VALUE.",
+      "read_only": true,
+      "evidence_source_ids": [
+        "SRC-ATO-EO"
+      ],
+      "status": "Confirmed",
+      "limitations": "Internal source confirms mechanism, not existence in a target environment.",
+      "next_action": "Use current target evidence; resolve partial field-specific gap before claiming validated input."
+    },
+    {
+      "requirement_id": "ATO-RES-06",
+      "resolver": "resolve_currency",
+      "setup_type": "resolve currency",
+      "resolution_mode": "fsm_import_validated",
+      "resolver_source_kind": "table_or_view",
+      "value_population": "customer_configured",
+      "environment_verification_required": true,
+      "runtime_verification_method": "FSM import validation with fresh-export readback; exact preflight evidence when available",
+      "public_preflight_policy": "not_applicable",
+      "applicable_attributes": [
+        "ZX_APPLICATION_TAX_OPTIONS.TaxCurrencyCode"
+      ],
+      "input_keys": [
+        "TaxCurrencyCode"
+      ],
+      "method": "FSM internal resolution (not a callable REST URL)",
+      "exact_path": "CurrencyLovVO FND_CURRENCIES_VL",
+      "query_keys": [
+        "TaxCurrencyCode"
+      ],
+      "response_fields": [
+        "TaxCurrencyCode"
+      ],
+      "match_rule": "Exact context and unique match; do not select first match",
+      "value_mapping": "Retain canonical CSV code and reference evidence; internal IDs remain server-derived",
+      "zero_match_behavior": "Stop affected row; UI LOV source only; import foreign-reference validation not confirmed. Missing source is an evidence gap, not a valid currency.",
+      "multiple_match_behavior": "Block ambiguous target; never select first",
+      "failure_behavior": "UI LOV source only; import foreign-reference validation not confirmed. Missing source is an evidence gap, not a valid currency.",
+      "read_only": true,
+      "evidence_source_ids": [
+        "SRC-ATO-CURRENCY-LOV"
+      ],
+      "status": "Partial",
+      "limitations": "No live verification; partial mechanisms cannot be presented as validated reference existence.",
+      "next_action": "Use current target evidence; resolve partial field-specific gap before claiming validated input."
+    },
+    {
+      "requirement_id": "ATO-RES-07",
+      "resolver": "resolve_classification",
+      "setup_type": "resolve classification",
+      "resolution_mode": "fsm_import_validated",
+      "resolver_source_kind": "composite",
+      "value_population": "customer_configured",
+      "environment_verification_required": true,
+      "runtime_verification_method": "FSM import validation with fresh-export readback; exact preflight evidence when available",
+      "public_preflight_policy": "not_applicable",
+      "applicable_attributes": [
+        "ZX_APPLICATION_TAX_OPTIONS.TaxClassificationCode"
+      ],
+      "input_keys": [
+        "TaxClassificationCode"
+      ],
+      "method": "FSM internal resolution (not a callable REST URL)",
+      "exact_path": "Input/output classification VOs by application; BU set via ZX_TDS_UTILITIES_PKG.get_setid_from_cache",
+      "query_keys": [
+        "TaxClassificationCode"
+      ],
+      "response_fields": [
+        "TaxClassificationCode"
+      ],
+      "match_rule": "Exact context and unique match; do not select first match",
+      "value_mapping": "Retain canonical CSV code and reference evidence; internal IDs remain server-derived",
+      "zero_match_behavior": "Stop affected row; Null when required raises ZX_REQUIRED_VALUE; irrelevant classification is cleared by validateEntity. Full PL/SQL internals not reviewed.",
+      "multiple_match_behavior": "Block ambiguous target; never select first",
+      "failure_behavior": "Null when required raises ZX_REQUIRED_VALUE; irrelevant classification is cleared by validateEntity. Full PL/SQL internals not reviewed.",
+      "read_only": true,
+      "evidence_source_ids": [
+        "SRC-ATO-CLASS-IN"
+      ],
+      "status": "Partial",
+      "limitations": "No live verification; partial mechanisms cannot be presented as validated reference existence.",
+      "next_action": "Use current target evidence; resolve partial field-specific gap before claiming validated input."
+    },
+    {
+      "requirement_id": "ATO-RES-08",
+      "resolver": "resolve_rounding",
+      "setup_type": "resolve rounding",
+      "resolution_mode": "fsm_import_validated",
+      "resolver_source_kind": "lookup_type",
+      "value_population": "mixed",
+      "environment_verification_required": true,
+      "runtime_verification_method": "FSM import validation with fresh-export readback; exact preflight evidence when available",
+      "public_preflight_policy": "optional_when_fsm_import_confirmed",
+      "applicable_attributes": [
+        "ZX_APPLICATION_TAX_OPTIONS.TaxRoundingRule"
+      ],
+      "input_keys": [
+        "TaxRoundingRule"
+      ],
+      "method": "FSM internal resolution (not a callable REST URL)",
+      "exact_path": "LookupPVO ZX_ROUNDING_RULE",
+      "query_keys": [
+        "TaxRoundingRule"
+      ],
+      "response_fields": [
+        "TaxRoundingRule"
+      ],
+      "match_rule": "Exact context and unique match; do not select first match",
+      "value_mapping": "Retain canonical CSV code and reference evidence; internal IDs remain server-derived",
+      "zero_match_behavior": "Stop affected row; Invalid code raises ZX_INVALID_VALUE; full seeded inventory not reviewed.",
+      "multiple_match_behavior": "Block ambiguous target; never select first",
+      "failure_behavior": "Invalid code raises ZX_INVALID_VALUE; full seeded inventory not reviewed.",
+      "read_only": true,
+      "evidence_source_ids": [
+        "SRC-ATO-EO"
+      ],
+      "status": "Confirmed",
+      "limitations": "Internal source confirms mechanism, not existence in a target environment.",
+      "next_action": "Use current target evidence; resolve partial field-specific gap before claiming validated input."
+    },
+    {
+      "requirement_id": "ATO-RES-09",
+      "resolver": "resolve_record_type",
+      "setup_type": "resolve record type",
+      "resolution_mode": "fsm_import_validated",
+      "resolver_source_kind": "lookup_type",
+      "value_population": "mixed",
+      "environment_verification_required": true,
+      "runtime_verification_method": "FSM import validation with fresh-export readback; exact preflight evidence when available",
+      "public_preflight_policy": "optional_when_fsm_import_confirmed",
+      "applicable_attributes": [
+        "ZX_APPLICATION_TAX_OPTIONS.RecordTypeCode"
+      ],
+      "input_keys": [
+        "RecordTypeCode"
+      ],
+      "method": "FSM internal resolution (not a callable REST URL)",
+      "exact_path": "LookupPVO ZX_RECORD_TYPE",
+      "query_keys": [
+        "RecordTypeCode"
+      ],
+      "response_fields": [
+        "RecordTypeCode"
+      ],
+      "match_rule": "Exact context and unique match; do not select first match",
+      "value_mapping": "Retain canonical CSV code and reference evidence; internal IDs remain server-derived",
+      "zero_match_behavior": "Stop affected row; Invalid code raises ZX_INVALID_VALUE; do not assume observed values exhaustive.",
+      "multiple_match_behavior": "Block ambiguous target; never select first",
+      "failure_behavior": "Invalid code raises ZX_INVALID_VALUE; do not assume observed values exhaustive.",
+      "read_only": true,
+      "evidence_source_ids": [
+        "SRC-ATO-EO"
+      ],
+      "status": "Confirmed",
+      "limitations": "Internal source confirms mechanism, not existence in a target environment.",
+      "next_action": "Use current target evidence; resolve partial field-specific gap before claiming validated input."
+    },
+    {
+      "requirement_id": "ATO-RES-10",
+      "resolver": "resolve_tax_method",
+      "setup_type": "resolve tax method",
+      "resolution_mode": "fsm_import_validated",
+      "resolver_source_kind": "lookup_type",
+      "value_population": "mixed",
+      "environment_verification_required": true,
+      "runtime_verification_method": "FSM import validation with fresh-export readback; exact preflight evidence when available",
+      "public_preflight_policy": "not_applicable",
+      "applicable_attributes": [
+        "ZX_APPLICATION_TAX_OPTIONS.TaxMethodCode"
+      ],
+      "input_keys": [
+        "TaxMethodCode"
+      ],
+      "method": "FSM internal resolution (not a callable REST URL)",
+      "exact_path": "LookupPVO ZX_TAX_METHOD_OPTIONS",
+      "query_keys": [
+        "TaxMethodCode"
+      ],
+      "response_fields": [
+        "TaxMethodCode"
+      ],
+      "match_rule": "Exact context and unique match; do not select first match",
+      "value_mapping": "Retain canonical CSV code and reference evidence; internal IDs remain server-derived",
+      "zero_match_behavior": "Stop affected row; Source defines LOV and EBTAX default; exact invalid-code import behavior not verified.",
+      "multiple_match_behavior": "Block ambiguous target; never select first",
+      "failure_behavior": "Source defines LOV and EBTAX default; exact invalid-code import behavior not verified.",
+      "read_only": true,
+      "evidence_source_ids": [
+        "SRC-ATO-EO"
+      ],
+      "status": "Partial",
+      "limitations": "No live verification; partial mechanisms cannot be presented as validated reference existence.",
+      "next_action": "Use current target evidence; resolve partial field-specific gap before claiming validated input."
+    }
+  ],
+  "implementation": [
+    {
+      "component_id": "IMPL-SRC-ATO-AM",
+      "framework": "ADF_BC",
+      "role": "application_module_definition",
+      "status": "Confirmed",
+      "source_ids": [
+        "SRC-ATO-AM"
+      ],
+      "reviewed_symbols": [
+        "Lines 10-39 accessors; 55 service CanCreate/CanUpdate/CanMerge. No delete contract."
+      ],
+      "claims_supported": [
+        "Source-bounded Application Tax Options contract"
+      ]
+    },
+    {
+      "component_id": "IMPL-SRC-ATO-IMPORT",
+      "framework": "ADF_BC",
+      "role": "application_module_implementation",
+      "status": "Confirmed",
+      "source_ids": [
+        "SRC-ATO-IMPORT"
+      ],
+      "reviewed_symbols": [
+        "importData 263-427: BU name+EnterpriseId resolves OrgId; ApplicationShortName resolves ApplicationId; event tuple resolves EventClassMappingId; AltKey identifies row; readXML then commit. Missing BU removes row with warning and counts it processed."
+      ],
+      "claims_supported": [
+        "Source-bounded Application Tax Options contract"
+      ]
+    },
+    {
+      "component_id": "IMPL-SRC-ATO-SERVICE-VO",
+      "framework": "ADF_BC",
+      "role": "primary_view_object",
+      "status": "Confirmed",
+      "source_ids": [
+        "SRC-ATO-SERVICE-VO"
+      ],
+      "reviewed_symbols": [
+        "Main writable ApplicationTaxOptionsEO, read-only BU/application/event reference EOs; audit readonly; AltKey refers to UnquiComposite."
+      ],
+      "claims_supported": [
+        "Source-bounded Application Tax Options contract"
+      ]
+    },
+    {
+      "component_id": "IMPL-SRC-ATO-EO",
+      "framework": "ADF_BC",
+      "role": "primary_entity_object",
+      "status": "Confirmed",
+      "source_ids": [
+        "SRC-ATO-EO"
+      ],
+      "reviewed_symbols": [
+        "Root ZX_PRODUCT_OPTIONS_ALL; typed fields; three EO defaults; history-managed audit; ProductOptionsId generated; UnquiComposite ApplicationId,OrgId,EventClassMappingId,WhtTaxFlag; validators and LOV accessors."
+      ],
+      "claims_supported": [
+        "Source-bounded Application Tax Options contract"
+      ]
+    },
+    {
+      "component_id": "IMPL-SRC-ATO-EO-JAVA",
+      "framework": "ADF_BC",
+      "role": "entity_implementation",
+      "status": "Confirmed",
+      "source_ids": [
+        "SRC-ATO-EO-JAVA"
+      ],
+      "reviewed_symbols": [
+        "251-269 application hierarchy; 979-1019 no skipped default order; 1027-1062 MAU/precision; 1359-1429 conditional classification; 1439-1480 validateEntity and classification clearing."
+      ],
+      "claims_supported": [
+        "Source-bounded Application Tax Options contract"
+      ]
+    },
+    {
+      "component_id": "IMPL-SRC-ATO-SEED",
+      "framework": "ADF_BC",
+      "role": "setup_business_object_metadata",
+      "status": "Confirmed",
+      "source_ids": [
+        "SRC-ATO-SEED"
+      ],
+      "reviewed_symbols": [
+        "116343-116398: exact BO, service, XML path; BUSINESS_UNIT_NAME maps Name; alternate key Y update-enabled N. Seed single attribute is not complete persisted uniqueness."
+      ],
+      "claims_supported": [
+        "Source-bounded Application Tax Options contract"
+      ]
+    },
+    {
+      "component_id": "IMPL-CLASS-SETID",
+      "framework": "PLSQL",
+      "role": "database_program_unit",
+      "status": "Access blocked",
+      "source_ids": [],
+      "identified_from": [
+        "SRC-ATO-CLASS-IN"
+      ],
+      "reviewed_symbols": [
+        "ZX_TDS_UTILITIES_PKG.get_setid_from_cache"
+      ],
+      "claims_supported": [],
+      "discovery_attempt_ids": [
+        "ATO-DISC-CODESEARCH"
+      ],
+      "reason": "Authenticated CodeSearch search/short links returned 404; direct VO body proves call, package body not inspected.",
+      "relationship": "Direct dependency of optional input-classification lookup"
+    }
+  ]
+}

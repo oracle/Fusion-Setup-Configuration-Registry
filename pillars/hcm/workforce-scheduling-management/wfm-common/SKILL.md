@@ -80,6 +80,7 @@ required_setup_tasks:
   - "ORA_HTS_WORK_PATTERN_TEMPLATES"
   - "PER_MANAGE_CALENDAR_EVENT"
   - "ORA_HWM_MANAGE_REPEATING_PERIODS"
+  - "ORA_HWM_MANAGE_WFM_RULE_SETS"
 applicability:
   industries:
     - "All"
@@ -113,6 +114,7 @@ Use this functional-area skill after Workforce Scheduling scope is confirmed and
 2. [Work Pattern Templates](work-pattern-templates/SKILL.md) (`ORA_HTS_WORK_PATTERN_TEMPLATES`)
 3. [Manage Calendar Events](manage-calendar-events/SKILL.md) (`PER_MANAGE_CALENDAR_EVENT`)
 4. [Repeating Time Periods](repeating-time-periods/SKILL.md) (`ORA_HWM_MANAGE_REPEATING_PERIODS`)
+5. [Workforce Management Rule Sets](workforce-management-rule-sets/SKILL.md) (`ORA_HWM_MANAGE_WFM_RULE_SETS`)
 
 ## Inputs
 

@@ -37,7 +37,7 @@
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
-            "passed": "FEEDBACK_TEMPLATES.DONE",
+            "passed": "FEEDBACK_TEMPLATES.LOADER_READY",
             "blocked": "RETURN_ISSUES"
           },
           "prerequisites": [
@@ -49,6 +49,31 @@
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
             "line": 51
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "FEEDBACK_TEMPLATES.LOADER_READY",
+          "node_type": "decision",
+          "sequence": 25,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "FEEDBACK_TEMPLATES.DONE",
+            "blocked": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "FEEDBACK_TEMPLATES.ENFORCE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "For HDL, require the fresh shared validation and captured-source validation in the current Core session in ora_loader_execution.md; all writes require the Core approval contract.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 101
           },
           "readiness": {
             "status": "ready",
@@ -83,7 +108,7 @@
           "execution_route": "local",
           "transitions": {},
           "prerequisites": [
-            "FEEDBACK_TEMPLATES.ENFORCE"
+            "FEEDBACK_TEMPLATES.LOADER_READY"
           ],
           "on_failure": "stop",
           "applies_when": "All applicable documented checks pass.",

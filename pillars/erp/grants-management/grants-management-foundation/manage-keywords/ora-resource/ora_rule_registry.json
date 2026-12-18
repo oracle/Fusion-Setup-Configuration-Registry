@@ -1,0 +1,358 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "ORA_GMS_MANAGE_KEYWORDS",
+      "task_name": "Manage Keywords",
+      "start_node": "KWD.INPUT",
+      "nodes": [
+        {
+          "id": "KWD.INPUT",
+          "node_type": "decision",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "KWD.CATALOG",
+            "issues": "KWD.RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Validate supplied shape and values using authoritative FSCR binding; never ask for a user operation selector. Missing/conflicting binding is implementation-owned KWD.MISSING_CONTEXT. Require the bound project_id and initialized selected project root; evaluate the lookup-owned project destination contract before dependent acquisition/preparation. Missing/conflicting/uninitialized project context or failed destination checks returns issues before KWD.CATALOG; no guessed project or fallback folder. Defer missing From Date until confirmed absence; existing dates may be preserved",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 29
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "KWD.CATALOG",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "complete": "KWD.NAMES",
+            "unavailable": "KWD.RETURN_ISSUES",
+            "incomplete": "KWD.RETURN_ISSUES",
+            "ambiguous": "KWD.RETURN_ISSUES",
+            "contract_mismatch": "KWD.RETURN_ISSUES",
+            "artifact_failure": "KWD.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "KWD.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate supplied native acquisition locally through find_keyword_by_exact_name. Require completed authorized data, scope and native member/header contract; template-only is incomplete. Propagate actual owner acquisition/persistence failure; no API request or automatic substitute lookup occurs in this node. Distinguish complete zero from unavailable/incomplete state",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 148
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "KWD.NAMES",
+          "node_type": "decision",
+          "sequence": 25,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "KWD.INTENT",
+            "issues": "KWD.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "KWD.CATALOG"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate only the Every Name and Batch rules after the complete catalog read; whitespace-only and repeated exact-name/conflicting-operation findings cannot be bypassed by an explicit create-only conflict or inspection terminal; case variants pass this Name gate; nonblank leading/trailing-space Names also pass unchanged; do not assess later native/resulting-value rules yet",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 39
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "KWD.INTENT",
+          "node_type": "decision",
+          "sequence": 30,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "read": "KWD.READ_DONE",
+            "create_absent": "KWD.DEPENDENCIES",
+            "create_existing": "KWD.CREATE_EXISTS",
+            "update_found": "KWD.DEPENDENCIES",
+            "update_absent": "KWD.RETURN_ISSUES",
+            "ambiguous": "KWD.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "KWD.NAMES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Use authoritative FSCR inspection/configuration binding, never a mandatory user selector. Inspection returns read including zero when only another-case sibling exists. Configuration returns create_absent for zero exact matches and update_found for changed or identical exact matches; identical handling is inherited from FSM. Only explicit create-only plus an exact match returns create_existing with KWD.CONSTRAINT_CONFLICT. Only explicit update-only plus zero exact matches returns update_absent with KWD.REFERENCE_NOT_FOUND; it never selects another-case sibling or a differently spaced Name. Missing/conflicting binding is KWD.MISSING_CONTEXT, not an intent question. Conflicting/repeated exact-key native definitions or separately observed multiple exact identities are ambiguous; another-case or another-spacing sibling is not",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 149
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "KWD.DEPENDENCIES",
+          "node_type": "decision",
+          "sequence": 40,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "satisfied": "KWD.NATIVE",
+            "blocked": "KWD.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "KWD.INTENT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Eligible Create/Update branch only; require complete baseline and routed target/task/access evidence; qualification itself is evaluated at KWD.NATIVE",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 17
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "KWD.NATIVE",
+          "node_type": "decision",
+          "sequence": 50,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "qualified": "KWD.DEFAULTS",
+            "spacing_confirmation_required": "KWD.RETURN_ISSUES",
+            "unqualified": "KWD.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "KWD.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate owner-supplied evidence locally through verify_keyword_fsm_contract. Apply Native Preparation Scope and Native Translation Handling to each requested row using the complete current-target baseline and native package. Ordinary Create and ordinary exact-name Update reach KWD.DEFAULTS without prior test import or readback. Explicit confirmation of intentional ASCII spacing also reaches KWD.DEFAULTS without prior spacing-specific import proof when the other checks and required before-state evidence pass. If only confirmation is missing, return KWD.SPACING_CONFIRMATION_REQUIRED for the affected exact Names. Accept the qualified same-batch new-name Create branch and the matched separate single lowercase ASCII Create beside one saved uppercase ASCII sibling without a qualification waiver when compatible proof covers the shape. Other unresolved case or equivalence issues still require operation-specific native-key evidence. Missing required proof returns KWD.FSM_UNQUALIFIED, never a Name collision. Data Loader owns exact-artifact approval and spacing-dependent completion requires independent readback",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 150
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "KWD.DEFAULTS",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "prepared": "KWD.DESIGN",
+            "blocked": "KWD.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "KWD.NATIVE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Preserve input presence and complete Update baseline; no invented create values; pass resulting business row and native contract to design checks",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 19
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "KWD.DESIGN",
+          "node_type": "decision",
+          "sequence": 70,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "KWD.HANDOFF",
+            "issues": "KWD.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "KWD.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate all design rules against the resulting row, FSCR-bound context, optional explicit constraints and complete snapshot and qualified native contract; native reconciliation cannot relax explicit exclusivity restrictions",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 40
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "KWD.HANDOFF",
+          "node_type": "decision",
+          "sequence": 80,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "create_ready": "KWD.CREATE_PREPARED",
+            "update_ready": "KWD.UPDATE_PREPARED",
+            "blocked": "KWD.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "KWD.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Recheck the FSCR-bound project and lookup-owned project destination contract through the owning workflow; missing/conflicting project context or failed destination checks returns blocked. Require the supplied acquisition/evidence handoff and report any actual owner persistence failure as artifact_persistence. In Task Hook, check that the exact final archive matches the validated rows, task metadata and both native member contracts before preview. Match confirmed Names literally against the archive and carry their readback obligations in the change plan. Return to core.data-loader for immutable preview and exact-artifact approval; no task rule performs a mutation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 47
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "KWD.READ_DONE",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "KWD.INTENT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return complete scoped catalog read with actual observations; no configuration change",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 48
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "KWD.CREATE_EXISTS",
+          "node_type": "terminal",
+          "sequence": 100,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "KWD.INTENT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Explicit create-only conflict with an exact existing Name: return KWD.CONSTRAINT_CONFLICT, no update and no silent row removal. Ordinary create/configure wording and identical native matches do not use this terminal",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 49
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "KWD.CREATE_PREPARED",
+          "node_type": "terminal",
+          "sequence": 110,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "KWD.HANDOFF"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Create business/source validation complete; owner preview/authorization/submission and independent verification remain separate",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 50
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "KWD.UPDATE_PREPARED",
+          "node_type": "terminal",
+          "sequence": 120,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "KWD.HANDOFF"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Update business/source validation complete on original identity; owner preview/authorization/submission and independent verification remain separate",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 51
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "KWD.RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 130,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Consolidate established issues and dependent Not assessed checks from any failed gate; return no mutation and a safe next action",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 52
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

@@ -114,6 +114,20 @@ Provides task-specific setup planning, routing, export, import, and validation g
 
 Use this skill when planning, sequencing, exporting, importing, or validating setup data for `Manage Inventory Organizations` under `Facilities`.
 
+For Inventory Management association task routing, use the
+[MSCMM offering mappings](../../SKILL.md#inventory-management-fsm-task-mappings).
+
+For Facilities fixed asset book and contract manufacturing supplier association
+requests, use the [Facilities association mappings](../../SKILL.md#facilities-fsm-association-task-mappings).
+Retain the originating task identity. An explicit inventory-organization creation
+request routed from any of the three Inventory Management FSM tasks or the two
+Facilities association tasks in the offering mappings uses this skill's creation workflow and `inventoryOrganizations` business object,
+including its task resources, duplicate and reference checks, design validation,
+and Data Loader approval workflow. Preserve the originating FSM task name, code,
+and functional-area context in the Run Book, planning, audit, and verification
+records. Association-only requests remain limited to the requested association.
+Stop when the requested operation or its validation is unsupported.
+
 ## Setup Task Metadata
 
 - Task name: `Manage Inventory Organizations`

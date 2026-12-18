@@ -1,7 +1,7 @@
 ---
 skill_id: "hcm.hcm-tool.touchpoints-aggregate-data-process"
 name: "Touchpoints Aggregate Data Process Implementation Guidance"
-description: "Plans Touchpoints implementation dependencies, records customer confirmations, delegates Performance Management setup and manual UI tasks through existing Run Book operations, and gates Full aggregation followed by daily Incremental scheduling."
+description: "Plans Touchpoints implementation dependencies, records customer confirmations, delegates Performance Management and Pulse Survey setup with manual UI guidance for remaining tasks through existing Run Book operations, and gates Full aggregation followed by daily Incremental scheduling."
 layer: "pillar"
 pillar: "HCM"
 offering: "HCM Tool"
@@ -10,7 +10,7 @@ functional_area_code: "CUSTOM_TOUCHPOINTS_AGGREGATE_DATA_PROCESS"
 type: "orchestration"
 execution_mode: "hybrid"
 owner_team: "HCM hcm tool pillar team"
-version: "0.7.0"
+version: "0.8.3"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -22,11 +22,15 @@ inputs:
   - "runbook_task_snapshot"
   - "dependent_tasks"
   - "task_outcomes"
+  - "task_requirements"
   - "feedback_profile_evidence"
+  - "touchpoints_enablement_evidence"
+  - "target_returned_template_v2_context"
 outputs:
   - "functional_area_setup_plan"
   - "configuration_guidance"
   - "validation_checkpoints"
+  - "touchpoints_template_readback"
   - "profile_option_result"
   - "diagnostics"
   - "audit_summary"
@@ -45,9 +49,13 @@ depends_on:
   - "core.fusion-api.apps-common.profile-options"
   - "hcm.performance-management.check-in-template.check-in-templates"
   - "hcm.performance-management.requested-feedback-template"
+  - "hcm.hcm-tool.pulse-survey-foundation"
+  - "hcm.hcm-tool.pulse-survey-foundation.pulse-survey-configuration"
+  - "hcm.hcm-tool.questionnaire"
   - "core.runbook"
 uses_core:
   - "core.runbook"
+  - "core.fusion-api.rest-api-client"
   - "core.fusion-api.apps-common.profile-options"
   - "core.project-mgmt.artifact-version-manager"
   - "core.project-mgmt.artifact-registry-manager"
@@ -107,12 +115,15 @@ applicability:
   fusion_releases:
     - "Current Oracle Fusion Cloud release"
 side_effects:
+  - "Reads Touchpoints template V2 state and sections through target-returned links using the configured core REST client; no template mutation."
   - "Synchronizes local generated task contexts and owner handoffs from verified Run Book bindings; no Fusion write in this step."
   - "After operation-specific authorization, delegates manual task additions and task comments/status updates to core.runbook."
   - "May read effective or configured Touchpoints profile-option values."
+  - "Reads common Touchpoints enablement through the declared profile provider before setup/execution; delegates approved updates and readback."
   - "Reads mandatory Request Feedback SITE profiles through the declared profile provider when Feedback is selected; delegates required approved updates and readback."
   - "After an exact preview and explicit approval, may create or update a selected Touchpoints profile-option value through core.fusion-api.apps-common.profile-options."
 required_privileges:
+  - "Read access to the target Touchpoints questionnaireTemplatesV2 resource and its sections."
   - "Run Book task read, add, and update privileges for the selected operations."
   - "Access to read the selected Touchpoints profile option definition and value."
   - "FND_APP_MANAGE_ALL_PROFILE_VALUES_PRIV for profile-option value mutations."
@@ -143,6 +154,27 @@ project/{project_id} --sync-context` automatically reconciles local task context
 and owner handoffs before selecting task work. For read-only reviews use
 `--dry-run`. Never resume a stopped run as part of a source-code review or repair.
 No local planner output authorizes a Fusion mutation.
+
+For every Touchpoints setup or new execution, first enforce
+[common Touchpoints enablement](references/touchpoints-enablement.md). Verify
+`ORA_HRE_ENABLE_TOUCHPOINTS = Y` through the existing profile provider, include
+its automatic prerequisite when unresolved, and refresh before owner execution.
+This covers full and every selected-task scope, including actual owner
+prerequisites and standalone ESS. Profile reads and direct enable/disable
+administration retain their explicit exception; planning does not enable anything.
+
+Whenever surveys are selected, follow [Pulse Survey dependency handover](references/pulse-survey-handoff.md).
+For each survey or prerequisite load, apply its
+[business load summary contract](references/pulse-survey-handoff.md#business-load-summary-before-approval)
+before presenting the Core approval preview.
+Apply the [project monitoring choice and continuation contract](references/pulse-survey-handoff.md#project-monitoring-and-continuation)
+before the first preview and reuse its bound decision across resumed tasks.
+This applies to full implementation and survey-only scope. Normalize high-level
+requirements, honor delegated value selection, automatically include requested
+questionnaire creation and its actual owner prerequisites, and reuse the existing
+Pulse Survey Configuration owner. Foundation success does not prove settings or
+assignment. Retain Oracle link-sharing guidance for failed handover and unsupported
+remaining UI steps; pending writes must be reconciled before manual creation.
 
 Whenever Feedback is selected, use [automatic Feedback profile prerequisites](references/feedback-profile-prerequisites.md).
 The planner supplies the mandatory profile-provider task without requiring user

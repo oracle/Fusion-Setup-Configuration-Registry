@@ -46,7 +46,7 @@
 | Password, Basic credential, bearer token, refresh token, client secret, Authorization header, or token-cache content is supplied | Do not validate, reuse, echo, log, persist, or place it in a command or tracked file. |
 | CREATE, UPDATE, DELETE, PATCH, PUT, bulk write, or POST outside the exact salesMotions/$query read endpoint is requested | Do not build a preview, request approval, or call Fusion. |
 | An exact GET ID is absent or ambiguous | Do not infer an ID from display text. |
-| Target release contract differs from the verified 26C read paths or fields | Do not infer the contract; obtain the target-release OpenAPI source. |
+| Evidence from the target shows a mismatch with the documented BOSS read paths or fields | Do not infer the contract; obtain the target-release OpenAPI source. |
 
 ## Task Nodes
 

@@ -1,0 +1,347 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Recommendation profile preparation request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "operation",
+    "importKey",
+    "profile"
+  ],
+  "properties": {
+    "operation": {
+      "enum": [
+        "create",
+        "update"
+      ]
+    },
+    "importKey": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[^|\\r\\n\\u0000]+$"
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "dataSecurityPrivilege": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^|\\r\\n\\u0000]+$"
+        },
+        "priority": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^|\\r\\n\\u0000]+$"
+        },
+        "processingRule": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^|\\r\\n\\u0000]+$"
+        },
+        "recommendAs": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^|\\r\\n\\u0000]+$"
+        },
+        "recommendationDescription": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^|\\r\\n\\u0000]+$"
+        },
+        "recommendationProfileNumber": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^|\\r\\n\\u0000]+$",
+          "description": "Optional on create. Omit to use Fusion numbering; do not send null or blank."
+        },
+        "recommendationProfileTitle": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^|\\r\\n\\u0000]+$"
+        },
+        "recommendationProfileType": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^|\\r\\n\\u0000]+$"
+        },
+        "recommendationStatus": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^|\\r\\n\\u0000]+$"
+        },
+        "startDate": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^|\\r\\n\\u0000]+$"
+        },
+        "statusChangeComments": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^|\\r\\n\\u0000]+$"
+        },
+        "stopDate": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^|\\r\\n\\u0000]+$"
+        },
+        "recommendationComments": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[^|\\r\\n\\u0000]+$",
+          "maxLength": 4000
+        },
+        "incUncuratedRoleSuggestions": {
+          "enum": [
+            "Y",
+            "N"
+          ]
+        },
+        "incUncuratedResourcesSuggestions": {
+          "enum": [
+            "Y",
+            "N"
+          ]
+        },
+        "incResourcesWithOutcomesOnly": {
+          "enum": [
+            "Y",
+            "N"
+          ]
+        },
+        "incRequiredRoleSkillsAndQualsOnly": {
+          "enum": [
+            "Y",
+            "N"
+          ]
+        },
+        "searchResourcesFromObjectCatalog": {
+          "enum": [
+            "Y",
+            "N"
+          ]
+        },
+        "incResourcesMatchingSkillSynonyms": {
+          "enum": [
+            "Y",
+            "N"
+          ]
+        }
+      }
+    },
+    "baseline": {
+      "type": "object"
+    },
+    "profileCriteria": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sourceType"
+        ],
+        "properties": {
+          "sourceType": {
+            "enum": [
+              "ORA_DIRECTS",
+              "ORA_FILTERED_LIST",
+              "ORA_JOB",
+              "ORA_LEARNING_ORGANIZATION",
+              "ORA_ORGANIZATION",
+              "ORA_PERSON",
+              "ORA_POSITION",
+              "ORA_ANALYSIS"
+            ]
+          },
+          "sourceId": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "reportName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "pattern": "^[^|\\r\\n\\u0000]+$"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "sourceType": {
+                  "const": "ORA_ANALYSIS"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "reportName"
+              ],
+              "not": {
+                "required": [
+                  "sourceId"
+                ]
+              }
+            },
+            "else": {
+              "required": [
+                "sourceId"
+              ],
+              "not": {
+                "required": [
+                  "reportName"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "recommenderConfig": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "recommendationCategory"
+        ],
+        "properties": {
+          "recommendationCategory": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[^|\\r\\n\\u0000]+$"
+          }
+        }
+      }
+    },
+    "resourceConfig": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "objectCategory"
+        ],
+        "properties": {
+          "objectCategory": {
+            "enum": [
+              "LEARNING_ITEMS",
+              "LEARNING_TOPICS",
+              "OFFICIAL_COMMUNITIES",
+              "JOURNEYS",
+              "CAREER_ROLES",
+              "SKILLS"
+            ]
+          },
+          "objectId": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "create"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "profileCriteria",
+          "recommenderConfig",
+          "resourceConfig"
+        ],
+        "not": {
+          "required": [
+            "baseline"
+          ]
+        },
+        "properties": {
+          "profile": {
+            "properties": {
+              "recommendationProfileTitle": {
+                "maxLength": 250
+              },
+              "recommendationDescription": {
+                "maxLength": 250
+              },
+              "recommendationComments": {
+                "maxLength": 250
+              }
+            },
+            "required": [
+              "recommendationProfileTitle",
+              "recommendationProfileType",
+              "recommendAs",
+              "processingRule",
+              "startDate",
+              "dataSecurityPrivilege"
+            ]
+          },
+          "profileCriteria": {
+            "minItems": 1
+          },
+          "recommenderConfig": {
+            "minItems": 1
+          },
+          "resourceConfig": {
+            "minItems": 1
+          }
+        }
+      },
+      "else": {
+        "required": [
+          "baseline"
+        ],
+        "properties": {
+          "profileCriteria": {
+            "maxItems": 0
+          },
+          "recommenderConfig": {
+            "maxItems": 0
+          },
+          "resourceConfig": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "profile": {
+            "properties": {
+              "recommendationProfileType": {
+                "const": "ORA_WLF_RECOM_TYPE_RESOURCE"
+              }
+            },
+            "required": [
+              "recommendationProfileType"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "profileCriteria": {
+            "items": {
+              "properties": {
+                "sourceType": {
+                  "not": {
+                    "const": "ORA_PERSON"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

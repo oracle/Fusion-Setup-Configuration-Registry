@@ -1,9 +1,12 @@
 # Manage Corporate Card Programs Dependency Readiness
 
-> Offline scope: this resource documents domain constraints and downstream requirements.
-> API operations and live checks are not executed by this skill; they require a separate workflow.
+> Execution scope: apply these task rules through the service handoffs in
+> [live setup workflow](../references/live-setup-workflow.md). The rule registry
+> performs validation only; core Data Loader owns import approval and submission.
+
 
 Source-backed draft for EXM_MANAGE_CORPORATE_CARD_PROGRAMS. Public documentation is 26D; CodeSearch is SOURCE-SNAPSHOT-147cfa7f931f Source revision references do not establish compatibility with a deployed environment. The bounded CREATE preparation contract is defined in references/create-contract.md; unsupported requested features stop before preparation. Internal ADF calls do not establish callable preflight APIs.
+
 
 ## Required Dependency Order
 
@@ -23,12 +26,18 @@ Source-backed draft for EXM_MANAGE_CORPORATE_CARD_PROGRAMS. Public documentation
 | CCP.SITE | Existing issuer site | Yes | Company account is requested | Verify | Complete Hub Organizations Address collection and approved issuer export through resolve_issuer_site | resolve_issuer_site | Importer selects a site by party; name alone cannot disambiguate | Use the exact existing selected site only when its party has one address; multiple sites require a different qualified importer contract | Validated existing party/site numbers and exported address; numeric ID only as evidence |
 | CCP.LEDGER | Ledger and chart of accounts | Conditional | Company-account ledger or clearing account is requested | Verify | Selected target ledgersLOV through resolve_ledger | resolve_ledger | Clearing segments must be evaluated in the BU ledger chart of accounts | Resolve the primary ledger and reject a conflicting explicit ledger | Returned Name to company-account Name; ChartOfAccountsId for validation |
 | CCP.CLEARING | Existing expense clearing combination | Conditional | Parent type is not PROCUREMENT and PaymentDueFromCode is COMPANY or BOTH, or a clearing account is explicitly supplied | Verify | Selected target accountCombinationsLOV through resolve_expense_clearing_account | resolve_expense_clearing_account | Non-Procurement Company and Both Pay require an expense clearing account | Customer selects the business account; verify it in the BU ledger COA; never auto-create | Validated ExpenseCcidSegments; combination ID only in validation evidence |
-| CCP.ADMIN | Corporate-card administrator | Conditional | Nonempty administrator input is supplied | Blocked | Unsupported requested feature in bounded CREATE path | resolve_card_administrator | No qualified administrator adapter is included | Do not ask for an absent optional administrator; reject a supplied one before packaging | None; no person identifier synthesized |
+| CCP.ADMIN | Corporate-card administrator | Conditional | Nonempty administrator input is supplied | Verify | Qualified current GLOBAL-name HCM capture and approved person crosswalk | resolve_card_administrator | Importer selects by name; complete visibility and unique identity must be established | Follow the EBS reference extension; block on unqualified scope or missing capture | CardAdminName; verified person number retained for read-back only |
 | CCP.TERRITORY | Remittance territory | Conditional | Nonempty remittance input is supplied | Blocked | Unsupported requested feature in bounded CREATE path | resolve_territory | No qualified remittance adapter is included | Do not ask for an absent optional territory; reject supplied remittance before packaging | None; no territory identifier synthesized |
 | CCP.SUMMARY_MAP | Existing transaction mapping | Conditional | MapTypeCode is supplied | Verify | Approved target mapping-task export through resolve_summary_mapping_rule | resolve_summary_mapping_rule | Importer resolves a unique MapTypeCode alternate key | Preserve the requested rule and validate its source column; no internal ID required | Exact MapTypeCode and matching source-column code |
 | CCP.DETAIL_MAP | Existing transaction mapping | Conditional | MapTypeCode1 is supplied | Verify | Approved target mapping-task export through resolve_detail_mapping_rule | resolve_detail_mapping_rule | Importer resolves a unique MapTypeCode alternate key | Preserve the requested rule and validate its source column; no internal ID required | Exact MapTypeCode1 and matching source-column code |
 
 ## Dependency Classification
+
+For `CCP.ISSUER` and `CCP.SITE`, a newly created issuer absent from its filtered
+task export may use the owning issuer skill's verified handoff defined in
+[Existing issuer site preflight](ora_reference_lookups.md#existing-issuer-site-preflight).
+All identity, active-date, complete single-site and same-target checks still apply.
+Never infer existence from a successful job alone or synthesize an export row.
 
 | Result Category | When Used | Can Run Lookup/Create? |
 |---|---|---|

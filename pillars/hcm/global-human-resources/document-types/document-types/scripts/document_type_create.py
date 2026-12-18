@@ -16,14 +16,14 @@ if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
 from document_type_attachment import (  # noqa: E402
-    PROPERTIES,
     RESOURCE,
     assert_no_duplicate,
     attachment_payload,
     canonical_json,
     file_facts,
-    read_properties,
+    capture_context,
     run_rest,
+    safe_error_message,
     sha256_bytes,
     validate_contract as validate_attachment_contract,
 )
@@ -45,11 +45,12 @@ def validate_parent_contract(description: dict[str, Any]) -> None:
     validate_attachment_contract({"Resources": {"attachments": resource.get("children", {}).get("attachments", {})}})
 
 
-def resolve_exact(document_type: str) -> list[dict[str, Any]]:
+def resolve_exact(document_type: str, *, context=None) -> list[dict[str, Any]]:
     escaped = document_type.replace("'", "''")
     response = run_rest(
         RESOURCE,
         query=[f"q=DocumentType='{escaped}'", "onlyData=true", "limit=2"],
+        context=context,
     )
     return [item for item in response.get("items", []) if item.get("DocumentType") == document_type]
 
@@ -68,9 +69,10 @@ def build_preview(
     file_path: Path | None,
     title: str | None,
 ) -> dict[str, Any]:
-    if resolve_exact(document_type):
+    context = capture_context()
+    if resolve_exact(document_type, context=context):
         raise ValueError(f"A Document Type named {document_type!r} already exists")
-    description = run_rest(f"{RESOURCE}/describe")
+    description = run_rest(f"{RESOURCE}/describe", context=context)
     validate_parent_contract(description)
     create_payload = parent_payload(document_type, category_code)
     attachment: dict[str, Any] | None = None
@@ -88,14 +90,13 @@ def build_preview(
             "title": resolved_title,
         }
         attachment_payload_sha = sha256_bytes(canonical_json(child_payload))
-    properties = read_properties(PROPERTIES)
     return {
         "schema_version": "1.0",
         "operation": "create_document_type",
         "approval_required": True,
         "adapter_sha256": sha256_bytes(Path(__file__).read_bytes()),
-        "environment": properties.get("environment"),
-        "target_base_url": properties.get("restBaseUrl"),
+        "environment": context.environment,
+        "target_base_url": context.origin,
         "document_type": document_type,
         "category_code": category_code,
         "hierarchy_code": None,
@@ -129,10 +130,12 @@ def execute_preview(preview_path: Path, approved_sha256: str, result_path: Path)
         raise ValueError("Document Type create adapter changed after preview; rebuild and reapprove")
     if preview.get("hierarchy_code") is not None or preview.get("delivery_preferences") != "not requested":
         raise ValueError("Preview is not a hierarchy-free Document Type create")
-    if resolve_exact(preview["document_type"]):
+    context = capture_context()
+    context.validate_target(preview.get("environment"), preview.get("target_base_url"))
+    if resolve_exact(preview["document_type"], context=context):
         raise ValueError("The Document Type now exists; rebuild the preview instead of retrying")
 
-    description = run_rest(f"{RESOURCE}/describe")
+    description = run_rest(f"{RESOURCE}/describe", context=context)
     validate_parent_contract(description)
     create_payload = parent_payload(preview["document_type"], preview["category_code"])
     if sha256_bytes(canonical_json(create_payload)) != preview["parent_payload_sha256"]:
@@ -149,14 +152,15 @@ def execute_preview(preview_path: Path, approved_sha256: str, result_path: Path)
         if sha256_bytes(canonical_json(child_payload)) != preview["attachment_payload_sha256"]:
             raise ValueError("Attachment payload changed after preview; rebuild and reapprove")
 
-    parent_response = run_rest(RESOURCE, method="POST", body=create_payload)
+    parent_response = run_rest(RESOURCE, method="POST", body=create_payload, context=context)
     parent_id = parent_response.get("DocumentTypeId")
     if parent_id is None:
         raise RuntimeError("Fusion accepted the parent POST without returning DocumentTypeId; do not retry")
     result: dict[str, Any] = {
         "status": "parent_created",
         "operation": preview["operation"],
-        "environment": preview["environment"],
+        "environment": context.environment,
+        "target_base_url": context.origin,
         "document_type": preview["document_type"],
         "category_code": preview["category_code"],
         "hierarchy_code_requested": False,
@@ -167,13 +171,13 @@ def execute_preview(preview_path: Path, approved_sha256: str, result_path: Path)
     try:
         if child_payload is not None and facts is not None:
             endpoint = f"{RESOURCE}/{parent_id}/child/attachments"
-            child_description = run_rest(f"{endpoint}/describe")
+            child_description = run_rest(f"{endpoint}/describe", context=context)
             validate_attachment_contract(child_description)
-            current = run_rest(endpoint, query=["onlyData=true", "limit=100"])
+            current = run_rest(endpoint, query=["onlyData=true", "limit=100"], context=context)
             assert_no_duplicate(current.get("items", []), facts["basename"])
-            child_response = run_rest(endpoint, method="POST", body=child_payload)
+            child_response = run_rest(endpoint, method="POST", body=child_payload, context=context)
             child_id = child_response.get("AttachedDocumentId")
-            verified_children = run_rest(endpoint, query=["onlyData=true", "limit=100"])
+            verified_children = run_rest(endpoint, query=["onlyData=true", "limit=100"], context=context)
             if child_id is not None:
                 child_matches = [item for item in verified_children.get("items", []) if item.get("AttachedDocumentId") == child_id]
             else:
@@ -188,7 +192,7 @@ def execute_preview(preview_path: Path, approved_sha256: str, result_path: Path)
                 "verification_match_count": 1,
             }
 
-        parents = resolve_exact(preview["document_type"])
+        parents = resolve_exact(preview["document_type"], context=context)
         if len(parents) != 1 or parents[0].get("CategoryCode") != preview["category_code"]:
             raise RuntimeError("Parent verification did not return the approved business state; do not retry")
         result["status"] = "verified"
@@ -197,9 +201,9 @@ def execute_preview(preview_path: Path, approved_sha256: str, result_path: Path)
         return result
     except Exception as exc:
         result["status"] = "partial_parent_created"
-        result["error"] = str(exc)
+        result["error"] = safe_error_message(exc)
         _write_result(result_path, result)
-        raise
+        raise RuntimeError(result["error"]) from None
 
 
 def parser() -> argparse.ArgumentParser:

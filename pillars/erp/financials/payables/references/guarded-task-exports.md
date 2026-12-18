@@ -31,13 +31,18 @@ exports are preserved. Return the actual saved path, including that run director
 
 The guard holds the fresh directory open, checks its identity before and after
 the one Shared writer call, and restores the working directory and wrapped
-functions on success or failure. Bind Core's token-usage append to the same
+functions on success or failure. When Shared records an export dispatch and
+process binding, the guard checks those files against the selected task, mode,
+environment and submitted ProcessId. It permits one ZIP or ProcessLog beside
+those records. Other directory entries block publication.
+Bind Core's token-usage append to the same
 selected project and verified log directory; retain a completed export if that
 separate append fails. Run it only as a dedicated single-threaded CLI;
 do not import it into a concurrent service. Unsupported filesystem operations
 stop before authentication. A changed destination or failed write is an
-`artifact_persistence` failure: retain the remote ProcessId, report the failure
-and do not restart the remote export to repair a local destination.
+`artifact_persistence` failure. Retain the remote ProcessId and the verified
+Shared dispatch and process binding when present. Use the existing-process
+recovery route for the same export.
 
 These protections apply to the two declared Payables routes. They assume a
 trusted workspace owner and do not claim protection from a privileged process

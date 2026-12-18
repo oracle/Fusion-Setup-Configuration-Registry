@@ -19,7 +19,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "hybrid"
 owner_team: "HCM global human resources pillar team"
-version: "0.1.3"
+version: "0.1.4"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -101,7 +101,10 @@ applicability:
     - "All"
   fusion_releases:
     - "Current Oracle Fusion Cloud release"
-side_effects: []
+side_effects:
+  - "Performs authorized read-only Fusion REST requests to resolve and verify the requested Person Name Style and components."
+  - "May request a routed FSM setup-task export through shared.setup-export.task-level-export and write reviewed project-local export or validation artifacts."
+  - "After Core Data Loader returns the immutable FSM ZIP preview and the user gives standalone approval, may submit that exact package through submitTaskCSVImport and reconcile the completed load."
 required_privileges:
   - "Fusion privileges appropriate to read the requested person name style and import approved FSM setup data"
 ---
@@ -164,8 +167,8 @@ Use this skill when planning, sequencing, exporting, importing, or validating se
 
 - For a country read, resolve its legislation code, then read the bounded `managePersonNameStyles` collection with `expand=nameSetups` and match the exact `LegislationCode`; do not filter by country name.
 - For a read, complete country resolution, the parent read, and expanded `nameSetups` in the same turn; do not stop after the first bounded page or an intermediate lookup.
-- **Mandatory component-output rule:** Every Person Name Style component presentation—whether from a read, export, or validation—must show **every available component column** in source order, including `ColumnName`. Do not omit, summarize away, or substitute a display label for a returned field. A prompt or display label may supplement the result but must not replace `ColumnName`. If multiple approved sources provide different columns, present their union and identify the source for every field not returned by the live REST response. Do not report the component result as complete until this rule is satisfied.
-- **Completion gate:** Before reporting any component read, export, or validation as complete, verify that the presentation includes every available component column in source order, with `ColumnName`, `component_field_order`, and `field_sources`. Treat missing columns, field-order changes, missing source labels, duplicate or missing `ColumnName` values, or values that conflict with the live response as blockers.
+- **Mandatory component-output rule:** Present Person Name Style components from reads, exports, and validation in the six-column table defined in [Component Table Presentation](ora-resource/ora_reference_lookups.md#component-table-presentation). Use one component per row and exactly these headers in this order: Display Sequence, Name Component, Display Name, Required, Mark as Active, Name Component Lookup. Attribute names are internal mappings only; never append them in brackets or parentheses to the headers.
+- **Completion gate:** Verify the six headers and their order, every returned component row, numeric DisplaySequence ordering, exact ColumnName and Prompt values, Yes/No boolean rendering, and null ColumnLookup rendering as an em dash. Retain component_field_order, field_sources, runtime IDs, and audit fields internally. Missing or duplicate ColumnName values, unavailable required source fields, or values conflicting with the source block a complete-result claim; identify unavailable values explicitly and never invent them.
 - For create or edit, run every applicable declared read and task rule in graph order. In the same turn, populate and validate the current FSM export from the resolved business values; do not stop after resolution, export, or package preparation. When the graph returns `PNS.LOADER_READY`, invoke `core.data-loader` with that source and keep control until Core returns the immutable ZIP preview. Then wait for standalone `approve`, import through `submitTaskCSVImport`, and reconcile the completed load. Retain the exact metadata and CSV names; do not convert the package into an HCM Data Loader business-object ZIP.
 - For a country-specific style, resolve the country context before preparation. Create the parent before child rows; preserve blank generated IDs and use only fields supported by the reviewed source.
 - Preserve the requested style name instead of deriving it from the country display name. Build the parent `GroupingKey` from the resolved `LegislationCode`; build each child key as `LegislationCode,ColumnName`, and keep the parent row before all children.

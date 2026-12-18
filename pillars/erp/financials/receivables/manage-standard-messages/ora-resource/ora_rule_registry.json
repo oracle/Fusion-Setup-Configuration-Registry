@@ -1,0 +1,304 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "AR_MANAGE_STANDARD_MESSAGES",
+      "task_name": "Manage Standard Messages",
+      "start_node": "SM.DEFAULT",
+      "nodes": [
+        {
+          "id": "SM.DEFAULT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "SM.INPUT",
+            "blocked": "SM.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Apply omission defaults and preserve explicit user choices",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 25
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SM.INPUT",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "SM.BOSS",
+            "invalid": "SM.ERROR"
+          },
+          "prerequisites": [
+            "SM.DEFAULT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validate the shape and local field values of the normalized design, then resolve target codes after the duplicate decision",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 33
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SM.BOSS",
+          "node_type": "decision",
+          "sequence": 30,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "clear": "SM.REFERENCES",
+            "existing": "SM.ERROR",
+            "infeasible": "SM.ALTERNATE",
+            "inconclusive": "SM.FSM"
+          },
+          "prerequisites": [
+            "SM.INPUT"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Use find_standard_message_by_name when the BOSS GET is feasible and record coverage for every key",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 81
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SM.ALTERNATE",
+          "node_type": "decision",
+          "sequence": 40,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "clear": "SM.REFERENCES",
+            "existing": "SM.ERROR",
+            "inconclusive": "SM.FSM"
+          },
+          "prerequisites": [
+            "SM.BOSS"
+          ],
+          "on_failure": "continue",
+          "applies_when": "GET was infeasible before execution. Evaluate a qualified extract or an approved public ADF read according to the source-selection rules, else select FSM",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 82
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SM.FSM",
+          "node_type": "decision",
+          "sequence": 50,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "clear": "SM.REFERENCES",
+            "existing": "SM.ERROR",
+            "unknown": "SM.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Evaluate the current caller-delegated FSM data export for all unresolved keys",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 83
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SM.REFERENCES",
+          "node_type": "decision",
+          "sequence": 60,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "SM.DESIGN",
+            "blocked": "SM.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Require absence for each requested name, use resolve_standard_message_type for current type evidence, then confirm applicable language receipts",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 84
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SM.DESIGN",
+          "node_type": "decision",
+          "sequence": 70,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "SM.PACKAGE",
+            "blocked": "SM.ERROR"
+          },
+          "prerequisites": [
+            "SM.REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Check unique requested names and confirmed absence for this CREATE-only batch. Carry printing length warnings into preview",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 26
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SM.PACKAGE",
+          "node_type": "decision",
+          "sequence": 80,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "SM.GATE",
+            "blocked": "SM.ERROR"
+          },
+          "prerequisites": [
+            "SM.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require the target template, qualified references, successful source-only comparison of the exact candidate ZIP and active control of concurrent writes to proposed Names",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 85
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SM.GATE",
+          "node_type": "decision",
+          "sequence": 90,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "SM.READY",
+            "blocked": "SM.ERROR"
+          },
+          "prerequisites": [
+            "SM.PACKAGE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Bind the successful rule results, exact archive digest, source-only comparison receipt and active concurrency control to the Data Loader preview",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 42
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SM.ERROR",
+          "node_type": "step",
+          "sequence": 100,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "handled": "SM.BLOCKED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Persist classified findings and return the safe resume point",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 43
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SM.BLOCKED",
+          "node_type": "terminal",
+          "sequence": 110,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Stop with actionable findings",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 44
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SM.READY",
+          "node_type": "terminal",
+          "sequence": 120,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "SM.GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return the validated candidate to Data Loader for its approval flow",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 45
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

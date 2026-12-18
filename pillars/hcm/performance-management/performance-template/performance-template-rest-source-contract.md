@@ -1,20 +1,24 @@
-# Performance Templates REST guidance
+# Performance Templates read-only REST field reference
 
-This reference explains resource ownership, field mappings, and validation
-boundaries for the task's declared REST route. Validate supported operations,
-writable fields, required values, and defaults against fresh Describe metadata
-from the configured environment. UI behavior and effective privileges must be
+This reference explains read-only resource ownership and field mappings.
+The task permits only read-only REST; creation and updates use validated FSM
+import through core.data-loader, including all template-owned child records.
+Related prerequisites use the explicit owning-task routes in
+[Dependency orchestration](performance-templates/SKILL.md#dependency-orchestration);
+the template adapters cannot create or update them.
+The target API exposing a mutation never enables it in this workflow. Validate supported read operations and fields against fresh Describe metadata
+from the configured environment. Validate write columns, required values, and
+defaults against the exported FSM schema and task rules. UI behavior and effective privileges must be
 verified for the target release; this reference does not replace those checks.
 
 ## Resource and child ownership
 
 The backend declares `talentPerformanceTemplates` as unlisted. Its availability
 does not establish a supported public integration contract. Permit operations
-only through the task's declared route and target metadata; do not assume that
-ordinary root `DELETE` is available.
+only through the task's declared read-only route and target metadata.
 
 Use `/hcmRestApi/resources/11.13.18.05/talentPerformanceTemplates` only through
-the selected shared REST workflow and configured environment. Resolve child
+the task's declared read-only adapter and configured environment. Resolve child
 links from the owning record. The child suffixes below are relative to a
 template singleton and include the ADF `child` segment.
 
@@ -33,7 +37,7 @@ template singleton and include the ADF `child` segment.
 | Period questionnaires | `child/periods/{TmplPeriodId}/child/questionnaires` | `TmplPeriodQstnrId` |
 
 The child hierarchy does not override target operation permissions.
-Inspect target metadata before permitting create, patch, or delete. Never
+REST create, patch, delete, upsert, duplicate and template job actions are disabled. Never
 accept a child ID from another template, section, or period as proof of
 ownership.
 
@@ -45,29 +49,28 @@ metadata and privileges:
 | Method | Inputs / behavior to verify |
 | --- | --- |
 | `findByAdvancedSearchQuery` | Search filters, limit, offset and sort; supported sort fields are Name, DateFrom and DateTo |
-| `duplicatePerformanceTemplate` | `templateDefinitionId`, `newTemplateName`, `copyPeriods`, `periods`; verify the copied child graph and period choices |
-| `deletePerformanceTemplate` | `templateDefinitionId`; checks document use and removes the owned graph; verify absence after success |
-| `submitEssRequestForTemplate` | `templateDefinitionId`; returns a request ID, which is submission evidence, not completion |
 | `getFastFormulaList` | No inputs; read-only formula lookup; return eligible formula choices without claiming a template mutation |
 
-Inspect the target action metadata for the exact invocation shape. Do not
-invent an item-level action URL or call ordinary root DELETE. A no-match
-custom delete can return without deleting anything, so pre-read and post-read
-evidence are required. Do not replay a timed-out mutation automatically.
+Only the two read-only template custom actions above may be invoked. The related
+reference adapter separately declares the fixed, no-input `isProfileV2Enabled`
+capability read against `talentCheckInTemplates`, subject to fresh target metadata. Mutating actions,
+including duplicate/delete and template ESS submission, are disabled regardless
+of approval. Use validated FSM import for supported creation/updates; stop for
+unsupported effects.
 
 ## Keep REST fields separate from FSM and entity fields
 
 REST names come from the resource contract, not the entity attribute or CSV
-heading. Use the live Describe allowlist as the final payload gate. Do not
+heading. Use live Describe metadata to interpret read projections. Do not
 assume that source attributes such as `SetId`, `BusinessGroupId`,
 `ObjectVersionNumber`, `SearchTerms`, or `IncludeTalentReviewCalibrationFlag`
-are exposed or writable on the target. Use only finders declared by target
+are exposed on the target. Use only finders declared by target
 metadata; do not infer `findByWord` support from a backend declaration.
 
-| Context | REST field | Other name that must not be copied into this REST payload |
+| Context | REST field | Other field name or identity domain |
 | --- | --- | --- |
 | Root | `Status` | Entity/FSM `StatusCode` |
-| Root, only if target exposes it as writable | `SetId` | FSM `SetCode`; omit SetId when target metadata does not permit it |
+| Root, only if exposed in the read projection | `SetId` | FSM `SetCode`; materialize the required FSM set defaults independently |
 | Root | `AutoPopulateMatrixMgrFlag` | `AutoPopulateMmFlag` |
 | Root | `UseCalculatedRatingsOnlyFlag` | `UseCalcRatingsOnlyFlag` |
 | Root | `PcpnFeedbackRequestFlag` | `PcpnFeedbackReqFlag` |
@@ -80,7 +83,7 @@ metadata; do not infer `findByWord` support from a backend declaration.
 | Role action | `ViewMgrQstnrScoresCode`, `ViewOwnQstnrScoresCode`, `ViewPcpnQstnrScoresCode`, `ViewWkrQstnrScoresCode` | Inferred score fields ending in `Flag` |
 | Item | `MinimumWeight`, `TargetPerformanceRatingId`, `TargetProficiencyRatingId` | `MinWeight`, `TargetPerfRevRatingId`, `TargetProfRevRatingId` |
 
-Questionnaire creation needs the owning period plus `QuestionnaireId`,
+Questionnaire read projections identify the owning period plus `QuestionnaireId`,
 `TmplRoleId` and `SectionId`. Resolve the template role and questionnaire
 section within the same template. Read-only role-action display fields include
 `RoleId`, `RoleName` and `RoleTypeCode`.
@@ -88,33 +91,29 @@ section within the same template. Read-only role-action display fields include
 Eligibility associations use `EligibilityProfileId` and boolean
 `RequiredFlag`, with `TalentObjectId`/`TalentObjectType` identifying the owner.
 The template and period accessors supply different owner contexts. Do not
-retarget an existing association by patching its create-only owner fields.
+retarget an existing association by changing its owner references.
 Reject a duplicate profile within the same object ID and object type.
 
-Check create and upsert support separately for the requested collection.
-Upsert is not a safe default for an ordinary create:
-only select it when the task execution contract, exact matching identity and
-approved business effect explicitly allow it.
+Do not use REST create or upsert. The following business requirements inform
+FSM archive preparation; they are not REST execution instructions.
 
-Root create requires `Name`, `DocumentTypeId`, and any additional mandatory
-fields without defaults in target metadata. Supply `StarRatingEnabledFlag`
-when it is required without a server default. Preserve a server default for
-`DateFrom` when declared; require a value when mandatory without a default.
+A new FSM archive requires the template name, document type, effective dates,
+set defaults, and every mandatory column and reference in the exported schema.
+Apply the task defaulting and validation rules to the complete archive.
 Do not request a generated primary key from the administrator. A process flow
 is required when a period exists; do not require it for every incomplete
 definition solely because a completed template needs one.
 
-Do not submit generated keys, business-group values, object-version values,
-joined secondary-entity fields, display names, lifecycle flags or ESS result
-fields merely because an entity attribute appears updateable. Preserve the
-target concurrency mechanism selected by the execution contract separately.
+Do not copy REST-only display, lifecycle, or ESS fields into the FSM archive.
+Preserve required existing-row identities and parent references; apply the
+task generated-ID rules to new rows.
 
 ## Validation and execution boundaries
 
-For PATCH, validate a fresh existing record merged with supplied changes.
-Omitted fields retain their values. Explicit null is a requested clear and
-must satisfy mandatory and dependent-field rules. Create defaults must not
-overwrite omitted update fields.
+For an update, validate the complete effective FSM record graph using a fresh
+export and read verification. Preserve unchanged values and required lineage.
+An explicit clear must satisfy mandatory and dependent-field rules and the
+CSV null contract. Create defaults must not overwrite unchanged update fields.
 
 Validation warnings must remain distinguishable from blocking errors.
 Examples include star-rating/model-level warnings, inactive section/role
@@ -126,9 +125,9 @@ specific permitted edits and an update process for existing documents. Due
 date edits affect newly created documents; existing-document dates require
 separate maintenance. See [Options for Updating In Use Performance Templates](https://docs.oracle.com/en/cloud/saas/talent-management/faupm/options-for-updating-in-use-performance-templates.html).
 
-The current `PT.*` rule graph validates and prepares approval. It contains no
-REST mutation executor. Reaching `PT.DONE` is not proof of create, patch,
-delete, duplicate or process completion. The task's declared FSM import route
-continues through `core.data-loader`. A direct REST mutation requires a
-separately declared task execution contract and all its gates; otherwise
-persist an execution-route blocker and stop before the external action.
+The current `PT.*` rule graph validates setup data and prepares the FSM handoff.
+It contains no REST mutation executor. Reaching `PT.DONE` is not proof of a
+completed Fusion operation. Continue only through the validated FSM archive
+workflow and `core.data-loader`. Read-only REST may inspect dependencies and
+verify saved results. An unsupported effect is an execution-route blocker;
+never substitute REST mutation or treat omitted FSM rows as deletion.

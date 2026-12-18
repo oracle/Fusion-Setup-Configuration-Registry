@@ -78,7 +78,8 @@
                   "individual",
                   "personNumber",
                   "email",
-                  "none"
+                  "none",
+                  "mixed"
                 ]
               },
               "input_ref": {
@@ -166,10 +167,147 @@
             }
           },
           "resolved_contributor_count": {
-            "type": "null"
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
           },
           "baseline_status": {
             "const": "not_checked"
+          },
+          "contributor_validation": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "intake": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "title": "Sanitized local CAP contributor intake evidence - not a write grant",
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "format": {
+                    "enum": [
+                      "cap-local-contributors-v1",
+                      "cap-local-contributors-v2"
+                    ]
+                  },
+                  "kind": {
+                    "enum": [
+                      "personNumber",
+                      "email",
+                      "mixed"
+                    ]
+                  },
+                  "source_sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "raw_rows": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "syntax_valid_rows": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "duplicate_rows": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "unique_identifiers": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "invalid_rows": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  },
+                  "resolved_unique_people": {
+                    "type": "null"
+                  },
+                  "effective_contributors": {
+                    "type": "null"
+                  },
+                  "status": {
+                    "enum": [
+                      "invalid",
+                      "empty",
+                      "syntax_valid"
+                    ]
+                  },
+                  "write_eligible": {
+                    "const": false
+                  }
+                },
+                "required": [
+                  "format",
+                  "kind",
+                  "source_sha256",
+                  "raw_rows",
+                  "syntax_valid_rows",
+                  "duplicate_rows",
+                  "unique_identifiers",
+                  "invalid_rows",
+                  "resolved_unique_people",
+                  "effective_contributors",
+                  "status",
+                  "write_eligible"
+                ]
+              },
+              "resolution": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "resolved_unique_people": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "alias_duplicate_identifiers": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "unverified_identifiers": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "unresolved_identifiers": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "ambiguous_identifiers": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "complete": {
+                    "type": "boolean"
+                  },
+                  "effective_contributors": {
+                    "type": "null"
+                  },
+                  "write_eligible": {
+                    "const": false
+                  }
+                },
+                "required": [
+                  "resolved_unique_people",
+                  "alias_duplicate_identifiers",
+                  "unverified_identifiers",
+                  "unresolved_identifiers",
+                  "ambiguous_identifiers",
+                  "complete",
+                  "effective_contributors",
+                  "write_eligible"
+                ]
+              }
+            },
+            "required": [
+              "intake",
+              "resolution"
+            ]
           }
         }
       }

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 2,
+  "fsmTaskCode": "ORA_MANAGE_WORKFLOW_RULES_IN_SPREADSHEET",
+  "productReferences": ".",
+  "seededTemplates": "seeded-templates",
+  "contractProfile": "src-template-rules-v1",
+  "runtimeRequirements": [
+    "Verify the selected environment, workflow and template identity before deployment. Show the seeded role or custom-role privileges and required BOSS policies. Ask the customer to confirm these requirements with exact ZIP deployment approval.",
+    "Resolve the business values, identities and dependencies actually referenced by this policy through their owning setup workflows.",
+    "For hierarchy routing, verify the policy-specified starting identity, levels or stopping condition, eligibility and missing-manager behavior.",
+    "For users, groups or other routing mechanisms used by this policy, verify active recipients and the required response, rejection and pending behavior.",
+    "Verify sequencing, voting, notifications, exceptions and no-match behavior required by the supplied policy; do not infer defaults from examples.",
+    "Review the complete desired rule configuration and dependencies before full replacement; reject change-only inputs.",
+    "Record ESS submission and terminal outcome separately. Report delayed jobs as submitted and monitor the same request. Post-ESS runtime and transaction checks are outside this delivery."
+  ],
+  "basicTemplate": "{name} Basic Template.xlsm",
+  "outputContract": "interpretation-contract.md",
+  "referenceNavigation": {
+    "policySemantics": "policy-interpretation.md",
+    "objects": "object-attribute-metadata/objects.md",
+    "attributes": "object-attribute-metadata/attributes",
+    "associations": "object-attribute-metadata/associations.md",
+    "dependentObjects": "dependent-objects",
+    "flexfields": "flexfields",
+    "templateContract": "template-contract.md",
+    "enablement": "enablement.md",
+    "acceptanceCases": "test-cases/acceptance-cases.md",
+    "provenance": "source-manifest.json"
+  }
+}

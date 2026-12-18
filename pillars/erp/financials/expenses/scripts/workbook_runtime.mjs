@@ -81,6 +81,7 @@ class Sheet {
   set showGridLines(value) { this.add('grid', value); }
   set tabColor(value) { this.add('tab', value); }
   mergeCells(address) { this.add('merge', address); }
+  addNote(address, body) { this.add('note', address, body); }
 
   getRange(address) {
     const add = (kind, value) => this.add(kind, address, value);
@@ -169,4 +170,8 @@ export class SpreadsheetFile {
 
 export function readWorkbookRanges(bytes, ranges) {
   return invoke('read', {workbook: Buffer.from(bytes).toString('base64'), ranges});
+}
+
+export function readWorkbookSheets(bytes) {
+  return invoke('sheets', {workbook: Buffer.from(bytes).toString('base64')});
 }

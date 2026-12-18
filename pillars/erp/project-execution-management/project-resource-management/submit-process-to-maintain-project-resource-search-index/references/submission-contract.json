@@ -1,0 +1,8 @@
+{
+  "task_code": "PJR_SUBMIT_PROCESS_TO_MAINTAIN_PROJECT_RESOURCE_SEARCH_INDEX",
+  "task_name": "Submit Process to Maintain Project Resource Search Index",
+  "job_definition_id": "JobSet://oracle/apps/ess/projects/resourceManagement/setup/MaintainMatchEngineJobSet",
+  "application": "FscmEss",
+  "product": "PJR",
+  "parameters": []
+}

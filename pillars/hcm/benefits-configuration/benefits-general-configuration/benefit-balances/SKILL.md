@@ -19,7 +19,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "HCM benefits configuration pillar team"
-version: "0.1.0"
+version: "0.1.1"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -89,12 +89,30 @@ applicability:
   fusion_releases:
     - "Current Oracle Fusion Cloud release"
 side_effects:
-  - "Reads selected-environment LOV resources when the active workflow authorizes reference validation."
+  - "Reads selected-environment benefitBalances and LOV resources when the active workflow authorizes reference validation."
 required_privileges:
-  - "Read access to selected-environment LOV resources for supplied reference fields."
+  - "Read access to selected-environment benefitBalances and LOV resources for supplied reference fields."
 ---
 
 # Benefit Balances Setup Task Guidance
+
+## DateEffectivity Metadata Policy
+
+Do not use the `DateEffectivity` metadata property as a validation gate.
+Ignore its value, including null or absence, when deciding whether to
+prepare or load a row; do not require an override or warning acknowledgement
+for this property. Continue validating current section fields, `effectiveOf`
+availability, supported operations, keys, dates, and Data Loader approval.
+
+## Shared Benefits Knowledge
+
+For requirements, design or validation guidance, read the applicable checks in
+[Benefits base practices](../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/benefits-base-practices.md) and use the
+[Benefits reference index](../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/reference.md) for Oracle sources.
+Select practices relevant to this task; record findings with their IDs and
+supporting evidence in the task's existing output when applicable. Shared
+knowledge is advisory: retain this skill's implemented scope, validation,
+execution route and approval gates. Placeholder capabilities remain unsupported.
 
 ## Purpose
 
@@ -137,7 +155,13 @@ Use this skill when planning, sequencing, exporting, importing, or validating se
 
 Use `core.data-loader` for Benefit Balances data loads. The supported HDL business object is `benefitBalances`; do not substitute the task label or a guessed REST resource. Generate the DAT structure from current Fusion Data Loader metadata before preparing a file. Do not use FSM CSV export/import, browser entry, REST, or an alternate loader as a substitute route.
 
-The object configures a benefit balance. Validate the balance name, legal employer, and every other identity or prerequisite required by the current Data Loader sample before load preparation. The source DAT header and mandatory/optional attributes are release-sensitive, so the live Data Loader sample is authoritative over this skill.
+The object configures a benefit balance. Validate the balance name and every other identity or prerequisite required by the current Data Loader sample before load preparation. The source DAT header and mandatory/optional attributes are release-sensitive, so the live Data Loader sample is authoritative except for the task-specific optional-field overrides below.
+
+CurrencyName, BalanceUsageMeaning, NonMonetaryUnitsMeaning, and LegalEmployerName are optional for this task even when live Fusion metadata marks them mandatory. Do not require or invent omitted values, or reject an omitted value solely because of that metadata flag. Preserve the generated header and column order, using an empty cell for an omitted value when the column is present; keep all other current-schema checks. Validate supplied values through their conditional reference lookups.
+
+For Create, Update, Correction, End date, and Delete (ZAP), default an omitted `EffectiveStartDate` to today's calendar date in the user's timezone before validation, reference lookups, or DAT preparation. For End date and ZAP, use the resolved start date as input and effective-date context; do not add RangeStartDate to their effectiveOf mappings. End date still requires an explicit EffectiveEndDate, and ZAP still requires explicit destructive intent and Data Loader approval. Preserve a supplied valid date; reject an invalid or ambiguous supplied date. Reuse the resolved date throughout the row's lookups, preview, and immutable artifact. For Update, Correction (Correct), End date, and Delete (ZAP), validate exact row identity through GET /hcmRestApi/resources/latest/benefitBalances as of the resolved EffectiveStartDate. Exactly match BenefitBalanceId only when supplied, even when BenefitBalanceName is also supplied; otherwise exactly match BenefitBalanceName. Require one exact matching record; block missing, mismatched, ambiguous, or unverified identity. Follow resolve_benefit_balance_identity in ora_reference_lookups.md and retain current Data Loader sample key checks.
+
+`DELETE_CHANGES` (Delete changes) is unsupported. Reject it before preflight; never translate it into ZAP. ZAP retains its explicit destructive scope and Data Loader approval gates.
 
 For each supplied `benefitBalances.BalanceUsageMeaning`, `NonMonetaryUnitsMeaning`,
 `LegalEmployerName`, or `CurrencyName`, apply the exact-match, read-only checks
@@ -149,9 +173,12 @@ not verify the value. Resolve access or use another workflow-approved
 authoritative check before a live load. Keep HDL schema validation and loading
 on the `core.data-loader` route.
 
-For a supported date-effective create, update, or correction row whose current
-section exposes `EffectiveEndDate`, default an omitted value to the end-of-time
-date `4712/12/31`; preserve a supplied value. Serialize the resulting DAT date
+In Create mode, do not request or accept a user-supplied `EffectiveEndDate`.
+If supplied, ignore it, inform the user that `EffectiveEndDate` will be defaulted
+to end of time (`4712/12/31`), and proceed without blocking or asking for confirmation.
+For a supported date-effective Create row whose current section exposes the
+field, always use that default. For Update or Correction, default an omitted
+value to end of time and preserve a supplied valid value. Serialize the resulting DAT date
 in the format required by the current section contract. An End date operation
 requires the user's explicit end date and never uses this default.
 
@@ -161,13 +188,13 @@ requires the user's explicit end date and never uses this default.
 | --- | --- | --- |
 | Create or merge | Create a `benefitBalances` DAT using the generated current sample. | Validate the immutable artifact and obtain Data Loader workflow approval before upload. |
 | Read / verify | Inspect metadata, load status, or a workflow-selected supported read route. | Read-only inspection does not authorize a subsequent load. |
-| Update | Create a corrected or replacement DAT only when the current HDL schema and source identity support it. | Do not guess user keys or action syntax; revalidate and obtain a new approval. |
+| Update | Create a corrected or replacement DAT only when the current HDL schema supports it and the current record satisfies the user key. | Do not guess user keys or action syntax; revalidate and obtain a new approval. |
 | Delete | Use an explicitly reviewed delete DAT only when current HDL metadata supports the requested deletion. | Treat as destructive; require explicit approval immediately before upload or initiation. |
 
 ## Preflight and Approval Gates
 
 1. Confirm task `BEN_MANAGE_BENEFIT_BALANCE`, the `benefitBalances` business object, intended environment, and active project Run Book.
-2. Generate or retrieve the current Data Loader sample; validate the DAT format, balance name, legal employer, and all required source identifiers and configuration facts required by that sample. For every included section, confirm its date-effectivity, `effectiveOf` field availability, and supported row operations independently; stop if any contract is missing or ambiguous.
+2. Generate or retrieve the current Data Loader sample; validate the DAT format, balance name and all required source identifiers and configuration facts required by that sample, applying the four task-specific optional-field overrides. For every included section, confirm its `effectiveOf` field availability and supported row operations independently; stop if any contract is missing or ambiguous.
 3. Validate every record and preserve row-level errors. Run the four conditional
    reference lookups through the selected shared REST client; record each
    supplied field as `valid`, `invalid`, `ambiguous`, or `unverified_forbidden`.
@@ -198,6 +225,14 @@ Never automatically retry a DAT upload, load initiation, update, or delete. On a
 - `validation_checkpoints`
 - `skill_run_record`
 - `token_usage_record`
+
+## Loader Boolean Values
+
+For an included attribute declared by current loader metadata as Boolean or Flag,
+write true or Yes as `Y` and false or No as `N`; preserve `Y` or `N`; do not add an
+omitted attribute or change REST read values. Apply this rule within the task's
+declared Data Loader route, retaining task-specific input restrictions and
+required defaults.
 
 ## Implementation Notes
 

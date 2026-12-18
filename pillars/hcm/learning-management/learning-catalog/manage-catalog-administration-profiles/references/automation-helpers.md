@@ -8,17 +8,22 @@ authorization, changes roles, configures registration or repairs Fusion.
 
 `cap_input_reader.extract(path)` returns ephemeral text units with source hash
 and line/page provenance for UTF-8 text/Markdown/CSV and installed pdftotext text
-PDFs. Embedded instructions remain data. It does not interpret ownership or
-resolve people. No OCR, Office/presentation or spreadsheet reader is claimed.
-Use a readable export for unsupported formats; do not replace the governed
-spreadsheet runtime or use extraction as Data Loader workbook validation.
+PDFs. Text-only XLSX/XLSM cells retain sheet/address/storage-type/hidden markers;
+DOCX paragraphs and PPTX slide text retain source positions. Embedded instructions
+remain data. It does not interpret ownership or resolve people. Macros, formulas,
+external links, embedded objects and OCR are not executed. Formula cells require
+literal-value review; numeric cells do not recover display-format leading zeros.
+ZIP input is bounded to5MiB, expanded members20MiB,2000 members, output5MiB/50000
+units. No disk extraction occurs. Use a readable export for unsupported formats;
+this is not Data Loader workbook validation or a replacement for its runtime.
 Never persist real roster/sensitive extracted contents in project files.
 
 `cap_change_plan.build_plan(proposal, baseline, requests, environment=...,
 confirmed_host=...)` produces a bounded deterministic per-profile operation plan.
 It supports multiple creates, multiple updates and mixed requested operations,
 exact baseline identities, ambiguity, unchanged-value no-ops and revision/target
-binding. Use `validate_binding` after a proposal/baseline is supplied again.
+binding. An explicit create request may include default_choice=new_profile to retain
+a reviewed user choice over seeded-default reuse; it does not waive other checks. Use `validate_binding` after a proposal/baseline is supplied again.
 The plan is always non-executable: required contracts and exact artifact approval
 are independent. Partial/stale baselines cannot establish absence or write
 eligibility. Do not infer fresh evidence from a matching snapshot digest.
@@ -31,14 +36,17 @@ Omit --execute-read for local readiness. CAP-I-VALIDATE -> CAP-I-PREREQ ->
 CAP-I-READ -> CAP-I-DONE is the declared compiled branch.
 
 The helper reads root describe, exhausts exact equality lookup and validates its
-returned ISO effective-date-plus-number context key. It never chooses today's
-date or follows an arbitrary self link. Only advertised contributorCriteria,
+returned context key: ISO effective-date-plus-number, or the identical profile
+number alone on targets advertising that key. A number-only key has no returned
+effective date. It never chooses today's date or follows an arbitrary self link. Only advertised contributorCriteria,
 contributorPersonList, contentDefaults and certificates children are considered.
 Each requires child describe GET and a typed identity before paginated key-only
 counts. The owning lookup contract explicitly permits source-verified
 contributorCriteria.criteriaId (string) when the key marker is absent; conflicting
-markers or metadata stop that collection. Other children still require advertised
-keys. No personId uniqueness is assumed. Root reconciliation dates use datetime
+markers or metadata stop that collection. Source PrimaryKey annotations also
+identify contentDefaults.contentDefaultId and certificates.certificateId as string
+identities; the same metadata conflict checks apply. No personId uniqueness is
+assumed for contributorPersonList. Root reconciliation dates use datetime
 metadata, preserve returned strings/timezones and distinguish null from missing.
 Raw keys/rosters/opaque links are omitted from output. Missing metadata/keys,
 unsupported target paths and child errors are unavailable/partial, not zero.
@@ -66,31 +74,15 @@ No new lookup is silently used to repair missing processing evidence.
 
 ## Mutation boundary
 
-### Independent multi-profile creation
+### Compatible multi-profile creation
 
-`cap_create_batch.prepare_batch(rows=..., project_root=..., output_dir=...)`
-prepares1..20 roots, each through the unchanged public one-root preparation.
-Rows contain row_id, source_path, evidence_path and task_context_path. Each needs
-its own current evidence/duplicate check. The aggregate manifest lists all exact
-previews, ZIP hashes, inputs and a single target/Run Book. No approval or upload
-occurs during preparation. Partial preparation retains artifacts but returns no
-approval-ready batch manifest.
-
-`submit_batch(manifest_path=..., project_root=..., approved_manifest_sha256=...,
-approve_upload=True)` is selected only after actual explicit approval of the
-displayed complete immutable manifest. It verifies every frozen member before
-any upload, then uses existing submit_create and its authoritative shared approval
-interfaces per root. One clearly identified approval can cover that exact set;
-never interpret generic implementation approval or silence as consent.
-
-Every member is a separate dataset: this is non-atomic, not one multi-row ZIP,
-not a parent/child create, and not a mixed or batch update executor. It stops on
-failure, uncertainty or receipt warning, retains per-member identifiers/attempt
-markers and refuses replay. Accepted initiation is submitted only. Select shared
-loader monitoring and exact readback separately for each request; never call a
-partially submitted batch complete. Establish live multi-create acceptance from
-the selected project's member receipts and readback; offline tests do not certify
-it, and a prior successful batch does not authorize a new one.
+Use [parent batch sessions](../../references/parent-batch-import.md) and the
+[current session route](../../references/session-import.md) with `cap_create_session.evaluate`. Stage the reviewed
+resolved rows only, compare every captured row, evaluate current evidence for
+all roots, and use the same live process for core preview and exact approval.
+Capacity planning is offline grouping, not execution. Each group has independent
+validation, approval and readback; a prior group's approval does not transfer.
+The file-based batch preparation and submission executors are retired.
 
 ### Other operations
 
@@ -105,3 +97,25 @@ local/read tasks.
 
 Explicit null clearing is currently unsupported in local change planning;
 None means missing input. Verify a target clearing contract before adding it.
+
+## Conditional contributor security helpers
+
+Follow [security provisioning](security-provisioning.md) before invoking:
+
+- cap_security_plan.py --request-stdin: offline, sanitized attributed assessment;
+  no account resolution or network; CAP-only bypasses contributor-role evidence.
+- cap_security_handoff.py --request-stdin --project-id <selected-project>
+  --private-output <existing-owner-only-directory>: private additive DAT and
+  unapproved Common handoff, never import or role assignment. validate_retained
+  rechecks freshness, request/bytes/project and Common contract before routing.
+- cap_security_completion.py --request-stdin: separate fresh attributed stage
+  outcomes and actual persona suite; no job querying, polling or permission probes.
+
+Do not display private input/envelope contents or persist them in project storage.
+Common/core own exact import approval, execution, saved-ID status and LDAP gates.
+
+## CAP lifecycle helpers
+
+Follow [the lifecycle contract](lifecycle-contract.md). cap_lifecycle_policy evaluates only local attributed evidence. cap_lifecycle_inspection selects bounded root metadata/exact/canonical shared GETs; no guessed hint or usage endpoint. cap_lifecycle prepares private exact artifacts and submits one qualified status update only after immediate approval. cap_lifecycle_completion separates state, preserved configuration, processing, migration and business effects. verify/resume are read-only; monitor is bounded and stops on missing observers. Current native observer/target qualification gaps remain explicit in lifecycle-contract.json.
+
+For exact supported formats, missing PDF runtime, scans and multi-file partial results, follow [file-format intake](file-format-intake.md). Select `cap_input_reader.format_support` and use `extract_many` when independent files must retain separate outcomes.

@@ -1,0 +1,206 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "ZX_MANAGE_APPLICATION_TAX_OPTIONS",
+      "task_name": "Manage Application Tax Options",
+      "start_node": "ATO.INPUT",
+      "nodes": [
+        {
+          "id": "ATO.INPUT",
+          "node_type": "decision",
+          "sequence": 1,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "ATO.DEPENDENCIES",
+            "invalid": "ATO.BLOCKED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every request",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 75
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ATO.DEPENDENCIES",
+          "node_type": "decision",
+          "sequence": 2,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "ATO.LOOKUPS",
+            "missing": "ATO.BLOCKED"
+          },
+          "prerequisites": [
+            "ATO.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "All applicable prerequisites",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 37
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ATO.LOOKUPS",
+          "node_type": "decision",
+          "sequence": 3,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "resolved": "ATO.DEFAULTS",
+            "unresolved": "ATO.BLOCKED"
+          },
+          "prerequisites": [
+            "ATO.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Classify exact applicable lookup evidence",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 38
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ATO.DEFAULTS",
+          "node_type": "step",
+          "sequence": 4,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "done": "ATO.DESIGN"
+          },
+          "prerequisites": [
+            "ATO.LOOKUPS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Omitted create inputs only; no update defaults",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 21
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ATO.DESIGN",
+          "node_type": "decision",
+          "sequence": 5,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "ATO.GATE",
+            "blocked": "ATO.BLOCKED"
+          },
+          "prerequisites": [
+            "ATO.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Before immutable preview",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 44
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ATO.GATE",
+          "node_type": "decision",
+          "sequence": 6,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "approved": "ATO.PREPARED",
+            "missing": "ATO.BLOCKED"
+          },
+          "prerequisites": [
+            "ATO.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Current framework approval; terminal PREPARED hands package to Data Loader, not a success assertion",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 41
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ATO.PREPARED",
+          "node_type": "terminal",
+          "sequence": 7,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "ATO.GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "PREPARED_FOR_AUTHORIZED_EXECUTOR; import and fresh reconciliation remain separate",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 42
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ATO.BLOCKED",
+          "node_type": "terminal",
+          "sequence": 8,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "MISSING / FAILED / UNSUPPORTED with concrete safe resume action",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 43
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

@@ -18,6 +18,32 @@ value-set, flexfield, Review Period, Goal Plan, Performance Library Goal, and
 Development Library Goal guidance; plus diagnostics, testing, migration, and
 cutover.
 
+## Version 5 advisory supplement
+
+Consult the [Goal Management Configuration Best Practices v5 supplement](goal_management_best_practices_v4.md)
+alongside the applicable canonical sections below. It covers the supplied
+Word document's principles, eleven setup objects, seven-step recommended
+sequence, and GM01-GM08. Goal Plan Sets are excluded from this supplement;
+existing functionality is not changed. The supplement records source
+provenance and explicit qualifications for current task behavior.
+The supplement was reviewed against v5 on 2026-10-30. Its original filename
+is retained for link stability, and its provenance preserves the v4 source
+history alongside the v5 checksum.
+
+| Consultant topic | Supplement sections | Owning guidance |
+| --- | --- | --- |
+| Common configuration, optional features, setup relationships, and recommended sequence | Best practices to apply first; Setup objects and relationships; Recommended setup sequence | Existing offering planning and Common setup routes; approved runbook owns execution order |
+| Plan reuse, naming, dates, editing, counts, weights, and population | GM01-GM04 | Existing Goal Plans task; Review Periods for period setup; declared eligibility owner for profile maintenance |
+| Library quality, scope, lifecycle, variants, and permitted tailoring | GM05-GM06 | Existing Performance and Development Library Goal tasks, separately |
+| Selective approvals and complementary conditions | GM07 | Existing approval owner through dependent setup routing |
+| Notifications and page requirements | GM08; Setup objects and relationships | Existing alert and page-configuration guidance, qualified by target experience |
+
+Use recommendations as advisory context, preserving optionality and the
+owning task's current defaults, permissions, dependencies, and approval gates.
+Do not convert the supplement into mandatory executable rules or infer new
+provider capabilities. Its source checksum is independent of the unchanged
+canonical baseline's integrity record.
+
 ## How Goal Management skills use this reference
 
 The Goal Management parent skill consults the reference for every

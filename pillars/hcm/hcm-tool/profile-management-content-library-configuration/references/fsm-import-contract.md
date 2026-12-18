@@ -1,8 +1,11 @@
-# Create-Only FSM Import Contract
+# FSM Import Contract for Supplied Creation Intent
+
+> For FSM imports, [existing-record policy](../../profile-types-and-content-section-configuration/references/fsm-existing-record-policy.md) governs duplicate-only checks and reporting: no duplicate-check exports, REST failures are advisory, and users may continue with existing records or optionally remove them. Older duplicate-only blocking rules in this resource are superseded; required payload/provider checks and non-FSM contracts still apply.
 
 Read this contract during proposal review when assessing package eligibility.
-Applying its package-construction workflow requires an approved GROW-8154 review
-proposal and a separate explicit package-preparation request. It supports Content Types,
+Apply package construction when the user requests implementation or package
+preparation, after resolving material business mappings. No separate local
+preparation approval is required. It supports Content Types,
 Content Items, Item Catalog creates including one anchored catalog-owned Content
 Item, and Educational
 Establishments. Instance Qualifiers remain unsupported.
@@ -18,9 +21,9 @@ The contract has two distinct runs:
    no-confirmation authority applies only to that identified load after all
    gates pass; otherwise a later contextual approval is required.
 
-Proposal approval, package readiness, Task Hook validation, and Data Loader
-submission approval are separate gates. No earlier confirmation authorizes a
-later gate.
+Proposal and provider-row fingerprints protect local preparation integrity.
+Package readiness and Task Hook validation do not authorize submission; Core
+Data Loader owns approval of the final immutable archive.
 
 ## Supported Scope
 
@@ -32,7 +35,7 @@ below. It preserves all other safeguards and has no inherited live verification.
 The separate [existing SKILL canary contract](../item-catalogs/references/existing-skill-catalog-certification.md)
 adds one non-production SKILL child under a supplied, exactly evidenced existing
 custom catalog anchor. It uses an independent certification-only registry,
-explicit preview/preparation mode, complete binding and approval. It preserves
+explicit preview/preparation mode, complete binding and final Core approval. It preserves
 the one-parent/one-child limits and does not promote SKILL to general use.
 
 | Task | Task code | Supported operation | Required CSV members |
@@ -49,8 +52,13 @@ approved same-task baseline and are preserved unchanged.
 This V1 contract, including the new-set mode, does not support update, merge, delete, end-date, replacement,
 item-specific proficiency-description rows, Item Catalog rating-description rows,
 advanced Item Catalog child fields,
-Content Item behavior loading, or
+competency-to-behavior relationship loading, or
 Instance Qualifiers.
+
+Portable catalog-backed BEHAVIOR item rows are distinct from those relationships.
+They remain eligible under the guarded existing-catalog route or the separate
+controlled new-set contract; neither route enables behavior associations,
+standalone enhanced-profile Content Items import, or advanced child fields.
 
 The standalone Content Items FSM provider is not valid for any enhanced-profile
 import. Non-`GOAL` rows retain only their eligible registered read routes and,
@@ -84,16 +92,20 @@ outside the project to work around this restriction. Template-only metadata
 preparation remains separate and must pass its own declared workflow gates.
 
 - One approved proposal fingerprint.
-- One separately approved provider-row fingerprint that binds the exact task,
+- One separately captured provider-row fingerprint that binds the exact task,
   target, release, dependency evidence, and every value in every CSV column.
-- One fresh, unfiltered same-target current-state task export that acts as the
-  customer layer of the duplicate lock.
+- An advisory existing-record disposition. Do not request a duplicate-check
+  export. When no suitable current archive is already available, omit
+  `--current-state-zip` and bind a `skipped` or `failed` current-state receipt to
+  the selected task/target; a failed receipt includes a sanitized diagnostic
+  reference. Efficient supported REST checks may inform the preview and their
+  failures remain advisory.
 - For Content Types and Content Items, the integrity-validated seed catalogs,
   with every required manifest SHA-256 included
   in dependency evidence. Fresh rows take precedence over matching seed rows.
-- One fresh same-target template-only export, or an explicitly reviewed
-  complete export with the identical task/member/header contract, that acts as
-  the package baseline.
+- One validated same-target native template, or a reviewed complete export with
+  the identical task/member/header contract, as the package baseline. Template
+  age alone is advisory; business-state evidence keeps its freshness checks.
 - Exact provider-row values for every CSV column. The builder never guesses
   `ViewInstanceName`, `GroupingKey`, `ModuleId`, a generated identifier, a
   dynamic field, a Rating Model, or a relationship endpoint.
@@ -104,32 +116,26 @@ preparation remains separate and must pass its own declared workflow gates.
   match the package task. The task context is required for preview; it is not
   package or submission approval.
 
-The Content Types task can omit Oracle-seeded rows from export. A header-only
-Content Types export is not standalone duplicate evidence, but it can be the
-empty customer layer when it is explicitly attested as unfiltered, is bound to
-the exact target, and is paired with the integrity-validated Content
-Types seed catalog. Without all three conditions, package preparation remains
-blocked.
-
-The Item Catalog task additionally requires a populated, unfiltered,
-same-target current export. The product import body is gated by Profile V2
-readiness; binding that populated export's SHA-256 into dependency evidence is
-the approved indirect preflight for this phase. A header-only or child-only
-archive cannot satisfy this gate.
+The Content Types task can omit Oracle-seeded rows from exports. Reuse the
+validated seed catalog for metadata, and existing customer evidence when
+available. Do not interpret a header-only export or a seed catalog as proof of
+absence in the target. If supplying an archive as complete current evidence,
+its target and integrity claims must be true. The builder ignores expired,
+incomplete or unreadable duplicate-only evidence with a sanitized warning and
+an effective failure receipt; it does not initiate a replacement export.
 
 ## Item Catalog optional exports
 
-For ORA_MANAGE_PROFILE_ITEM_CATALOG only, the
-[optional-export policy](../item-catalogs/references/optional-export-policy.md)
-replaces the mandatory current-state export and fresh-export-baseline requirements
-above. Skip pre-import export without attempting it. Omit --current-state-zip with
+The [Item Catalog baseline policy](../item-catalogs/references/optional-export-policy.md)
+also permits its reviewed-template receipt. Current-state evidence is optional
+for duplicate detection across all four supported FSM package tasks. Skip pre-import export without attempting it. Omit --current-state-zip with
 a bound skipped current_state_receipt (failed is accepted for existing receipts);
 reuse a validated package/template with kind reviewed-template when a new baseline
 export must not be acquired. Do not fabricate empty current evidence or Profile V2 proof.
-Carry unverified target checks into the Core preview. Known collisions and all
-remaining package, target, dependency and approval checks remain enforced.
+Carry unverified target checks into the Core preview. Known collisions are advisory; required package, target, dependency and approval
+checks remain enforced.
 After import, report export failures and try registered REST reads with explicit
-coverage limits. Other task contracts and provider-promotion criteria are unchanged.
+coverage limits. Required parent serialization and provider-promotion criteria still apply.
 
 ## Package-Input JSON
 
@@ -209,10 +215,10 @@ dependency_evidence
 rows
 ```
 
-The fingerprint field itself and freshness receipts are excluded. Present the
-complete provider rows and this fingerprint for separate package-preparation
-approval. Any row, dependency, task, target, release, or proposal-fingerprint
-change invalidates that approval.
+The fingerprint field itself and freshness receipts are excluded. Capture the
+complete provider rows and fingerprint for integrity during local preparation;
+no separate user approval is required. A changed row, dependency, task, target,
+release or proposal requires recapturing the fingerprint and rebuilding the ZIP.
 
 ## Task-Specific Dependency Evidence
 
@@ -220,11 +226,11 @@ change invalidates that approval.
 
 | Evidence | What it binds | Gate and authority |
 |---|---|---|
-| Preview or task proposal fingerprint | Complete supplied set, target, mappings, dependencies and exact evidence | Review is non-executable. Where the canonical preview applies, PREPARE PACKAGE with its exact fingerprint authorizes only the local package-preparation phase. It does not approve a later unreviewed technical mapping. |
-| Provider-row fingerprint | Exact task, proposal fingerprint, target, release, dependencies and every CSV value | Present and obtain the existing separate approval of these exact provider rows before constructing the ZIP. Any material change invalidates this approval. Do not manufacture approval from the earlier preview. |
-| Archive SHA-256 and Core Task Hook preview | Final validated immutable ZIP and registered task context | Core Data Loader alone applies its approval or valid same-request auto-approval policy before upload/initiation. Earlier local approvals do not approve submission. |
+| Preview or task proposal fingerprint | Complete supplied set, target, mappings, dependencies and exact evidence | The implementation request authorizes local preparation. Capture preview integrity with the prepare command; no extra approval prompt. Unresolved material business mappings still require clarification. |
+| Provider-row fingerprint | Exact task, proposal fingerprint, target, release, dependencies and every CSV value | Capture and verify these exact rows before constructing the ZIP. Any material change requires a new fingerprint. This is an integrity check, not user approval. |
+| Archive SHA-256 and Core Task Hook preview | Final validated immutable ZIP and registered task context | Core Data Loader alone applies its approval or valid same-request auto-approval policy before upload/initiation. Local preparation receipts do not approve submission. |
 
-These are the existing gates, not extra upload approvals. Task-specific Item
+Only the final Core archive gate requires execution approval. Task-specific Item
 Catalog packages use their own proposal/row contract, not the unsupported
 combined-set preview surface. A check report or historical approval never
 substitutes for any required current artifact binding.
@@ -244,7 +250,7 @@ substitutes for any required current artifact binding.
 - A relationship source must be proposed in the same package.
 - A related Content Type must be proposed in the package or listed in exact
   dependency evidence.
-- A proposed `ContextName` must be absent from both the fresh customer layer
+- A proposed `ContextName` is compared against the available customer layer
   and the integrity-validated seeded Content Types catalog.
 - `FreeFormFlag` and `RequiredFlag` accept blank, `Y`, or `N` only.
 
@@ -282,7 +288,7 @@ substitutes for any required current artifact binding.
   `COMPETENCY`, this includes `ContextName`, `Name`, `DateFrom`,
   `ContentSupplierCode`, and `RatingModelCode`; Fusion generates
   `ContentItemId`.
-- A proposed item key must be absent from the fresh customer layer and the
+- A proposed item key is compared against the available customer layer and the
   seeded Content Item identity catalog.
 - Relationship endpoints and the corresponding Content Type relationship must
   resolve exactly.
@@ -308,7 +314,7 @@ substitutes for any required current artifact binding.
 - `ViewInstanceName` must equal `ContentTypeValueSet`.
 - `GroupingKey` must equal `<ContextName>,<ContentValueSetCode>`.
 - The exact create-only provider key is `(ContextName,
-  ContentValueSetCode)`. It must be absent from the fresh full export.
+  ContentValueSetCode)`. Existing matches in available target evidence are advisory.
 - A case/whitespace-normalized `ValueSetName` collision within the owning
   Content Type blocks creation even when the provider code differs.
 - `ModuleId`, `SeedDataSource`, `ContentTypeId`, and `ContentValueSetId` must
@@ -356,23 +362,26 @@ blocks packaging. Preserve unknown release explicitly when metadata is absent.
 - Country and state geography fields must be supplied as complete pairs.
 - Generated identifiers remain blank.
 
-## Duplicate and Create-Only Lock
+## Existing-record advisories and payload integrity
 
-The builder reopens the fresh unfiltered customer-layer archive, validates the applicable source-backed seed catalogs, and blocks exact provider-key collisions:
+The builder uses valid available customer evidence and validated seed catalogs
+to report existing provider keys as advisory:
 
 - a Content Type with an exact `ContextName` in the fresh or seeded layer;
 - a legacy Content Item with exact `(ContextName, Name)` provider identity or a `(ContextName, ContentItemCode)` collision in the fresh or seeded layer;
 - an existing Content Item relationship with the exact source/related type and item endpoints, regardless of RelationshipCode;
 - an Item Catalog with an exact `(ContextName, ContentValueSetCode)` or an
   owning-Content-Type/catalog-name collision;
-- an Educational Establishment with an existing exact `SchoolCode`;
-- duplicate create keys inside the proposed package; and
-- any nonblank Fusion-generated identifier or `ModuleId` field.
+- an Educational Establishment with an existing exact `SchoolCode`.
+
+Duplicate keys inside the proposed package and nonblank Fusion-generated
+identifiers or `ModuleId` fields remain invalid payloads.
 
 Do not evaluate generic name similarity or disclose fuzzy/normalized near-match
 warnings. Preserve source-declared exact case semantics and real Item Catalog
-Name/code collision guards. An existing exact key blocks creation and is never
-converted into reuse, update or merge behavior.
+Name/code comparisons. Show existing matches and offer continue or optional
+removal. FSM may leave matching records unchanged or update differing values;
+the final immutable preview must disclose that effect.
 
 Content Type properties use `(ContextName, FieldName)` identity, not ColumnName;
 their ContextName must match the containing header. Content Type relationships
@@ -396,7 +405,7 @@ python3.11 pillars/hcm/hcm-tool/profile-management-content-library-configuration
   --task-code <supported-task-code> \
   --proposal-json <project-local-proposal.json> \
   --proposal-fingerprint <approved-proposal-sha256> \
-  --provider-rows-fingerprint <approved-provider-rows-sha256> \
+  --provider-rows-fingerprint <captured-provider-rows-sha256> \
   --current-state-zip <fresh-complete-export.zip> \
   --baseline-zip <fresh-template-or-reviewed-export.zip> \
   --as-of <rfc3339-timestamp> \
@@ -435,8 +444,7 @@ context:
    object from the readiness receipt.
 6. Stop and ask `Do you want to proceed with submitting the reviewed archive?`
    unless the same explicit package/execution request includes unambiguous Core
-   Data Loader auto-approval wording for only the identified load or exact
-   test-only Item Catalog batch.
+   Data Loader auto-approval wording for only the identified load.
 7. After one standalone affirmative answer, or under that exact same-request
    auto-approval, approve and verify the same preview and archive through Task
    Hook.
@@ -445,28 +453,20 @@ context:
    `--task-validation-envelope` and `--approve-upload`.
 9. Upload to the FSM UCM account and initiate with `sourceType: FSM` exactly as
    defined by `core.data-loader`.
-10. Return after accepted initiation. Monitor only when the user separately asks
-   for status. For an exact test-only Item Catalog composite request, the user's
-   batch instruction must explicitly include terminal monitoring and readback;
-   the pillar-local runner then invokes the unchanged Core status CLI as the
-   separately selected monitoring operation after initiation returns.
+10. Return the accepted initiation receipt and monitor the same request through
+    the existing status-continuation policy. Never replay submission.
 11. For verification, obtain a fresh same-target task export and compare it
     through the existing FSM readback contract. Never auto-correct a mismatch.
 
 Any change to the proposal, task context, target, evidence, baseline, package,
 Task Hook results, or archive SHA-256 invalidates the preview and approval.
 
-The optional Item Catalog composite route is defined in
-`../item-catalogs/references/test-only-composite-batch.md`. It cannot apply to
-another setup task, a production environment, general-use provider promotion,
-or session-wide authorization. It does not change Core Data Loader behavior.
-
 ## Failure Classes
 
 | Failure class | Examples | Required behavior |
 |---|---|---|
 | input_validation | Missing row field, unsupported operation, duplicate key, invalid date or flag | Stop before publication |
-| catalog_or_metadata_mismatch | Wrong task, metadata, member, header, stale or incomplete current evidence | Obtain and review fresh task evidence |
+| catalog_or_metadata_mismatch | Wrong task, metadata, member, header, or missing required parent evidence | Correct required inputs; optional duplicate-only evidence failures are advisory |
 | artifact_persistence | Unsafe path, corrupt ZIP, overwrite conflict, write failure | Preserve existing files and stop |
 | approval_blocker | Proposal or package approval presented as Data Loader submission approval | Build a new immutable Data Loader preview and request separate approval |
 

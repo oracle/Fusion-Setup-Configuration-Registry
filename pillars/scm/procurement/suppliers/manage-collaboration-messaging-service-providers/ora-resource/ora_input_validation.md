@@ -1,5 +1,17 @@
 # Service Providers FSM Task-CSV Import Validation
 
+## Active Workflow and Historical Reference
+
+Use the task's [Supported Execution Route](../SKILL.md#supported-execution-route)
+and [FSM-Only Route Enforcement](ora_input_validation.md#fsm-only-route-enforcement)
+for current setup work. Retained REST-write and operator-setup descriptions are
+grouped in [Historical Setup Reference](#historical-setup-reference) below;
+they are not selectable preparation, approval, dispatch, retry or browser-save
+instructions. Missing native FSM coverage remains a specific blocker.
+Declared read-only lookups and historical-result verification retain their
+existing scopes. The separately selected Customer Acceptance workflow retains
+its own execution and approval contract.
+
 This validation covers completed-export imports and prepared create/update
 packages for `Manage Collaboration Messaging Service Providers`. Business-input
 collection and package preparation are owned by the task workflow in SKILL.md;
@@ -754,49 +766,6 @@ clearing and fields absent from the observed template require their own
 supported interface; do not silently omit those requested settings.
 
 
-## Declared Run Book REST Inputs
-
-Retained historical contract. FSM-Only Route Enforcement blocks this setup
-operation at the first task node. It cannot select a new REST mutation or
-contribute to greenfield FSM creation acceptance.
-
-| Check | What Happens | Applies When | Resolver |
-|---|---|---|---|
-| Route identity | Require operation runbook_rest_operation and exactly one operation ID from this task's Run Book REST Operations table. The route must be selected before preparation. Do not reinterpret a failed FSM operation or accept an arbitrary endpoint/method | Declared REST processing | |
-| Business input states | Preserve supplied values, unspecified fields and explicit clears separately. Collect only applicable business identity/settings; resolve runtime keys through the declared reads, never ask the customer for technical IDs | Declared REST intake | |
-| Separate artifacts | A REST operation requires no FSM ZIP, DocOperationId or Data Loader preview. Require its own immutable private payload and the original exact-action approval evidence. Do not use a REST object name as an unverified registered loader BO | REST preparation | |
-| Sensitive inputs | No credentials, file content or protected payload enters the project or tracked files. Credential-bearing requests need a qualified secure binding for this exact operation. Missing binding is an execution prerequisite, not permission to invent credentials or substitute Fusion OAuth | REST preparation | |
-| Requested clears | Allow null only for an explicitly requested field that the selected published PATCH schema and current metadata mark writable and nullable. Preserve effective required fields and dependent identifier/type rules; never infer clear from a blank spreadsheet cell | Explicit PATCH clear | |
-
-
-| Check | What Happens | Applies When | Resolver |
-|---|---|---|---|
-| REST verification binding | Require the exact approved operation, private payload fingerprint, target/task/Run Book binding, actual accepted or uncertain dispatch result and before-snapshot. Do not reinterpret a rejected write as completed. Verification reads never authorize a replay or require a new import | runbook_rest_verify | |
-
-
-## Assisted Delivery Inputs
-
-Retained historical contract. FSM-Only Route Enforcement blocks assisted
-setup at the first task node. These screen and input facts do not authorize
-a browser save or replace a missing native FSM contract.
-
-A historical operation's retained evidence identifies the public screen
-workflow before preparation. The operator performs the actual Fusion actions;
-these are local validation/evidence nodes, not browser or REST executors.
-
-| Check | What Happens | Applies When | Resolver |
-|---|---|---|---|
-| Route and scope | Require a declared configure_delivery_method, configure_service_provider, configure_provider_connection, configure_external_message_definition or configure_event_integration with its assisted setup/verify operation, selected at intake for the active exact task/offering/project/environment/Run Book. Preserve create versus update and all supplied business values. No FSM archive, API credential binding, CSF field, runtime URL or numeric ID is a customer input | Assisted intake and verification | |
-| Required business inputs | For configure_delivery_method require provider/method name, create/update intent and the applicable documented delivery choice, including Business Event or B2B Adapter. Other assisted operations use their own scope rules below. Preserve explicit unzipped-PDF boolean, attachment choice and all requested applicable nonsecret fields; do not silently change type or omit a requested field | Assisted intake | |
-| Operator context | Require current operator-confirmed configured environment, task page, exact provider, selected existing row for update or complete name-absence check for create, privileges and applicable feature/screen availability. Keep current nonsecret before-state privately. Missing observation returns context_required with the exact normal screen step; it is not a developer routing-gap request | Assisted context check | |
-| Secrets never collected | Do not accept username/password values, CSF material, authentication headers or secret-bearing files in business inputs, preview, results, chat or project artifacts. CredentialAction is none, preserve or replace only. For initial authenticated delivery and replacement, the credential owner enters the values directly in Fusion during the declared operator step with capture paused | Assisted delivery credentials | |
-| PDF setting | Accept only an explicit boolean for the Email sole-attachment PO PDF option. False means uncheck, not unspecified. Keep Attach Payload separate, preserve unspecified values and require actual reopened-screen evidence; neither extension pdf nor an absent REST field is a substitute | Assisted Email settings | |
-| Effective transport inputs | SFTP requires current host/port, file/directory choices and direct credential entry for a new authenticated method. Web services require endpoint and applicable service/security/header choices; preserve existing secrets for an unchanged authentication choice. Do not downgrade security, guess credentials or treat an OAuth token as supplier authentication | Assisted authenticated transport | |
-| Private preview | For retained historical evidence, bind exact task/skill/operation, active runbookBinding, private scopeFingerprint, fieldExpectations, credentialAction and createdAt. Include method name and delivery type as nonsecret identity expectations even for a credentials-only update. Every requested nonsecret set or clear is also an expectation. Expectation names/values never contain credential material; approval is separate from graph readiness | Before operator Save | |
-| Verification evidence | Require immutable preview, actual saved/unchanged/failed/uncertain outcome, scope and environment binding, UTC save/observation times and reopened-screen fieldObservations with source reopened_fusion_ui. A credential replacement uses only confirmed_direct_entry_and_save after actual operator entry and Save; missing evidence returns its confirmation step | assisted_delivery_verify | |
-| Result evaluation | The historical evidence comparison checks fingerprints, current binding, immediate exact-preview approval for an attempted save, chronology and strict field value/type equality. Map verified_configuration to verified, reused_configuration to unchanged, state_confirmed_action_uncertain to state_only, confirmation_required to confirmation_required, credential_confirmation_required to credential_confirmation_required; save_failed or verification_failed returns blocked. Never manufacture operator evidence, perform a write or replay a save from this node | Assisted saved-state classification | |
-| Evidence coverage | Report operator_confirmed_entry_and_save as credential-entry coverage only; preserved credentials are not read/tested. Connectivity and receipt remain not_tested until a separately approved business test. A masked password, completed screen save or configuration match never proves authentication or receipt | Assisted outcome | |
-
 ## Task Nodes
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
@@ -804,17 +773,6 @@ these are local validation/evidence nodes, not browser or REST executors.
 | CMKSP.ASSISTED_CONTEXT | decision | 66 | validate_input | ready->CMKSP.ASSISTED_DESIGN;context_required->CMKSP.ASSISTED_CONTEXT_REQUIRED;issues->RETURN_ISSUES | CMKSP.INPUT_CONTRACT | stop | Only assisted_delivery_setup or assisted_task_setup: evaluate Assisted Delivery Inputs and current operator context. No external call, export or credential collection |
 | CMKSP.ASSISTED_RESULT | decision | 71 | evaluate_result | verified->CMKSP.ASSISTED_TRANSPORT_RESULT;unchanged->CMKSP.ASSISTED_REUSED;state_only->CMKSP.ASSISTED_STATE_ONLY;confirmation_required->CMKSP.ASSISTED_CONFIRMATION_REQUIRED;credential_confirmation_required->CMKSP.ASSISTED_CREDENTIAL_CONFIRMATION;blocked->RETURN_ISSUES | CMKSP.INPUT_CONTRACT | stop | Only assisted_delivery_verify or assisted_task_verify: classify the bound historical evidence outcome using Assisted Delivery Inputs. This branch performs no new approval, save, import or API operation |
 
-
-## Assisted Object Scope and Transport Evidence
-
-| Check | What Happens | Applies When | Resolver |
-|---|---|---|---|
-| Provider screen scope | Require provider name, user-defined create or exact existing update intent, current type/identifier choices and all requested settings from the configured Providers screen. Check duplicates and required fields there; no delivery-method fields are required for this operation | configure_service_provider | |
-| Connection screen scope | Require connection name, document/direction, provider, existing message definition, transform mode, status and applicable outbound primary/optional alternate delivery choices. Retain the whole provider/document/direction identity, current conflict check and all requested optional changes | configure_provider_connection | |
-| External definition scope | Require intended name, document type, standard/version, XML root and requested subtype/identifier paths; confirm actual required fields and uniqueness in the current public External Message Definitions screen. Preserve source files privately. No provider or delivery field is required. Bind the actual _CUST-suffixed saved name for verification | configure_external_message_definition | |
-| Integration screen scope | Require the exact selected OIC environment, actual exposed CMK event, Fusion source connection, target operation/mappings and integration/version. Use reopened_integration_ui evidence. Require operator-confirmed connection tests and active matching subscription; preserve secrets outside FSCR | configure_event_integration | |
-| External transport evidence | For Business Event require exact active OIC integration/event/source/destination evidence; for B2B Adapter require matching B2B partner/document/channel/agreement evidence. Keep private identity and current observed time bound to the method/request. No complete external evidence means external_prerequisite_required, not transport ready | Completed assisted delivery setup | |
-| Transport result classification | A verified non-delivery operation returns not_applicable. For Email/SFTP/SOAP/REST/File Export, requested configuration coverage returns ready without claiming connectivity. Business Event/B2B Adapter return ready only with the required active scoped evidence, otherwise external_prerequisite_required to the roadmap | After Core assisted saved-state verification | |
 
 ## Task Nodes
 
@@ -941,7 +899,7 @@ The comparison below performs no external call or write.
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| CMKSP.REQUEST_SHAPE | decision | 2 | validate_input | task_composition->CMKSP.COMPOSITION_INPUT;task_composition_verification->CMKSP.COMPOSITION_STATE;identifier_update->CMKSP.IDENTIFIER_UPDATE_INPUT;identifier_update_verification->CMKSP.IDENTIFIER_UPDATE_STATE;combined_trial->CMKSP.COMBINED_INPUT;combined_verification->CMKSP.COMBINED_STATE;valid->CMKSP.CONNECTION_DOCUMENT;not_applicable->CMKSP.CONNECTION_DOCUMENT;issues->RETURN_ISSUES | CMKSP.EARLY_DESIGN | stop | When no operation is explicitly selected, for a request for one same-task package containing multiple rows or BOs, retain the entire row vector and select qualify_provider_task_composition_fsm with task_composition before narrower component branches; do not infer single-object scope from the first requirement. For qualify_provider_task_composition_fsm select task_composition; for verify_provider_task_composition_fsm select task_composition_verification with original immutable intent and actual terminal native result. These operations use Provider Task Composition; explicit qualify_combined_provider_setup retains its own bounded contract. For update_provider_identifier_fsm select identifier_update only for the bounded Existing Provider Identifier Update Inputs; for post_import_verify_provider_identifier_update select identifier_update_verification with the original approved correction intent and actual terminal result. These operations do not enter provider-create defaults or duplicate-create checks. For qualify_combined_provider_setup apply Combined Provider Creation Qualification and return combined_trial only for its bounded scope; for post_import_verify_combined_provider_setup return combined_verification only with original approved intent, successful terminal job evidence and complete fresh before/after snapshots; all other operations retain their existing paths. Apply Early Business Input Shape before any reference GET. Invalid connection field scope or missing explicit XSL inputs returns issues with the existing field-level customer correction. Do not query a reference merely to reject an already invalid shape. customer_acceptance_prepare, assisted_delivery_setup, assisted_delivery_verify, assisted_task_setup, assisted_task_verify and unrelated/verification/unchanged-import operations return not_applicable without GET. Valid applicable intake still reaches all existing reference, dependency, design and approval gates. |
+| CMKSP.REQUEST_SHAPE | decision | 2 | validate_input | source_export->CMKSP.SOURCE_EXPORT_INPUT;source_export_verification->CMKSP.SOURCE_EXPORT_RESULT;task_composition->CMKSP.COMPOSITION_INPUT;task_composition_verification->CMKSP.COMPOSITION_STATE;identifier_update->CMKSP.IDENTIFIER_UPDATE_INPUT;identifier_update_verification->CMKSP.IDENTIFIER_UPDATE_STATE;combined_trial->CMKSP.COMBINED_INPUT;combined_verification->CMKSP.COMBINED_STATE;valid->CMKSP.CONNECTION_DOCUMENT;not_applicable->CMKSP.CONNECTION_DOCUMENT;issues->RETURN_ISSUES | CMKSP.EARLY_DESIGN | stop | First, only export_message_transformation_package with source_profile existing_definition_source_package returns source_export; verify_message_transformation_package with that same profile returns source_export_verification. These branches retain the selected source tuple and do not enter provider-create defaults. When no operation is explicitly selected, for a request for one same-task package containing multiple rows or BOs, retain the entire row vector and select qualify_provider_task_composition_fsm with task_composition before narrower component branches; do not infer single-object scope from the first requirement. For qualify_provider_task_composition_fsm select task_composition; for verify_provider_task_composition_fsm select task_composition_verification with original immutable intent and actual terminal native result. These operations use Provider Task Composition; explicit qualify_combined_provider_setup retains its own bounded contract. For update_provider_identifier_fsm select identifier_update only for the bounded Existing Provider Identifier Update Inputs; for post_import_verify_provider_identifier_update select identifier_update_verification with the original approved correction intent and actual terminal result. These operations do not enter provider-create defaults or duplicate-create checks. For qualify_combined_provider_setup apply Combined Provider Creation Qualification and return combined_trial only for its bounded scope; for post_import_verify_combined_provider_setup return combined_verification only with original approved intent, successful terminal job evidence and complete fresh before/after snapshots; all other operations retain their existing paths. Apply Early Business Input Shape before any reference GET. Invalid connection field scope or missing explicit XSL inputs returns issues with the existing field-level customer correction. Do not query a reference merely to reject an already invalid shape. customer_acceptance_prepare, assisted_delivery_setup, assisted_delivery_verify, assisted_task_setup, assisted_task_verify and unrelated/verification/unchanged-import operations return not_applicable without GET. Valid applicable intake still reaches all existing reference, dependency, design and approval gates. |
 
 ## Connection Export Verification Inputs
 
@@ -959,47 +917,6 @@ The comparison below performs no external call or write.
 |---|---|---|---|---|---|---|---|
 | CMKSP.CONNECTION_EXPORT_STATE | decision | 96 | evaluate_result | verified->CMKSP.CONNECTION_EXPORT_VERIFIED;blocked->RETURN_ISSUES | CMKSP.INPUT_CONTRACT | stop | Only post_import_verify_connection_export: apply Connection Export Verification Inputs to actual private completed exports, approved immutable row intent and successful import result. No external call or mutation; compare every requested mapped field and unrelated pre-existing rows. |
 
-## Current-Metadata External Definition Inputs
-
-Public business source: [26D Create an External Message Definition](https://docs.oracle.com/en/cloud/saas/supply-chain-and-manufacturing/26d/facmm/create-an-external-message-definition.html).
-Current operation/type/default/writability authority is the exact configured
-environment's b2bExternalMessageDefinitions describe, obtained only through the
-separately selected documented Core catalog qualification. A historical model
-or an internal design note is not an execution dependency.
-
-| Check | What Happens | Applies When | Resolver |
-|---|---|---|---|
-| New external-format scope | Require runbook_rest_operation and create_external_message_definition selected at intake for this task, active Run Book and exact configured target. Preserve strict create intent, supplied base name, document type, existing standard, version, XML root, subtype and explicit paths. The public product suffix policy is _CUST; retain input base and expected saved name separately | External-format create | verify_cmksp_runbook_rest_preflight |
-| Current model | Qualify exact returned collection binding, complete compatible describe, POST action, all supplied writable attributes, mandatory writable fields without defaults and server-generated ExternalMessageDefinitionId. Do not submit the generated ID, readonly UserDefined, readonly StandardDescription or DocumentTypeDescription. A required readonly value must be derivable from a qualified current reference, never supplied to bypass writability | Before preparation | |
-| Input mapping | Map the approved complete saved name to ExternalMessageDefinitionName; when using the public product _CUST naming convention, prepare that suffix once in the intended saved name before the body is approved. Do not assume an API setter performs the UI suffix transformation. Map neutral document-type code to DocumentType, existing standard code to Standard, version to Version, XML root to MessageType and subtype to MessageSubtype. Preserve MessageSubtypeIdentificationPath,SenderMessageIdentificationPath,TradingPartnerIdPath,TradingPartnerIdTypePath,ObjectPath,ReferenceObjectKeyPath,POLinePath only when explicitly supplied and currently writable. Do not copy collaboration-message file or DocOperationId fields | Exact body preparation | |
-| Current required subtype | If current metadata requires MessageSubtype, require a nonblank explicit subtype even for a unique root. This is current deployed requiredness, not a universal claim that every optional path or subtype in the public guide is mandatory. Shared roots still require a distinguishing subtype and path; never invent an XPath for customer data | Current type and design validation | |
-| Current reference and collisions | Reuse the owning qualified public document tuple and current external-definition collection to verify the exact neutral document type/description and existing standard code/description. Complete the entire current name/root/type/standard/version/subtype scope. Block an existing base/suffixed name, equivalent current identification tuple, or a shared-root ambiguity without its explicit discriminator. Do not create a standard, another document or a provider implicitly | Before payload review | qualify_cmk_external_definition_references |
-| Immutable create and verification | Prepare only the exact new body, preserve _CUST name intent, and use the existing single Run Book preview/approval/dispatch and runbook_rest_verify branches. A generated result ID is observed only after the accepted response. Reopen its validated current self link and compare every requested field plus expected saved name and generated identity. Complete the same before/after external-definition scope to prove exactly one new row and preservation of every earlier row | After accepted dispatch | verify_cmksp_runbook_rest_state |
-
-
-## Explicit LOB Media-Type Compatibility Retest
-
-Retained historical diagnostic only. The REST dispatch described below is
-inactive for new setup under FSM-Only Route Enforcement; it must not be
-selected or replayed for a greenfield implementation.
-
-The existing REST input, preflight and immutable gate nodes may select one
-explicit compatibility retest after a confirmed rejection of a valid one-layer
-base64 attachment payload. This is not automatic retry or a claimed fix.
-Require current create metadata advertising application/vnd.oracle.adf.resourceitem+json,
-current complete intended-name/scope absence, unchanged qualified business and
-file intent, and an immutable envelope binding that exact Content-Type and
-REST-Framework-Version 9 as well as body SHA-256. The public
-[ADF LOB create contract](https://docs.oracle.com/middleware/12213/adf/develop/consuming-adf-restful-web-services.htm)
-requires base64 when creating inline LOB content. Keep that encoding; do not
-try raw XML/JSON, double encoding or a different protocol version.
-Under the normal explicit Run Book approval, dispatch this distinct request
-once through the shared client. Preserve the original application/json
-rejection and its confirmed absent result. If rejected, stop this retest
-profile and research the actual error; do not cycle media types or replay.
-A successful action still requires the existing complete saved-state checks.
-
-
 ## FSM-Only Route Enforcement
 
 The declared greenfield-only scope applies to initial implementation
@@ -1008,7 +925,7 @@ their absence does not block an otherwise complete initial setup.
 
 | Check | What Happens | Applies When | Resolver |
 |---|---|---|---|
-| Supported setup route | Require FSM CSV export/import for setup mutations. Reject runbook_rest_operation, direct business REST methods, action exports and assisted UI setup/execute before reference reads, payload preparation or approval. A current endpoint or metadata create flag cannot override this boundary. Legacy REST guidance is inactive and provides no execution permission | Every customer setup request; evaluated by the first existing task node | |
+| Supported setup route | Require FSM CSV export/import for setup mutations. Reject runbook_rest_operation, direct business REST setup methods, unprofiled action exports and assisted UI setup/execute before reference reads, payload preparation or approval. A current endpoint or metadata create flag cannot override this boundary. The sole source-only exception is the explicitly profiled Transformation Source Acquisition route in SKILL.md; its separate source-export nodes and exact approval are required. Legacy REST setup guidance is inactive and provides no execution permission | Every customer setup request; evaluated by the first existing task node | |
 | Read-only references | Permit only the owning declared GET lookups with current environment, scope, fields and complete pages. GET evidence qualifies references; it never changes the selected write route | FSM intake and Task Hook validation | |
 | Acceptance evidence | Count only approved native FSM imports with actual processing results and fresh exported intended-field comparison as FSM creation/update success. Preserve historical REST tests separately and exclude them from the FSM pass score | Every reported test | |
 
@@ -1224,6 +1141,24 @@ resolution of contradictory business documents.
 | CMKSP.IDENTIFIER_UPDATE_PACKAGE | decision | 105 | validate_input | prepare_needed->CMKSP.IDENTIFIER_UPDATE_PREPARE;loader_ready->CMKSP.IDENTIFIER_UPDATE_LOAD_READY;blocked->RETURN_ISSUES | CMKSP.IDENTIFIER_UPDATE_REFERENCES | stop | Intake/source_export returns prepare_needed; prepared_import returns loader_ready only after complete minimal update package, current references and immutable handoff checks. Neither outcome approves or submits an import |
 | CMKSP.IDENTIFIER_UPDATE_STATE | decision | 108 | evaluate_result | verified->CMKSP.IDENTIFIER_UPDATE_VERIFIED;blocked->RETURN_ISSUES | CMKSP.REQUEST_SHAPE | stop | Only post_import_verify_provider_identifier_update applies Actual saved result in Existing Provider Identifier Update Inputs. No external call, repair or import retry |
 
+## All-New Messaging Scope and Template Provenance
+
+Apply this intake contract when the authoritative business request requires
+new messaging records and permits existing masters or delivered definitions
+as references/templates only. Oracle's [26D simplified guide, pages 5 and 13](https://docs.oracle.com/en/cloud/saas/supply-chain-and-manufacturing/26d/faclm/how-do-i-set-up-collaboration-messaging.pdf)
+describes delivery methods, multiple connections and custom definitions; the
+[26D detailed guide, pages 19–21 and 419–424](https://docs.oracle.com/en/cloud/saas/supply-chain-and-manufacturing/26d/facmm/configuring-and-managing-b2b-messaging.pdf)
+describes XSL sources and direction-specific delivery. These are product
+semantics, not proof of native same-package relationship resolution.
+
+| Check | What Happens | Applies When | Resolver |
+|---|---|---|---|
+| Strict new messaging intent | Preserve every requested provider, delivery method, custom definition and connection as a create, with its own intent identity and source requirement. Existing masters are references only. A name or association collision blocks; do not return reuse, relabel an existing record as newly created, substitute File Export for Email, add an external definition not requested, omit a connection or silently split the package. Derive counts from the request, never a fixed example | All-new messaging intake and final package | assess_cmk_all_new_messaging_scope |
+| Standard versus transformation variant | Retain messaging standard OAGIS, standard version 10.1 and requested transformation variant V2 as three separate facts. Version 10.1, a renamed target, a filename containing V2, a V2 service endpoint or a provider-specific example alone does not establish the requested source transformation. Resolve each source's exact current document, direction, external-format tuple, transformation mode and version/variant provenance independently; missing or ambiguous evidence blocks that definition | Requested OAGIS 10.1 V2 custom definitions | assess_cmk_all_new_messaging_scope |
+| Literal source material | A source definition is a template/reference, not the record to connect or import as a create. Require the selected source and qualified literal XSL, XML validation sample and explicit stylesheet filename under XSL Message Preparation. Bind their hashes and exact expected new _CUST name to each intent. A genuine current exported source row may supply literal text only after its identity/format/document and file representation qualify through the existing contract; never invent identity XSL, blank samples, decoded content or a new file-download route. Unavailable source content remains input/source evidence required | Create or duplicate definitions from selected templates | resolve_cmk_message_import_references |
+| Direction and inactive state | Qualify each intended definition-to-connection edge for the same document/direction/mode. New inbound connections have no delivery fields; each new outbound connection requires its intended primary Email method. Preserve every requested Inactive status. A guide's activation steps are not permission to activate, send a message or change the recipient | All-new connection projections | assess_cmk_all_new_messaging_scope |
+| Independent evidence levels | Record authored field/edge coverage, current construction qualification, native acceptance and saved-state verification separately for every edge. Neither eight example rows, graph readiness nor File Export/PO-out/Invoice-in evidence qualifies new Email or new-message-to-inbound edges. Preserve exact unresolved edges; do not weaken Composition Design or manufacture an exception to make the request ready | Before construction classification and final result | assess_cmk_all_new_messaging_scope |
+
 ## Provider Task Composition
 
 The default multi-record workflow derives one task package from accepted
@@ -1235,7 +1170,9 @@ standalone row counts on the complete archive.
 |---|---|---|---|
 | Request-derived scope | Accept business_intake, source_export or prepared_import with a nonempty requested row vector. Each row retains requirement/source reference, stable intent identity, exact native BO, create intent, natural key, explicit field states and requested references. Permit any requested count across the six task-owned BOs whose component contracts qualify. Do not add a provider, second method, alternate delivery, extra document or connection merely to match an example. Existing references are not creates. Assign internal intent identities from source references and natural keys; do not ask the customer for technical IDs. Reject duplicate intent identities, duplicate native keys and cross-task BOs. Updates, deletes, activation and unsupported transport fields retain their separate contracts | Intake and final rows | |
 | Requirement coverage | Retain a nonempty requirements list with stable requirementId and sourceRef, plus one or more intentIds for every requirement. Each intent maps to exactly one requested native key/operation; multiple requirements may share one consistent intent. Require every requested field state represented and every intended row linked to at least one requirement. Preserve blocked and unchanged items in coverage; reject missing, duplicate or conflicting identities and uncovered or unrequested rows. Requirement labels are source references, not fixed scenario numbers | Intake and prepared_import | |
-| Per-row validation | Apply the existing provider, DM4/DM5 delivery, native external-definition, XSL message and direction-specific connection contracts independently to each typed component. A standalone exactly-one-row check applies to that component projection, not the total composition archive. Preserve requiredness, length, enum, suffix-once, field-state, lookup and collision checks. Keep literal XSL/sample text byte-bound and well-formed without executing XML/XSL or fetching external resources | Intake and prepared_import | qualify_cmk_provider_task_composition |
+| Per-row validation | Apply the existing provider, DM4/DM5 delivery, native external-definition, XSL message and direction-specific connection contracts independently to each typed component. Apply Composition Parent Reference Dispatch before selecting any child saved-reference lookup; an intended new parent retains its native natural key, while its own component/reference checks and separate relationship-qualification gate still apply. A standalone exactly-one-row check applies to that component projection, not the total composition archive. Preserve requiredness, length, enum, suffix-once, field-state, lookup and collision checks. Keep literal XSL/sample text byte-bound and well-formed without executing XML/XSL or fetching external resources | Intake and prepared_import | qualify_cmk_provider_task_composition |
+| Existing-provider chain input | For native_existing_provider_custom_xsl_chain_fsm retain the selected saved provider reference and five typed new component intents with their requirement/source links; no provider-create intent or new Provider ID is required. Validate native names, stored flag, explicit field states, GenericXsltFilename, literal XSL/sample and intended three-edge mapping under Existing Provider Custom XSL Chain Construction Profile. Its provider CSV must contain zero data rows, with no copied context record. The saved provider's observed values are reference evidence, never new defaults or replacement intent. Additional independently qualified components stay in the full row vector | Intake, source_export and prepared_import for the selected existing-provider variant | qualify_cmk_custom_xsl_chain |
+| Template selection | When a nonempty change needs preparation, look for completed template/spec exports in the active project export records before requesting any template job. Reuse the newest compatible candidate with proven completion, source process identity, exact configured target and task code, applicable release and feature/model, and unchanged source SHA-256. Apply Package path and archive safety and require the genuine header-only task shape with all six CSVs, native metadata and headers compatible with the current task schema. An export filename alone or a populated archive is insufficient. If no candidate qualifies, hand off one exact-task template request through the shared export workflow and reapply the same checks when it completes. Retain the selected process identity, provenance and hash in preparation evidence. Revalidate the selected bytes during prepared_import; if validation fails, stop and return to source selection before any new preview. Apply the separate before/after data evidence contracts as written | Composition source planning, preparation and prepared_import | |
 | Package inventory | Use one genuine same-target exact-task header-only template. Derive expected additions per CSV from the validated row vector, with zero for unrequested objects; retain all six CSV members. Append only those rows, preserve member order, metadata bytes, NodeSequence, headers, encoding and native types. Reopen and compare every intended cell and literal text; all other bytes and original source hashes remain unchanged. Never seed a create package with populated reference rows or invent runtime IDs | source_export and prepared_import | |
 | Package path and archive safety | Validate supplied preparation evidence for this exact task, target, request and immutable ZIP hash. Source export/template paths and the selected new output path must be canonical descendants of the active project exports directory; reject traversal, other projects, symlinked ancestors or files, nonregular files and existing output paths. Inspect ZIP members without extracting them; reject absolute or drive-qualified names, backslash paths, traversal, duplicate names, symlink members, encrypted entries and unexpected members. For prepared_import require an actual Run Book preparation receipt binding the source/final hashes, approved root, path checks, private mode-0600 output, exclusive creation without overwrite and successful reopen/CRC checks. A declared rule or synthetic fixture is not proof that a writer enforced these checks. Missing or failed evidence blocks the package and returns an artifact-persistence prerequisite to its owning preparation step; this validator does not create files or install a writer | Composition source evidence and prepared_import; no output or preparation receipt required for an all-unchanged request | |
 | Reproducible archive | For identical approved intent, template bytes, qualified references and preparation options, require identical ZIP bytes and SHA-256 across two offline builds before the first approval preview. Preserve native member order, source member attributes, metadata bytes and CSV header order; use stable requested-row order and identical encoding, quoting and line endings. Do not add build timestamps or random values. Reproducibility does not prove Fusion acceptance; any changed source or result restarts validation before approval. Never rebuild after approval | prepared_import | |
@@ -1246,6 +1183,160 @@ standalone row counts on the complete archive.
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| CMKSP.COMPOSITION_INPUT | decision | 400 | validate_input | valid->CMKSP.COMPOSITION_REFERENCES;blocked->CMKSP.COMPOSITION_ISSUES | CMKSP.REQUEST_SHAPE | stop | Only qualify_provider_task_composition_fsm: apply Provider Task Composition request-derived scope, requirement coverage, supported per-row operations, stages and explicit field states. Do not require a fixed example row count; relationship policy belongs to COMPOSITION_DESIGN |
-| CMKSP.COMPOSITION_PACKAGE | decision | 403 | validate_input | prepare_needed->CMKSP.COMPOSITION_PREPARE;loader_ready->CMKSP.COMPOSITION_LOAD_READY;blocked->CMKSP.COMPOSITION_ISSUES | CMKSP.COMPOSITION_DESIGN | stop | Qualified intake/source_export returns prepare_needed. prepared_import requires Provider Task Composition request-derived changed-row inventory, every component and design result, native metadata/member/header/type preservation, complete requirement coverage, exact round-trip, Reproducible archive and immutable Core preflight. Apply Package path and archive safety to the current stage before a package outcome. Do not auto-split, omit requested rows or write setup |
-| CMKSP.COMPOSITION_STATE | decision | 406 | evaluate_result | verified->CMKSP.COMPOSITION_VERIFIED;blocked->CMKSP.COMPOSITION_ISSUES | CMKSP.REQUEST_SHAPE | stop | Only verify_provider_task_composition_fsm: validate Provider Task Composition verification evidence and apply Provider Composition Results and Recovery in ora_error_handling.md to approved intent and actual successful or failed terminal result with private full snapshots. Partial failures remain blocked with per-component comparison; no reference GET, export, preparation or retry |
+| CMKSP.COMPOSITION_INPUT | decision | 400 | validate_input | valid->CMKSP.COMPOSITION_REFERENCES;blocked->CMKSP.COMPOSITION_ISSUES | CMKSP.REQUEST_SHAPE | stop | Only qualify_provider_task_composition_fsm: apply All-New Messaging Scope and Template Provenance when applicable, then Active File Export Provider Inputs or Existing Message New Provider Inputs only for its explicitly selected profile, then Provider Task Composition request-derived scope, requirement coverage, supported per-row operations, stages and explicit field states. Do not require a fixed example row count; relationship policy belongs to COMPOSITION_DESIGN For a nonempty composition expected to need preparation, apply Template selection to plan sources before requesting a template export; report a missing compatible template as an export prerequisite, not an invalid business request. |
+| CMKSP.COMPOSITION_PACKAGE | decision | 403 | validate_input | prepare_needed->CMKSP.COMPOSITION_PREPARE;loader_ready->CMKSP.COMPOSITION_LOAD_READY;blocked->CMKSP.COMPOSITION_ISSUES | CMKSP.COMPOSITION_DESIGN | stop | Qualified intake/source_export returns prepare_needed. prepared_import requires Provider Task Composition request-derived changed-row inventory, every component and design result, native metadata/member/header/type preservation, complete requirement coverage, exact round-trip, Reproducible archive and immutable Core preflight. Apply Package path and archive safety to the current stage before a package outcome. Do not auto-split, omit requested rows or write setup Apply Template selection before preparation and revalidate the selected source during prepared_import. |
+| CMKSP.COMPOSITION_STATE | decision | 406 | evaluate_result | verified->CMKSP.COMPOSITION_VERIFIED;blocked->CMKSP.COMPOSITION_ISSUES | CMKSP.REQUEST_SHAPE | stop | Only verify_provider_task_composition_fsm: validate Provider Task Composition verification evidence and apply Provider Composition Results and Recovery in ora_error_handling.md to approved intent and actual successful or failed terminal result with private full snapshots. For the selected Active File Export profile apply Active File Export Provider Results before choosing an outcome. For the selected Active Email profile apply Active Email Provider Results before choosing an outcome. Qualifying service-populated values require original approved unspecified field-state evidence and leave every other cell strict. Partial failures remain blocked with per-component comparison; no reference GET, export, preparation or retry |
+
+## Historical Setup Reference
+
+The sections below retain earlier REST-write, operator-setup and diagnostic
+contracts for interpreting existing evidence. They do not authorize a new
+setup action, a new approval request, a compatibility retest or a fallback
+from FSM. References to preparation, dispatch, Save or a future attempt in
+these retained descriptions belong to the historical contract only.
+
+The existing rule graph continues to reject new REST and assisted setup at
+its entry gate. Historical verification may classify an already recorded
+result only through its declared verification branch; it cannot replay the
+action or count as native FSM acceptance. Field/reference evidence may support
+an active native FSM profile only where that profile explicitly qualifies it.
+Task Nodes remain in their existing owning files with unchanged identities,
+conditions, transitions and approval boundaries.
+
+## Declared Run Book REST Inputs
+
+Historical reference only; no new setup execution is authorized.
+
+Retained historical contract. FSM-Only Route Enforcement blocks this setup
+operation at the first task node. It cannot select a new REST mutation or
+contribute to greenfield FSM creation acceptance.
+
+| Check | What Happens | Applies When | Resolver |
+|---|---|---|---|
+| Route identity | Require operation runbook_rest_operation and exactly one operation ID from this task's Run Book REST Operations table. The route must be selected before preparation. Do not reinterpret a failed FSM operation or accept an arbitrary endpoint/method | Declared REST processing | |
+| Business input states | Preserve supplied values, unspecified fields and explicit clears separately. Collect only applicable business identity/settings; resolve runtime keys through the declared reads, never ask the customer for technical IDs | Declared REST intake | |
+| Separate artifacts | A REST operation requires no FSM ZIP, DocOperationId or Data Loader preview. Require its own immutable private payload and the original exact-action approval evidence. Do not use a REST object name as an unverified registered loader BO | REST preparation | |
+| Sensitive inputs | No credentials, file content or protected payload enters the project or tracked files. Credential-bearing requests need a qualified secure binding for this exact operation. Missing binding is an execution prerequisite, not permission to invent credentials or substitute Fusion OAuth | REST preparation | |
+| Requested clears | Allow null only for an explicitly requested field that the selected published PATCH schema and current metadata mark writable and nullable. Preserve effective required fields and dependent identifier/type rules; never infer clear from a blank spreadsheet cell | Explicit PATCH clear | |
+
+
+| Check | What Happens | Applies When | Resolver |
+|---|---|---|---|
+| REST verification binding | Require the exact approved operation, private payload fingerprint, target/task/Run Book binding, actual accepted or uncertain dispatch result and before-snapshot. Do not reinterpret a rejected write as completed. Verification reads never authorize a replay or require a new import | runbook_rest_verify | |
+
+## Assisted Delivery Inputs
+
+Historical reference only; no new setup execution is authorized.
+
+Retained historical contract. FSM-Only Route Enforcement blocks assisted
+setup at the first task node. These screen and input facts do not authorize
+a browser save or replace a missing native FSM contract.
+
+A historical operation's retained evidence identifies the public screen
+workflow before preparation. The operator performs the actual Fusion actions;
+these are local validation/evidence nodes, not browser or REST executors.
+
+| Check | What Happens | Applies When | Resolver |
+|---|---|---|---|
+| Route and scope | Require a declared configure_delivery_method, configure_service_provider, configure_provider_connection, configure_external_message_definition or configure_event_integration with its assisted setup/verify operation, selected at intake for the active exact task/offering/project/environment/Run Book. Preserve create versus update and all supplied business values. No FSM archive, API credential binding, CSF field, runtime URL or numeric ID is a customer input | Assisted intake and verification | |
+| Required business inputs | For configure_delivery_method require provider/method name, create/update intent and the applicable documented delivery choice, including Business Event or B2B Adapter. Other assisted operations use their own scope rules below. Preserve explicit unzipped-PDF boolean, attachment choice and all requested applicable nonsecret fields; do not silently change type or omit a requested field | Assisted intake | |
+| Operator context | Require current operator-confirmed configured environment, task page, exact provider, selected existing row for update or complete name-absence check for create, privileges and applicable feature/screen availability. Keep current nonsecret before-state privately. Missing observation returns context_required with the exact normal screen step; it is not a developer routing-gap request | Assisted context check | |
+| Secrets never collected | Do not accept username/password values, CSF material, authentication headers or secret-bearing files in business inputs, preview, results, chat or project artifacts. CredentialAction is none, preserve or replace only. For initial authenticated delivery and replacement, the credential owner enters the values directly in Fusion during the declared operator step with capture paused | Assisted delivery credentials | |
+| PDF setting | Accept only an explicit boolean for the Email sole-attachment PO PDF option. False means uncheck, not unspecified. Keep Attach Payload separate, preserve unspecified values and require actual reopened-screen evidence; neither extension pdf nor an absent REST field is a substitute | Assisted Email settings | |
+| Effective transport inputs | SFTP requires current host/port, file/directory choices and direct credential entry for a new authenticated method. Web services require endpoint and applicable service/security/header choices; preserve existing secrets for an unchanged authentication choice. Do not downgrade security, guess credentials or treat an OAuth token as supplier authentication | Assisted authenticated transport | |
+| Private preview | For retained historical evidence, bind exact task/skill/operation, active runbookBinding, private scopeFingerprint, fieldExpectations, credentialAction and createdAt. Include method name and delivery type as nonsecret identity expectations even for a credentials-only update. Every requested nonsecret set or clear is also an expectation. Expectation names/values never contain credential material; approval is separate from graph readiness | Before operator Save | |
+| Verification evidence | Require immutable preview, actual saved/unchanged/failed/uncertain outcome, scope and environment binding, UTC save/observation times and reopened-screen fieldObservations with source reopened_fusion_ui. A credential replacement uses only confirmed_direct_entry_and_save after actual operator entry and Save; missing evidence returns its confirmation step | assisted_delivery_verify | |
+| Result evaluation | The historical evidence comparison checks fingerprints, current binding, immediate exact-preview approval for an attempted save, chronology and strict field value/type equality. Map verified_configuration to verified, reused_configuration to unchanged, state_confirmed_action_uncertain to state_only, confirmation_required to confirmation_required, credential_confirmation_required to credential_confirmation_required; save_failed or verification_failed returns blocked. Never manufacture operator evidence, perform a write or replay a save from this node | Assisted saved-state classification | |
+| Evidence coverage | Report operator_confirmed_entry_and_save as credential-entry coverage only; preserved credentials are not read/tested. Connectivity and receipt remain not_tested until a separately approved business test. A masked password, completed screen save or configuration match never proves authentication or receipt | Assisted outcome | |
+
+## Assisted Object Scope and Transport Evidence
+
+Historical reference only; no new setup execution is authorized.
+
+| Check | What Happens | Applies When | Resolver |
+|---|---|---|---|
+| Provider screen scope | Require provider name, user-defined create or exact existing update intent, current type/identifier choices and all requested settings from the configured Providers screen. Check duplicates and required fields there; no delivery-method fields are required for this operation | configure_service_provider | |
+| Connection screen scope | Require connection name, document/direction, provider, existing message definition, transform mode, status and applicable outbound primary/optional alternate delivery choices. Retain the whole provider/document/direction identity, current conflict check and all requested optional changes | configure_provider_connection | |
+| External definition scope | Require intended name, document type, standard/version, XML root and requested subtype/identifier paths; confirm actual required fields and uniqueness in the current public External Message Definitions screen. Preserve source files privately. No provider or delivery field is required. Bind the actual _CUST-suffixed saved name for verification | configure_external_message_definition | |
+| Integration screen scope | Require the exact selected OIC environment, actual exposed CMK event, Fusion source connection, target operation/mappings and integration/version. Use reopened_integration_ui evidence. Require operator-confirmed connection tests and active matching subscription; preserve secrets outside FSCR | configure_event_integration | |
+| External transport evidence | For Business Event require exact active OIC integration/event/source/destination evidence; for B2B Adapter require matching B2B partner/document/channel/agreement evidence. Keep private identity and current observed time bound to the method/request. No complete external evidence means external_prerequisite_required, not transport ready | Completed assisted delivery setup | |
+| Transport result classification | A verified non-delivery operation returns not_applicable. For Email/SFTP/SOAP/REST/File Export, requested configuration coverage returns ready without claiming connectivity. Business Event/B2B Adapter return ready only with the required active scoped evidence, otherwise external_prerequisite_required to the roadmap | After Core assisted saved-state verification | |
+
+## Current-Metadata External Definition Inputs
+
+Historical reference only; no new setup execution is authorized.
+
+Public business source: [26D Create an External Message Definition](https://docs.oracle.com/en/cloud/saas/supply-chain-and-manufacturing/26d/facmm/create-an-external-message-definition.html).
+Current operation/type/default/writability authority is the exact configured
+environment's b2bExternalMessageDefinitions describe, obtained only through the
+separately selected documented Core catalog qualification. A historical model
+or an internal design note is not an execution dependency.
+
+| Check | What Happens | Applies When | Resolver |
+|---|---|---|---|
+| New external-format scope | Require runbook_rest_operation and create_external_message_definition selected at intake for this task, active Run Book and exact configured target. Preserve strict create intent, supplied base name, document type, existing standard, version, XML root, subtype and explicit paths. The public product suffix policy is _CUST; retain input base and expected saved name separately | External-format create | verify_cmksp_runbook_rest_preflight |
+| Current model | Qualify exact returned collection binding, complete compatible describe, POST action, all supplied writable attributes, mandatory writable fields without defaults and server-generated ExternalMessageDefinitionId. Do not submit the generated ID, readonly UserDefined, readonly StandardDescription or DocumentTypeDescription. A required readonly value must be derivable from a qualified current reference, never supplied to bypass writability | Before preparation | |
+| Input mapping | Map the approved complete saved name to ExternalMessageDefinitionName; when using the public product _CUST naming convention, prepare that suffix once in the intended saved name before the body is approved. Do not assume an API setter performs the UI suffix transformation. Map neutral document-type code to DocumentType, existing standard code to Standard, version to Version, XML root to MessageType and subtype to MessageSubtype. Preserve MessageSubtypeIdentificationPath,SenderMessageIdentificationPath,TradingPartnerIdPath,TradingPartnerIdTypePath,ObjectPath,ReferenceObjectKeyPath,POLinePath only when explicitly supplied and currently writable. Do not copy collaboration-message file or DocOperationId fields | Exact body preparation | |
+| Current required subtype | If current metadata requires MessageSubtype, require a nonblank explicit subtype even for a unique root. This is current deployed requiredness, not a universal claim that every optional path or subtype in the public guide is mandatory. Shared roots still require a distinguishing subtype and path; never invent an XPath for customer data | Current type and design validation | |
+| Current reference and collisions | Reuse the owning qualified public document tuple and current external-definition collection to verify the exact neutral document type/description and existing standard code/description. Complete the entire current name/root/type/standard/version/subtype scope. Block an existing base/suffixed name, equivalent current identification tuple, or a shared-root ambiguity without its explicit discriminator. Do not create a standard, another document or a provider implicitly | Before payload review | qualify_cmk_external_definition_references |
+| Immutable create and verification | Prepare only the exact new body, preserve _CUST name intent, and use the existing single Run Book preview/approval/dispatch and runbook_rest_verify branches. A generated result ID is observed only after the accepted response. Reopen its validated current self link and compare every requested field plus expected saved name and generated identity. Complete the same before/after external-definition scope to prove exactly one new row and preservation of every earlier row | After accepted dispatch | verify_cmksp_runbook_rest_state |
+
+## Explicit LOB Media-Type Compatibility Retest
+
+Historical reference only; no new setup execution is authorized.
+
+Retained historical diagnostic only. The REST dispatch described below is
+inactive for new setup under FSM-Only Route Enforcement; it must not be
+selected or replayed for a greenfield implementation.
+
+The existing REST input, preflight and immutable gate nodes may select one
+explicit compatibility retest after a confirmed rejection of a valid one-layer
+base64 attachment payload. This is not automatic retry or a claimed fix.
+Require current create metadata advertising application/vnd.oracle.adf.resourceitem+json,
+current complete intended-name/scope absence, unchanged qualified business and
+file intent, and an immutable envelope binding that exact Content-Type and
+REST-Framework-Version 9 as well as body SHA-256. The public
+[ADF LOB create contract](https://docs.oracle.com/middleware/12213/adf/develop/consuming-adf-restful-web-services.htm)
+requires base64 when creating inline LOB content. Keep that encoding; do not
+try raw XML/JSON, double encoding or a different protocol version.
+Under the normal explicit Run Book approval, dispatch this distinct request
+once through the shared client. Preserve the original application/json
+rejection and its confirmed absent result. If rejected, stop this retest
+profile and research the actual error; do not cycle media types or replay.
+A successful action still requires the existing complete saved-state checks.
+
+## Transformation Source Export Inputs
+
+| Check | What Happens | Applies When | Resolver |
+|---|---|---|---|
+| Explicit source request | Require operation export_message_transformation_package or verify_message_transformation_package and source_profile existing_definition_source_package, current project/environment/Run Book and unchanged composition request fingerprint. Require exact existing source MessageName, DocumentName and Direction plus intended new-definition source role. No provider-create input or import approval is implied | Source-only package export | |
+| Exact source identity | Require one selected positive decimal MessageId of at most 18 digits resolved by the owning current lookup, never generated or copied from another environment. Retain current parameter type and descriptor fingerprint for serialization; reject unknown extra fields and any source-tuple conflict | Source-only export preview | qualify_cmk_transformation_source_export |
+| Safe destinations | Require nonexisting private canonical response and final ZIP paths under the active project, final ZIP under exports, and no symlink/traversal/overwrite. Bind paths and current source/descriptor hashes to preview | Source-only export preview | |
+| Bound actual result | Require actual approved request/body hash, same target/source tuple, dispatch status and private response reference/hash. Missing actual response cannot return verified. No new source lookup, POST or package preparation is selected on verification | verify_message_transformation_package | |
+
+## Task Nodes
+
+| Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
+|---|---|---|---|---|---|---|---|
+| CMKSP.SOURCE_EXPORT_INPUT | decision | 500 | validate_input | valid->CMKSP.SOURCE_EXPORT_REFERENCES;issues->CMKSP.SOURCE_EXPORT_ISSUES | CMKSP.REQUEST_SHAPE | stop | Only the selected source export: apply Transformation Source Export Inputs for request scope and destinations; source ID is resolved by the owning lookup. No external call |
+| CMKSP.SOURCE_EXPORT_RESULT | decision | 505 | evaluate_result | verified->CMKSP.SOURCE_EXPORT_VERIFIED;blocked->CMKSP.SOURCE_EXPORT_ISSUES | CMKSP.REQUEST_SHAPE | stop | Only verify_message_transformation_package: apply Bound actual result and Result and artifact checks from references/transformation-source-export.md to actual approved response and private ZIP. No external call or transform execution. Require actual valid source bytes and complete required member coverage; preserve per-source partial failures |
+
+## Existing Message New Provider Inputs
+
+| Check | What Happens | Applies When | Resolver |
+|---|---|---|---|
+| Explicit composition scope | Require reference_profile native_new_provider_existing_messages_fsm, active configured project/Run Book/task, one new user-defined Service provider with Generic identifier, one new Email delivery method and one or more new Inactive XSL inbound/outbound connections. Every definition is an explicitly selected existing reference. Reject new/duplicate/external definitions, additional providers or transports, alternate delivery, activation, updates and explicit unsupported fields within this profile; extra outer components retain their own contracts | Profile selection before current reads | |
+| Active Email PO and invoice profile | Select native_new_provider_active_email_messages_fsm before reads only for exactly one new user-defined Service provider with Generic identifier, one new provider-owned Email method with an explicit recipient, one Active OAGIS_10.1_PROCESS_PO_OUT XSLT connection with that primary Email method and one Active OAGIS_10.1_PROCESS_INVOICE_IN XSLT connection with no delivery fields. Apply the same Email field, intended relationship, ZIP and immutable approval checks, but use the current qualified Active code instead of the Inactive code. Reject extra or alternate transports, documents, definitions, recipients not requested, or unrelated rows; keep definition and external CSVs header-only | Profile intake and prepared_import | qualify_cmk_existing_message_provider_composition |
+| Per-component inputs | Apply provider required/default/optional fields and DM4 Email recipient, explicit flag and extension rules. Resolve current codes, never derive them from labels. Every connection has its own exact name/document/direction, ORA_CMK_XSLT, the explicit status for its selected profile and intended provider key; each outbound uses the intended Email primary and each inbound has no delivery fields | Intake and final validation | |
+| Existing message inputs | Require exact existing MessageName per child with no matching create intent. Keep the originally selected OAGIS standard/version/variant where supplied. No XSL/sample copy, new _CUST filename or definition-create validation is required for an unchanged existing reference. Source-attachment absence does not qualify runtime behavior or a future custom definition | Existing definition reuse explicitly chosen | |
+| Current native package | Use completed current compatible exact-task header-only template and full before baseline. Preserve all six members, metadata bytes/order/node sequence, CSV headers/types and each current owning native field mapping. Add only the request-derived provider, Email and direction-specific connection rows; message and external-definition CSVs stay header-only. Reopen exact row/cell round-trip and complete preservation checks; no existing definition context rows or generated IDs | Assisted Prepare Provider Task Composition CSV ZIP | |
+| Immutable handoff and result | Require Core preflight and all planned Task Hook checks for the final exact archive before Core approval. Native processing and saved-state verification remain pending. Compare every approved creation/field/relationship against fresh complete before/after task exports; require intended counts, requested statuses, same-provider Email roles, exact unchanged existing definitions and complete unrelated-row preservation. Partial failure stays visible without replay or implicit rollback | prepared_import and composition verification | |
+
+## Active File Export Provider Inputs
+
+| Check | What Happens | Applies When | Resolver |
+|---|---|---|---|
+| Explicit Active profile | Require reference_profile native_new_provider_active_file_messages_fsm selected before reads within qualify_provider_task_composition_fsm; preserve the full original request. Require one new user-defined Service provider with Generic identifier, one new standard File Export method, and exactly one of two connection sets: Purchase Order Outbound plus Invoice Inbound, or Invoice Outbound (PROCESS_INVOICE_OUT) alone. Each new XSL connection explicitly requests Active and an existing Oracle-delivered message definition. Reject omitted/Inactive/Loopback status, Email/other transport, alternate delivery, new/custom/duplicate definitions, additional provider/connection rows, updates and deletes within this projection. No default promotes a request to Active; existing profiles retain Inactive | Profile intake and final validation | |
+| Native field mapping | Apply existing provider and standard File Export required/default/optional rules independently; do not inherit Email fields or undocumented repository-account mapping. Both direction-specific rows use PartnerMessageName,MessageName,ServiceProviderName,SPUserDefined,TransformMode and OverrideStatus. Map the current exact eligible Active LookupCode to OverrideStatus without translating or hardcoding it. Outbound primary uses DeliveryMethodName; inbound has no delivery fields. Preserve explicit optional field states and block an unsupported native column | Intake and prepared_import | qualify_cmk_active_file_provider_composition |
+| Definition reference boundary | Require one exact selected existing Oracle definition per requested connection and its current document/direction/ORA_CMK_XSLT tuple. No copied definition, external-format row, source file download, XSL or sample payload is requested. Current canonical definition eligibility is mandatory even when seeded definitions are absent from the custom-definition CSV | Before preparation and final Task Hook | qualify_cmk_new_provider_existing_messages |
+| Immutable package and result | Use one current genuine header-only template and full before-export with all six native members. Add only the selected projection rows. For the PO/Invoice pair add exactly provider, File Export, outbound and inbound rows. For Invoice Outbound alone add exactly provider, File Export and outbound rows; leave the inbound member header-only. Definition and external members remain header-only for both projections. Preserve metadata/member order, headers/types and untouched bytes. Apply normal path safety, reproducible archive, complete row/cell coverage, Core preflight, final Task Hook and Core Data Loader approval. Bind current Active/conflict evidence to the exact immutable ZIP. Native processing and saved-state verification remain pending until actual result and fresh full comparison; no bypass after prior 403, no replay of denied or uncertain initiation | source_export, prepared_import and verification | |

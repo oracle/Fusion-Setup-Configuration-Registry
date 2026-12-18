@@ -3,27 +3,78 @@
   "representation": "nested",
   "tasks": [
     {
-      "task_code": "SUPPLEMENTAL_PAYROLL_COMPONENTS",
+      "task_code": "ORA_PAY_MANAGE_COMPONENTS",
       "task_name": "Payroll Components",
-      "start_node": "PCOMP.VALIDATE_INPUT",
+      "start_node": "PCOMP.LOOKUP_RELEASE",
       "nodes": [
+        {
+          "id": "PCOMP.LOOKUP_RELEASE",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PCOMP.CHECK_RELEASE",
+            "blocked": "PCOMP.RELEASE_BLOCKED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every task operation; execute only find_target_environment_release, not task-specific calculation, metadata, or reference lookups",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 114
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PCOMP.CHECK_RELEASE",
+          "node_type": "decision",
+          "sequence": 2,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "supported": "PCOMP.VALIDATE_INPUT",
+            "unsupported": "PCOMP.RELEASE_BLOCKED",
+            "blocked": "PCOMP.RELEASE_BLOCKED"
+          },
+          "prerequisites": [
+            "PCOMP.LOOKUP_RELEASE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every task operation; evaluate only minimum-release eligibility, not later calculation design rules",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 320
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
         {
           "id": "PCOMP.VALIDATE_INPUT",
           "node_type": "decision",
-          "sequence": 1,
+          "sequence": 3,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
             "valid": "PCOMP.RESOLVE_DEPENDENCIES",
             "invalid": "PCOMP.HANDLE_ERROR"
           },
-          "prerequisites": [],
+          "prerequisites": [
+            "PCOMP.CHECK_RELEASE"
+          ],
           "on_failure": "stop",
           "applies_when": "Always",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 153
+            "line": 509
           },
           "readiness": {
             "status": "ready",
@@ -33,7 +84,7 @@
         {
           "id": "PCOMP.RESOLVE_DEPENDENCIES",
           "node_type": "decision",
-          "sequence": 2,
+          "sequence": 4,
           "action_type": "resolve_dependency",
           "execution_route": "local",
           "transitions": {
@@ -48,7 +99,7 @@
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 93
+            "line": 158
           },
           "readiness": {
             "status": "ready",
@@ -58,7 +109,7 @@
         {
           "id": "PCOMP.RESOLVE_REFERENCES",
           "node_type": "decision",
-          "sequence": 3,
+          "sequence": 5,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -69,11 +120,11 @@
             "PCOMP.RESOLVE_DEPENDENCIES"
           ],
           "on_failure": "stop",
-          "applies_when": "The selected operation requires environment, LDG, group, parent, context, duplicate, or source-owner resolution",
+          "applies_when": "Run only the selected profile's declared resolvers; registered TRU stages and replacement/All planning require current parent, complete assignments and preservation state; resolve target TRUs only when required, including every desired replacement label; only standalone assignment may include an optional reference Create intent. update_registered_reference_display requires the exact current child and full preservation state, not native source receipts",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 57
+            "line": 115
           },
           "readiness": {
             "status": "ready",
@@ -83,12 +134,14 @@
         {
           "id": "PCOMP.APPLY_DEFAULTS",
           "node_type": "decision",
-          "sequence": 4,
+          "sequence": 6,
           "action_type": "apply_default",
           "execution_route": "local",
           "transitions": {
             "applied": "PCOMP.VALIDATE_NATIVE_CONTRACT",
             "not_required": "PCOMP.VALIDATE_NATIVE_CONTRACT",
+            "registered": "PCOMP.VALIDATE_REGISTERED_CONTRACT",
+            "already_satisfied": "PCOMP.EXECUTION_GATE",
             "read_only": "PCOMP.EXECUTION_GATE",
             "invalid": "PCOMP.HANDLE_ERROR"
           },
@@ -96,11 +149,11 @@
             "PCOMP.RESOLVE_REFERENCES"
           ],
           "on_failure": "stop",
-          "applies_when": "Input and references are ready; read-only requests require no defaults and bypass Create contract validation",
+          "applies_when": "Input and selected-route references are ready. Native writes use applied or not_required; assign_reporting_establishment, remove_reporting_establishment, set_all_tax_reporting_units, delete_registered_reference or update_registered_reference_display with a nonempty plan uses registered; zero-delta intent uses already_satisfied. Read-only and already-satisfied requests bypass load-source validation; never send registered rows to native validation",
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 45
+            "line": 64
           },
           "readiness": {
             "status": "ready",
@@ -110,7 +163,7 @@
         {
           "id": "PCOMP.VALIDATE_NATIVE_CONTRACT",
           "node_type": "decision",
-          "sequence": 5,
+          "sequence": 7,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -121,11 +174,36 @@
             "PCOMP.APPLY_DEFAULTS"
           ],
           "on_failure": "stop",
-          "applies_when": "Core has supplied one immutable normally validated Create archive and post-default task contract validation is required",
+          "applies_when": "Core supplied a normally validated native profile; run verify_native_hdl_contract only",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 58
+            "line": 116
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PCOMP.VALIDATE_REGISTERED_CONTRACT",
+          "node_type": "decision",
+          "sequence": 8,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "validated": "PCOMP.ENFORCE_REGISTERED_DESIGN",
+            "blocked": "PCOMP.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "PCOMP.APPLY_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Core supplied a normally validated registered packet; run verify_registered_component_contract only for assign_reporting_establishment or verify_registered_removal_contract only for remove_reporting_establishment, or verify_registered_all_contract only for set_all_tax_reporting_units, or verify_registered_reference_update_contract only for update_registered_reference_display, or verify_registered_reference_delete_contract only for delete_registered_reference; validate only the next stage packet, never the whole orchestration",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 117
           },
           "readiness": {
             "status": "ready",
@@ -135,7 +213,7 @@
         {
           "id": "PCOMP.ENFORCE_DESIGN",
           "node_type": "decision",
-          "sequence": 6,
+          "sequence": 9,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
@@ -146,11 +224,36 @@
             "PCOMP.VALIDATE_NATIVE_CONTRACT"
           ],
           "on_failure": "stop",
-          "applies_when": "Post-default native-contract validation succeeded and task-specific design rules must be enforced",
+          "applies_when": "Native-contract validation succeeded; evaluate only the native profile's applicable design rules",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 116
+            "line": 321
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PCOMP.ENFORCE_REGISTERED_DESIGN",
+          "node_type": "decision",
+          "sequence": 10,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "compliant": "PCOMP.EXECUTION_GATE",
+            "noncompliant": "PCOMP.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "PCOMP.VALIDATE_REGISTERED_CONTRACT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Selected assignment/removal/All-mode/reference-display/reference-delete contract validated; enforce that profile's design rules and common approval/preservation safeguards, not native source-key or disposable-parent gates",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 322
           },
           "readiness": {
             "status": "ready",
@@ -160,21 +263,29 @@
         {
           "id": "PCOMP.EXECUTION_GATE",
           "node_type": "decision",
-          "sequence": 7,
+          "sequence": 11,
           "action_type": "execution_gate",
           "execution_route": "local",
           "transitions": {
             "read_only_ready": "PCOMP.DONE_READ_ONLY",
-            "controlled_plan_ready": "PCOMP.READY_FOR_CONFIRMATION",
+            "already_satisfied": "PCOMP.DONE_ALREADY_SATISFIED",
+            "controlled_create_plan_ready": "PCOMP.READY_FOR_CONFIRMATION",
+            "controlled_update_plan_ready": "PCOMP.READY_FOR_UPDATE_CONFIRMATION",
+            "controlled_delete_plan_ready": "PCOMP.READY_FOR_DELETE_CONFIRMATION",
+            "registered_plan_ready": "PCOMP.READY_FOR_REGISTERED_CONFIRMATION",
+            "registered_removal_ready": "PCOMP.READY_FOR_REMOVAL_CONFIRMATION",
+            "registered_all_ready": "PCOMP.READY_FOR_ALL_CONFIRMATION",
+            "registered_reference_update_ready": "PCOMP.READY_FOR_REFERENCE_UPDATE_CONFIRMATION",
+            "registered_reference_delete_ready": "PCOMP.READY_FOR_REFERENCE_DELETE_CONFIRMATION",
             "blocked": "PCOMP.HANDLE_ERROR"
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Read-only validation completed, or all Create validation, dependency, lookup, default, native-contract, and design checks completed",
+          "applies_when": "Read-only/no-op validation completed, or the selected native/registered contract and its design checks completed; never let the native terminal authorize registered rows",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 109
+            "line": 288
           },
           "readiness": {
             "status": "ready",
@@ -184,7 +295,7 @@
         {
           "id": "PCOMP.HANDLE_ERROR",
           "node_type": "step",
-          "sequence": 8,
+          "sequence": 12,
           "action_type": "error_handler",
           "execution_route": "local",
           "transitions": {
@@ -196,7 +307,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 110
+            "line": 289
           },
           "readiness": {
             "status": "ready",
@@ -206,7 +317,7 @@
         {
           "id": "PCOMP.READY_FOR_CONFIRMATION",
           "node_type": "terminal",
-          "sequence": 9,
+          "sequence": 13,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -214,11 +325,11 @@
             "PCOMP.EXECUTION_GATE"
           ],
           "on_failure": "continue",
-          "applies_when": "A supported Create archive passed Task Hook validation and is returned to core/data-loader for its approval lifecycle",
+          "applies_when": "A supported Create packet's captured source passed Task Hook validation and is returned to core/data-loader for its approval lifecycle",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 111
+            "line": 290
           },
           "readiness": {
             "status": "ready",
@@ -228,7 +339,7 @@
         {
           "id": "PCOMP.DONE_READ_ONLY",
           "node_type": "terminal",
-          "sequence": 10,
+          "sequence": 14,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -240,7 +351,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 112
+            "line": 291
           },
           "readiness": {
             "status": "ready",
@@ -250,7 +361,7 @@
         {
           "id": "PCOMP.RETURN_ISSUES",
           "node_type": "terminal",
-          "sequence": 11,
+          "sequence": 15,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -260,7 +371,203 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 113
+            "line": 292
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PCOMP.READY_FOR_UPDATE_CONFIRMATION",
+          "node_type": "terminal",
+          "sequence": 16,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PCOMP.EXECUTION_GATE"
+          ],
+          "on_failure": "continue",
+          "applies_when": "A supported parent-field or reference Display in Overview Update/Correct packet's captured source passed Task Hook validation and is returned to core/data-loader for its approval lifecycle",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 293
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PCOMP.READY_FOR_DELETE_CONFIRMATION",
+          "node_type": "terminal",
+          "sequence": 17,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PCOMP.EXECUTION_GATE"
+          ],
+          "on_failure": "continue",
+          "applies_when": "A supported guarded Reference Delete or Parent Delete packet's captured source passed Task Hook validation and is returned to core/data-loader for its destructive approval lifecycle",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 294
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PCOMP.READY_FOR_REGISTERED_CONFIRMATION",
+          "node_type": "terminal",
+          "sequence": 18,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PCOMP.EXECUTION_GATE"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Only the nonempty assign_reporting_establishment packet passed registered Task Hook checks; return to core/data-loader for its separate approval lifecycle",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 296
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PCOMP.DONE_ALREADY_SATISFIED",
+          "node_type": "terminal",
+          "sequence": 19,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PCOMP.EXECUTION_GATE"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Current reads prove no delta for this approval unit; prepare no archive or approval and keep separately queued work pending",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 298
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PCOMP.READY_FOR_REMOVAL_CONFIRMATION",
+          "node_type": "terminal",
+          "sequence": 20,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PCOMP.EXECUTION_GATE"
+          ],
+          "on_failure": "continue",
+          "applies_when": "One remove_reporting_establishment row passed removal-specific Task Hook checks; return to core for separate destructive approval, not execution",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 297
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PCOMP.READY_FOR_ALL_CONFIRMATION",
+          "node_type": "terminal",
+          "sequence": 21,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PCOMP.EXECUTION_GATE"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Only the final parent-only set_all_tax_reporting_units packet passed its registered contract and zero-assignment preservation gates; return to core for separate approval, not execution",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 299
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PCOMP.READY_FOR_REFERENCE_UPDATE_CONFIRMATION",
+          "node_type": "terminal",
+          "sequence": 22,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PCOMP.EXECUTION_GATE"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Only update_registered_reference_display passed its current registered key/PATCH/payload contract and full-state preservation gates; return its captured child-only packet to core for separate approval, not execution",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 300
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PCOMP.RELEASE_BLOCKED",
+          "node_type": "terminal",
+          "sequence": 23,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Release eligibility failed; disclose unavailable with detected and required versions for a lower release, or blocked with the actual failure class for missing, invalid, or failed verification; no task-specific operation is authorized",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 295
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PCOMP.READY_FOR_REFERENCE_DELETE_CONFIRMATION",
+          "node_type": "terminal",
+          "sequence": 24,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PCOMP.EXECUTION_GATE"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Only delete_registered_reference passed its current published child-item DELETE contract, fresh exact target and full preservation gates; return one captured child-only packet to core/data-loader for separate destructive approval, not execution",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "registered-reference-delete-handoff",
+            "line": 322
           },
           "readiness": {
             "status": "ready",

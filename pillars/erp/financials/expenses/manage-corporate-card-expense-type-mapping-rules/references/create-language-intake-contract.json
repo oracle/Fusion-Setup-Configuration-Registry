@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "card-mapping-create-language-intake-contract-v1",
+  "snapshotSchema": "card-mapping-installed-languages-v1",
+  "providerId": "fscm-installed-language-finder-v1",
+  "languageReferenceContract": {"path": "references/installed-language-source-contract.json", "sha256": "e7eed7d7dba197a29b2ab0618cf70e843e90b8711967c606455c70c5927526fd"},
+  "pageReceiptShape": {"keys": ["offset", "itemCount", "hasMore", "responseArtifact"], "responseArtifactKeys": ["path", "sha256"], "path": "Unique canonical project-relative artifacts/... path, no URLs, absolute/drive paths or traversal; physical containment/symlink checks belong to the resolver, not this no-raw-file-read intake.", "sha256": "64 lowercase hex characters", "sequence": "First offset0; advance by actual itemCount; nonnegative integer offsets/counts excluding bool; literal boolean hasMore, true/nonempty before terminal false; total itemCount equals inventory length."},
+  "membership": "InstalledFlag is I or B; ActivationStatus does not replace installed membership.",
+  "identity": "Exact LanguageCode, task, environment and baseline hash; complete exhaustive capture with timezone-aware capturedAt no older than24hours.",
+  "captureStatus": "Declared routed capture and environment qualification are not implemented by this intake proposal.",
+  "proofLimit": "A supplied snapshot is checked locally for shape, freshness and membership only. It is not a claim of authentic environment capture, compiler qualification or upload readiness.",
+  "createPolicy": "Repeated exact Name/Source rows with equal shared Default and distinct explicit Description Languages are one new parent. Retain each supplied Description only for its requested language; infer no other descriptions or worker/source-language ownership.",
+  "source": "Actual user Create policy decision-v2 and retained LanguageLOVVO I/B finder source; no fresh environment call."
+}

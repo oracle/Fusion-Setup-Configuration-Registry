@@ -5,25 +5,76 @@
     {
       "task_code": "PAY_MANAGE_USER-DEFINED_TABLES",
       "task_name": "User-Defined Tables",
-      "start_node": "UDT.VALIDATE_INPUT",
+      "start_node": "UDT.LOOKUP_RELEASE",
       "nodes": [
+        {
+          "id": "UDT.LOOKUP_RELEASE",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "UDT.CHECK_RELEASE",
+            "blocked": "UDT.RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every task operation; execute only find_target_environment_release, not the task-specific reference or LOV lookups",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 186
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "UDT.CHECK_RELEASE",
+          "node_type": "decision",
+          "sequence": 2,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "supported": "UDT.VALIDATE_INPUT",
+            "unsupported": "UDT.RETURN_ISSUES",
+            "blocked": "UDT.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "UDT.LOOKUP_RELEASE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every task operation; evaluate only minimum-release eligibility, not later table design rules",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 60
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
         {
           "id": "UDT.VALIDATE_INPUT",
           "node_type": "step",
-          "sequence": 1,
+          "sequence": 3,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
             "valid": "UDT.APPLY_DEFAULTS",
             "invalid": "UDT.RETURN_ISSUES"
           },
-          "prerequisites": [],
+          "prerequisites": [
+            "UDT.CHECK_RELEASE"
+          ],
           "on_failure": "stop",
-          "applies_when": "Validate the UserDefinedTable HDL source before preview or import routing.",
+          "applies_when": "Validate the operation-specific MERGE or DELETE source contract; do not apply create-only or flex-loading requiredness to key-only DELETE.",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 295
+            "line": 359
           },
           "readiness": {
             "status": "ready",
@@ -33,7 +84,7 @@
         {
           "id": "UDT.APPLY_DEFAULTS",
           "node_type": "step",
-          "sequence": 2,
+          "sequence": 4,
           "action_type": "apply_default",
           "execution_route": "local",
           "transitions": {
@@ -44,11 +95,11 @@
             "UDT.VALIDATE_INPUT"
           ],
           "on_failure": "stop",
-          "applies_when": "Apply only the source-documented EffectiveEndDate default when the field is omitted.",
+          "applies_when": "Apply the documented EffectiveEndDate default only for MERGE; preserve resolved existing DELETE identity, never default DELETE dates, and enforce empty optional source-system columns.",
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 13
+            "line": 15
           },
           "readiness": {
             "status": "ready",
@@ -58,7 +109,7 @@
         {
           "id": "UDT.DEPENDENCY_GATE",
           "node_type": "step",
-          "sequence": 3,
+          "sequence": 5,
           "action_type": "resolve_dependency",
           "execution_route": "local",
           "transitions": {
@@ -69,11 +120,11 @@
             "UDT.APPLY_DEFAULTS"
           ],
           "on_failure": "stop",
-          "applies_when": "Confirm the approved table design, effective-date design, and Core Data Loader route.",
+          "applies_when": "Confirm MERGE design or DELETE target/scope prerequisites and the Core Data Loader route; resolve current capabilities and targets through the subsequent reference gate before preview.",
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 31
+            "line": 44
           },
           "readiness": {
             "status": "ready",
@@ -83,7 +134,7 @@
         {
           "id": "UDT.DESIGN_GATE",
           "node_type": "decision",
-          "sequence": 4,
+          "sequence": 6,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
@@ -94,11 +145,11 @@
             "UDT.DEPENDENCY_GATE"
           ],
           "on_failure": "stop",
-          "applies_when": "Enforce a coherent user-defined-table model and the required HDL Data Loader route.",
+          "applies_when": "Enforce operation-specific MERGE or DELETE policy and the HDL Data Loader route; require the reference gate to validate current metadata and exact identity before preview.",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 45
+            "line": 61
           },
           "readiness": {
             "status": "ready",
@@ -108,7 +159,7 @@
         {
           "id": "UDT.RESOLVE_REFERENCES",
           "node_type": "step",
-          "sequence": 5,
+          "sequence": 7,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -119,11 +170,11 @@
             "UDT.DESIGN_GATE"
           ],
           "on_failure": "stop",
-          "applies_when": "Resolve reference names and LOV display values through the captured read-only Fusion endpoints before preparing import or export data.",
+          "applies_when": "Resolve current HDL operation metadata, exact DELETE targets when requested, and applicable reference names or LOV display values; skip MERGE-only references for key-only DELETE.",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 149
+            "line": 187
           },
           "readiness": {
             "status": "ready",
@@ -133,7 +184,7 @@
         {
           "id": "UDT.EXECUTION_GATE",
           "node_type": "decision",
-          "sequence": 6,
+          "sequence": 8,
           "action_type": "execution_gate",
           "execution_route": "local",
           "transitions": {
@@ -144,11 +195,11 @@
             "UDT.RESOLVE_REFERENCES"
           ],
           "on_failure": "stop",
-          "applies_when": "Confirm the validated source will use core.data-loader and has the required preview and approval before a Fusion load.",
+          "applies_when": "Confirm operation-specific identity, capability and design checks are complete; core.data-loader owns the retained preview and separate approval before a Fusion load.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 65
+            "line": 73
           },
           "readiness": {
             "status": "ready",
@@ -158,7 +209,7 @@
         {
           "id": "UDT.READY",
           "node_type": "terminal",
-          "sequence": 7,
+          "sequence": 9,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -170,7 +221,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 66
+            "line": 74
           },
           "readiness": {
             "status": "ready",
@@ -180,17 +231,17 @@
         {
           "id": "UDT.RETURN_ISSUES",
           "node_type": "terminal",
-          "sequence": 8,
+          "sequence": 10,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
           "prerequisites": [],
           "on_failure": "continue",
-          "applies_when": "Input, dependency, design, routing, approval, or processing readiness is blocked.",
+          "applies_when": "Release eligibility, input, dependency, design, routing, approval, or processing readiness is blocked.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 67
+            "line": 75
           },
           "readiness": {
             "status": "ready",

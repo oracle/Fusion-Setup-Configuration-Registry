@@ -19,7 +19,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "import"
 execution_mode: "hybrid"
 owner_team: "HCM benefits configuration pillar team"
-version: "1.8.9"
+version: "1.9.3"
 inputs:
   - "plan_copy_plan_archive"
   - "fusion_environment_context"
@@ -77,9 +77,9 @@ token_usage_tracking:
     - "notes"
 side_effects:
   - "When required for a requested plan, merges the catalog-resolved Benefit Programs task into the selected active Run Book and refreshes project planning artifacts."
-  - "Preview writes an immutable local JSON artifact and performs no Fusion mutation."
-  - "After exact approval, creates a Plan Copy import, uploads the ZIP, submits generateMappings, and monitors the import."
-  - "After import, writes a parsed import-log object-count report beside the approved preview without retaining raw RequestLogs in the project."
+  - "Preview retains the immutable plan in the live session and performs no Fusion mutation."
+  - "After one-time live-session approval, creates a Plan Copy import, uploads the ZIP, submits generateMappings, and monitors the import."
+  - "Returns an in-memory parsed import-log object-count report; explicit offline report requests may save a report."
 required_privileges:
   - "OAuth write access to /hcmRestApi/resources/latest/benefitPlanCopyParameters"
   - "OAuth write access to the PackageContent enclosure and generateMappings action"
@@ -88,6 +88,16 @@ required_privileges:
 ---
 
 # Benefit Programs
+
+## Shared Benefits Knowledge
+
+For requirements, design or validation guidance, read the applicable checks in
+[Benefits base practices](../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/benefits-base-practices.md) and use the
+[Benefits reference index](../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/reference.md) for Oracle sources.
+Select practices relevant to this task; record findings with their IDs and
+supporting evidence in the task's existing output when applicable. Shared
+knowledge is advisory: retain this skill's implemented scope, validation,
+execution route and approval gates. Placeholder capabilities remain unsupported.
 
 ## Purpose
 
@@ -119,7 +129,7 @@ do not silently select a ZIP from Downloads, a previous run, or the bundled
 assets. Reuse an earlier package only when the user explicitly requests it.
 
 Pass the exact selected custom path as `--zip "<end-user-plan.zip>"`, without
-`--template`, to both preview and the later approved submission. Keep the ZIP
+`--template`, when starting the retained live session. Keep the ZIP
 unchanged and apply the same native package validation, target/task binding,
 immutable preview, and approval checks as for a template. Uploading a ZIP is
 not import approval. Multiple plans require separate previews and approvals.
@@ -130,13 +140,17 @@ unrelated skills.
 The Benefits-owned adapter is
 `pillars/hcm/benefits-configuration/benefits-common/scripts/benefits_plan_copy.py plan`, which delegates to
 the Benefits Plan Copy REST wrapper `scripts/import_plan_configuration.py`,
-to create the immutable preview. After a
-later exact `approve`, rerun that adapter against the same ZIP and preview,
-enter the wrapper's exact interactive approval, and monitor through final
-status `12`. Use repository
-`core/auth/fusionEnv.properties` and `.fusionaim_token.json` by default; honor
-`FUSION_PROPERTIES`, `FUSION_OAUTH_PROPERTIES`, and `FUSION_TOKEN_CACHE` when present. If the
-authentication inputs are unavailable or expired, report that single blocker
+to capture and validate the package in a persistent process. Read
+`core/data-loader/SKILL.md` and `core/data-loader/references/session-protocol.md`.
+Retain the process handle and stdin/stdout connection across turns. Send ordered
+Task Hook `rules`, then `preview`; display the complete Benefits plan preview
+without the Business Object Validation section, retaining its final approval
+question. After a later contextual affirmative, send `approve` with the
+current preview ID to that same process. Do not rerun the importer or add another
+interactive confirmation. Monitor through final status `12` using the declared
+native Plan Copy route. Use repository `core/auth/fusionEnv.properties` and core
+auth's token cache by default; explicit authentication overrides remain supported.
+If the authentication inputs are unavailable or expired, report that single blocker
 directly instead of searching the workspace for alternate workflows. A matching
 Benefit Programs task must exist in the selected project's active Run Book
 task context. If it is absent, follow **Ensure the Benefit Programs task** below
@@ -197,7 +211,7 @@ indeterminate-write checks. This rule applies only to adding
    retry the merge POST automatically or fabricate success.
 
 This prerequisite merge does not create a plan. Retain the separate immutable
-plan preview and existing exact import-approval checks before Plan Copy writes.
+plan preview and live-session import-approval checks before Plan Copy writes.
 
 For Benefits plan requests, always use this Benefits-owned importer. This is
 the explicitly authorized, standing exception to the generic Data Loader
@@ -207,7 +221,7 @@ it. Continue reusing the existing core authentication, transport, Task Hook
 and Run Book validation services without changing them. This exception applies
 only to the import entry point, not to package validation, task/target binding,
 or submission approval. Prepare a fresh immutable preview and require the
-later standalone exact `approve` before any import write. Do not treat route
+later contextual affirmative on the retained live session before any import write. Do not treat route
 authorization as auto-approval of an import or retry.
 
 ## Bundled Templates
@@ -225,6 +239,10 @@ Use `references/plan-copy.openapi.json` and the maintained
 tested eligibility Plan Copy REST engine while selecting
 `ComponentObjType=PLN`, task `Benefit Programs`, and import
 prefix `BENEFITS_PLAN_`.
+
+The adapter statically imports `scripts/plan_configuration_package.py` for ZIP
+validation and inventory. Keep this module with the skill when copying or
+installing it; package contents are data, not executable Python source.
 
 The live sequence is:
 
@@ -260,12 +278,19 @@ do not ask the user to supply another context. The OAuth
 properties identify the selected target environment through `restBaseUrl`; the
 OpenAPI contract remains host-neutral.
 
+Read the environment URL only from `restBaseUrl`. Preserve the properties file's
+required `environment` value as the independently enrolled core OAuth trust-profile
+name. Keep the profile name separate from the target URL; core authentication
+validates the profile's client and Fusion-origin pins. Keep HTTPS validation and
+the project/Run Book target check.
+A missing or invalid `restBaseUrl` blocks execution without an environment fallback.
+
 ```bash
 /usr/bin/python3.11 \
   pillars/hcm/benefits-configuration/benefits-common/scripts/benefits_plan_copy.py plan \
   --template "<401k-or-commuter>" \
+  --interactive-session \
   --sequence "<Benefit Programs task sequence>" \
-  --preview-output "<project-artifact-directory>/<selected-plan>.preview.json" \
   --properties "core/auth/fusionEnv.properties" \
   --token-cache auto \
   --task-context "<task-context.json>"
@@ -273,42 +298,48 @@ OpenAPI contract remains host-neutral.
 
 For a custom package, replace `--template "<401k-or-commuter>"` in this
 command with `--zip "<end-user-plan.zip>"`; retain the remaining target,
-task-context, sequence, and preview arguments. Do not pass both source options.
+task-context and sequence arguments. Do not pass both source options.
 
-The wrapper derives the effective date and setup-object inventory from the
-selected ZIP's embedded Plan Copy export log (401(k): `1951-01-01`; commuter:
-`1951-01-01`). It creates a package-specific preview at the caller-selected
-`--preview-output` path (or the current directory by default) and stops without
-a Fusion POST or PUT. Reuse the exact emitted
-`previewPath` and selected template or exact custom ZIP path after approval. In the
-user-facing object-count preview, show only Plan, Plan Type, Option, Year
-Period, Eligibility Profile, Benefit Group, and Age Factor, and omit any object
-whose count is zero. Apply this to both CLI and conversational previews; do not
-render zero-count rows or bullets. Keep the complete
-log inventory in the immutable artifact for validation, but do not display its
-other object types or the Plan Copy mapping count. Ask the user to reply in a
-later standalone message exactly `approve`.
+The session captures the selected ZIP bytes, reviewed OpenAPI, target configuration,
+metadata, task plan, Run Book binding and complete inventory once. Unless explicitly
+overridden, derive the effective date from the embedded export log (both bundled
+templates: `1951-01-01`). Validate the export-log inventory against the nested XML.
+No ZIP is rewritten, and no approval artifact is saved.
 
 ## Execute After Approval
 
-Only after validation and that later exact approval, rerun the same Benefits `plan` adapter and
-source, target, task, date, and preview inputs with:
+At `awaiting_task_rules`, evaluate the returned captured sources against every
+planned rule resource in order. Send `rules`, then `preview`, on the retained
+connection. Display the Benefits session's complete returned preview Markdown:
+the plan business name, target hostname, captured effective date, and nonzero
+primary setup-object counts, followed by its single final question,
+`Do you want to proceed with the data load?`. Do not display the `Business
+Object Validation` heading or task/file validation table in plan previews.
+Retain all internal Task Hook validation, actionable blockers and approval
+checks. This Benefits-owned presentation does not modify central components
+or the approval protocol. Render only captured session values; do not reread
+the ZIP, configuration or metadata to build a conversational preview. The counts
+are source-package counts, not a prediction of imported rows, and the package
+also includes related configuration. Keep hashes, internal metadata IDs, raw
+payloads and authentication settings in the approval-bound in-memory plan.
 
-```text
---approve-upload --approval-preview "<preview.json>" \
-  --object-report-output "<project-artifact-directory>/<selected-plan>.object-report.md"
-```
+After a later contextual affirmative, send
+`{"command":"approve","previewId":"<current pending ID>"}` to the same process.
+The session checks full plan and preview integrity and consumes approval before
+any write. Never reread sources or configuration for submission. Reject saved
+`--approval-preview`, `--approve-upload`, and `--preview-output` options. Changes,
+expiry, cancellation, EOF, process loss or lost handles require a fresh validation
+session and fresh approval. Pending sessions expire after 30 minutes of inactivity;
+status polls do not extend that deadline. Core's exact same-request bypass phrases
+apply only as specified in the core authorization contract.
 
-The importer revalidates the OpenAPI and ZIP hashes before the first write and
-also requires exact interactive approval. Never retry a POST, PUT, or action
-automatically after an uncertain outcome. Preserve the returned Plan Copy ID
-and ESS request ID internally for read-only diagnosis or resume. In
-user-facing progress and completion output, show the approved Plan Copy name,
-never the Plan Copy ID or ESS request ID/status. Show only the `SUCCESS` or
-`ERROR` status derived from `MappingRequestStatus`; on error, include sanitized
-details from `RequestLogs`. Keep the approved metadata `Name`, IDs, paths and
-machine events unchanged internally for approval binding and recovery.
-Use the verified Fusion hostname when presenting the target for approval.
+Never retry a POST, PUT, or action automatically. Failure events retain confirmed
+write stages through the Benefits output adapter; core Data Loader files remain
+unchanged. Recovery evidence includes the
+write stages, the exact import name, Plan Copy ID and ESS request ID when known.
+Use these internal recovery fields to reconcile the existing request read-only;
+do not repeat an import to recover its status. Show sanitized failure details and
+confirmed operations without exposing raw payloads, credentials or internal IDs.
 
 ## Import Log Object Report
 
@@ -319,7 +350,8 @@ does not contain an inline log. Parse only its `Plan Copy Report` object table.
 Do not use warning sections such as `Objects with leading/trailing spaces`
 as imported-object evidence.
 
-Write a Markdown report and machine-readable JSON under the project workspace.
+Return the parsed report in the session result without saving session artifacts.
+Save a Markdown/JSON report only for an explicit offline report request.
 The user-facing report contains only setup object names and counts actually
 reported by the import log. Exclude Plan Copy mapping and integration-key mapping
 rows. Keep existing source inventories and comparison fields in machine artifacts
@@ -342,7 +374,7 @@ the initial ZIP inventory. Import process status remains independent of whether
 counts were reported, and success still requires the existing status and log-error
 checks.
 
-Use the saved result and parsed RequestLogs evidence; never repeat an import to
+Use the retained result and parsed RequestLogs evidence; never repeat an import to
 produce its summary. A report link is supporting evidence, not a replacement for
 the inline table. If saving the report fails, disclose that persistence failure
 and use only the parsed import-log evidence already available. Keep metadata IDs,
@@ -391,7 +423,7 @@ contain unrelated target object names.
 For an already completed import whose Plan Copy ID was not retained, use the
 declared `core.fusion-api.rest-api-client` to look up
 `benefitPlanCopyParameters` by the exact approved metadata `Name` from its
-immutable preview. Request only `PlCopyId`, `Name`, `FileName`,
+retained session result or recovery event. Request only `PlCopyId`, `Name`, `FileName`,
 `ComponentObjType`, and `ImportPlDesign`; require exactly one match, the
 approved ZIP name, `PLN`, and status `12` before using the existing
 `RequestLogs` enclosure GET. This lookup and log download are read-only.

@@ -133,6 +133,28 @@ Use this functional-area skill after Global Human Resources scope is confirmed a
 
 For planning only, when the requested position outcome uses organizational, location, job, or grade context, coordinate with [Legal and Legislative Organizations](../legal-and-legislative-organizations/SKILL.md), [Departments](../departments/SKILL.md), [Locations](../locations/SKILL.md), [Jobs](../jobs/SKILL.md), and [Grades](../grades/SKILL.md). These are not manifest dependencies or execution gates; resolve only the references required by the requested setup.
 
+## Intent-Based Task Routing
+
+- If the user intent is to read, create, or modify a profile-option definition, you must invoke **Manage Profile Options** (`hcm.global-human-resources.global-human-resources-common.manage-profile-options`). If the intent is to read, set, update, or delete a profile-option value, you must invoke **Manage Administrator Profile Values** (`hcm.global-human-resources.global-human-resources-common.manage-administrator-profile-values`). Return the requested definition or value for reads, and the verified outcome for changes.
+
+- If the user intent includes any common or standard lookup operation, you must invoke **Manage Common Lookups** (`hcm.global-human-resources.global-human-resources-common.manage-common-lookups`) or **Manage Standard Lookups** (`hcm.global-human-resources.global-human-resources-common.manage-standard-lookups`), respectively, and return the results.
+
+- If the user intent includes any value-set operation, you must invoke **Manage Value Sets** (`hcm.global-human-resources.global-human-resources-common.manage-value-sets`) to perform the request and return the results.
+
+- If the user intent includes any descriptive-flexfield operation, you must invoke **Manage Descriptive Flexfields** (`hcm.global-human-resources.global-human-resources-common.manage-descriptive-flexfields`) to perform the request and return the results.
+
+Follow the selected skill's declared workflow and approval gates.
+
+## Dependency Provider References
+
+The routed setup tasks use the following dependency providers or resources. Invoke them only through the selected task's declared workflow and approval gates.
+
+- `core.fusion-api.apps-common.profile-options`
+- `core.fusion-api.apps-common.lookups`
+- `core.fusion-api.apps-common.value-sets`
+- `core.fusion-api.apps-common.descriptive-flexfields`
+- `core/fusion-api/apps-common/references/reference-data-sets`
+
 ## Implementation Notes
 
 Use the generated nested setup-task skills for task-level planning, sequencing, setup-data routing, and validation. Track token usage for any generated project artifact or skill-run record using the manifest policy.

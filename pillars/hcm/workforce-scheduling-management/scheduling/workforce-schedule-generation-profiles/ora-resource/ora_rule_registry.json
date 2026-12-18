@@ -15,6 +15,7 @@
           "execution_route": "local",
           "transitions": {
             "valid": "SGP.DEPENDENCIES",
+            "discovery_requested": "SGP.DISCOVERY",
             "invalid": "SGP.ERROR"
           },
           "prerequisites": [],
@@ -23,7 +24,32 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 46
+            "line": 68
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SGP.DISCOVERY",
+          "node_type": "step",
+          "sequence": 2,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "listed": "SGP.DISCOVERY_DONE",
+            "failed": "SGP.ERROR"
+          },
+          "prerequisites": [
+            "SGP.VALIDATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Standalone List or Search only",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 76
           },
           "readiness": {
             "status": "ready",
@@ -33,7 +59,7 @@
         {
           "id": "SGP.DEPENDENCIES",
           "node_type": "step",
-          "sequence": 2,
+          "sequence": 3,
           "action_type": "resolve_dependency",
           "execution_route": "local",
           "transitions": {
@@ -48,7 +74,7 @@
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 34
+            "line": 36
           },
           "readiness": {
             "status": "ready",
@@ -58,7 +84,7 @@
         {
           "id": "SGP.LOOKUP.INCLUDE_EXCLUDE",
           "node_type": "step",
-          "sequence": 3,
+          "sequence": 4,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -74,7 +100,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 40
+            "line": 62
           },
           "readiness": {
             "status": "ready",
@@ -84,7 +110,7 @@
         {
           "id": "SGP.LOOKUP.SHIFT_CATEGORY",
           "node_type": "step",
-          "sequence": 4,
+          "sequence": 5,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -100,7 +126,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 41
+            "line": 63
           },
           "readiness": {
             "status": "ready",
@@ -110,7 +136,7 @@
         {
           "id": "SGP.LOOKUP.ENTERPRISE_SHIFT",
           "node_type": "step",
-          "sequence": 5,
+          "sequence": 6,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -126,7 +152,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 42
+            "line": 64
           },
           "readiness": {
             "status": "ready",
@@ -136,7 +162,7 @@
         {
           "id": "SGP.LOOKUP.DEPARTMENT",
           "node_type": "step",
-          "sequence": 6,
+          "sequence": 7,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -152,7 +178,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 43
+            "line": 65
           },
           "readiness": {
             "status": "ready",
@@ -162,7 +188,7 @@
         {
           "id": "SGP.LOOKUP.LOCATION",
           "node_type": "step",
-          "sequence": 7,
+          "sequence": 8,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -178,7 +204,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 44
+            "line": 66
           },
           "readiness": {
             "status": "ready",
@@ -188,7 +214,7 @@
         {
           "id": "SGP.LOOKUP.TIMEZONE",
           "node_type": "step",
-          "sequence": 8,
+          "sequence": 9,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -204,7 +230,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 45
+            "line": 67
           },
           "readiness": {
             "status": "ready",
@@ -214,7 +240,7 @@
         {
           "id": "SGP.LOOKUP.SCHEDULE_MANAGER",
           "node_type": "step",
-          "sequence": 9,
+          "sequence": 10,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -230,7 +256,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 46
+            "line": 68
           },
           "readiness": {
             "status": "ready",
@@ -240,7 +266,7 @@
         {
           "id": "SGP.LOOKUP.JOB_OR_POSITION",
           "node_type": "step",
-          "sequence": 10,
+          "sequence": 11,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -256,7 +282,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 47
+            "line": 69
           },
           "readiness": {
             "status": "ready",
@@ -266,7 +292,7 @@
         {
           "id": "SGP.LOOKUP.RULE_SET",
           "node_type": "step",
-          "sequence": 11,
+          "sequence": 12,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -282,7 +308,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 48
+            "line": 70
           },
           "readiness": {
             "status": "ready",
@@ -292,7 +318,7 @@
         {
           "id": "SGP.LOOKUP.METHOD_TYPE",
           "node_type": "step",
-          "sequence": 12,
+          "sequence": 13,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -308,7 +334,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 49
+            "line": 71
           },
           "readiness": {
             "status": "ready",
@@ -318,7 +344,7 @@
         {
           "id": "SGP.LOOKUP.WEEKDAY",
           "node_type": "step",
-          "sequence": 13,
+          "sequence": 14,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -330,11 +356,11 @@
             "SGP.LOOKUP.METHOD_TYPE"
           ],
           "on_failure": "stop",
-          "applies_when": "Start Date is supplied",
+          "applies_when": "Effective StartDate is available",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 50
+            "line": 72
           },
           "readiness": {
             "status": "ready",
@@ -344,7 +370,7 @@
         {
           "id": "SGP.LOOKUP.ROTATION_TYPE",
           "node_type": "step",
-          "sequence": 14,
+          "sequence": 15,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -356,11 +382,11 @@
             "SGP.LOOKUP.WEEKDAY"
           ],
           "on_failure": "stop",
-          "applies_when": "A self-scheduling rotation type is supplied",
+          "applies_when": "An explicit or retained self-scheduling rotation type, or an eligible Create default candidate, is available",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 51
+            "line": 73
           },
           "readiness": {
             "status": "ready",
@@ -370,7 +396,7 @@
         {
           "id": "SGP.LOOKUP.VIOLATION_TYPE",
           "node_type": "step",
-          "sequence": 15,
+          "sequence": 16,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -386,7 +412,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 52
+            "line": 74
           },
           "readiness": {
             "status": "ready",
@@ -396,7 +422,7 @@
         {
           "id": "SGP.DEFAULTS",
           "node_type": "step",
-          "sequence": 16,
+          "sequence": 17,
           "action_type": "apply_default",
           "execution_route": "local",
           "transitions": {
@@ -407,11 +433,11 @@
             "SGP.LOOKUP.VIOLATION_TYPE"
           ],
           "on_failure": "stop",
-          "applies_when": "After applicable reference resolution",
+          "applies_when": "After applicable reference resolution; apply only on Create, otherwise return not_applicable",
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 28
+            "line": 53
           },
           "readiness": {
             "status": "ready",
@@ -421,7 +447,7 @@
         {
           "id": "SGP.CREATE_DUPLICATE_CHECK",
           "node_type": "step",
-          "sequence": 17,
+          "sequence": 18,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -438,7 +464,8 @@
           "applies_when": "A new-profile create operation is requested; skip for an explicit duplicate operation",
           "source": {
             "file": "ora_reference_lookups.md",
-            "anchor": "task-nodes"
+            "anchor": "task-nodes",
+            "line": 75
           },
           "readiness": {
             "status": "ready",
@@ -448,7 +475,7 @@
         {
           "id": "SGP.DESIGN",
           "node_type": "step",
-          "sequence": 18,
+          "sequence": 19,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
@@ -459,11 +486,11 @@
             "SGP.CREATE_DUPLICATE_CHECK"
           ],
           "on_failure": "stop",
-          "applies_when": "Always",
+          "applies_when": "Always; enforce Mandatory Restrictions, including Execution Approval Is Not a Restriction Waiver, and block failed, skipped, unevaluated, or overridden product update/deletion checks",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 60
+            "line": 98
           },
           "readiness": {
             "status": "ready",
@@ -473,7 +500,7 @@
         {
           "id": "SGP.COMPLETE_SUMMARY",
           "node_type": "step",
-          "sequence": 19,
+          "sequence": 20,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
@@ -488,7 +515,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 61
+            "line": 99
           },
           "readiness": {
             "status": "ready",
@@ -498,7 +525,7 @@
         {
           "id": "SGP.EXECUTION_GATE",
           "node_type": "step",
-          "sequence": 20,
+          "sequence": 21,
           "action_type": "execution_gate",
           "execution_route": "local",
           "transitions": {
@@ -509,11 +536,11 @@
             "SGP.COMPLETE_SUMMARY"
           ],
           "on_failure": "stop",
-          "applies_when": "After the Complete Summary and before the unchanged provider-owned approval process and approved execution route",
+          "applies_when": "After the Complete Summary and before the unchanged provider-owned approval process and approved execution route; require Mandatory Restrictions (including Execution Approval Is Not a Restriction Waiver) in ora_design_enforcement.md to pass on the requested operation and provider-captured records, never overridden",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 41
+            "line": 101
           },
           "readiness": {
             "status": "ready",
@@ -523,39 +550,19 @@
         {
           "id": "SGP.ERROR",
           "node_type": "step",
-          "sequence": 21,
+          "sequence": 22,
           "action_type": "error_handler",
           "execution_route": "local",
           "transitions": {
-            "handled": "SGP.RETURN_ERROR"
+            "handled": "SGP.FETCH_LOAD_DIAGNOSTICS"
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "A preceding node reports an error or blocker",
+          "applies_when": "A preceding node reports an error or blocker  Classify and retain the failure context, then collect applicable Data Loader diagnostics before terminal disclosure.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 42
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "SGP.RETURN_ERROR",
-          "node_type": "terminal",
-          "sequence": 22,
-          "action_type": "terminal",
-          "execution_route": "local",
-          "transitions": {},
-          "prerequisites": [],
-          "on_failure": "stop",
-          "applies_when": "An error or blocker was handled",
-          "source": {
-            "file": "ora_error_handling.md",
-            "anchor": "task-nodes",
-            "line": 43
+            "line": 102
           },
           "readiness": {
             "status": "ready",
@@ -565,7 +572,7 @@
         {
           "id": "SGP.DONE",
           "node_type": "terminal",
-          "sequence": 23,
+          "sequence": 24,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -577,7 +584,75 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 44
+            "line": 104
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SGP.FETCH_LOAD_DIAGNOSTICS",
+          "node_type": "step",
+          "sequence": 25,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "complete": "SGP.RETURN_ERROR",
+            "unavailable": "SGP.RETURN_ERROR",
+            "not_applicable": "SGP.RETURN_ERROR"
+          },
+          "prerequisites": [
+            "SGP.ERROR"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Execute retrieve_failed_schedule_profile_load_diagnostics for a failed Data Loader status before final disclosure; use not_applicable without external calls for non-load failures; retrieval gaps take unavailable and retain partial evidence",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 77
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SGP.DISCOVERY_DONE",
+          "node_type": "terminal",
+          "sequence": 26,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "SGP.DISCOVERY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Standalone discovery results, including zero matches, have been displayed; no configuration operation is performed",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 105
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SGP.RETURN_ERROR",
+          "node_type": "terminal",
+          "sequence": 27,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "An error or blocker was handled. For a failed load, disclose the matched error details and log links under Error Situations before returning.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 103
           },
           "readiness": {
             "status": "ready",

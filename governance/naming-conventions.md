@@ -193,6 +193,25 @@ The parent manifest stores setup task codes in `required_setup_tasks`.
 Do not hand-create nested setup-task skill manifests when
 `core.fusion-dev.pillar-skill-gen` can generate the catalog-backed structure.
 
+## Scoped Task Overlays
+
+`core.fusion-dev.scoped-skill-gen` creates scope-specific supporting documents at
+`{nested-task}/{scope}/SKILL.overlay.md`. Scope folder names preserve explicit
+developer values (for example `US`, `Canada`, `India`, `UK`) and are an exception
+to skill-folder kebab-case. They are not independent skills or skill IDs.
+
+The task's `scope_overlays` metadata maps exact scope values to relative overlay
+paths. Overlay frontmatter conforms to `schemas/skill-overlay.schema.json` and
+declares `extends.skill_id`, `extends.path`, `scope.value`, and composition rules.
+`parent_skill_id` continues to identify the functional-area parent of the task.
+Use the generator's read-only `resolve_scope_overlay.py` to validate and load the
+base and selected overlay. Do not infer inheritance from filenames alone.
+
+`SKILL_override.md` is the legacy name. Use the scoped generator's explicit
+`--migrate-overlays` mode to migrate authored scopes and references. Only
+`SKILL.md` files are standalone skill manifests; do not register overlays as
+separate skills.
+
 ## Offering-Level Pillar Structure
 
 Offering-level folders and `SKILL.md` files are regenerated from:

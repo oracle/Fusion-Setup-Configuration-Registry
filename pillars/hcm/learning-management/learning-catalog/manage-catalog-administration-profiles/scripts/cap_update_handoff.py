@@ -28,7 +28,13 @@ _json = common._json
 _inside = common._inside
 _save_new = common._save_new
 _project_context = common._project_context
-_verify_evidence_refs = common._verify_evidence_refs
+def _verify_evidence_refs(evidence, project):
+    checks = dict(evidence["checks"])
+    if validation.qualification_mode(evidence):
+        checks["qualification"] = evidence["qualification"]
+    return common._verify_evidence_refs({**evidence, "checks": checks}, project)
+
+
 _run_preflight = common._run_preflight
 source_fingerprint = common.source_fingerprint
 shared_loader = common.shared_loader
@@ -63,6 +69,7 @@ def prepare_update(*, source_path, evidence_path, task_context_path, project_roo
     Inputs are local paths. The only external route is shared loader preflight,
     which performs authentication and GET metadata; never a CAP-specific client.
     """
+    raise ValueError('File-based load handoff is retired. Use catalog_import.py with an existing native source and cap_update_session.evaluate in the same interactive session. Saved previews cannot authorize execution.')
     source, evidence_path, context = map(lambda p: Path(p).resolve(strict=True),
                                         (source_path, evidence_path, task_context_path))
     project = Path(project_root).resolve(strict=True)
@@ -78,7 +85,8 @@ def prepare_update(*, source_path, evidence_path, task_context_path, project_roo
     validation.validate_evidence(evidence, fingerprint)
     references = _verify_evidence_refs(evidence, project)
     loader, hook = shared_loader(), shared_hook()
-    config, run_id, project_binding = _project_context(project, evidence, loader)
+    run_config = common.project_run_config(project, create=True)
+    config, run_id, project_binding = _project_context(project, evidence, loader, run_config_path=run_config)
     context_data = _json(context)
     tasks = [task for task in context_data.get("tasks", [])
              if task.get("task_code") == cap_workflow.CODE and task.get("task_name") == cap_workflow.TASK]
@@ -111,7 +119,7 @@ def prepare_update(*, source_path, evidence_path, task_context_path, project_roo
         stream.write(source_bytes)
     _require(staged_source.read_bytes() == source_bytes, "Staged DAT readback failed")
     envelope = destination / "shared-preflight.json"
-    _run_preflight(staged_source, envelope, timeout)
+    _run_preflight(staged_source, envelope, timeout, run_config_path=run_config)
     preflight = loader.load_preflight_envelope(envelope)
     _require(preflight.get("taskRouted") is True and preflight.get("mappingComplete") is True,
              "Shared preflight did not validate the task-routed source")
@@ -142,6 +150,13 @@ def prepare_update(*, source_path, evidence_path, task_context_path, project_roo
     conflict_notice = ("Sparse PATCH omits unrelated settings, but does not prevent a concurrent "
                        "change to the same field being overwritten. " + date_notice
                        + "Verify readback separately.")
+    if validation.qualification_mode(evidence):
+        conflict_notice = ("Disposable description PATCH qualification: the DAT contains only the key, "
+                           "PATCH control and requested description (plus any verified effectiveOf helper). "
+                           "Deployed adapter mapping and omitted-field preservation remain unverified. "
+                           "Require terminal loader success and unchanged-baseline readback before acceptance. "
+                           "Stop on failure or uncertainty; no automatic retry, rollback or REST fallback. "
+                           + date_notice)
     for resource in plan["taskValidation"]["ruleResources"]:
         covered = [node["id"] for node in resource["nodes"] if node["id"] in executed]
         issues = ([{"severity": "info", "message": "Evaluated update nodes: " + ", ".join(covered)}]
@@ -169,7 +184,7 @@ def prepare_update(*, source_path, evidence_path, task_context_path, project_roo
                  and _file_digest(envelope) == final_data["sharedPreflightSha256"],
                  "Preparation inputs changed; fresh validation is required")
         _verify_evidence_refs(evidence, project)
-        new_config, new_run_id, new_binding = _project_context(project, evidence, loader)
+        new_config, new_run_id, new_binding = _project_context(project, evidence, loader, run_config_path=run_config)
         _require(new_config["host"] == config["host"] and new_run_id == run_id and new_binding == project_binding,
                  "Project or target changed during preparation")
 

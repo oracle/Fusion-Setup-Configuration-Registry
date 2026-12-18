@@ -1,0 +1,274 @@
+[
+  {
+    "id": "SRC-REQUEST",
+    "type": "User generation request",
+    "purpose": "Exact task and local static skill generation; no live import authorization"
+  },
+  {
+    "id": "SRC-COTO-PROMPT",
+    "type": "Supplied task-specific prompt",
+    "sha256": "cecb7a7a72c6b1584552a7f0d17374afdb7d7dd5acb269f847c50d51937f67d8",
+    "purpose": "BU/LE scope; FSM-first validation; missing PTP handoff with separate approval; duplicate avoidance"
+  },
+  {
+    "id": "SRC-ATO-TEMPLATE",
+    "type": "Application Tax Options generation template",
+    "purpose": "Structure only; unrelated registration/application-tax rules and placeholders not inherited"
+  },
+  {
+    "id": "SRC-FSM-METADATA",
+    "type": "Supplied same-task completed export metadata",
+    "release": "11.13.27.01.0",
+    "purpose": "Exact task/entity, service, batch, node, column types and package shape; not defaults/writability/live state"
+  },
+  {
+    "id": "SRC-FSM-TEMPLATE",
+    "type": "Supplied same-process HTML XLS CSV Template Report",
+    "purpose": "All 56 ordered columns, labels, type/length/required and alternate-key markers; not accepted-value/default proof"
+  },
+  {
+    "id": "SRC-UI-PDF",
+    "type": "Supplied one-page Create UI screenshot PDF",
+    "purpose": "UI labels and visible mandatory controls only; Header displayed is not a universal default"
+  },
+  {
+    "id": "SRC-EDM-26D",
+    "type": "Oracle public EDM",
+    "url": "https://docs.oracle.com/en/cloud/saas/financials/26d/oedmf/zxevntclsoptions-9505.html",
+    "purpose": "Persistence meaning, documented flag domains, HEADER/LINE; no SQL, no import-code equivalence claim"
+  },
+  {
+    "id": "SRC-HELP-26D",
+    "type": "Oracle public Implementing Tax",
+    "url": "https://docs.oracle.com/en/cloud/saas/financials/26d/faitx/implementing-tax.pdf",
+    "purpose": "PDF pages 91\u201395 and 218\u2013221: owner/event/date combination, rounding hierarchy, inherited event-class defaults and regime determination"
+  },
+  {
+    "id": "SRC-LATEST-INDEX",
+    "type": "Oracle latest release index",
+    "url": "https://docs.oracle.com/en/cloud/saas/financials/latest/index.html",
+    "resolvedRelease": "26D",
+    "purpose": "Latest public Financials release verified 2026-11-24"
+  },
+  {
+    "id": "SRC-FSCR",
+    "type": "Current repository contracts",
+    "revision": "7500126b0352dfe2059699b92ec1e976ad3b9245",
+    "purpose": "Generator, six-resource authoring, Run Book, in-memory Data Loader approval and report boundaries"
+  },
+  {
+    "id": "SRC-SERVICE-VO",
+    "type": "Authenticated Oracle CodeSearch source",
+    "release": "11.13.27.01.0",
+    "verifiedOn": "2026-11-24",
+    "sha256OfCapturedRenderedSource": "f426c539d8aa390e6fb8a3a92c2c0a450b791dd242c6ebcfb2271b018777a895",
+    "purpose": "Service field/entity mappings; read-only application join, audit fields, transient owner/provider fields; filtered export",
+    "sourcePath": "fin/components/financialCommon/zx/configuration/event/eventService/src/oracle/apps/financials/tax/configuration/event/eventService/view/ApplicationEventClassTaxOptionsVO.xml",
+    "provenanceBoundary": "Exact authenticated URL and captured source are retained in the developer review workspace; portable skill carries release, repository-relative path and capture hash only."
+  },
+  {
+    "id": "SRC-SERVICE-AM",
+    "type": "Authenticated Oracle CodeSearch source",
+    "release": "11.13.27.01.0",
+    "verifiedOn": "2026-11-24",
+    "sha256OfCapturedRenderedSource": "669eb33964488121389809c067d3254fd3b9dab26a975cd4f146612942bfca36",
+    "purpose": "importData lines 300\u2013466; owner/PTP resolution, copy-mode side effects, SrvcPrvdrName transformation, primary-key remapping and readXML",
+    "sourcePath": "fin/components/financialCommon/zx/configuration/event/eventService/src/oracle/apps/financials/tax/configuration/event/eventService/applicationModule/ApplicationEventClassTaxOptionsServiceAMImpl.java",
+    "provenanceBoundary": "Exact authenticated URL and captured source are retained in the developer review workspace; portable skill carries release, repository-relative path and capture hash only."
+  },
+  {
+    "id": "SRC-SERVICE-CONTRACT",
+    "type": "Authenticated Oracle CodeSearch source",
+    "release": "11.13.27.01.0",
+    "verifiedOn": "2026-11-24",
+    "sha256OfCapturedRenderedSource": "777111c32b8cf4d8e128599690c90a2dcd3881820790242515c04bb030b14e83",
+    "purpose": "Service operation support and resolver view wiring; not a public REST endpoint or per-field migration allowlist",
+    "sourcePath": "fin/components/financialCommon/zx/configuration/event/eventService/src/oracle/apps/financials/tax/configuration/event/eventService/applicationModule/ApplicationEventClassTaxOptionsServiceAM.xml",
+    "provenanceBoundary": "Exact authenticated URL and captured source are retained in the developer review workspace; portable skill carries release, repository-relative path and capture hash only."
+  },
+  {
+    "id": "SRC-ENTITY-XML",
+    "type": "Authenticated Oracle CodeSearch source",
+    "release": "11.13.27.01.0",
+    "verifiedOn": "2026-11-24",
+    "sha256OfCapturedRenderedSource": "b8d9bfb90d476fdd9fa1db4b89d89800985ba828d709caaa969bd245a7f95d5f",
+    "purpose": "Entity defaults, metadata, alternate key and active validator registrations/conditions",
+    "sourcePath": "fin/components/financialCommon/zx/configuration/event/model/src/oracle/apps/financials/tax/configuration/event/model/entity/ApplicationEventClassTaxOptionsEO.xml",
+    "provenanceBoundary": "Exact authenticated URL and captured source are retained in the developer review workspace; portable skill carries release, repository-relative path and capture hash only."
+  },
+  {
+    "id": "SRC-ENTITY-JAVA",
+    "type": "Authenticated Oracle CodeSearch source",
+    "release": "11.13.27.01.0",
+    "verifiedOn": "2026-11-24",
+    "sha256OfCapturedRenderedSource": "79e48c5330e706d74ddaf9fd4cb33d39dc24bfd96743410e20c0ddb425d02100",
+    "purpose": "Native implementations; distinguish registered validators from unregistered helper methods and service insert side effects",
+    "sourcePath": "fin/components/financialCommon/zx/configuration/event/model/src/oracle/apps/financials/tax/configuration/event/model/entity/ApplicationEventClassTaxOptionsEOImpl.java",
+    "provenanceBoundary": "Exact authenticated URL and captured source are retained in the developer review workspace; portable skill carries release, repository-relative path and capture hash only."
+  },
+  {
+    "id": "SRC-PARTY-VVO",
+    "type": "Authenticated Oracle CodeSearch source",
+    "release": "11.13.27.01.0",
+    "verifiedOn": "2026-11-24",
+    "sha256OfCapturedRenderedSource": "9c89aa3c0b2e33e7abbec09cbf9ccb2cc80a1b769feefb3ceec62f8eb34aa287",
+    "purpose": "BU/LE name/type lookup and prerequisite PTP joins; not proof of uniqueness or complete party-type filtering",
+    "sourcePath": "fin/components/financialCommon/zx/configuration/event/eventService/src/oracle/apps/financials/tax/configuration/event/eventService/view/PartyVVO.xml",
+    "provenanceBoundary": "Exact authenticated URL and captured source are retained in the developer review workspace; portable skill carries release, repository-relative path and capture hash only."
+  },
+  {
+    "id": "SRC-UI-VO",
+    "type": "Authenticated Oracle CodeSearch source",
+    "release": "11.13.27.01.0",
+    "verifiedOn": "2026-11-24",
+    "sha256OfCapturedRenderedSource": "37225878cfcd8c5768d55f81239cf9bd0eb323e2133a656149586752066b6edb",
+    "purpose": "UI lookup types/context and UI-only default values; not FSM service defaults",
+    "sourcePath": "fin/components/financialCommon/zx/configuration/event/model/src/oracle/apps/financials/tax/configuration/event/uiModel/view/ApplicationEventClassTaxOptionsVO.xml",
+    "provenanceBoundary": "Exact authenticated URL and captured source are retained in the developer review workspace; portable skill carries release, repository-relative path and capture hash only."
+  },
+  {
+    "source_id": "SRC-COTO-FPH-EO",
+    "source_category": "Reviewed native implementation",
+    "source_title": "entity.xml.txt",
+    "exact_source": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64/entity.xml.txt",
+    "status": "Confirmed",
+    "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64",
+    "authority_use": "Create/update field mappings, requiredness, history columns and importer/resolver behavior; not a successful import",
+    "notes_evidence_gap": "",
+    "sha256": "fffc27d887dc49506bc494732dd206ee7e08484d55fccff3577d213f3b6aed8e"
+  },
+  {
+    "source_id": "SRC-COTO-FPH-SERVICE-VO",
+    "source_category": "Reviewed native implementation",
+    "source_title": "service-vo.xml.txt",
+    "exact_source": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64/service-vo.xml.txt",
+    "status": "Confirmed",
+    "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64",
+    "authority_use": "Create/update field mappings, requiredness, history columns and importer/resolver behavior; not a successful import",
+    "notes_evidence_gap": "",
+    "sha256": "8fd267318589229c43855bfff18f7532695bb9a0f096fa20a76eed1808324e12"
+  },
+  {
+    "source_id": "SRC-COTO-FPH-IMPORT",
+    "source_category": "Reviewed native implementation",
+    "source_title": "ApplicationEventClassTaxOptionsServiceAMImpl.java.txt",
+    "exact_source": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64/ApplicationEventClassTaxOptionsServiceAMImpl.java.txt",
+    "status": "Confirmed",
+    "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64",
+    "authority_use": "Create/update field mappings, requiredness, history columns and importer/resolver behavior; not a successful import",
+    "notes_evidence_gap": "",
+    "sha256": "669eb33964488121389809c067d3254fd3b9dab26a975cd4f146612942bfca36"
+  },
+  {
+    "source_id": "SRC-COTO-FPH-UI-VO",
+    "source_category": "Reviewed native implementation",
+    "source_title": "ui-vo.xml.txt",
+    "exact_source": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64/ui-vo.xml.txt",
+    "status": "Confirmed",
+    "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64",
+    "authority_use": "Create field mappings, requiredness, history columns and importer/resolver behavior; not a successful import",
+    "notes_evidence_gap": "",
+    "sha256": "37225878cfcd8c5768d55f81239cf9bd0eb323e2133a656149586752066b6edb"
+  },
+  {
+    "source_id": "SRC-COTO-FPH-UI-AM",
+    "source_category": "Reviewed native implementation",
+    "source_title": "ConfigurationOwnerTaxOptionsAMImpl.java.txt",
+    "exact_source": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64/ConfigurationOwnerTaxOptionsAMImpl.java.txt",
+    "status": "Confirmed",
+    "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64",
+    "authority_use": "Create field mappings, requiredness, history columns and importer/resolver behavior; not a successful import",
+    "notes_evidence_gap": "",
+    "sha256": "f4e496bdce0058b96420a681171f83363e717ef7176422f1c89d9cce525379f5"
+  },
+  {
+    "source_id": "SRC-COTO-FPH-OWNER",
+    "source_category": "Reviewed native implementation",
+    "source_title": "PartyVVO.xml.txt",
+    "exact_source": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64/PartyVVO.xml.txt",
+    "status": "Confirmed",
+    "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64",
+    "authority_use": "Create field mappings, requiredness, history columns and importer/resolver behavior; not a successful import",
+    "notes_evidence_gap": "",
+    "sha256": "9c89aa3c0b2e33e7abbec09cbf9ccb2cc80a1b769feefb3ceec62f8eb34aa287"
+  },
+  {
+    "source_id": "SRC-COTO-FPH-REGIME",
+    "source_category": "Reviewed native implementation",
+    "source_title": "RegimeDeterminationSetLovVO.xml.txt",
+    "exact_source": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64/RegimeDeterminationSetLovVO.xml.txt",
+    "status": "Confirmed",
+    "release_revision": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64",
+    "authority_use": "Create field mappings, requiredness, history columns and importer/resolver behavior; not a successful import",
+    "notes_evidence_gap": "",
+    "sha256": "db9fb78c5b49e7cc2a8ec2da70eeb5fc01431da2602ac2cacfeff324e6f5a288"
+  },
+  {
+    "id": "USER-COTO-CREATE-UPDATE-20261124",
+    "type": "User scope request",
+    "purpose": "Enable explicit CREATE and UPDATE in this task folder; no live mutation or merge authorization"
+  },
+  {
+    "id": "SRC-COTO-WHT-HELP-26D",
+    "type": "Oracle public Implementing Tax",
+    "url": "https://docs.oracle.com/en/cloud/saas/financials/26d/faitx/how-you-set-up-configuration-owner-tax-options-for-withholding.html",
+    "purpose": "Documented Payables Standard Invoices/Prepayment Invoices WHT domain; WHTSTCC, calculation/invoice creation points, discount, rounding and determination-date meanings. No UI-based validation."
+  },
+  {
+    "id": "SRC-COTO-EVENT-REST",
+    "type": "Target-advertised Financials REST OpenAPI and tested read",
+    "path": "/fscmRestApi/resources/11.13.18.05/accountingEventClassesLOV",
+    "purpose": "PrimaryKey finder exact application/event, label and advertised composite entity key; complete target HTTP 200 result. General SLA identity only, not tax-mode eligibility alone."
+  },
+  {
+    "id": "SRC-COTO-API-FSM-POLICY",
+    "type": "Explicit user instruction",
+    "purpose": "REST/BOSS and FSM only for input validation; no Fusion UI searches, LOVs or validation screenshots. Authorizes task-folder update and COTO-18 AP Prepayment retest, not import."
+  },
+  {
+    "id": "SRC-USER-COTO-END-DATE-LOCK",
+    "type": "Explicit user-confirmed COTO behavior and requested enforcement",
+    "purpose": "Once EffectiveTo is populated it is non-editable: block changing or clearing; preserve omitted or equivalent same-day value. User explicitly requested skill update and offline regression verification.",
+    "verificationBoundary": "User-provided product rule; offline implementation tests, no new live UI or import verification."
+  },
+  {
+    "id": "SRC-COTO-APPLICATION-TARGET-MAPPING",
+    "type": "Native source join plus reproduced target-mapping validation defect",
+    "purpose": "ApplicationId1 and ApplicationShortName must agree with ApplicationId using independently selected environment/baseline-bound native target join evidence; unknown/ambiguous mappings block.",
+    "supportingSourceIds": [
+      "SRC-COTO-FPH-SERVICE-VO"
+    ],
+    "testEvidence": "COTO-34 failed offline cases and authorized fix; target mappings retained as project evidence, never hardcoded."
+  },
+  {
+    "id": "SRC-COTO-PROVIDER-SCOPE-GATE",
+    "type": "Native provider identity/service mappings plus user-authorized scope-binding correction",
+    "purpose": "Require selected provider evidence to match operation owner, scope, environment and period; freeze captured source hashes into validation and approval. Missing/inactive/mismatched evidence blocks; no fixture owner IDs or provider-type allowlist is promoted.",
+    "supportingSourceIds": [
+      "SRC-SERVICE-VO",
+      "SRC-COTO-FPH-EO"
+    ],
+    "provenanceBoundary": "Current provider evidence in COTO-40 and failed substituted-scope test are retained as project artifacts. Exact-owner service-evidence receipt v1 is the reviewed verification route; alternative applicability/inheritance requires independent source-backed evidence contract, not invented business prohibitions."
+  },
+  {
+    "id": "SRC-COTO-OWNER-LOAD-BINDING",
+    "type": "Existing native owner/copy-mode rules and user-authorized final-gate correction",
+    "purpose": "Mechanically require current exact-owner/all-type PTP proof for load readiness; preserve unique PartyTaxProfileId association; aggregate all dependencies without component-only overclaim; COTO approval never grants PTP creation.",
+    "supportingSourceIds": [
+      "SRC-SERVICE-AM",
+      "SRC-COTO-PROMPT"
+    ],
+    "provenanceBoundary": "COTO-44 failed offline owner-gate/aggregation evidence is preserved. This correction changes client verification, not the deployed native copy-mode branch or setup data."
+  },
+  {
+    "id": "SRC-COTO-BLANK-DERIVED-ALIASES",
+    "type": "Existing reviewed native application join and user-authorized reconciliation correction",
+    "supportingSourceIds": [
+      "SRC-SERVICE-VO",
+      "SRC-COTO-FPH-SERVICE-VO",
+      "SRC-COTO-APPLICATION-TARGET-MAPPING"
+    ],
+    "purpose": "Interpret blank create application aliases as unset read-only reference inputs; verify generated saved aliases only against the independently selected, environment/schema-checked, hash-bound pre-load target application join. Preserve exact supplied values, candidate bytes and mismatch rejection.",
+    "evidenceBoundary": "Offline replay of unchanged COTO-28 request259373 artifacts and synthetic negative tests; no new import, reference lookup or saved setup change."
+  }
+]

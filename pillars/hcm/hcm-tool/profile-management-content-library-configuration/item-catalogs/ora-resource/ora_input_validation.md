@@ -1,5 +1,8 @@
 # Item Catalogs Input Validation
 
+> For FSM imports, [existing-record policy](../../../profile-types-and-content-section-configuration/references/fsm-existing-record-policy.md) governs duplicate-only checks and reporting: no duplicate-check exports, REST failures are advisory, and users may continue with existing records or optionally remove them. Older duplicate-only blocking rules in this resource are superseded; required payload/provider checks and non-FSM contracts still apply.
+
+
 ## Required Groups
 
 | Requirement Group | Accepted Fields | If Missing | How to Resolve | Applies When | Resolver |
@@ -26,14 +29,14 @@
 
 | Check | What Happens | Applies When | Resolver |
 |---|---|---|---|
-| Existing SKILL canary binding | Require item-catalog-existing-skill-canary-v1, the independent registry hash, exactly one parent anchor and one child, and complete mappings/group counts; apply ../references/existing-skill-catalog-certification.md, including mandatory supplied current evidence. Preview requires no preparation approval; preparation additionally requires the exact PREPARE EXISTING SKILL CANARY fingerprint statement. Import retains separate Core approval. | Explicit existing-skill canary preview, package or import | verify_item_catalog_fsm_import_contract |
+| Existing SKILL canary binding | Require item-catalog-existing-skill-canary-v1, the independent registry hash, exactly one parent anchor and one child, and complete mappings/group counts; apply ../references/existing-skill-catalog-certification.md, including mandatory supplied current evidence. Preview and local preparation require integrity fingerprints without an extra approval prompt. Import retains final Core approval. | Explicit existing-skill canary preview, package or import | verify_item_catalog_fsm_import_contract |
 | Supplied-configuration routing | Route only supplied objects and confirmed mappings; never require business-purpose or downstream-consumer discovery | Every supplied-configuration request | |
 | Mapping and provenance ledger | Record exact source references and confirmed mappings; leave missing optional values omitted | Every supplied set | |
 | Complete-set preservation | Preserve all parent, child, relationship, description, translation, and date rows; block missing required values without inventing replacements | Direct, template, and existing-file intake | |
 | Environment and release evidence | Resolve the live target from authenticated context; never substitute screenshots, copied URLs, exact replies, or attestations for identity/access evidence; permit only the bound new-set classification confirmation under ../../references/new-catalog-set-contract.md; never ask for or infer the quarterly release | Fusion-touching phase | |
 | Exactness | Compare `(ContextName, ContentValueSetCode)` exactly and every approved catalog business field; a normalized name collision in the owning Content Type blocks create | Existing catalogs are evaluated | find_complete_item_catalog_evidence |
 | Provider row completeness | Require exact headers/grouping, blank generated fields, supplied intended parent values and empty rating descriptions. New-parent absence and anchored-parent equality remain unverified without current evidence. | Item Catalog package or import | verify_item_catalog_fsm_import_contract |
-| Complete new catalog set | For explicit new-set mode require the separate registry SHA-256, controlled-certification use, Core-authenticated target identity and workflow-established or explicitly user-confirmed non-production classification; validate any target_classification_confirmation under ../../references/new-catalog-set-contract.md, source fingerprint, confirmed complete row mappings, all 14 group counts, full catalog_set_fingerprint and exact PREPARE CATALOG SET approval; retain every unsupported supplied row as a blocker | New-set preview, package or import | verify_item_catalog_fsm_import_contract |
+| Complete new catalog set | For explicit new-set mode require the separate registry SHA-256, controlled-certification use, Core-authenticated target identity and workflow-established or explicitly user-confirmed non-production classification; validate any target_classification_confirmation under ../../references/new-catalog-set-contract.md, source fingerprint, confirmed complete row mappings, all 14 group counts, full catalog_set_fingerprint; preserve unsupported rows and offer only an explicit dependency-reviewed independent subset through a new contract and preview | New-set preview, package or import | verify_item_catalog_fsm_import_contract |
 | Profile V2 evidence | Bind populated export when supplied; otherwise allow null profile_v2_evidence_sha256 and disclose indirect preflight not performed | Item Catalog package or import | verify_item_catalog_fsm_import_contract |
 | Approval separation | Proposal and package confirmation cannot approve upload; the current `core.data-loader` immutable preview uses Core's authoritative approval policy: valid same-request auto-approval for the identified load or later contextual approval | Item Catalog import | verify_item_catalog_fsm_import_contract |
 | Rating dependency | Never invent `RatingModelId`; require a source-backed exact portable Rating Model reference for review, and do not package rating-description rows | A rating model is applicable | resolve_item_catalog_rating_model |
@@ -43,13 +46,22 @@
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| IC.CAPTURE_CONFIGURATION | decision | 1 | validate_input | owned_or_expert->IC.CHECK_DEPENDENCIES;ambiguous->IC.RETURN_QUESTION;another_owner->IC.RETURN_UNSUPPORTED;invalid->IC.RETURN_BLOCKED | none | stop | Every Item Catalogs request, including direct values, blank-template rows, and existing-file intake |
-| IC.VALIDATE_FSM_IMPORT | decision | 11 | validate_input | valid->IC.ENFORCE_FSM_IMPORT;invalid->IC.RETURN_IMPORT_BLOCKED;changed->IC.RETURN_IMPORT_BLOCKED | IC.CHECK_DEPENDENCIES | stop | A catalog-only, phase-one anchored Content Item, or explicit controlled new-set FSM package is presented to Task Hook for `core.data-loader` preview |
+| IC.CAPTURE_CONFIGURATION | decision | 2 | validate_input | owned_or_expert->IC.CHECK_DEPENDENCIES;ambiguous->IC.RETURN_QUESTION;another_owner->IC.RETURN_UNSUPPORTED;invalid->IC.RETURN_BLOCKED | none | stop | Every Item Catalogs request, including direct values, blank-template rows, and existing-file intake |
+| IC.VALIDATE_FSM_IMPORT | decision | 12 | validate_input | valid->IC.ENFORCE_FSM_IMPORT;invalid->IC.RETURN_IMPORT_BLOCKED;changed->IC.RETURN_IMPORT_BLOCKED | IC.CHECK_DEPENDENCIES | stop | A catalog-only, phase-one anchored Content Item, or explicit controlled new-set FSM package is presented to Task Hook for `core.data-loader` preview |
 
 ## Sources
 
-- [GROW-8154 FDD v3, AC1–AC7](https://confluence.oraclecorp.com/confluence/pages/viewpage.action?pageId=21882990113)
 
-- [GROW-8154](https://jira.oraclecorp.com/jira/browse/GROW-8154)
 - [Content Section Properties](https://docs.oracle.com/en/cloud/saas/talent-management/fauep/content-section-properties.html)
 - [Item Catalogs business-intent routing](../references/business-intent-routing.md)
+
+## Supplied Native Sources
+
+Use the [shared native-source route](../../../profile-management-data-load-migration-and-maintenance/references/native-server-source-route.md) for user-supplied loader-ready sources. Keep the existing task checks for generated proposals/packages; never relabel a failed generated candidate as native. Evaluate only captured records and native members. Inactive generator branches are not_applicable with source-mode evidence.
+
+## Native Source Task Nodes
+
+| Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
+|---|---|---|---|---|---|---|---|
+| ORA_MANAGE_PROFILE_ITEM_CATALOG.SOURCE_MODE | decision | 1 | evaluate_result | generated_configuration->IC.CAPTURE_CONFIGURATION;native_source->ORA_MANAGE_PROFILE_ITEM_CATALOG.NATIVE.VALIDATE | none | stop | Select source mode from trusted request and confirmed native format; guided requirements and pillar-generated candidates retain generated_configuration |
+| ORA_MANAGE_PROFILE_ITEM_CATALOG.NATIVE.VALIDATE | step | 24 | validate_input | valid->ORA_MANAGE_PROFILE_ITEM_CATALOG.NATIVE.GATE;invalid->ORA_MANAGE_PROFILE_ITEM_CATALOG.NATIVE.BLOCKED | ORA_MANAGE_PROFILE_ITEM_CATALOG.SOURCE_MODE | stop | Supplied native source only; validate the current Core event with native_profile_source.py, preserve all data and reject unauthorized DELETE or mismatched task metadata |

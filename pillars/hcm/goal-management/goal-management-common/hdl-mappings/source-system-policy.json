@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
   "routes": ["hdl_generate", "hdl_dat_preflight"],
-  "environmentOwners": {"Fusion": "FDOS"},
+  "environmentOwners": {"Fusion": "FDOS", "cptcpuwqy": "FDOS", "cptczmdqy": "HRC_SQLLOADER"},
   "precedence": ["suppliedSourceSystemOwner", "environmentOwner"],
   "lookupType": "HRC_SOURCE_SYSTEM_OWNER",
   "invalidConfiguredOwner": "block_configuration_error",

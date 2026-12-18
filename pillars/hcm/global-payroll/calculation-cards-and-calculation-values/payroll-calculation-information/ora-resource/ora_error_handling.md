@@ -1,5 +1,11 @@
 # Wage Basis Rules Error Handling and Reconciliation
 
+## Minimum Release Error Situations
+
+| Situation | What Should Happen |
+|---|---|
+| Verified target release is below 11.13.27.01.0, or release verification is missing, invalid, or failed | Return WBR.RELEASE_BLOCKED. For a verified lower release, classify as input_validation and report status unavailable with detected and required versions. Unknown or invalid evidence returns status blocked with input_validation; classify retrieval failures under their actual auth/authz, transport/environment, Fusion API, or timeout failure class. Stop before task-specific reads, metadata, sample generation, export, validation, preparation, preview, approval, or import; no waiver or alternate route may bypass eligibility. |
+
 ## Error Situations
 
 | Situation | What Should Happen |
@@ -61,7 +67,11 @@ another existing rule, complete the applicable checks and prepare a separate
 core-governed preview for each. A progress update such as "live metadata
 preflight is next" does not by itself end the turn or require the user to say
 "continue." Do not repeat accepted business questions or treat agreement to
-the plan as approval to upload or initiate either load.
+the plan as approval to upload or initiate either load. For multiple existing-rule
+maintenance loads, follow the sequential preparation and baseline refresh in
+ora_input_validation.md: finish the preceding outcome checks before preparing
+the next rule's session. Keep pending rules visible while status or reconciliation
+is awaiting the user's request under core's workflow.
 
 Pause only when an operation needs a missing or ambiguous business choice, a
 declared preflight is blocked or conflicts with current evidence, or core's
@@ -123,8 +133,35 @@ core/project handling and is not a reusable fixture.
 
 ## QA Scenarios
 
+The native maintenance adapter reports input-validation failures before core
+preflight. `ELIGIBILITY_REVALIDATION_REQUIRED` means the retained eligibility
+scope differs from the current request: repeat the affected governed checks,
+then start a fresh session. `PURGE_CONTROL` rejects missing or changed SET
+content for Update/Correct; Delete field, instruction, or directive mismatches
+fail their exact native profile. Rebuild through the native preparation route,
+never patch an approved payload. Other contract failures retain their existing
+input/history/mapping classification. Neither `--dry-run` success nor passing
+offline tests proves live eligibility or authorizes submission.
+
+For a memory-only check, pass the preparation JSON as the first stdin line to
+`scripts/wbr_native_session.py --dry-run`. For an actual routed load use
+the task-local contained launcher with `--interactive-session` and the selected
+task context/sequence as documented in
+ora_input_validation.md. Keep the process connection open through the existing
+core approval protocol. Do not save the generated source or an approval envelope.
+
+`WBR_PATH_ARGUMENT_REQUIRED` means a file option is missing its value; correct
+the invocation before starting a new session. `CORE_SESSION_INTERFACE_UNTRUSTED`
+means a helper file, import specification or cached module failed the canonical
+origin check. Stop before helper execution and restore the trusted checkout;
+do not bypass the check or substitute another core module. An unverified optional
+`runBookTaskCode` capability uses core's documented `runID`-only fallback; it does
+not waive task validation or require a different business operation.
+
 | Scenario | Expected result |
 |---|---|
+| Two existing component rules change Included to Excluded from 1-Oct-2026 | Revalidate that boundary, then prepare two independent native sessions. Each retains SET PURGE_FUTURE_CHANGES N, one rule and the open end; expected history remains Included through 30-Sep-2026 and Excluded from 1-Oct-2026. |
+| Date changes after validation or preview | Invalidate date-sensitive evidence and the old preparation/approval; no reuse of a 1-Jan-2027 eligibility receipt or a previous preview ID |
 | Complete supported Create prompt with LDG, start date, group, reference level, classifications, all active contexts and per-component inclusion | Reuse every supplied business value and advance to the existing validation path; do not repeat selection questions or treat intake completion as approval |
 | Only inclusion is missing for one named component | Ask whether that component is Included or Excluded; retain the other rows and do not ask for UsageType or internal IDs |
 | User answers only the LDG after being asked for LDG and start date | Retain the LDG and ask only for the missing start date; do not repeat the batch or stop with a progress-only message |
@@ -164,7 +201,7 @@ core/project handling and is not a reusable fixture.
 | Approval/initiation/status | Core/data-loader's complete authoritative report, without a competing task-local report or approval step |
 | Separate reconciliation | Business expected/observed dates and inclusion, verified versus failed outcome, pending operations and safe next action |
 | Destructive intent clarification | All historical and future versions of the selected logical rule will be removed; selected DAT dates do not limit deletion |
-| Existing-rule maintenance preview | Selected logical rule in business terms, all before/after periods and inclusion, version counts and unaffected scope; whole-history Delete explicitly includes every historical and future version. Supply these facts through core's authoritative report, not a second approval prompt. |
+| Create or existing-rule maintenance preparation, before core preview | Apply the operation's business disclosure gates in ora_design_enforcement.md before requesting core's preview; whole-history Delete explicitly includes every historical and future version. The disclosure asks no approval question. Display core's subsequent preview verbatim and retain its single authoritative approval. |
 
 No task node uploads, initiates, polls or calls a direct product mutation.
 After accepted initiation, follow core's current later-status workflow; do not
@@ -176,8 +213,9 @@ evidence of a Fusion write. Reconciliation never authorizes another mutation.
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| WBR.EXECUTION_GATE | decision | 8 | execution_gate | controlled_plan_ready->WBR.READY_FOR_CONFIRMATION;read_only_ready->WBR.DONE_READ_ONLY;blocked->WBR.HANDLE_ERROR | none | stop | Mutation must have completed input/dependency/reference/preparation/default/contract/design nodes; read must have completed its applicable lookup path; reconciliation must meet the exact outcome rules |
-| WBR.HANDLE_ERROR | step | 9 | error_handler | disclosed->WBR.RETURN_ISSUES | none | continue | Disclose NEEDS_INPUT without marking a failed operation, or handle a failed, blocked or unsupported request; follow Intake Return and Resume |
-| WBR.READY_FOR_CONFIRMATION | terminal | 10 | terminal | none | WBR.EXECUTION_GATE | continue | Exact artifact passed Task Hook; return to core approval lifecycle, not mutation success |
-| WBR.DONE_READ_ONLY | terminal | 11 | terminal | none | WBR.EXECUTION_GATE | continue | Requested read or exact business reconciliation completed |
-| WBR.RETURN_ISSUES | terminal | 12 | terminal | none | none | continue | Return sanitized blockers or unresolved input and one safe next action; NEEDS_INPUT preserves collecting and resumes through WBR.VALIDATE_INPUT after the answer |
+| WBR.RELEASE_BLOCKED | terminal | 24 | terminal | none | none | stop | Release eligibility failed; disclose unavailable with detected and required versions for a lower release, or blocked with the actual failure class for missing, invalid, or failed verification; no task-specific operation is authorized |
+| WBR.EXECUTION_GATE | decision | 10 | execution_gate | controlled_plan_ready->WBR.READY_FOR_CONFIRMATION;read_only_ready->WBR.DONE_READ_ONLY;blocked->WBR.HANDLE_ERROR | none | stop | Mutation must have completed input/dependency/reference/preparation/default/contract/design nodes; read must have completed its applicable lookup path; reconciliation must meet the exact outcome rules |
+| WBR.HANDLE_ERROR | step | 11 | error_handler | disclosed->WBR.RETURN_ISSUES | none | continue | Disclose NEEDS_INPUT without marking a failed operation, or handle a failed, blocked or unsupported request; follow Intake Return and Resume |
+| WBR.READY_FOR_CONFIRMATION | terminal | 12 | terminal | none | WBR.EXECUTION_GATE | continue | Exact artifact passed Task Hook; return to core approval lifecycle, not mutation success |
+| WBR.DONE_READ_ONLY | terminal | 13 | terminal | none | WBR.EXECUTION_GATE | continue | Requested read or exact business reconciliation completed |
+| WBR.RETURN_ISSUES | terminal | 14 | terminal | none | none | continue | Return sanitized blockers or unresolved input and one safe next action; NEEDS_INPUT preserves collecting and resumes through WBR.VALIDATE_INPUT after the answer |

@@ -1,5 +1,8 @@
 # FSM Evidence and Exact-Comparison Contract
 
+> For FSM imports, [existing-record policy](../../profile-types-and-content-section-configuration/references/fsm-existing-record-policy.md) governs duplicate-only checks and reporting: no duplicate-check exports, REST failures are advisory, and users may continue with existing records or optionally remove them. Older duplicate-only blocking rules in this resource are superseded; required payload/provider checks and non-FSM contracts still apply.
+
+
 Use this contract only for local inspection of an already exported FSM task ZIP and for task-local exact comparison. It does not authorize package creation, upload, import, or any Fusion write.
 
 ## Implementation
@@ -49,7 +52,7 @@ Resolution order is always:
 3. Overlay fresh rows on the same seeded provider key.
 4. Classify either exact key canonically as `exact`, record `match_source` as `customer` or `seeded`, and classify absence across both layers as `not-found`.
 
-The Content Item catalog is an identity/collision catalog, not a complete provider row, readback source, or import template. Neither catalog may be sent to Fusion. Regenerate both catalogs only from the three authoritative seed XML sources using `scripts/generate_seeded_profile_content_library_catalog.py`, and review the ADE label, release, counts, and hashes before committing the generated assets.
+The Content Item catalog is an identity/collision catalog, not a complete provider row, readback source, or import template. Neither catalog may be sent to Fusion. Validate the checked-in catalog manifest and hashes before using its evidence.
 
 ## Archive Safety
 

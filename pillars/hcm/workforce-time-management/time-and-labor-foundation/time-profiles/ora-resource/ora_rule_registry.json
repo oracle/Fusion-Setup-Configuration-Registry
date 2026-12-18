@@ -3,7 +3,7 @@
   "representation": "nested",
   "tasks": [
     {
-      "task_code": "SUPPLEMENTAL_TIME_PROFILES",
+      "task_code": "ORA_HXT_TIME_PROFILES",
       "task_name": "Time Profiles",
       "start_node": "TP.INPUT",
       "nodes": [
@@ -25,7 +25,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 143
+            "line": 151
           },
           "readiness": {
             "status": "ready",
@@ -52,7 +52,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 107
+            "line": 126
           },
           "readiness": {
             "status": "ready",
@@ -81,7 +81,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 108
+            "line": 127
           },
           "readiness": {
             "status": "ready",
@@ -109,7 +109,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 109
+            "line": 128
           },
           "readiness": {
             "status": "ready",
@@ -136,7 +136,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 110
+            "line": 129
           },
           "readiness": {
             "status": "ready",
@@ -163,7 +163,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 111
+            "line": 130
           },
           "readiness": {
             "status": "ready",
@@ -187,11 +187,11 @@
             "TP.LAYOUT"
           ],
           "on_failure": "stop",
-          "applies_when": "Search Consumer Set through resolve_time_consumer_set with only RepeatingTimePeriodId in finder and a Name contains filter in q; present similar same-period choices only for user selection",
+          "applies_when": "Search Consumer Set through resolve_time_consumer_set with only RepeatingTimePeriodId in finder and the Name contains filter in q; show similar same-period choices only for user selection.",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 112
+            "line": 131
           },
           "readiness": {
             "status": "ready",
@@ -214,11 +214,11 @@
             "TP.CONSUMER"
           ],
           "on_failure": "stop",
-          "applies_when": "Resolve Payroll Elements through resolve_payroll_time_type using a broad Payroll Time Type finder SearchTerm, then require a normalized exact result or user selection from similar values before splitting its Code into LDGId and PayrollTimeTypeCode",
+          "applies_when": "Resolve Payroll Elements through resolve_payroll_time_type using a broad Payroll Time Type finder search, then require an exact normalized result or user selection from similar values before splitting its Code into LDGId and PayrollTimeTypeCode.",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 113
+            "line": 132
           },
           "readiness": {
             "status": "ready",
@@ -245,7 +245,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 114
+            "line": 133
           },
           "readiness": {
             "status": "ready",
@@ -272,7 +272,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 115
+            "line": 134
           },
           "readiness": {
             "status": "ready",
@@ -299,7 +299,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 116
+            "line": 135
           },
           "readiness": {
             "status": "ready",
@@ -327,7 +327,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 117
+            "line": 136
           },
           "readiness": {
             "status": "ready",
@@ -354,7 +354,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 118
+            "line": 137
           },
           "readiness": {
             "status": "ready",
@@ -381,7 +381,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 119
+            "line": 138
           },
           "readiness": {
             "status": "ready",
@@ -409,7 +409,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 120
+            "line": 139
           },
           "readiness": {
             "status": "ready",
@@ -436,7 +436,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 121
+            "line": 140
           },
           "readiness": {
             "status": "ready",
@@ -463,7 +463,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 122
+            "line": 141
           },
           "readiness": {
             "status": "ready",
@@ -490,7 +490,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 123
+            "line": 142
           },
           "readiness": {
             "status": "ready",
@@ -517,7 +517,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 124
+            "line": 143
           },
           "readiness": {
             "status": "ready",
@@ -544,7 +544,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 125
+            "line": 144
           },
           "readiness": {
             "status": "ready",
@@ -572,7 +572,7 @@
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 87
+            "line": 88
           },
           "readiness": {
             "status": "ready",
@@ -599,7 +599,7 @@
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 94
+            "line": 96
           },
           "readiness": {
             "status": "ready",
@@ -613,8 +613,8 @@
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
-            "passed": "TP.DATALOADER_METADATA",
-            "not_required": "TP.DATALOADER_METADATA",
+            "passed": "TP.HISTORY_DELETE_ELIGIBILITY",
+            "not_required": "TP.HISTORY_DELETE_ELIGIBILITY",
             "blocked": "TP.ERROR"
           },
           "prerequisites": [
@@ -625,7 +625,38 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 164
+            "line": 191
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TP.HISTORY_DELETE_ELIGIBILITY",
+          "node_type": "decision",
+          "sequence": 24,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "eligible": "TP.DATALOADER_METADATA",
+            "not_applicable": "TP.DATALOADER_METADATA",
+            "base_row": "TP.ERROR",
+            "missing": "TP.ERROR",
+            "ambiguous": "TP.ERROR",
+            "stale": "TP.ERROR",
+            "in_progress": "TP.ERROR",
+            "failed": "TP.ERROR"
+          },
+          "prerequisites": [
+            "TP.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Before a Delete Changes archive is created, read complete Time Profile history using TimeProfilesHistoryDef, require one selected effective start date with FirstSplitFlag=false, and require fresh matching child state with no in-progress deletion; run read_time_profile_history, or return not_applicable for other operations",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 145
           },
           "readiness": {
             "status": "ready",
@@ -635,7 +666,7 @@
         {
           "id": "TP.DATALOADER_METADATA",
           "node_type": "decision",
-          "sequence": 24,
+          "sequence": 25,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -647,14 +678,14 @@
             "failed": "TP.ERROR"
           },
           "prerequisites": [
-            "TP.DESIGN"
+            "TP.HISTORY_DELETE_ELIGIBILITY"
           ],
           "on_failure": "stop",
           "applies_when": "Before any Data Loader DAT is created, review the selected task guidance and fresh live timeProfiles Data Loader sample headers and attribute details through review_time_profiles_dataloader_metadata",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 126
+            "line": 146
           },
           "readiness": {
             "status": "ready",
@@ -664,7 +695,7 @@
         {
           "id": "TP.ROUTE",
           "node_type": "decision",
-          "sequence": 25,
+          "sequence": 26,
           "action_type": "execution_gate",
           "execution_route": "local",
           "transitions": {
@@ -680,7 +711,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 146
+            "line": 166
           },
           "readiness": {
             "status": "ready",
@@ -702,7 +733,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 150
+            "line": 170
           },
           "readiness": {
             "status": "ready",
@@ -728,7 +759,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 147
+            "line": 167
           },
           "readiness": {
             "status": "ready",
@@ -758,7 +789,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 127
+            "line": 147
           },
           "readiness": {
             "status": "ready",
@@ -786,7 +817,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 128
+            "line": 148
           },
           "readiness": {
             "status": "ready",
@@ -812,7 +843,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 129
+            "line": 149
           },
           "readiness": {
             "status": "ready",
@@ -838,7 +869,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 148
+            "line": 168
           },
           "readiness": {
             "status": "ready",
@@ -860,7 +891,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 151
+            "line": 171
           },
           "readiness": {
             "status": "ready",
@@ -882,7 +913,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 152
+            "line": 172
           },
           "readiness": {
             "status": "ready",
@@ -904,7 +935,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 153
+            "line": 173
           },
           "readiness": {
             "status": "ready",
@@ -926,7 +957,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 149
+            "line": 169
           },
           "readiness": {
             "status": "ready",
@@ -946,7 +977,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 154
+            "line": 174
           },
           "readiness": {
             "status": "ready",

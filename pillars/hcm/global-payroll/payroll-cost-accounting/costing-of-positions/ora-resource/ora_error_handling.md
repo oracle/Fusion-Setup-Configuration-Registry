@@ -1,5 +1,11 @@
 # Position Costing Error Handling
 
+## Minimum Release Error Situations
+
+| Situation | What Should Happen |
+|---|---|
+| Verified target release is below 11.13.26.10.0, or release verification is missing, invalid, or failed | Return PCP.RELEASE_BLOCKED. For a verified lower release, classify as input_validation and report status unavailable with detected and required versions. Unknown or invalid evidence returns status blocked with input_validation; classify retrieval failures under their actual auth/authz, transport/environment, Fusion API, or timeout failure class. Stop before task-specific reads, metadata, sample generation, export, validation, preparation, preview, approval, or import; no waiver or alternate route may bypass eligibility. |
+
 ## Error Situations
 
 | Situation | What Should Happen |
@@ -65,6 +71,7 @@
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
+| PCP.RELEASE_BLOCKED | terminal | 300 | terminal | none | none | stop | Release eligibility failed; disclose unavailable with detected and required versions for a lower release, or blocked with the actual failure class for missing, invalid, or failed verification; no task-specific operation is authorized |
 | PCP.WAIT_LDG_SELECTION | terminal | 13 | terminal | none | PCP.SEARCH_LDG | continue | Show returned LDG Names and request one choice. Resume through validation with that candidate, not downstream without selection. |
 | PCP.WAIT_POSITION_SELECTION | terminal | 19 | terminal | none | PCP.SEARCH_POSITION | continue | Show Position names, types, statuses and LDG names when returned; retain codes and IDs internally. Request one choice and resume through validation with the selected returned identity. |
 | PCP.HDL_GATE_CREATE | decision | 80 | execution_gate | initiated->PCP.RESULT_CREATE;blocked->PCP.HANDLE_ERROR;failed->PCP.HANDLE_ERROR | PCP.ENFORCE_DESIGN | stop | The immutable Create archive passed source/schema and Task Hook validation, has fresh approval, and is handed once to core.data-loader. |

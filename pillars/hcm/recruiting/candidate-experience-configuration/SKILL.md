@@ -10,7 +10,7 @@ functional_area_code: "ORA_CANDIDATE_EXPERIENCE_CONFIGURATION"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "HCM recruiting pillar team"
-version: "0.1.0"
+version: "0.1.1"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -26,11 +26,14 @@ depends_on:
   - "shared.implementation-planning.offering-task-map-builder"
   - "shared.implementation-planning.task-dependency-resolver"
   - "shared.setup-export.functional-area-export"
+  - "core.fusion-api.apps-common.lookups"
+  - "hcm.hcm-tool.questionnaire"
 uses_core:
   - "core.project-mgmt.artifact-version-manager"
   - "core.project-mgmt.artifact-registry-manager"
   - "core.project-mgmt.project-state-manager"
   - "core.diagnostics.role-access-check"
+  - "core.fusion-api.apps-common.lookups"
 persists_project_state: true
 token_usage_tracking:
   enabled: true
@@ -113,6 +116,34 @@ Use this functional-area skill after Recruiting scope is confirmed and the proje
 2. [Configure Candidate Experience CAPTCHA Provider](configure-candidate-experience-captcha-provider/SKILL.md) (`ORA_IRC_CAPTCHA_PROVIDER_CONFIGURATION`)
 3. [Double Opt In Management](double-opt-in-management/SKILL.md) (`ORA_IRC_DOI_MANAGEMENT`)
 4. [Job Application Flow Configuration](job-application-flow-configuration/SKILL.md) (`ORA_IRC_APPLY_FLOW_CONFIGURATION`)
+
+## Dependency Ownership and Audit Names
+
+For the Candidate Experience tasks implemented here, resolve the audit's
+`hcm.recruiting.candidate-experience` label to this repository manifest,
+`hcm.recruiting.candidate-experience-configuration`. Retain the selected task's
+catalog identity; this crosswalk does not rename another catalog functional area.
+The supporting capabilities below apply only when required by the selected
+task. Follow that task's scope, preflight, approval, and verification contracts;
+an owner reference does not authorize an external operation.
+
+| Audit dependency name | Current owner | Use and boundary |
+| --- | --- | --- |
+| `core.fusion-api.apps-common.lookups` | [core.fusion-api.apps-common.lookups](../../../../core/fusion-api/apps-common/lookups/SKILL.md) | Use only for confirmed Application Common lookup resources. Career Site Languages, Job Families, Job Functions, Recruiting Types, Locations, and Organizations retain the Career Sites task's HCM LOV routes. |
+| `hcm.hcm-tool.questionnaire` | [hcm.hcm-tool.questionnaire](../../hcm-tool/questionnaire/SKILL.md) | Conditional Question Library, Questionnaire Template, and Questionnaire preparation belongs to HCM Tool. Recruiting application-flow configuration remains with the selected Recruiting task; follow the Questionnaire owner's supported operations and Core Data Loader gates when its setup is requested. |
+
+The manifest declarations make these providers discoverable; apply them only
+when the approved design and selected supported task require the capability.
+Otherwise continue independently valid Recruiting work without invoking the
+provider or adding questionnaire setup. Reuse verified existing questionnaire
+objects; a prepared local candidate does not prove target readiness. The
+Questionnaire owner must verify any required prerequisite before its dependent
+step can proceed.
+
+This handoff does not enable questionnaire selection/version properties in
+Job Application Flow Configuration. Its existing
+[unsupported-property and manual-handoff rules](job-application-flow-configuration/ora-resource/ora_input_validation.md)
+remain authoritative, as do the provider's Core Data Loader approval gates.
 
 ## Inputs
 

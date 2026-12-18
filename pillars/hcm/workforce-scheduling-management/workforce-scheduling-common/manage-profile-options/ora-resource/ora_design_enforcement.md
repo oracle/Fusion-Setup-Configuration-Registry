@@ -25,6 +25,7 @@
 |---|---|---|---|---|---|
 | A profile-option configuration change is proposed | Error | query_profile_option_provider_state | The provider has not been invoked, current and recommended state have not been compared, or the consuming task did not supply an exact profileOptionCode | Invoke the provider first and show its evidence; request the exact identifier from the consuming task when missing | Yes |
 | A provider-owned change is considered | Error | query_profile_option_provider_state | The consumer attempts to create, update, delete, or otherwise execute profile-option behavior itself | Keep execution and setup-task ownership in the provider; request user confirmation only for a provider-evidenced required change | Yes |
+| A request seeks to bypass an existing operation or field restriction | Blocker | | User insistence, approval, generic Data Loader override guidance, or successful Business Object Validation is used to waive the restriction | Never offer an override; mark the request blocked and stop before artifact generation, approval preview, or execution. Offer only supported alternatives. Fix means correcting the request to comply. | Yes |
 
 ## Design Lookup Requirements
 
@@ -37,3 +38,14 @@
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
 | MPO.ENFORCE_PROVIDER_OWNERSHIP | decision | 20 | design_enforcement | passed->MPO.READY;blocked->MPO.HANDLE_ISSUES | MPO.QUERY_PROFILE_OPTION_PROVIDER | stop | Before a profile-option recommendation or provider-owned change using the exact runtime identifier |
+
+## Mandatory Restrictions
+
+This task's operation and field restrictions cannot be waived by user
+requests, approval, or generic Data Loader override guidance. Never offer
+an override. If a request violates these restrictions, mark it blocked
+and stop before artifact generation, approval preview, or execution.
+Offer only supported alternatives. Successful Business Object Validation
+does not waive these restrictions.
+
+Source: user-provided mandatory restriction guidance, 27 October 2026.

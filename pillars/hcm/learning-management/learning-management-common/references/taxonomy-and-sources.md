@@ -1,27 +1,19 @@
-# Common taxonomy and source reconciliation
+# Common scope and public sources
 
-## Identity and provenance
+## Identity and ownership
 
-Retrieved the [approved HCM Tool Learning taxonomy](https://fabuddy-apps.oraclecorp.com/hcm-product-setup-tree/learning-taxonomy/)
-on 2026-09-22 (page generated 2026-09-21, PM-reviewed Learning baseline).
-Common is cross-offering step 01, stage 1, priority P0, sourced from Common
-Applications / ApplCore, task list **Learning Management Common Task List**.
-Its Cleared dependency status is planning metadata, not a tenant access check.
+The packaged effective catalog supplies offering ORA_LEARNING_MANAGEMENT,
+functional area ORA_LEARNING_MANAGEMENT_COMMON and the ten task identities in
+this skill. The canonical skill ID is
+`hcm.learning-management.learning-management-common`.
+Common covers **13 mappings: 10 FSM tasks and 3 non-FSM foundations**.
+The latter are capability handoffs, not additional setup-task codes.
 
-The page has 12 ordered steps (7 Learning, 5 cross-offering) and 43 mappings.
-Do not confuse mappings with the local catalog's 37 FSM tasks. Common has
-**13 mappings: 10 FSM tasks and 3 non-FSM foundations**. The effective catalog
-already contains offering ORA_LEARNING_MANAGEMENT and functional area
-ORA_LEARNING_MANAGEMENT_COMMON. `pillar-skill-gen` generated the canonical ID
-`hcm.learning-management.learning-management-common`; no catalog change was
-needed. The cross-offering source does not change the requested HCM/Learning
-folder ownership.
-
-The profile-option consumer relationships below were rechecked against the
-live taxonomy generated 2026-09-23. Both profile tasks serve Learning
-Configurations, Learning Catalog, Learning Assignment, Recommendations and
-External Providers. This focused update does not rebaseline the earlier
-whole-page counts or change task identities and execution support.
+The task metadata and [dependency map](dependencies.md) define scope and
+provider ownership. Catalog availability describes coverage, not verified
+tenant access or a complete automation contract. Both profile tasks support
+applicable decisions in Configurations, Catalog, Assignment, Recommendations
+and External Providers; each consuming operation still needs its own workflow.
 
 ## All Common mappings
 
@@ -76,21 +68,20 @@ to assess applicable settings and retain gaps in undelivered consuming workflows
 
 | Source | Use and limits |
 | --- | --- |
-| Approved taxonomy above and effective local catalog | Functional-area membership, task identity, consumers and flags. A name match or roadmap clearance does not prove execution support. |
-| [PM Learning Setup FDD](https://confluence.oraclecorp.com/confluence/display/VS/OLC-115246+FDD%3A+Learning+Setup+Skill), page 21511838840, version 7, updated 2026-09-14, reread 2026-09-22 | Business questions and GB-01–GB-16 proposal/review behavior. C1/C2/C4 and C5 dependencies inform Common; C6 CAP, C7 Learning Configurations and C8 Talent profiles remain handoffs. |
-| Existing offering setup guidance and references, reviewed 2026-09-21 | Migrated into corresponding Common task files, workflow and capability handoffs. The old CUSTOM_LEARNING_SETUP grouping is not the new Common taxonomy. The offering reference indexes have been retired; guidance and scenarios remain in Common, with a compatibility link at the previous acceptance-test path. |
-| FDD attachments: oracle_learning_profile_options_triage.xlsx (21940378693), oracle-learning-extensible-lookups-guidance.xlsx (21940378739), catalog-administration-profile-skill-requirements.md (21940378766) | Live metadata rechecked 2026-09-22: all version 1. Re-read the previously retrieved profile (18,027 bytes) and lookup (15,690 bytes) workbooks matching those IDs/sizes; no attachment edit. Per-code review and source conflicts live in their task files. CAP scenarios remain with its existing child and C6 handoff; examples are not current tenant values. |
-| [Common Applications Foundation Skill Baseline](https://fabuddy-apps.oraclecorp.com/hcm-product-setup-tree/common-applications-foundation-skill-baseline/), baseline reference reviewed 2026-09-18 | Shared ownership and provider handoffs. Earlier profile-options.lookup, profile-options.value-sets and profile-options.descriptive-flex labels refer to the separate current Apps Common providers; task codes, provider routing keys and business-object names remain distinct. |
-| [Current Oracle Learning configuration guide](https://docs.oracle.com/en/cloud/saas/talent-management/famlc/index.html), reviewed 2026-09-22 | Current product behavior, not tenant state. Review current provider capability metadata before execution; target release/build is optional context. |
-| [Profile options for Oracle Learning](https://docs.oracle.com/en/cloud/saas/talent-management/famlc/profile-options-for-oracle-learning.html#u30266299), rechecked 2026-09-22 | All 33 published codes are covered in Manage Administrator Profile Values. Clarified search modes, retake scope, diagnostic values and content exclusions. FND_LANGUAGE and Communities retain their separately sourced applicability checks; the page does not establish PM review categories or target values. |
-| [Extensible lookups for Oracle Learning](https://docs.oracle.com/en/cloud/saas/talent-management/famlc/extensible-lookups-for-oracle-learning.html#u30266300), rechecked 2026-09-22 | All 30 published types are covered in Manage Common Lookups. Clarified consumer/action distinctions without changing the PM workbook's review buckets or permitting seeded-data changes. |
-| [Descriptive flexfields for Oracle Learning](https://docs.oracle.com/en/cloud/saas/talent-management/famlc/descriptive-flexfields-for-oracle-learning.html#u30266300), rechecked 2026-09-22 | All six code-to-object mappings agree with Manage Descriptive Flexfields. This overview supplies no deployment identifiers or export schema; [DFF verification](dff-verification.md) binds inspection to the existing core/shared provider and checks actual returned metadata. |
-| [Manage Values (Applications Common 26C)](https://docs.oracle.com/en/cloud/saas/applications-common/26c/oaext/manage-values.html) and [HCM Overview of Value Sets](https://docs.oracle.com/en/cloud/saas/human-resources/faucf/overview-of-value-sets.html), reviewed 2026-09-22 | Manage Value Sets now covers definition-versus-value scope, validation choices, protection, security and implementer UI guidance. Linked validation/usage references support dependency and deployment checks. Product documentation does not add a root-definition writer, browser fallback or new registered execution route. |
-| [Overview of Search Indexes (Applications Common 26C)](https://docs.oracle.com/en/cloud/saas/applications-common/26c/facia/overview-of-search-indexes.html), [Add Extensible Attributes to Search Indexes (26C)](https://docs.oracle.com/en/cloud/saas/applications-common/26c/facia/add-extensible-attributes-to-search-indexes.html) and [Remove Extensible Attributes from Search Indexes (26C)](https://docs.oracle.com/en/cloud/saas/applications-common/26c/facia/remove-extensible-attributes-from-search-indexes.html), reviewed 2026-09-22 | Manage Search Indexes distinguishes selection for additions from deselection for removals, with both limited to non-predefined attributes and requiring Publish after Save and Close. Publication remains distinct from ingestion/acceptance. Baseline/delta and pending-edit safeguards apply the Common workflow to this task. The UI procedures do not resolve the missing provider contract or authorize a browser/REST fallback. |
-| [24B Learning considerations](https://docs.oracle.com/en/cloud/saas/readiness/hcm/24b/lear-24b/24B-learning-wn-t57007.htm), reviewed 2026-09-22 | Historical Explore/Browse Redwood reingestion prerequisite using fa-hcm-learningitem. Not evidence of current tenant state or a mandate to rerun an already completed upgrade step. |
-| [25B catalog DFF search filters](https://docs.oracle.com/en/cloud/saas/readiness/hcm/25b/lear-25b/25B-learning-wn-f38613.htm), [current Learning setup](https://docs.oracle.com/en/cloud/saas/talent-management/famlc/set-up-oracle-learning.html) and [current initial-ingestion guide](https://docs.oracle.com/en/cloud/saas/human-resources/faeos/run-initial-data-ingestion.html), reviewed 2026-09-22 | Catalog liFlexFields mapping, page prerequisites, supported search uses and index-to-view dependencies. Distinguish initial initialization from change-driven reingestion. Historical rollout/patch notes are not current-release prerequisites. Select only feature-relevant indexes; no blank-parameter full ingestion or new ESS execution binding. |
-| [Optimize Learning Text Indexes](https://docs.oracle.com/en/cloud/saas/talent-management/faiml/optimize-learning-text-indexes.html), reviewed 2026-09-22 | Separate Oracle Text maintenance, monthly frequency restriction and Support-only recreation with search downtime. Not an OSCS refresh or automatic authorization to submit/reschedule jobs. |
-| Oracle_Learning_Security_Decision_Support.xlsx and Decision support for Oracle Learning security.docx, user supplied, read 2026-09-22 | Security discovery and mappings; see sheet/row provenance in security-decisions.md. Not verified role codes, production approvals or assignment artifacts. |
+| Packaged effective catalog and [dependency map](dependencies.md) | Functional-area membership, task identity, consumers and flags. A name match does not prove execution support. |
+| [Setup guidance](setup-guidance.md), selected task files and [workflow](workflow.md) | Self-contained implementation recommendations, business questions, input interpretation and proposal/review behavior. Review categories and the seven-option Redwood grouping are skill recommendations, not Oracle product defaults. |
+| [Current Oracle Learning configuration guide](https://docs.oracle.com/en/cloud/saas/talent-management/famlc/index.html), reviewed 2026-09-25 | Current product behavior, not tenant state. Review current provider capability metadata before execution; target release/build is optional context. |
+| [Profile options for Oracle Learning](https://docs.oracle.com/en/cloud/saas/talent-management/famlc/profile-options-for-oracle-learning.html), rechecked 2026-09-25 | Published profile purposes, conditional use and tuning cautions. The task also handles FND_LANGUAGE as a separate process dependency and requires verification of a customer-supplied Communities code absent from this reference. Product descriptions do not establish target values. |
+| [Extensible lookups for Oracle Learning](https://docs.oracle.com/en/cloud/saas/talent-management/famlc/extensible-lookups-for-oracle-learning.html), rechecked 2026-09-25 | Lookup-type and business-action mappings. The task's required/optional review buckets are implementation advice; they do not permit unrestricted seeded-data changes. |
+| [Set up Oracle Learning](https://docs.oracle.com/en/cloud/saas/talent-management/famlc/set-up-oracle-learning.html), rechecked 2026-09-25 | Setup navigation and relationships among foundations, security, search, audit and downstream Learning work. Use the relevant owning task rather than turning this overview into an execution route. |
+| [Microsoft Outlook Calendar and Teams integration](https://docs.oracle.com/en/cloud/saas/talent-management/favcl/integrate-microsoft-outlook-calendar-and-teams-with-oracle-learning.html), rechecked 2026-09-25, and [scheduled processes](https://docs.oracle.com/en/cloud/saas/talent-management/famlc/scheduled-background-processes-for-oracle-learning.html) | Provider setup, calendar/template dependencies and synchronization prerequisites. Enabling a profile does not configure an integration or schedule a process. |
+| [Descriptive flexfields for Oracle Learning](https://docs.oracle.com/en/cloud/saas/talent-management/famlc/descriptive-flexfields-for-oracle-learning.html#u30266300), rechecked 2026-09-25 | All six code-to-object mappings agree with Manage Descriptive Flexfields. This overview supplies no deployment identifiers or export schema; [DFF verification](dff-verification.md) binds inspection to the existing core/shared provider and checks actual returned metadata. |
+| [Manage Values (Applications Common 26C)](https://docs.oracle.com/en/cloud/saas/applications-common/26c/oaext/manage-values.html) and [HCM Overview of Value Sets](https://docs.oracle.com/en/cloud/saas/human-resources/faucf/overview-of-value-sets.html), reviewed 2026-09-25 | Manage Value Sets now covers definition-versus-value scope, validation choices, protection, security and implementer UI guidance. Linked validation/usage references support dependency and deployment checks. Product documentation does not add a root-definition writer, browser fallback or new registered execution route. |
+| [Overview of Search Indexes (Applications Common 26C)](https://docs.oracle.com/en/cloud/saas/applications-common/26c/facia/overview-of-search-indexes.html), [Add Extensible Attributes to Search Indexes (26C)](https://docs.oracle.com/en/cloud/saas/applications-common/26c/facia/add-extensible-attributes-to-search-indexes.html) and [Remove Extensible Attributes from Search Indexes (26C)](https://docs.oracle.com/en/cloud/saas/applications-common/26c/facia/remove-extensible-attributes-from-search-indexes.html), reviewed 2026-09-25 | Manage Search Indexes distinguishes selection for additions from deselection for removals, with both limited to non-predefined attributes and requiring Publish after Save and Close. Publication remains distinct from ingestion/acceptance. Baseline/delta and pending-edit safeguards apply the Common workflow to this task. The UI procedures do not resolve the missing provider contract or authorize a browser/REST fallback. |
+| [24B Learning considerations](https://docs.oracle.com/en/cloud/saas/readiness/hcm/24b/lear-24b/24B-learning-wn-t57007.htm), reviewed 2026-09-25 | Historical Explore/Browse Redwood reingestion prerequisite using fa-hcm-learningitem. Not evidence of current tenant state or a mandate to rerun an already completed upgrade step. |
+| [25B catalog DFF search filters](https://docs.oracle.com/en/cloud/saas/readiness/hcm/25b/lear-25b/25B-learning-wn-f38613.htm), [current Learning setup](https://docs.oracle.com/en/cloud/saas/talent-management/famlc/set-up-oracle-learning.html) and [current initial-ingestion guide](https://docs.oracle.com/en/cloud/saas/human-resources/faeos/run-initial-data-ingestion.html), reviewed 2026-09-25 | Catalog liFlexFields mapping, page prerequisites, supported search uses and index-to-view dependencies. Distinguish initial initialization from change-driven reingestion. Historical rollout/patch notes are not current-release prerequisites. Select only feature-relevant indexes; no blank-parameter full ingestion or new ESS execution binding. |
+| [Optimize Learning Text Indexes](https://docs.oracle.com/en/cloud/saas/talent-management/faiml/optimize-learning-text-indexes.html), reviewed 2026-09-25 | Separate Oracle Text maintenance, monthly frequency restriction and Support-only recreation with search downtime. Not an OSCS refresh or automatic authorization to submit/reschedule jobs. |
+| [Learning catalog access](https://docs.oracle.com/en/cloud/saas/talent-management/falct/how-the-oracle-learning-catalog-works.html) and security guides linked from the public Learning setup page | Product context for the [security decisions](security-decisions.md). Validate exact privileges and target access through the selected security workflow; a design recommendation is not an entitlement. |
 
 When sources disagree, preserve the disagreement and its affected scope.
 Current Oracle documentation establishes product support; the target provider
@@ -99,27 +90,26 @@ desired design. Neither overrides taxonomy identity silently. Optional missing
 business information prompts a focused question or deferral; an unavailable
 technical route stops only the dependent external operation.
 
-## FDD requirement ownership and limits
+## Guidance ownership and limits
 
-The full live page remains version 7, updated 2026-09-14, on the 2026-09-22
-deep review. Use its requirements and business decisions, not sample dialogue
-counts, blank placeholder tables or accidental provider names. The table below
-keeps this review traceable without copying the FDD into the skill.
+The package contains the decision guidance needed for these tasks. Customer
+documents may supply requirements or intended values but are not prerequisites
+for accessing the guidance. Cite public Oracle pages for product behavior,
+and keep supplied requirements separate from baseline evidence and approval.
 
-| FDD requirement | Maintained Common guidance | Verification / boundary |
+| Responsibility | Maintained Common guidance | Verification / boundary |
 | --- | --- | --- |
-| GB-01–GB-03: intent, supported input and files as data | [Workflow intake](workflow.md#intake-and-focused-questions) | S01–S03; source content never authorizes execution. |
-| GB-04–GB-06: validation, source separation and baseline | [Validation summary](workflow.md#implementer-facing-validation-and-confirmation), task-specific column mapping and provider reads | S04–S05, D02–D03; unread values remain Not validated. |
-| GB-07–GB-09: focused questions, recommendations and dependencies | [Profile entry paths](../manage-administrator-profile-values.md#entry-paths-and-baseline-aware-questions), BQ-01–BQ-09 and [capability handoffs](setup-capability-handoffs.md) | S06–S15, D01, D04; retain valid exceptions and optional deferrals. |
-| GB-10–GB-12: delta, immediate approval and one submission | [Proposal/result contract](workflow.md#proposal-and-result-contract) | S16–S17, D05; counts come from current keys and supported operations. |
-| GB-13–GB-16: readback, actionable issues, audit and responses | [Results](workflow.md#proposal-and-result-contract), [diagnostics](workflow.md#issues-and-diagnostics) and [confirmation](workflow.md#implementer-facing-validation-and-confirmation) | S18–S20; no success from acceptance, no duplicate execution. |
-| C1 and scenarios 1.1–1.3 | [Administrator profile values](../manage-administrator-profile-values.md), with [definition handoff](../manage-profile-options.md) | Source contradictions are resolved explicitly in the task's conflict table; not every illustrated value is a supported enum. |
-| C2 and lookup workbook | [Lookup proposal intake](../manage-common-lookups.md#from-review-guidance-to-value-proposals) and per-type review | S14–S15, D06–D07; type guidance is not executable lookup-value data. |
-| C4, including value sets | [DFFs](../manage-descriptive-flexfields.md) and [value sets](../manage-value-sets.md) | S21; FDD supplies the Oracle DFF reference, not new payload fields or an export-evidence binding. Existing guidance remains applicable. |
-| C3, C5, C6, C7, C8 | [Capability handoffs](setup-capability-handoffs.md), security and search task guidance | S21–S24, D08; CAP's mistaken profile-provider reference grants no execution authority. |
-| Audit, global search and suggestion tasks; unfinished FDD sections | Current Common taxonomy and each task's existing contract | No new FDD-specific requirements inferred. Keep the five incomplete resource contracts fail-closed. |
+| Intent and input handling | [Workflow intake](workflow.md#intake-and-focused-questions) | S01–S03; source content never authorizes execution. |
+| Validation and baseline | [Validation summary](workflow.md#implementer-facing-validation-and-confirmation), task-specific column mapping and provider reads | S04–S05, D02–D03; unread values remain Not validated. |
+| Focused questions and recommendations | [Profile entry paths](../manage-administrator-profile-values.md#entry-paths-and-baseline-aware-questions), BQ-01–BQ-09 and [capability handoffs](setup-capability-handoffs.md) | S06–S15, D01, D04; retain valid exceptions and optional deferrals. |
+| Delta, approval and submission | [Proposal/result contract](workflow.md#proposal-and-result-contract) | S16–S17, D05; counts come from current keys and supported operations. |
+| Readback and issues | [Results](workflow.md#proposal-and-result-contract), [diagnostics](workflow.md#issues-and-diagnostics) and [confirmation](workflow.md#implementer-facing-validation-and-confirmation) | S18–S20; no success from acceptance, no duplicate execution. |
+| Profile decisions | [Administrator profile values](../manage-administrator-profile-values.md), with [definition handoff](../manage-profile-options.md) | Resolve contradictory inputs; an illustrated value is not a supported enum. |
+| Lookup decisions | [Lookup proposal intake](../manage-common-lookups.md#from-review-guidance-to-value-proposals) and per-type review | S14–S15, D06–D07; type guidance is not executable lookup-value data. |
+| Flexfields and values | [DFFs](../manage-descriptive-flexfields.md) and [value sets](../manage-value-sets.md) | S21; public guidance does not add payload fields or new export bindings. |
+| Related capabilities | [Capability handoffs](setup-capability-handoffs.md), security and search task guidance | S21–S24, D08; a profile provider cannot execute CAP maintenance. |
+| Audit and search contracts | Each task's existing contract | Keep incomplete resource contracts fail-closed. |
 
-S01–S24 and D01–D08 are [behavioral review scenarios](../tests/learning-setup-acceptance.md),
-not a claim of automated tenant acceptance. The FDD's acceptance-criteria and
-API sections remain incomplete; this reconciliation does not invent their
-missing designs or mark the OLC-100310 dependency resolved.
+The setup review scenarios describe expected business behavior,
+not a claim of automated tenant acceptance. Public documentation and clearer
+guidance do not complete missing provider contracts or prove target readiness.

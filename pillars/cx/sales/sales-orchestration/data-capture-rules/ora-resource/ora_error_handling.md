@@ -49,7 +49,7 @@
 | Password, Basic credential, bearer token, refresh token, client secret, Authorization header, credential-bearing token command, or token-cache content is supplied | Do not validate, execute, reuse, echo, log, persist, or place it in a command or tracked file. |
 | CREATE, UPDATE, DELETE, PATCH, PUT, bulk write, sample or blueprint generation, or POST outside the exact dataCaptureRules/$query read endpoint is requested | Do not route to the parent skill, create a blueprint or payload, build a preview, request approval, authenticate, or call Fusion. |
 | An exact GET ID is absent or ambiguous | Do not infer an ID from display text. |
-| Target release contract differs from the verified 26C read paths or fields | Do not infer the contract; obtain the target-release OpenAPI source. |
+| Evidence from the target shows a mismatch with the documented BOSS read paths or fields | Do not infer the contract; obtain the target-release OpenAPI source. |
 
 ## Task Nodes
 

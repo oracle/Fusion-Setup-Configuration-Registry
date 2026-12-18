@@ -91,6 +91,7 @@ required_setup_tasks:
   - "ORA_MANAGE_MCA_PROFILE_OPTIONS"
   - "ORA_SVC_INTERACTION_PROFILE_OPTIONS"
   - "ORA_MANAGE_EMAIL_PROFILE_OPTIONS"
+  - "ORA_SVC_MANAGE_SERVICE_ZONES"
 applicability:
   industries:
     - "All"
@@ -128,23 +129,22 @@ Use this functional-area skill after Service scope is confirmed and the project 
 6. [Manage MCA Profile Options](manage-mca-profile-options.md) (`ORA_MANAGE_MCA_PROFILE_OPTIONS`)
 7. [Manage Interaction Profile Options](manage-interaction-profile-options.md) (`ORA_SVC_INTERACTION_PROFILE_OPTIONS`)
 8. [Manage Email Profile Options](manage-email-profile-options.md) (`ORA_MANAGE_EMAIL_PROFILE_OPTIONS`)
+9. [Manage Service Regions](manage-service-regions.md) (`ORA_SVC_MANAGE_SERVICE_ZONES`)
 
 ### Advisory-Only Catalog Entries
 
-The following entries are excluded from `required_setup_tasks` and executable
-implementation scope. They identify catalog tasks and missing source contracts
-only; their catalog Y flags do not enable execution.
+The following entries are excluded from `required_setup_tasks` and automated
+implementation scope. Catalog Y flags do not enable execution.
 
-- [Manage Service Assignment Objects](manage-service-assignment-objects.md) (`ORA_SVC_MANAGE_SERVICE_REQUEST_ASSIGNMENT_OBJECTS`) — advisory only; execution unsupported.
-- [Manage Service Regions](manage-service-regions.md) (`ORA_SVC_MANAGE_SERVICE_ZONES`) — advisory only; execution unsupported.
-- [Manage Service Assignment Rules](manage-service-assignment-rules.md) (`ORA_SVC_MANAGE_SERVICE_REQUEST_ASSIGNMENT_RULES`) — advisory only; execution unsupported.
+- [Manage Service Assignment Objects](manage-service-assignment-objects.md) (`ORA_SVC_MANAGE_SERVICE_REQUEST_ASSIGNMENT_OBJECTS`) — manual guidance only; automated execution unsupported.
+- [Manage Service Assignment Rules](manage-service-assignment-rules.md) (`ORA_SVC_MANAGE_SERVICE_REQUEST_ASSIGNMENT_RULES`) — manual guidance only; automated execution unsupported.
 
-These three tasks must stop before validation execution, export, package
-preparation, preview, import or mutation. Preserve the incomplete registry and
-canonical resolver refusal; do not waive readiness or substitute another route.
-Use their advisory workflow to record the gap and request source-backed task
-contracts. Only after resource authoring, recompilation and readiness/audit review
-may they be proposed as executable implementation tasks.
+Service Assignment Objects and Service Assignment Rules intentionally require
+no configuration fields for manual guidance. Their local rule graphs classify
+request intent and refuse automation; ready guidance is not configuration
+readiness, execution or implementation completion. Neither advisory entry authorizes automated
+validation, lookup, export, package preparation, preview, import or mutation.
+Approval and readiness overrides cannot expand their declared execution scope.
 
 ## Inputs
 

@@ -16,6 +16,10 @@
 | OrganizationPaymentMethodCode is absent but Organization Payment Method Name, OrgPaymentMethodName, or BaseOrgPayMethodName is supplied | Derive OrganizationPaymentMethodCode from that same exact supplied value and continue; do not classify the code as missing, stop, or prompt the user. |
 | A Payroll Definition lookup finds a row outside the requested LDG or effective date | Return a field-level effective-date-range or not-found error; never use that PayrollId. |
 | An Organization Payment Method lookup finds a row outside the exact LDG or EffectiveDate | Return a field-level effective-date-range or not-found error; never use that OrgPaymentMethodId. |
+| A requested ledger has no exact identity match, multiple exact matches, conflicting name/ID, or incomplete paging | Return a field-level not-found, ambiguity, conflicting-identity, or incomplete-paging result. Do not silently omit the ledger or choose the first keyword match. |
+| A ledger name is supplied but LedgerCode is not | Resolve the name to its actual LedgerId; do not request or derive a code when the target HDL supports numeric LedgerId. |
+| Only LedgerCode is supplied and no code-to-ID contract is evidenced | Return unsupported-code-contract and request the actual ledger name or ID or the confirmed code lookup; never treat code as display name. |
+| A target-required payroll ledger eligibility check remains unresolved | Preserve the resolved identity and report the missing eligibility evidence separately. This ledger LOV has no LDG/effective-date filter; do not invent one. |
 | A lookup route, filter, field projection, paging rule, or eligible-OPM contract is unresolved | Stop before runtime lookup or production-readiness claims and request target-pod evidence. |
 | Authentication or LDG data access is denied | Classify as auth or authz; do not reinterpret denial as absence or expose credentials. |
 | A read-only lookup fails in transport or the target environment | Classify as transport or environment, preserve sanitized request scope, and stop without inventing a match. |

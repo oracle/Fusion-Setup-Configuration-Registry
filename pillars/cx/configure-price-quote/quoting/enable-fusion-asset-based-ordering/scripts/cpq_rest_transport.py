@@ -1,23 +1,23 @@
 #!/usr/bin/env python3
-"""Internal OAuth transport for governed Oracle CPQ REST capabilities.
+"""ABO prerequisite reads over the public Core OAuth/HTTP services.
 
-The transport owns HTTPS, OAuth, response parsing, and safe error details. It
-does not decide which CPQ endpoint or payload a task may use. Callers must
-enforce those allowlists before invoking the one-shot mutation primitive.
-GET may refresh authentication once after 401/403; PATCH is never retried.
+Core owns OAuth, HTTP requests, redirects, response reads and authentication
+retry through its public CPQ CLI. This adapter selects only ABO prerequisite
+endpoints and validates their JSON business results. Writes remain delegated
+to the approved Core Data Loader workflow.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
+import subprocess
 import sys
-import urllib.error
 import urllib.parse
-import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Mapping
+from typing import Any, Mapping
 
 
 def _find_repo_root(start: Path) -> Path:
@@ -33,19 +33,15 @@ sys.path.insert(0, str(AUTH_SCRIPTS_PATH))
 
 from fusion_auth import (  # noqa: E402
     DEFAULT_CALLBACK_TIMEOUT_SECONDS,
-    get_access_token,
+    pkce_enabled,
     read_properties,
-    require_props,
 )
 
 
-SAFE_DIAGNOSTIC_HEADERS = frozenset(
-    {
-        "x-oracle-dms-ecid",
-        "x-request-id",
-        "request-id",
-        "opc-request-id",
-    }
+CPQ_COMMERCE_SETTINGS_PATH = "/rest/v19/commerceUISettings"
+CPQ_COMMERCE_PROCESS_PATH_PREFIX = "/rest/v19/commerceProcesses/"
+CPQ_FUSION_ABO_DELTA_ACTION_LIBRARY_FUNCTION_PATH = (
+    "/rest/v19/settings/COMMERCE/defineFieldsForModifyActionFunction"
 )
 
 
@@ -57,8 +53,6 @@ SAFE_DIAGNOSTIC_HEADERS = frozenset(
 _MAX_PROVIDER_ERROR_BODY_BYTES = 16 * 1024
 _MAX_PROVIDER_ERROR_MESSAGE_CHARS = 600
 _MAX_PROVIDER_ERROR_CODE_CHARS = 128
-_MAX_DIAGNOSTIC_ID_CHARS = 256
-_MAX_SUCCESS_RESPONSE_BODY_BYTES = 16 * 1024 * 1024
 _SAFE_PROVIDER_MESSAGE_KEYS = (
     "Error",
     "message",
@@ -75,7 +69,6 @@ _SENSITIVE_PROVIDER_TEXT = re.compile(
     re.IGNORECASE,
 )
 _SAFE_PROVIDER_CODE = re.compile(r"[A-Za-z][A-Za-z0-9_.-]{0,127}\Z")
-_SAFE_DIAGNOSTIC_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/;+=,@-]{0,255}\Z")
 
 
 class CpqClientError(RuntimeError):
@@ -144,7 +137,7 @@ class CpqResponse:
     status: int
     payload: dict[str, Any]
     diagnostic_ids: dict[str, str]
-    retry_count: int = 0
+    retry_count: int | None = None
 
     def audit_summary(self) -> dict[str, Any]:
         return {
@@ -185,57 +178,19 @@ def validate_cpq_base_url(value: str) -> str:
     return urllib.parse.urlunsplit(("https", parsed.netloc, "/cpq", "", ""))
 
 
-def build_cpq_oauth_properties(properties: Mapping[str, str]) -> dict[str, str]:
-    """Adapt secure CPQ settings to the existing shared OAuth property contract."""
+def validate_cpq_read_options(properties: Mapping[str, str], *, timeout: int,
+                              oauth_options: OAuthOptions) -> None:
+    """Check ABO invocation limits and compatibility with the public Core CLI.
 
-    fusion_base_url = properties.get("restBaseUrl", "").strip()
-    cpq_scope = properties.get("cpq_scope", "").strip()
-    if not fusion_base_url:
-        raise CpqConfigurationError("Missing required CPQ property: restBaseUrl")
-    if not cpq_scope:
-        raise CpqConfigurationError("Missing required CPQ OAuth scope property: cpq_scope")
-
-    scoped = dict(properties)
-    # Validate that the canonical Fusion root can safely derive the CPQ
-    # context, but preserve the canonical root for the shared OAuth contract.
-    validate_cpq_base_url(fusion_base_url)
-    scoped["restBaseUrl"] = fusion_base_url.rstrip("/")
-    scoped["scope"] = cpq_scope
-    try:
-        require_props(
-            scoped,
-            [
-                "environment",
-                "restBaseUrl",
-                "clientId",
-                "scope",
-                "redirectUrl",
-                "tokenUrl",
-                "authorizeUrl",
-            ],
-        )
-    except ValueError as exc:
-        raise CpqConfigurationError(str(exc)) from exc
-    return scoped
-
-
-def _safe_diagnostic_ids(headers: Mapping[str, str] | None) -> dict[str, str]:
-    if not headers:
-        return {}
-    diagnostic_ids: dict[str, str] = {}
-    for key, value in headers.items():
-        normalized_key = key.lower()
-        if normalized_key not in SAFE_DIAGNOSTIC_HEADERS or not isinstance(value, str):
-            continue
-        normalized_value = value.strip()
-        if (
-            not normalized_value
-            or len(normalized_value) > _MAX_DIAGNOSTIC_ID_CHARS
-            or not _SAFE_DIAGNOSTIC_ID.fullmatch(normalized_value)
-        ):
-            continue
-        diagnostic_ids[normalized_key] = normalized_value
-    return diagnostic_ids
+    Core owns required OAuth properties and scope mapping. Its CLI has no manual
+    code-verifier argument, so reject unsupported input rather than dropping it.
+    """
+    if not isinstance(timeout, int) or not 1 <= timeout <= 300:
+        raise CpqConfigurationError("timeout must be an integer between 1 and 300 seconds.")
+    if oauth_options.code_verifier or (oauth_options.auth_code and pkce_enabled(properties)):
+        raise CpqConfigurationError(
+            "The Core CPQ CLI does not support manual PKCE code/verifier input. "
+            "Use Core's interactive PKCE login instead.")
 
 
 def _safe_provider_message(value: Any) -> str | None:
@@ -283,65 +238,28 @@ def _first_safe_provider_code(payload: Mapping[str, Any]) -> str | None:
     return None
 
 
-def _safe_provider_error_details(error: urllib.error.HTTPError) -> tuple[str | None, str | None]:
-    """Read a small allowlisted JSON error subset without retaining the body.
-
-    A non-JSON response, malformed payload, oversized response, or sensitive
-    field is intentionally treated as an opaque HTTP failure.  The caller
-    keeps only the returned message/code values, never ``content`` itself.
-    """
-
-    try:
-        content = error.read(_MAX_PROVIDER_ERROR_BODY_BYTES)
-    except (OSError, TypeError, ValueError):
-        return None, None
-    if not isinstance(content, (bytes, bytearray)) or not content.strip():
+def safe_provider_error_details(body: str) -> tuple[str | None, str | None]:
+    """Select bounded business diagnostics from Core's public HTTP exception."""
+    if len(body.encode("utf-8")) > _MAX_PROVIDER_ERROR_BODY_BYTES:
         return None, None
     try:
-        payload = json.loads(bytes(content).decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError):
+        payload = json.loads(body)
+    except (TypeError, ValueError):
         return None, None
     if not isinstance(payload, Mapping):
         return None, None
-
     message = _first_safe_provider_message(payload)
     code = _first_safe_provider_code(payload)
-    nested_error = payload.get("error")
-    if isinstance(nested_error, Mapping):
-        message = message or _first_safe_provider_message(nested_error)
-        code = code or _first_safe_provider_code(nested_error)
+    nested = payload.get("error")
+    if isinstance(nested, Mapping):
+        message = message or _first_safe_provider_message(nested)
+        code = code or _first_safe_provider_code(nested)
     return message, code
 
 
-class _RejectRedirectHandler(urllib.request.HTTPRedirectHandler):
-    """Reject redirects so a CPQ bearer token never crosses an origin boundary."""
-
-    def redirect_request(
-        self,
-        request: urllib.request.Request,
-        file_pointer: Any,
-        status_code: int,
-        message: str,
-        headers: Mapping[str, str],
-        new_url: str,
-    ) -> urllib.request.Request:
-        del new_url
-        raise urllib.error.HTTPError(
-            request.full_url,
-            status_code,
-            f"{message} - CPQ redirects are not allowed",
-            headers,
-            file_pointer,
-        )
-
-
-def _open_without_redirects(request: urllib.request.Request, *, timeout: int) -> Any:
-    """Open one request with redirects disabled for bearer-token safety."""
-
-    return urllib.request.build_opener(_RejectRedirectHandler()).open(
-        request,
-        timeout=timeout,
-    )
+def properties_fingerprint(properties: Mapping[str, str]) -> str:
+    """Bind a child CLI invocation to the profile checked by the workflow."""
+    return hashlib.sha256(json.dumps(dict(properties), sort_keys=True).encode()).hexdigest()
 
 
 def _decode_json_object(content: bytes, *, method: str, path: str) -> dict[str, Any]:
@@ -356,8 +274,8 @@ def _decode_json_object(content: bytes, *, method: str, path: str) -> dict[str, 
     return parsed
 
 
-def _validate_relative_cpq_v19_path(path: str) -> str:
-    """Reject a path that could escape the configured CPQ context root."""
+def validate_abo_read_path(path: str) -> str:
+    """Allow only this task's fixed settings and one encoded process name."""
 
     if not isinstance(path, str) or not path.startswith("/rest/v19/"):
         raise CpqConfigurationError("CPQ transport requires a relative /rest/v19/ path.")
@@ -368,186 +286,96 @@ def _validate_relative_cpq_v19_path(path: str) -> str:
         raise CpqConfigurationError("CPQ endpoint path must not contain a host, query, or fragment.")
     if "//" in path or "/../" in path or path.endswith("/.."):
         raise CpqConfigurationError("CPQ endpoint path is malformed.")
-    return path
+    if path in {CPQ_COMMERCE_SETTINGS_PATH, CPQ_FUSION_ABO_DELTA_ACTION_LIBRARY_FUNCTION_PATH}:
+        return path
+    if path.startswith(CPQ_COMMERCE_PROCESS_PATH_PREFIX):
+        encoded = path[len(CPQ_COMMERCE_PROCESS_PATH_PREFIX):]
+        name = urllib.parse.unquote(encoded)
+        if (name and len(name) <= 255 and name not in {".", ".."}
+                and not any(ord(c) < 32 or ord(c) == 127 or c in "/\\%" for c in name)
+                and urllib.parse.quote(name, safe="") == encoded):
+            return path
+    raise CpqConfigurationError("CPQ read is outside the Fusion ABO prerequisite endpoints.")
 
 
 class CpqOAuthTransport:
-    """Private HTTPS/OAuth transport for caller-governed CPQ routes.
+    """Compatibility name for the ABO-only Core CLI adapter; owns no HTTP."""
 
-    Do not expose this class as a general user-facing REST client.  Its caller
-    must validate endpoint/method/payload allowlists before using it.
-    """
-
-    def __init__(
-        self,
-        oauth_properties: Mapping[str, str],
-        *,
-        token_cache: str | None = None,
-        timeout: int = 60,
-        oauth_options: OAuthOptions | None = None,
-        token_provider: Callable[..., str] = get_access_token,
-        opener: Callable[..., Any] = _open_without_redirects,
-    ) -> None:
-        if not isinstance(timeout, int) or not 1 <= timeout <= 300:
-            raise CpqConfigurationError("timeout must be an integer between 1 and 300 seconds.")
-        self._oauth_properties = build_cpq_oauth_properties(oauth_properties)
-        self._base_url = validate_cpq_base_url(self._oauth_properties["restBaseUrl"])
+    def __init__(self, oauth_properties: Mapping[str, str], *,
+                 properties_path: Path | None = None, token_cache: str | None = None,
+                 timeout: int = 60, oauth_options: OAuthOptions | None = None) -> None:
+        self._oauth_options = oauth_options or OAuthOptions()
+        validate_cpq_read_options(oauth_properties, timeout=timeout, oauth_options=self._oauth_options)
+        self._base_url = validate_cpq_base_url(oauth_properties.get("restBaseUrl", ""))
+        self._profile_fingerprint = properties_fingerprint(oauth_properties)
+        self._properties_path = Path(properties_path).resolve() if properties_path is not None else None
         self._token_cache = token_cache
         self._timeout = timeout
-        self._oauth_options = oauth_options or OAuthOptions()
-        self._token_provider = token_provider
-        self._opener = opener
-        self._cached_access_token: str | None = None
+        self._force_login = False
 
     @classmethod
-    def from_properties_file(
-        cls,
-        properties_path: Path,
-        *,
-        token_cache: str | None = None,
-        timeout: int = 60,
-        oauth_options: OAuthOptions | None = None,
-    ) -> "CpqOAuthTransport":
+    def from_properties_file(cls, properties_path: Path, **options) -> "CpqOAuthTransport":
         try:
             properties = read_properties(properties_path)
-        except (OSError, ValueError) as exc:
-            # ``read_properties`` includes the malformed source line in its
-            # ValueError.  A local profile may contain a secret on that line,
-            # so never propagate that raw message into a CLI result.
-            raise CpqConfigurationError("Unable to read the local CPQ OAuth properties file.") from exc
-        return cls(
-            properties,
-            token_cache=token_cache,
-            timeout=timeout,
-            oauth_options=oauth_options,
-        )
+        except (OSError, ValueError):
+            raise CpqConfigurationError("Unable to read the local CPQ OAuth properties file.") from None
+        return cls(properties, properties_path=properties_path, **options)
 
     @property
     def base_url(self) -> str:
-        """Return the validated external CPQ context root for trusted callers."""
-
         return self._base_url
 
-    def ensure_authenticated(self, *, force_login: bool = False) -> None:
-        """Obtain an OAuth token without exposing it to a caller.
-
-        Capability wrappers use this only when an operator explicitly requests
-        a fresh login.  Returning ``None`` prevents an OAuth token from being
-        copied into a task result, project artifact, or log.
-        """
-
-        self._access_token(force_login=force_login)
-
-    def url_for_validated_path(self, path: str) -> str:
-        """Build a URL for a path already validated by a public capability."""
-
-        return self._url(path)
-
-    def _access_token(self, *, force_login: bool = False) -> str:
-        if self._cached_access_token and not force_login:
-            return self._cached_access_token
-        options = self._oauth_options
-        token = self._token_provider(
-            self._oauth_properties,
-            redirect_url=options.redirect_url,
-            auth_code=options.auth_code,
-            code_verifier=options.code_verifier,
-            open_browser=options.open_browser,
-            callback_timeout=options.callback_timeout,
-            token_cache=self._token_cache,
-            force_login=force_login,
-        )
-        self._cached_access_token = token
-        return token
-
-    def _url(self, path: str) -> str:
-        return f"{self._base_url}{_validate_relative_cpq_v19_path(path)}"
-
-    def _send(
-        self,
-        *,
-        method: str,
-        path: str,
-        json_body: dict[str, Any] | None,
-        access_token: str,
-        retry_count: int,
-    ) -> CpqResponse:
-        url = self._url(path)
-        data = json.dumps(json_body).encode("utf-8") if json_body is not None else None
-        headers = {"Accept": "application/json", "Authorization": f"Bearer {access_token}"}
-        if data is not None:
-            headers["Content-Type"] = "application/json"
-        request = urllib.request.Request(url, data=data, headers=headers, method=method)
-        try:
-            with self._opener(request, timeout=self._timeout) as response:
-                content = response.read(_MAX_SUCCESS_RESPONSE_BODY_BYTES + 1)
-                if len(content) > _MAX_SUCCESS_RESPONSE_BODY_BYTES:
-                    raise CpqResponseError(
-                        f"CPQ response exceeded the supported size for {method} {path}."
-                    )
-                response_headers = dict(response.headers.items())
-                status = int(response.status)
-        except urllib.error.HTTPError as exc:
-            diagnostic_ids = _safe_diagnostic_ids(dict(exc.headers.items()) if exc.headers else None)
-            provider_message, provider_code = _safe_provider_error_details(exc)
-            raise CpqHttpError(
-                status_code=exc.code,
-                method=method,
-                path=path,
-                diagnostic_ids=diagnostic_ids,
-                provider_message=provider_message,
-                provider_code=provider_code,
-            ) from exc
-        except (urllib.error.URLError, TimeoutError, OSError) as exc:
-            raise CpqTransportError(f"Unable to call CPQ {method} {path}.") from exc
-        return CpqResponse(
-            method=method,
-            path=path,
-            status=status,
-            payload=_decode_json_object(content, method=method, path=path),
-            diagnostic_ids=_safe_diagnostic_ids(response_headers),
-            retry_count=retry_count,
-        )
+    def request_fresh_login(self) -> None:
+        """Ask Core to force login on the next allowed read; do not log in here."""
+        self._force_login = True
 
     def get_json(self, path: str) -> CpqResponse:
-        """Run one safe GET, refreshing OAuth once only after 401/403."""
-
+        """Delegate one ABO GET to Core; only Core may retry authentication."""
+        path = validate_abo_read_path(path)
+        if self._properties_path is None:
+            raise CpqConfigurationError("The selected OAuth properties file is required for Core CPQ reads.")
+        command = [sys.executable, str(Path(__file__).with_name("cpq_core_read.py")), path,
+                   "--properties", str(self._properties_path),
+                   "--expected-profile", self._profile_fingerprint,
+                   "--timeout", str(self._timeout)]
+        options = self._oauth_options
+        for flag, value in (("--token-cache", self._token_cache), ("--auth-code", options.auth_code),
+                            ("--redirect-url", options.redirect_url),
+                            ("--callback-timeout", options.callback_timeout)):
+            if value is not None:
+                command.extend([flag, str(value)])
+        if not options.open_browser:
+            command.append("--no-open-browser")
+        if self._force_login:
+            command.append("--force-login")
+        self._force_login = False
         try:
-            return self._send(
-                method="GET",
-                path=path,
-                json_body=None,
-                access_token=self._access_token(),
-                retry_count=0,
-            )
-        except CpqHttpError as exc:
-            if exc.status_code not in {401, 403}:
-                raise
-            self._cached_access_token = None
-            return self._send(
-                method="GET",
-                path=path,
-                json_body=None,
-                access_token=self._access_token(force_login=True),
-                retry_count=1,
-            )
-
-    def _patch_json_once(self, *, path: str, json_body: Mapping[str, Any]) -> CpqResponse:
-        """Send one caller-governed JSON PATCH without automatic retry.
-
-        This low-level primitive is intentionally kept on the internal
-        transport rather than the public read client. The calling capability
-        must validate the exact endpoint and payload, bind them to a current
-        approval, and handle an ambiguous outcome without retrying.
-        """
-
-        if not isinstance(json_body, Mapping):
-            raise CpqConfigurationError("CPQ PATCH body must be a JSON object.")
-        validated_path = _validate_relative_cpq_v19_path(path)
-        return self._send(
-            method="PATCH",
-            path=validated_path,
-            json_body=dict(json_body),
-            access_token=self._access_token(),
-            retry_count=0,
-        )
+            # Inherit stdin/stderr for Core's interactive login. The child emits
+            # only a sanitized business-result envelope to stdout.
+            result = subprocess.run(command, stdout=subprocess.PIPE, text=True, check=False)
+        except OSError:
+            raise CpqTransportError(f"Unable to start Core CPQ GET {path}.") from None
+        try:
+            envelope = json.loads(result.stdout)
+            if not isinstance(envelope, dict):
+                raise ValueError()
+        except (TypeError, ValueError):
+            raise CpqResponseError("Core CPQ read returned no valid result envelope.") from None
+        kind = envelope.get("kind")
+        if kind == "http_error" and result.returncode == 1:
+            status = envelope.get("status")
+            if type(status) is int and 100 <= status <= 599:
+                raise CpqHttpError(status_code=status, method="GET", path=path, diagnostic_ids={},
+                                   provider_message=envelope.get("message"), provider_code=envelope.get("code"))
+        if kind == "configuration_error":
+            raise CpqConfigurationError("Core CPQ configuration or selected profile is invalid; check local OAuth setup.")
+        if kind == "response_error":
+            raise CpqResponseError(f"CPQ returned an invalid business JSON object for GET {path}.")
+        if result.returncode or kind != "success":
+            raise CpqTransportError(f"Core CPQ read failed for GET {path}; check connectivity and OAuth setup.")
+        status, payload = envelope.get("status"), envelope.get("payload")
+        if type(status) is not int or not 200 <= status < 300 or not isinstance(payload, dict):
+            raise CpqResponseError("Core CPQ read returned invalid status or business data.")
+        # The CLI does not expose response headers or structured retry counts.
+        # Unknown metadata stays unknown; never invent request IDs or retries.
+        return CpqResponse(method="GET", path=path, status=status, payload=payload, diagnostic_ids={})

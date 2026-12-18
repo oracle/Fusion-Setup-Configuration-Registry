@@ -12,6 +12,7 @@
 | Existing or used record | Reconcile the exact identity or use evidence for FA_SHARED_EXISTS or FA_SHARED_CANT_DEL_USED; never choose a new identity or replay automatically. |
 | Wrong task or invalid package | Classify catalog mismatch or input validation and stop preparation. |
 | Reference failure | Distinguish auth/authz, transport/environment and Fusion API failure from a proven missing or multiple match. Follow core recovery policy. |
+| Verified empty DFF configuration | Return NO_CONFIGURED_DFF and continue other setup checks. Omit unconfigured fields and their supplied values from user-facing previews and results; retain unapplied input only in internal evidence, leave new-record DFF fields blank and preserve existing values. This resolved outcome is not a reference failure. |
 | Incomplete contract | Report the affected lookup or field and the required next evidence. Do not invent a mapping or API. |
 | Artifact cannot be saved | Classify artifact persistence; preserve the original package and stop handoff. |
 | Approval missing or stale | Classify approval blocker and resume the owning parent/Data Loader gate without adding another approval flow. |

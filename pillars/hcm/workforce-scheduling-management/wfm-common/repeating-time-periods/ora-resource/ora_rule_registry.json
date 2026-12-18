@@ -15,7 +15,7 @@
           "execution_route": "local",
           "transitions": {
             "valid": "RTP.APPLY_DEFAULTS",
-            "invalid": "RTP.BLOCKED"
+            "invalid": "RTP.FETCH_LOAD_DIAGNOSTICS"
           },
           "prerequisites": [],
           "on_failure": "stop",
@@ -23,7 +23,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 70
+            "line": 77
           },
           "readiness": {
             "status": "ready",
@@ -39,7 +39,7 @@
           "transitions": {
             "applied": "RTP.VERIFY_FSM_EXPORT",
             "not_applicable": "RTP.VERIFY_FSM_EXPORT",
-            "blocked": "RTP.BLOCKED"
+            "blocked": "RTP.FETCH_LOAD_DIAGNOSTICS"
           },
           "prerequisites": [
             "RTP.VALIDATE_INPUT"
@@ -49,7 +49,7 @@
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 24
+            "line": 25
           },
           "readiness": {
             "status": "ready",
@@ -64,8 +64,8 @@
           "execution_route": "fusion-rest",
           "transitions": {
             "resolved": "RTP.CHECK_FUNCTIONAL_MATCHES",
-            "blocked": "RTP.BLOCKED",
-            "lookup_failure": "RTP.BLOCKED"
+            "blocked": "RTP.FETCH_LOAD_DIAGNOSTICS",
+            "lookup_failure": "RTP.FETCH_LOAD_DIAGNOSTICS"
           },
           "prerequisites": [
             "RTP.APPLY_DEFAULTS"
@@ -75,7 +75,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 28
+            "line": 36
           },
           "readiness": {
             "status": "ready",
@@ -92,7 +92,7 @@
             "matches": "RTP.CONFIRM_CREATE_AFTER_MATCHES",
             "no_matches": "RTP.CHECK_FSM_READINESS",
             "not_applicable": "RTP.CHECK_FSM_READINESS",
-            "blocked": "RTP.BLOCKED"
+            "blocked": "RTP.FETCH_LOAD_DIAGNOSTICS"
           },
           "prerequisites": [
             "RTP.VERIFY_FSM_EXPORT"
@@ -102,7 +102,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 29
+            "line": 37
           },
           "readiness": {
             "status": "ready",
@@ -118,7 +118,7 @@
           "transitions": {
             "confirmed": "RTP.CHECK_FSM_READINESS",
             "declined": "RTP.CREATE_CANCELLED",
-            "blocked": "RTP.BLOCKED"
+            "blocked": "RTP.FETCH_LOAD_DIAGNOSTICS"
           },
           "prerequisites": [
             "RTP.CHECK_FUNCTIONAL_MATCHES"
@@ -128,7 +128,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 87
+            "line": 92
           },
           "readiness": {
             "status": "ready",
@@ -143,7 +143,7 @@
           "execution_route": "local",
           "transitions": {
             "ready": "RTP.ENFORCE_FSM_SAFETY",
-            "blocked": "RTP.BLOCKED"
+            "blocked": "RTP.FETCH_LOAD_DIAGNOSTICS"
           },
           "prerequisites": [
             "RTP.CHECK_FUNCTIONAL_MATCHES"
@@ -168,17 +168,17 @@
           "execution_route": "local",
           "transitions": {
             "passed": "RTP.GENERATE_COMPLETE_SUMMARY",
-            "blocked": "RTP.BLOCKED"
+            "blocked": "RTP.FETCH_LOAD_DIAGNOSTICS"
           },
           "prerequisites": [
             "RTP.CHECK_FSM_READINESS"
           ],
           "on_failure": "stop",
-          "applies_when": "Before an FSM ZIP is routed for immutable preview or import",
+          "applies_when": "Before an FSM ZIP is routed for immutable preview or import; enforce Mandatory Restrictions, including Execution Approval Is Not a Restriction Waiver, and block failed, skipped, unevaluated, or overridden product update/deletion checks",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 86
+            "line": 91
           },
           "readiness": {
             "status": "ready",
@@ -193,7 +193,7 @@
           "execution_route": "local",
           "transitions": {
             "summarized": "RTP.FSM_EXECUTION_GATE",
-            "blocked": "RTP.BLOCKED"
+            "blocked": "RTP.FETCH_LOAD_DIAGNOSTICS"
           },
           "prerequisites": [
             "RTP.ENFORCE_FSM_SAFETY"
@@ -203,7 +203,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 88
+            "line": 93
           },
           "readiness": {
             "status": "ready",
@@ -218,17 +218,17 @@
           "execution_route": "local",
           "transitions": {
             "ready": "RTP.READY",
-            "blocked": "RTP.BLOCKED"
+            "blocked": "RTP.FETCH_LOAD_DIAGNOSTICS"
           },
           "prerequisites": [
             "RTP.GENERATE_COMPLETE_SUMMARY"
           ],
           "on_failure": "stop",
-          "applies_when": "After the required Complete Summary, before calling core.data-loader: require the fresh export, validated FSM ZIP, current immutable preview, explicit provider-owned approval, one import, and reconciliation through the documented task read or export path",
+          "applies_when": "After the required Complete Summary, before calling core.data-loader: require the fresh export, validated FSM ZIP, current immutable preview, explicit provider-owned approval, one import, and reconciliation through the documented task read or export path; require Mandatory Restrictions (including Execution Approval Is Not a Restriction Waiver) in ora_design_enforcement.md to pass on the requested operation and provider-captured records, never overridden",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 53
+            "line": 75
           },
           "readiness": {
             "status": "ready",
@@ -250,7 +250,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 54
+            "line": 76
           },
           "readiness": {
             "status": "ready",
@@ -272,7 +272,31 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 55
+            "line": 77
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RTP.FETCH_LOAD_DIAGNOSTICS",
+          "node_type": "step",
+          "sequence": 79,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "complete": "RTP.BLOCKED",
+            "unavailable": "RTP.BLOCKED",
+            "not_applicable": "RTP.BLOCKED"
+          },
+          "prerequisites": [],
+          "on_failure": "continue",
+          "applies_when": "Execute retrieve_failed_repeating_period_load_diagnostics for a failed Data Loader status before final disclosure; use not_applicable without external calls for non-load failures; retrieval gaps take unavailable and retain partial evidence",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 38
           },
           "readiness": {
             "status": "ready",
@@ -288,11 +312,11 @@
           "transitions": {},
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "A required input, FSM evidence, or task-specific contract is invalid, missing, or incomplete",
+          "applies_when": "A required input, FSM evidence, or task-specific contract is invalid, missing, or incomplete. For a failed load, disclose the matched error details and log links under Error Situations before returning.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 56
+            "line": 78
           },
           "readiness": {
             "status": "ready",

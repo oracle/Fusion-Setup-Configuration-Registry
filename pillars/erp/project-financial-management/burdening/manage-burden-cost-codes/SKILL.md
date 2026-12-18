@@ -19,7 +19,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "ERP project financial management pillar team"
-version: "0.4.4"
+version: "0.4.7"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -96,7 +96,7 @@ applicability:
   countries:
     - "All"
   fusion_releases:
-    - "Current Oracle Fusion Cloud release"
+    - "26.10 maintenance"
 oracle_supplied_guidance_files:
   - purpose: "Required inputs and field shape"
     location: "ora-resource/ora_input_validation.md"
@@ -157,7 +157,7 @@ browser fallback.
 | Export template or current data | Use shared.setup-export.task-level-export; select populated data explicitly for state checks. |
 | Compare | Match the exact code in a fresh, complete, target-bound populated export; compare all six fields. |
 | Create | Only new codes with verified absence, valid fields and applicable reference checks; submit the native CSV package through core.data-loader. |
-| Existing-row update / expiry | Prepare a complete six-field desired row for one exact existing code, retaining omitted baseline values and applying explicit valid replacements. Apply the design owner's date-transition capability gate before packaging; some valid final intervals remain held. Permitted updates use the same native Data Loader session and require fresh independent exported readback. |
+| Existing-row update / expiry | Prepare a complete six-field desired row for one exact existing code, retaining omitted baseline values and applying explicit valid replacements. Apply the design owner's date-transition capability gate before packaging; some valid final intervals remain held. Permitted updates use the installed native Data Loader workflow and require fresh independent exported readback. |
 | Explicit optional clearing | Clear Description, EndDateActive or ExpenditureTypeName in an unchanged-code update with a native empty cell, preserving omitted values; apply design gates and normal approval; verify saved blanks after terminal import. |
 | Rename or delete | Unsupported. Never submit a new code as a rename substitute or invent a delete marker. |
 | Additional setup | Cost bases, structures, multipliers and processing methods belong to other tasks. Burden-code descriptive flexfields are visible in this task's UI but unavailable in its native CSV transport. |
@@ -188,9 +188,9 @@ native ZIP source, bound to the selected runbook task. For create or unchanged-c
 the Codex native source preparation directive below with the current empty
 native template, validated business inputs and bound environment.
 The original source artifact must be prepared before starting Data Loader; source
-authoring does not persist a loader snapshot or approval. Core captures that
-source in memory and preserves its ZIP bytes for upload. Its own generated
-payloads and approval state remain governed by the core memory policy.
+authoring does not construct Loader approval evidence. The installed Loader
+preserves the native ZIP bytes and owns its immutable upload artifact, preflight
+envelope, Task Hook evidence and cleanup policy.
 
 | Business field | CSV field | Create behavior |
 | --- | --- | --- |
@@ -229,15 +229,19 @@ Read these resources before evaluating a task:
    [defaults](ora-resource/ora_defaulting_rules.md).
 4. [Design enforcement](ora-resource/ora_design_enforcement.md) and
    [error handling](ora-resource/ora_error_handling.md).
-5. The [compiled registry](ora-resource/ora_rule_registry.json) and current task
-   runtime plan for the exact task. Use the public task-hook data-load or
-   task-validator resolve-task-rules workflow; require taskValidationStatus=ready,
-   expected rule resources and no unresolved warnings. The development planner's
-   planned status and project setup-task-plan status are not runtime prerequisites.
+5. The [compiled registry](ora-resource/ora_rule_registry.json) for the exact task.
 
-Before evaluation, check exact task code/name and supported scope, unique node
-IDs, start node, supported actions, source headings, named resolver definitions,
-all prerequisite and transition targets, and readiness of every reachable node.
+Apply the owning resource rules as Codex directives for compare-only requests
+and for checks before handing an import to Data Loader. Resolve the import's
+runtime plan through Task Hook after Data Loader preflight in step 5 below.
+Require `taskValidationStatus=ready`, the expected rule resources and no
+unresolved warnings. The development planner's planned status and project
+setup-task-plan status are not runtime prerequisites.
+
+Before evaluating the runtime plan, check the exact task code/name and supported
+scope, unique node IDs, start node, supported actions, source headings, named
+resolver definitions, all prerequisite and transition targets, and readiness of
+every reachable node.
 Stop on stale sources, incomplete contracts or ambiguous identity; do not repair
 or compile a graph at runtime or override readiness. Start at the declared
 start node, satisfy all prerequisites, apply only the owning resource rule and
@@ -291,26 +295,22 @@ not mean that Fusion setup was created.
    framework functions directly. For effective N and a blank type, neither read
    runs. Omitted create starts select only their local date resolver; no clock API runs.
 4. Codex validates every business row against the owning resource tables before
-   creating a session, then follows the native source preparation directive
+   handoff to the installed Loader, then follows the native source preparation directive
    below. Evaluation and comparison are Codex directives. The task's
    Python helper is an optional offline development aid only; its local success
    is not target authority or live acceptance.
-5. Use the current [Data Loader session protocol](../../../../../core/data-loader/references/session-protocol.md)
-   and [task-rule execution contract](../../../../../core/data-loader/references/task-rule-registry-execution.md).
-   Start one `upload_and_initiate.py --interactive-session` process using the
-   selected native source, task context, exact task name and sequence. Retain its
-   live handle. At `awaiting_task_rules`, evaluate captured `records` and
-   `nativeSources`; do not reread source files. Supply one ordered
-   `ruleResults` item per returned resource, with `source`, `status`,
-   `issues` and `changes`. Rules cannot modify captured data: cancel and
-   revalidate if correction/default serialization is needed.
-6. Send `preview` and display the executor's Markdown verbatim. Its approval
-   question is `Do you want to proceed with the data load?` Wait for the later
-   contextual approval, then send `approve` with the exact `previewId` to
-   that same process. The executor owns approval. Never create saved approval
-   envelopes, persist previews/hashes/captured payloads, reuse a lost process,
-   or use legacy Task Hook approval commands as an alternate submission route.
-   Follow the core memory policy even where older project examples differ.
+5. Hand the validated native archive, selected project/environment and exact task
+   context to the installed [Data Loader](../../../../../core/data-loader/SKILL.md).
+   Follow its documented preflight workflow. Once Data Loader verifies preflight
+   for the final immutable upload artifact, use its public Task Hook `data-load`
+   workflow with the same task context. Task Hook owns the Task Validator
+   invocation. Evaluate the returned rules as Codex directives through the
+   [task-rule execution contract](../../../../../core/data-loader/references/task-rule-registry-execution.md).
+   Return any blocking rule finding before preview. After a source correction,
+   repeat preflight and Task Hook validation through the installed workflow.
+6. After Task Hook validation passes, follow the installed Data Loader workflow
+   to build and display the preview and obtain its single contextual approval for
+   that artifact. Data Loader owns approval and immutable upload artifacts.
 7. Submit once. Return the executor's accepted-initiation output immediately;
    acceptance is not completion. Do not automatically poll or retry initiation.
    On a subsequent status/verification request, use the documented core.data-loader
@@ -321,10 +321,10 @@ not mean that Fusion setup was created.
    row errors and independent matching readback are all established.
 8. Persist only sanitized run/validation summaries and allowed artifact
    references under the selected project. Register them and record token usage.
-   Do not persist the loader's in-memory plan, source copies or approval material.
+   Follow the installed owner's artifact and approval-storage policy.
 
 A historical developer waiver is not an environment-wide default. If the user
-explicitly requests a scoped test exception, follow the current core session's
+explicitly requests a scoped test exception, follow the installed executor's
 supported waiver contract, retain the original failure and reason, and never
 call an overridden check passed. No waiver supplies an undefined lookup, a
 missing Run Book, current-code absence or approval. Normal create does not
@@ -397,9 +397,8 @@ It is not an alternative loader, approval mechanism or Fusion write route.
 4. Reinspect the original source artifact for row count, exact field values,
    member order and unchanged ASM metadata. Retain business-input provenance
    and safe original-artifact references in the project. Supply that original
-   native ZIP to core.data-loader's documented interactive-session workflow.
-   Do not mutate a captured source or create copies of the loader's protected
-   in-memory state, generated payload, preview or approval.
+   native ZIP to the installed core.data-loader's documented workflow.
+   Do not mutate an approval-bound source or bypass the owner's artifact policy.
 
 Framework operations remain owned by their declared skills and public workflow
 entry points: core auth for authentication, shared task export for templates and

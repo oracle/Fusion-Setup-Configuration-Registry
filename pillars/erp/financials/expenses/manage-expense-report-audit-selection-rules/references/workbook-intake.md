@@ -1,0 +1,42 @@
+# Audit selection workbook
+
+Use the clean shipped asset or `scripts/create_workbook.mjs --output <new.xlsx> --offline-starter`. The workbook follows the other Expenses skills: title and instructions, grey headers beneath distinct grey section bands, a banded 500-row table, and one rule per row. All 22 inputs stay on one tab. Row 3 groups Rule Details, Random Selection Rules, Additional Selection Rules, and Confirmation Page Audit Type. Row 4 contains compact headings; the full setup-UI wording is retained in header Notes; rows 5–504 hold input. No rows or columns are frozen; the entire sheet scrolls together. The workbook has no embedded Field Guide; detailed scope guidance stays in this skill’s references. There is no visible Reference Lists panel. Dropdown backing values are retained in hidden X:Z helper columns. Blank rows are ignored. Larger inputs require reviewed batches; no records are truncated.
+
+Dependent fields stay grey until the controlling option is explicitly Yes. No and blank keep them inactive. Their dropdowns offer no active choice, and numeric/text validation blocks new entries. Leave those inputs blank: switching the criterion off preserves saved dependent values as inactive. Pasted or stale dependent values are rejected by the parser and runtime instead of being silently ignored or cleared. Yellow marks missing required dependent values when Yes. Blank update flags retain baseline state when no dependent changes are requested. To enter dependent values in Excel, explicitly select Yes in the controlling option. Runtime validation also evaluates the retained baseline state. This is an offline intake policy layered on the source-backed UI enabling behavior; no CSV clear semantics are invented.
+
+Yes selects a checkbox; No clears it. Blank update fields preserve existing values; blank create fields omit optional values. Clearing and renaming are unsupported. At least one reviewed criterion must remain enabled. Percentage, amount, age and employment criteria have conditional requirements. No undocumented percentage ceiling is applied. Root dates and assignment dates are not editable here.
+
+Employment Status uses source-backed readable dropdown choices and resolves them to LEAVE_OF_ABSENCE, BOTH or TERMINATED. It does not silently apply the UI default. Currency displays `code - name` only after a fresh environment reference list is provided; the clean reusable workbook ships no customer currency population. Keyword controls are described as UI-only, because their fields are absent from the exact FSM CSV template. See [UI LOV behavior](ui-lov-behavior.md).
+
+Run `python scripts/intake_workbook.py <workbook.xlsx> --output <project/model.json>`. For populated currency choices, add `--references <fresh-ui-catalog.json> --environment <name>` to both parser and generator. A reference catalog needs task_code, environment, complete=true, timezone-aware captured_at within one hour, currency_filters={currency_flag:Y,enabled_flag:Y}, and currencies with code, name, evidence, currency_flag=Y, enabled_flag=Y. Optional employment_statuses need code, label and evidence and must use reviewed product codes. Collect references only through the declared workflow; these offline tools do not perform network calls. The UI's bound filters and complete coverage must be verified, not inferred from existing setup usage. A bare currency code without a list is identity-only and cannot qualify live reference readiness.
+
+The parser reports row/cell provenance and rejects duplicate identities, unknown headers/columns, formulas, errors, macros and external relationships. It also accepts the previous vertical single-tab form, four-section-tab workbook and flat template and its registered heading aliases. It never overwrites the source workbook. Resolve every issue and reparse after corrections; no data is silently discarded to make a candidate valid.
+
+Use normalized Name as targetKey and other nonblank fields as values. Source-row, legacy source-column and source-cell metadata are provenance, not CSV fields. Runtime validation checks resulting retained state and canonical employment codes. Reference, edit-eligibility, target-release and governed preview/approval checks remain separate mandatory live gates.
+
+Hover over a column heading to read its Excel Note: exact setup option, expected entry and dependency behavior. These notes are guidance, not additional import fields. The parser accepts the registered compact heading and the previous full UI heading for the same field identity. Inactive cells have a stronger grey fill; yellow and red remain reserved for missing and conflicting input.
+
+Inactive inputs use grey conditional formatting, a blank dropdown list or custom entry validation, and parser checks. They are not dynamically protected worksheet cells: Excel paste can bypass validation, but invalid dependent values cannot proceed through intake. No macros or guessed clear behavior are added.
+
+## Populate the customer Currency dropdown
+
+The portable asset intentionally carries no environment population. Customer generation requires a nonempty fresh catalog; an explicit `--offline-starter` is required for a blank portable template. Never deliver the offline starter as though its Currency choices were populated.
+
+Under the selected reference-data workflow, use `core.fusion-api.rest-api-client` for GET `/fscmRestApi/resources/11.13.18.05/currenciesLOV`, finder `CurrencyCodeAllRowsFinder`, fields `CurrencyCode,Name,CurrencyFlag,EnabledFlag`, onlyData=true, limit and offset. Continue complete pages until hasMore=false; store responses under the selected project's exports folder. The all-rows finder avoids imposing an extra active-date criterion. The offline normalizer applies the setup UI's monetary/enabled Y flags. Do not infer eligibility from currency names, old exported rule usage, or preference ordering.
+
+```bash
+python3 scripts/prepare_currency_catalog.py --project-root <project> --environment <environment> --page <project>/exports/<response-page-1.json> --output <project>/artifacts/<new-currency-catalog.json>
+node scripts/create_workbook.mjs --output <project>/artifacts/<new-customer.xlsx> --references <project>/artifacts/<new-currency-catalog.json> --environment <environment> --input <reviewed-input-model.json>
+```
+
+Repeat --page in offset order for additional pages. The normalizer checks completeness, count/offset consistency, duplicates, flags, capture freshness from source-file timestamps, and paths; it refuses overwrite. It makes no network calls. Current membership/name qualification does not establish import eligibility or exact GL preference ordering. Customer data and populated lists remain in the project/Desktop copy, never the reusable tracked asset.
+
+## Paste validation before import
+
+Excel validation and grey shading are entry aids, not a security boundary. A paste may bypass or replace them. Always run `scripts/intake_workbook.py` on the saved workbook before package preparation. It validates the stored values even when Excel validation/formatting has been removed. Any issue blocks the entire workbook: `status=invalid`, `rows=[]`, `rejected_row_count` and cell-specific diagnostics. No valid subset is released for import. Correct the cells and reparse the complete file; changing the workbook invalidates prior validation/approval. The exact-package runtime checks remain mandatory. This macro-free workbook does not intercept every paste inside Excel.
+
+## Mandatory saved-workbook pre-import gate
+
+After intake, run `scripts/validate_pre_import.py` with the workbook, `--baseline`, `--references`, `--environment` and `--ui-evidence` before preparing a package. See [UI validation coverage](ui-validation-coverage.md) for evidence requirements and exact coverage. The gate checks fresh evidence bound to all three input files, baseline environment, create collisions, resulting criteria and currencies, whole days, assignment edit locks and UI-only preservation. An unknown check blocks; a passing result releases no records or import authority. Core exact-package and governed approval checks still apply. No earlier validation result can authorize a changed workbook.
+
+The portable `scripts/create_workbook.py` generator preserves the reviewed template layout, notes, table and conditional validation without an external authoring library. `create_workbook.mjs` remains a compatible launcher. Use a spreadsheet viewer for visual review; `--preview` does not create images.

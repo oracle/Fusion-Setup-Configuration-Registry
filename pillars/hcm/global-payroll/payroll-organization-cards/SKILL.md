@@ -114,7 +114,7 @@ applicability:
   countries:
     - "All"
   fusion_releases:
-    - "Current Oracle Fusion Cloud release"
+    - "11.13.26.10.0 or later"
 side_effects: []
 required_privileges: []
 ---
@@ -134,6 +134,26 @@ Use this functional-area skill after Payroll scope is confirmed and the project 
 - Pillar: `HCM`
 - Offering: `Global Payroll` (`ORA_GLOBAL_PAYROLL`)
 - Functional area / Setup Object: `Payroll Organization Cards` (`ORA_PAYROLL_ORGANIZATION_CARDS`)
+
+## Minimum Release Availability
+
+Every task in this functional area requires the exact target environment's
+current release to be **11.13.26.10.0 or later**, inclusive. Before any
+task-specific operation, route through the selected nested task's Minimum
+Release Availability gate and compiled release lookup/check nodes. This applies
+to Legal Entity Calculation Cards and Legal Reporting Unit Calculation Cards,
+including functional-area requests, owner and LDG availability searches,
+combined LDG/PSU/TRU discovery, card and component reads, flexfield lookups,
+metadata, sample generation, export, validation, preparation, preview, and import.
+For combined discovery, pass both nested task gates for the same exact target
+before collecting any discovery data.
+
+A verified lower release makes the tasks unavailable. Missing, invalid, or
+failed release verification blocks execution. Do not bypass the gates through
+functional-area discovery or export, another route, or a readiness override.
+Only release-discovery preflight may run before eligibility passes.
+Informational help may explain availability without executing the tasks.
+This controls FSCR availability and does not change Fusion server-side API permissions.
 
 ## Setup Tasks
 

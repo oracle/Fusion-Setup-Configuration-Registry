@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "qualified_releases": ["11.13.27.04.0"],
+  "families": ["AUDIT_RULE", "AUDIT_LIST", "EXPENSE_TYPE", "RECEIPT"],
+  "operations": ["Create", "EditEffectiveEndDate"],
+  "create_audit_fields": ["CreatedBy", "CreationDate", "LastUpdatedBy", "LastUpdateDate", "LastUpdateLogin"],
+  "template_type_migration_flag": "true",
+  "observed_behavior": "Blank Create audit cells are populated by Fusion. Existing creator and creation date are preserved on end-date Edit. Blank Create MigrationFlag is set to true for EXPENSE_TYPE.",
+  "verification": "Separate governed native imports, terminal success, FSM UI readback and fresh post-import exports for each family; unrelated rows and definition members compared with pre-import baselines.",
+  "history": "Detail UI includes ended, current and future assignments; summary UI is current-only. Full enumeration, current-request provenance and fresh native reconciliation are required for every customer request.",
+  "limits": "Qualification does not authorize a customer import, infer eligibility from exports, supply business defaults, or qualify other releases. Raw tenant evidence remains in the active project and is excluded from commits."
+}

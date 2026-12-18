@@ -89,10 +89,9 @@ is a derived report, not the native CSV package used for later import.
 
 ## Regression Evidence and Live Test Gates
 
-Run `python3 -m unittest discover -s core/data-loader/tests
--p 'test_intercompany_system_options_formats.py'` from the repository root.
-Core owns these tests because they exercise its parser and loader internals;
-the pillar delegates through the documented public workflow. The tests exercise the existing
+Run `python3 -m unittest discover -s
+pillars/erp/financials/intercompany/manage-intercompany-system-options/tests
+-p 'test_*.py'` from the repository root. These tests exercise the existing
 core parser/classifier and shared export request builder with synthetic inputs
 and mocked network calls. They do not establish live import/export success,
 PDF content extraction quality, target references or mutation approval.

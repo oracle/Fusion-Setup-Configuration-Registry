@@ -21,8 +21,8 @@ outputs:
 depends_on:
   - "shared.project-intake.scope-definition"
   - "shared.implementation-planning.offering-task-map-builder"
+  - "hcm.hcm-communicate.employee-communications"
 uses_core:
-  - "core.fusion-dev.pillar-skill-gen"
   - "core.project-mgmt.project-state-manager"
 persists_project_state: true
 token_usage_tracking:
@@ -73,7 +73,8 @@ Coordinates implementation work for offering `HCM Communicate` (`ORA_IRC_HCM_COM
 
 ## Routing Responsibility
 
-Use `core.fusion-dev.pillar-skill-gen` to create functional-area child skills registered under this offering in the effective catalog.
+Route implementation work to the existing [Employee Communications](employee-communications/SKILL.md) functional-area skill.
+If that child skill is missing, stop and report a missing-skill blocker; do not generate a replacement.
 
 ## Functional Areas From Effective Catalog
 

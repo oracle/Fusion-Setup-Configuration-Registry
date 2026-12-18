@@ -1,0 +1,449 @@
+{
+  "release": "26D",
+  "task_name": "Manage Project Process Configurator",
+  "task_code": "ORA_PJF_MANAGE_PROJECT_PROC_CONFIGURATOR",
+  "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+  "scope": "Product seed reference; not a current environment export",
+  "business_process": {
+    "LookupCode": "PJC_CAP_LINE_GROUPING",
+    "Meaning": "Asset Line Grouping",
+    "Description": "Process configurator for Asset Line Grouping.",
+    "EnabledFlag": "Y",
+    "StartDateActive": "1951-01-01",
+    "EndDateActive": null,
+    "sources": [
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "BILLABLE_FLAG",
+        "Name": "Billable Indicator",
+        "Description": "Indicates if the transaction is billable.",
+        "ProcCfgSourceType": "Expenditure Item",
+        "DataType": "STRING",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "CONTRACT_ID",
+        "Name": "Contract",
+        "Description": "Identifies the contract document.",
+        "ProcCfgSourceType": "Expenditure Item",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "DOCUMENT_ID",
+        "Name": "Transaction Document",
+        "Description": "Name of the transaction document.",
+        "ProcCfgSourceType": "Expenditure Item",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "DOC_ENTRY_ID",
+        "Name": "Transaction Document Entry",
+        "Description": "Name of the transaction document entry.",
+        "ProcCfgSourceType": "Expenditure Item",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "EI_ATTRIBUTE1",
+        "Name": "Expenditure Item Descriptive Flexfield Attribute 1",
+        "Description": "Expenditure item descriptive flexfield attribute 1.",
+        "ProcCfgSourceType": "Expenditure Item",
+        "DataType": "STRING",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "EI_ATTRIBUTE10",
+        "Name": "Expenditure Item Descriptive Flexfield Attribute 10",
+        "Description": "Expenditure item descriptive flexfield attribute 10.",
+        "ProcCfgSourceType": "Expenditure Item",
+        "DataType": "STRING",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "EI_ATTRIBUTE2",
+        "Name": "Expenditure Item Descriptive Flexfield Attribute 2",
+        "Description": "Expenditure item descriptive flexfield attribute 2.",
+        "ProcCfgSourceType": "Expenditure Item",
+        "DataType": "STRING",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "EI_ATTRIBUTE3",
+        "Name": "Expenditure Item Descriptive Flexfield Attribute 3",
+        "Description": "Expenditure item descriptive flexfield attribute 3.",
+        "ProcCfgSourceType": "Expenditure Item",
+        "DataType": "STRING",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "EI_ATTRIBUTE4",
+        "Name": "Expenditure Item Descriptive Flexfield Attribute 4",
+        "Description": "Expenditure item descriptive flexfield attribute 4.",
+        "ProcCfgSourceType": "Expenditure Item",
+        "DataType": "STRING",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "EI_ATTRIBUTE5",
+        "Name": "Expenditure Item Descriptive Flexfield Attribute 5",
+        "Description": "Expenditure item descriptive flexfield attribute 5.",
+        "ProcCfgSourceType": "Expenditure Item",
+        "DataType": "STRING",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "EI_ATTRIBUTE6",
+        "Name": "Expenditure Item Descriptive Flexfield Attribute 6",
+        "Description": "Expenditure item descriptive flexfield attribute 6.",
+        "ProcCfgSourceType": "Expenditure Item",
+        "DataType": "STRING",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "EI_ATTRIBUTE7",
+        "Name": "Expenditure Item Descriptive Flexfield Attribute 7",
+        "Description": "Expenditure item descriptive flexfield attribute 7.",
+        "ProcCfgSourceType": "Expenditure Item",
+        "DataType": "STRING",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "EI_ATTRIBUTE8",
+        "Name": "Expenditure Item Descriptive Flexfield Attribute 8",
+        "Description": "Expenditure item descriptive flexfield attribute 8.",
+        "ProcCfgSourceType": "Expenditure Item",
+        "DataType": "STRING",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "EI_ATTRIBUTE9",
+        "Name": "Expenditure Item Descriptive Flexfield Attribute 9",
+        "Description": "Expenditure item descriptive flexfield attribute 9.",
+        "ProcCfgSourceType": "Expenditure Item",
+        "DataType": "STRING",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "ET_ATTRIBUTE1",
+        "Name": "Expenditure Type Descriptive Flexfield Attribute 1",
+        "Description": "Expenditure type descriptive flexfield attribute 1.",
+        "ProcCfgSourceType": "Expenditure Type",
+        "DataType": "STRING",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "ET_ATTRIBUTE10",
+        "Name": "Expenditure Type Descriptive Flexfield Attribute 10",
+        "Description": "Expenditure type descriptive flexfield attribute 10.",
+        "ProcCfgSourceType": "Expenditure Type",
+        "DataType": "STRING",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "ET_ATTRIBUTE11",
+        "Name": "Expenditure Type Descriptive Flexfield Attribute 11",
+        "Description": "Expenditure type descriptive flexfield attribute 11.",
+        "ProcCfgSourceType": "Expenditure Type",
+        "DataType": "STRING",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "ET_ATTRIBUTE12",
+        "Name": "Expenditure Type Descriptive Flexfield Attribute 12",
+        "Description": "Expenditure type descriptive flexfield attribute 12.",
+        "ProcCfgSourceType": "Expenditure Type",
+        "DataType": "STRING",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "ET_ATTRIBUTE13",
+        "Name": "Expenditure Type Descriptive Flexfield Attribute 13",
+        "Description": "Expenditure type descriptive flexfield attribute 13.",
+        "ProcCfgSourceType": "Expenditure Type",
+        "DataType": "STRING",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "ET_ATTRIBUTE14",
+        "Name": "Expenditure Type Descriptive Flexfield Attribute 14",
+        "Description": "Expenditure type descriptive flexfield attribute 14.",
+        "ProcCfgSourceType": "Expenditure Type",
+        "DataType": "STRING",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "ET_ATTRIBUTE15",
+        "Name": "Expenditure Type Descriptive Flexfield Attribute 15",
+        "Description": "Expenditure type descriptive flexfield attribute 15.",
+        "ProcCfgSourceType": "Expenditure Type",
+        "DataType": "STRING",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "ET_ATTRIBUTE2",
+        "Name": "Expenditure Type Descriptive Flexfield Attribute 2",
+        "Description": "Expenditure type descriptive flexfield attribute 2.",
+        "ProcCfgSourceType": "Expenditure Type",
+        "DataType": "STRING",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "ET_ATTRIBUTE3",
+        "Name": "Expenditure Type Descriptive Flexfield Attribute 3",
+        "Description": "Expenditure type descriptive flexfield attribute 3.",
+        "ProcCfgSourceType": "Expenditure Type",
+        "DataType": "STRING",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "ET_ATTRIBUTE4",
+        "Name": "Expenditure Type Descriptive Flexfield Attribute 4",
+        "Description": "Expenditure type descriptive flexfield attribute 4.",
+        "ProcCfgSourceType": "Expenditure Type",
+        "DataType": "STRING",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "ET_ATTRIBUTE5",
+        "Name": "Expenditure Type Descriptive Flexfield Attribute 5",
+        "Description": "Expenditure type descriptive flexfield attribute 5.",
+        "ProcCfgSourceType": "Expenditure Type",
+        "DataType": "STRING",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "ET_ATTRIBUTE6",
+        "Name": "Expenditure Type Descriptive Flexfield Attribute 6",
+        "Description": "Expenditure type descriptive flexfield attribute 6.",
+        "ProcCfgSourceType": "Expenditure Type",
+        "DataType": "STRING",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "ET_ATTRIBUTE7",
+        "Name": "Expenditure Type Descriptive Flexfield Attribute 7",
+        "Description": "Expenditure type descriptive flexfield attribute 7.",
+        "ProcCfgSourceType": "Expenditure Type",
+        "DataType": "STRING",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "ET_ATTRIBUTE8",
+        "Name": "Expenditure Type Descriptive Flexfield Attribute 8",
+        "Description": "Expenditure type descriptive flexfield attribute 8.",
+        "ProcCfgSourceType": "Expenditure Type",
+        "DataType": "STRING",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "ET_ATTRIBUTE9",
+        "Name": "Expenditure Type Descriptive Flexfield Attribute 9",
+        "Description": "Expenditure type descriptive flexfield attribute 9.",
+        "ProcCfgSourceType": "Expenditure Type",
+        "DataType": "STRING",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "EXPENDITURE_CATEGORY_ID",
+        "Name": "Expenditure Category",
+        "Description": "A grouping of expenditure types by type of cost. For example, an expenditure category with a name such as Labor refers to the cost of labor.",
+        "ProcCfgSourceType": "Expenditure Type",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "EXPENDITURE_ORGANIZATION_ID",
+        "Name": "Expenditure Organization",
+        "Description": "Organization name to which the expenditure belongs.",
+        "ProcCfgSourceType": "Expenditure Item",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "EXPENDITURE_TYPE_ID",
+        "Name": "Expenditure Type",
+        "Description": "Cost classification assigned to each expenditure item. Expenditure types are grouped into cost groups and revenue groups.",
+        "ProcCfgSourceType": "Expenditure Item",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "FUNDING_SOURCE_ID",
+        "Name": "Funding Source",
+        "Description": "Name of the party that is funding the research, for example, an external customer or an internal organization.",
+        "ProcCfgSourceType": "Expenditure Item",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "INCURRED_BY_PERSON_ID",
+        "Name": "Person",
+        "Description": "Name of the person.",
+        "ProcCfgSourceType": "Expenditure Item",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "INVENTORY_ITEM_ID",
+        "Name": "Inventory Item",
+        "Description": "Identifies the inventory item.",
+        "ProcCfgSourceType": "Expenditure Item",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "TRANSACTION_SOURCE_ID",
+        "Name": "Transaction Source",
+        "Description": "Name of the transaction source.",
+        "ProcCfgSourceType": "Expenditure Item",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "USER_DEF_ATTRIBUTE1",
+        "Name": "User-Defined Descriptive Flexfield Attribute 1",
+        "Description": "User-defined descriptive flexfield attribute 1 for project-related standardized cost collection.",
+        "ProcCfgSourceType": "Expenditure Item",
+        "DataType": "STRING",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "USER_DEF_ATTRIBUTE10",
+        "Name": "User-Defined Descriptive Flexfield Attribute 10",
+        "Description": "User-defined descriptive flexfield attribute 10 for project-related standardized cost collection.",
+        "ProcCfgSourceType": "Expenditure Item",
+        "DataType": "STRING",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "USER_DEF_ATTRIBUTE2",
+        "Name": "User-Defined Descriptive Flexfield Attribute 2",
+        "Description": "User-defined descriptive flexfield attribute 2 for project-related standardized cost collection.",
+        "ProcCfgSourceType": "Expenditure Item",
+        "DataType": "STRING",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "USER_DEF_ATTRIBUTE3",
+        "Name": "User-Defined Descriptive Flexfield Attribute 3",
+        "Description": "User-defined descriptive flexfield attribute 3 for project-related standardized cost collection.",
+        "ProcCfgSourceType": "Expenditure Item",
+        "DataType": "STRING",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "USER_DEF_ATTRIBUTE4",
+        "Name": "User-Defined Descriptive Flexfield Attribute 4",
+        "Description": "User-defined descriptive flexfield attribute 4 for project-related standardized cost collection.",
+        "ProcCfgSourceType": "Expenditure Item",
+        "DataType": "STRING",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "USER_DEF_ATTRIBUTE5",
+        "Name": "User-Defined Descriptive Flexfield Attribute 5",
+        "Description": "User-defined descriptive flexfield attribute 5 for project-related standardized cost collection.",
+        "ProcCfgSourceType": "Expenditure Item",
+        "DataType": "STRING",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "USER_DEF_ATTRIBUTE6",
+        "Name": "User-Defined Descriptive Flexfield Attribute 6",
+        "Description": "User-defined descriptive flexfield attribute 6 for project-related standardized cost collection.",
+        "ProcCfgSourceType": "Expenditure Item",
+        "DataType": "STRING",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "USER_DEF_ATTRIBUTE7",
+        "Name": "User-Defined Descriptive Flexfield Attribute 7",
+        "Description": "User-defined descriptive flexfield attribute 7 for project-related standardized cost collection.",
+        "ProcCfgSourceType": "Expenditure Item",
+        "DataType": "STRING",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "USER_DEF_ATTRIBUTE8",
+        "Name": "User-Defined Descriptive Flexfield Attribute 8",
+        "Description": "User-defined descriptive flexfield attribute 8 for project-related standardized cost collection.",
+        "ProcCfgSourceType": "Expenditure Item",
+        "DataType": "STRING",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "USER_DEF_ATTRIBUTE9",
+        "Name": "User-Defined Descriptive Flexfield Attribute 9",
+        "Description": "User-defined descriptive flexfield attribute 9 for project-related standardized cost collection.",
+        "ProcCfgSourceType": "Expenditure Item",
+        "DataType": "STRING",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "VENDOR_ID",
+        "Name": "Supplier",
+        "Description": "The name of the supplier that provided the goods or services that resulted in the expenditure item.",
+        "ProcCfgSourceType": "Expenditure Item",
+        "DataType": "NUMBER",
+        "filters": []
+      },
+      {
+        "BusinessProcessCode": "PJC_CAP_LINE_GROUPING",
+        "ProcCfgSourceCode": "WORK_TYPE_ID",
+        "Name": "Work Type",
+        "Description": "Work type of the transaction.",
+        "ProcCfgSourceType": "Expenditure Item",
+        "DataType": "NUMBER",
+        "filters": []
+      }
+    ]
+  }
+}

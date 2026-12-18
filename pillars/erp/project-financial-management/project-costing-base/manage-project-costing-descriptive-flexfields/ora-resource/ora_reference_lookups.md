@@ -274,11 +274,39 @@ cannot be edited. Do not alter the value set, its owner or its values.
 | No-op | Compare all requested fields and preserved current state; an unreadable state or unresolved dependency takes precedence over a no-op. |
 | Read-only scope | Do not invoke import, deployment, publishing, SQL writes or reference creation from this lookup. |
 
+## Completed Export Missing the Selected Flexfield
+
+Apply this diagnosis when the exact-task data export completed and passed
+integrity checks but lacks the selected parent. Retain the process ID, ZIP hash,
+effective export criteria and matching process log when available. Record whether
+the whole archive has zero setup rows or only the selected parent is omitted.
+Never use a template export to diagnose missing setup rows.
+
+With an independently established application/code pair, use the parent GET
+in PJC Definition Read Procedure. Use the actual definition status when the
+target exposes it. A deployment-job response with no request or job ID does
+not establish the definition's status.
+
+- If the definition is Edited or otherwise ineligible for migration, report
+  the observed state and the deployment prerequisite. For already verified
+  configuration, resume through the separately approved targeted deployment
+  workflow, then obtain a new exact-task data export.
+- If the definition is Deployed or Deployed to Sandbox, report that the
+  export omitted an export-eligible definition. Hand off the bound evidence
+  for investigation of the FSM task scope and export selection. Do not
+  repeat deployment to work around the omission.
+- If the status is unavailable, or the parent read is missing or ambiguous,
+  record that result as unresolved. Retain the export discrepancy separately
+  from a failed or incomplete REST read.
+
+None of these outcomes substitutes for a populated native baseline or
+establishes that a storage column is available.
+
 ## Task Nodes
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| CDFF.BASELINE | decision | 2 | reference_lookup | resolved->CDFF.ASSIGNMENTS;unresolved->CDFF.ISSUES | CDFF.INPUT | stop | Acquire the native baseline through find_costing_flexfield_baseline; when a selected completed template has unknown helper status, reconcile through find_costing_flexfield_template_result before classifying acquisition. A not_exported result may proceed only with an independently qualified exact requested identity for REST inspection; it does not satisfy configuration preparation |
+| CDFF.BASELINE | decision | 2 | reference_lookup | resolved->CDFF.ASSIGNMENTS;unresolved->CDFF.ISSUES | CDFF.INPUT | stop | Acquire the native baseline through find_costing_flexfield_baseline; when a selected completed template has unknown helper status, reconcile through find_costing_flexfield_template_result. For a completed data export that omits the selected parent, apply Completed Export Missing the Selected Flexfield. REST inspection requires an independently qualified exact identity and cannot satisfy preparation without a native baseline |
 | CDFF.ASSIGNMENTS | decision | 3 | reference_lookup | resolved->CDFF.DEFAULTS;unresolved->CDFF.ISSUES | CDFF.BASELINE | stop | For new allocation or explicit definition qualification run find_costing_flexfield_assignments; for preparation also resolve find_costing_flexfield_registration and find_costing_flexfield_value_set when applicable. Other branches record these lookups Not Applicable and use the resolved outcome without claiming coverage |
 
 ## Public Read Contract References

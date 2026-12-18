@@ -14,12 +14,15 @@ available_flag: "Y"
 export_import_supported_flag: "Y"
 csv_export_import_supported_flag: "Y"
 dataloader_import_mode: "REST"
-businessObject: "ProcessFlows"
+businessObjects:
+  - "ProcessFlows"
+  - "ProcessTasks"
+  - "DeleteFlowTask"
 source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "HCM global payroll pillar team"
-version: "0.1.0"
+version: "0.2.0"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -37,6 +40,8 @@ depends_on:
   - "shared.validation.reference-data-validator"
   - "core.data-loader"
 uses_core:
+  - "core.auth.fusion-oauth-authentication"
+  - "core.fusion-api.rest-api-client"
   - "core.project-mgmt.artifact-version-manager"
   - "core.project-mgmt.artifact-registry-manager"
   - "core.project-mgmt.project-state-manager"
@@ -83,9 +88,11 @@ applicability:
   countries:
     - "All"
   fusion_releases:
-    - "Current Oracle Fusion Cloud release"
-side_effects: []
-required_privileges: []
+    - "11.13.27.01.0 or later"
+side_effects:
+  - "Read-only release eligibility preflight; shared OAuth may refresh its local gitignored Fusion Common token cache."
+required_privileges:
+  - "Authenticated Fusion Common access to target-environment release information"
 ---
 
 # Payroll Flow Patterns Setup Task Guidance
@@ -108,25 +115,76 @@ Provides task-specific setup planning, routing, export, import, and validation g
 - csv_export_import_supported_flag: `Y`
 - source_catalog: `knowledge/setup-task-catalog/effective/setupTasksAll.json`
 
+## Minimum Release Availability
+
+This task requires the exact target environment's current release to be
+**11.13.27.01.0 or later**, inclusive. Before any task-specific operation,
+including pattern reads, metadata requests, sample generation, export,
+validation, preparation, preview, or import, execute PFP.LOOKUP_RELEASE and
+PFP.CHECK_RELEASE from the compiled ora-resource graph. The lookup contract is
+owned by ora-resource/ora_reference_lookups.md; the eligibility policy is owned
+by ora-resource/ora_design_enforcement.md.
+
+A lower release makes the task unavailable. Missing, invalid, or failed release
+verification blocks execution. Both paths stop at PFP.RETURN_ISSUES; no waiver,
+alternate route, or registry-readiness override can bypass eligibility.
+Informational help may explain availability without executing the task. This
+controls FSCR task availability and does not change Fusion server-side API
+permissions.
+
 ## Download Fusion Data Loader Sample
 
-Use this workflow when `dataloader_import_mode: "REST"` and a Fusion Data Loader sample is needed for the task’s business object.
+Use this workflow when `dataloader_import_mode: "REST"` and a Fusion Data Loader sample is needed for the task’s business objects.
 
-1. Confirm that the registered business object `ProcessFlows` resolves uniquely to the top business object discriminator `processFlows`.
-2. Generate the default editable XLSX sample through `core.data-loader`:
+1. Pass the Minimum Release Availability gate, then confirm that the selected `ProcessFlows`, `ProcessTasks`, or `DeleteFlowTask` business object is registered with Data Loader.
+2. Generate the default editable XLSX samples through `core.data-loader`:
 
    ```bash
    python3 core/data-loader/scripts/generate_sample_dat.py \
      "ProcessFlows" \
+     "ProcessTasks" \
+     "DeleteFlowTask" \
      --output-dir "<project-artifact-directory>"
    ```
 
-3. Keep the generated workbooks together:
-   - editable sample
+3. Keep each business object's generated workbook set together:
+   - editable sample workbook
    - attribute-details workbook
    - key-fields workbook
 4. Review the generated headers and key fields before preparing source data. The operation uses read-only Fusion metadata and does not upload or import data.
-5. Use the generated editable workbook as the starting point for the later Data Loader preparation and approval workflow. The validated DAT archive member must be named `processFlows.dat`, with `processFlows` as its top-level business object discriminator.
+5. Use the generated editable workbooks as the starting point for the later Data Loader preparation and approval workflow. For `ProcessFlows`, retain the exact `processFlows` top-level discriminator and `processFlows.dat` filename. For `ProcessTasks` and `DeleteFlowTask`, obtain each selected object's discriminator, filename, keys, and supported operations from its own current registered metadata; do not infer them from `ProcessFlows` or from each other.
+
+## Business Object Routing
+
+- When the user asks to delete a task already added to a flow, select
+  `DeleteFlowTask` through `core.data-loader`. Resolve the exact existing flow,
+  its LDG context and the specific existing flow-task instance to remove.
+  Use current `DeleteFlowTask` metadata for its keys, discriminator, supported
+  operation and required fields; do not substitute a base-task definition for
+  the existing flow-task instance or reuse the `ProcessTasks` addition contract.
+  Prepare only the explicitly requested task deletions, preserving the flow and
+  unrelated tasks. Keep the release gate and Data Loader validation, preview
+  and approval controls. Stop on missing or ambiguous existing-task identity.
+- This explicit deletion route extends the task's create/copy/update intake;
+  route deletion to `DeleteFlowTask` instead of the addition-only planner or
+  a `ProcessTasks` delete. Existing addition-only resource rules remain scoped
+  to additions, and other applicable metadata and safety checks still apply.
+- Use `ProcessTasks` to add or update a flow task on an existing flow. Resolve
+  the exact existing flow and its LDG context first; for updates, also resolve
+  the exact existing task using the keys supported by current `ProcessTasks`
+  metadata. Prepare only the requested task operation with verified parent
+  references; do not create or update the parent flow merely to attach a task.
+- Continue using `ProcessFlows` for new-flow creation, including requested tasks
+  and flow parameters, and for the other operations already covered by its
+  contract. This addition does not introduce a `ProcessTasks` delete route.
+- Treat the three configured objects as available routes; select only the
+  object required by the requested operation. For a mixed request, separate artifacts by
+  selected business object and preserve their dependencies through the normal
+  Data Loader preview and approval workflow.
+- Retrieve current metadata and generated samples for the selected object.
+  Do not apply `ProcessFlows` temporary IDs, hierarchy, defaults, discriminator,
+  or DAT filename to `ProcessTasks` or `DeleteFlowTask`. Omit unrequested operations and empty
+  child objects. Keep the existing release, validation, and approval gates.
 
 ## Usage
 
@@ -143,12 +201,14 @@ Use this skill when planning, sequencing, exporting, importing, or validating se
 
 ## CSV Export, Import, and Validation Workflow
 
+Pass the Minimum Release Availability gate before invoking any of the following skills.
+
 `CSVExportImportSupportedFlag` is `Y` for this task, so route task setup data work through the relevant skills:
 
 1. Export setup task data with `shared.setup-export.task-level-export`.
 2. Validate setup task data with `shared.validation.setup-data-validator`.
 3. Validate reference data with `shared.validation.reference-data-validator`.
-4. Import setup task data with `core.data-loader`.
+4. Import setup task data with `core.data-loader`, selecting `ProcessFlows`, `ProcessTasks`, or `DeleteFlowTask` for each requested operation under Business Object Routing.
 
 Use this task metadata when invoking those skills:
 

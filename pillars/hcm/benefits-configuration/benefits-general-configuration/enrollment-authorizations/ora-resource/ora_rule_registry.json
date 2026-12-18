@@ -19,11 +19,11 @@
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Validate the selected operation, mapped HDL object, current-sample artifact, and required record identity before a data-changing load",
+          "applies_when": "Validate the selected operation, mapped HDL object, and current-sample artifact; accept ProgramName, StartDate OR PlanName, StartDate as complete user keys even if live metadata omits either or both declarations; continue when other gates pass",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 42
+            "line": 43
           },
           "readiness": {
             "status": "ready",
@@ -35,7 +35,7 @@
           "node_type": "decision",
           "sequence": 12,
           "action_type": "reference_lookup",
-          "execution_route": "core.fusion-api.rest-api-client",
+          "execution_route": "fusion-rest",
           "transitions": {
             "matched": "ENROLL_AUTH.LOOKUP_PLAN",
             "skipped": "ENROLL_AUTH.LOOKUP_PLAN",
@@ -50,7 +50,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 42
+            "line": 60
           },
           "readiness": {
             "status": "ready",
@@ -62,11 +62,11 @@
           "node_type": "decision",
           "sequence": 14,
           "action_type": "reference_lookup",
-          "execution_route": "core.fusion-api.rest-api-client",
+          "execution_route": "fusion-rest",
           "transitions": {
-            "matched": "ENROLL_AUTH.GATE_EXECUTION",
-            "skipped": "ENROLL_AUTH.GATE_EXECUTION",
-            "forbidden": "ENROLL_AUTH.GATE_EXECUTION",
+            "matched": "ENROLL_AUTH.LOOKUP_OVERLAPS",
+            "skipped": "ENROLL_AUTH.LOOKUP_OVERLAPS",
+            "forbidden": "ENROLL_AUTH.LOOKUP_OVERLAPS",
             "invalid": "ENROLL_AUTH.HANDLE_ISSUE"
           },
           "prerequisites": [
@@ -77,7 +77,166 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 43
+            "line": 61
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ENROLL_AUTH.LOOKUP_OVERLAPS",
+          "node_type": "decision",
+          "sequence": 16,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "checked": "ENROLL_AUTH.REVIEW_PRACTICES",
+            "unverified": "ENROLL_AUTH.REVIEW_PRACTICES",
+            "skipped": "ENROLL_AUTH.REVIEW_PRACTICES"
+          },
+          "prerequisites": [
+            "ENROLL_AUTH.LOOKUP_PLAN"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Run resolve_disclaimer_overlaps for Create or edit using resolved ProgramId or PlanId; skip Delete or read and disclose unavailable advisory evidence",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 62
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ENROLL_AUTH.REVIEW_PRACTICES",
+          "node_type": "decision",
+          "sequence": 18,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "clear": "ENROLL_AUTH.RECHECK_DECISION",
+            "apply": "ENROLL_AUTH.RECHECK_DECISION",
+            "keep": "ENROLL_AUTH.RECHECK_DECISION",
+            "skip": "ENROLL_AUTH.RECHECK_DECISION",
+            "pending": "ENROLL_AUTH.HANDLE_ISSUE"
+          },
+          "prerequisites": [
+            "ENROLL_AUTH.LOOKUP_OVERLAPS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate all applicable Design Rules and display the Recommendation Presentation Contract; record each exact proposal and explicit decision before handoff; clear only when no recommendation applies or fails",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 67
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ENROLL_AUTH.RECHECK_DECISION",
+          "node_type": "decision",
+          "sequence": 19,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "ENROLL_AUTH.RECHECK_REFERENCES",
+            "invalid": "ENROLL_AUTH.HANDLE_ISSUE"
+          },
+          "prerequisites": [
+            "ENROLL_AUTH.REVIEW_PRACTICES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Stage only exact displayed selected Apply values and revalidate changed schema, date shape, identity, and identity shape; the next lookup node rechecks affected references; Keep as configured and Skip preserve submitted values; best-practice failures continue to final warnings",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 44
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ENROLL_AUTH.RECHECK_REFERENCES",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "matched": "ENROLL_AUTH.REFRESH_OVERLAPS",
+            "unchanged": "ENROLL_AUTH.REFRESH_OVERLAPS",
+            "forbidden": "ENROLL_AUTH.REFRESH_OVERLAPS",
+            "invalid": "ENROLL_AUTH.HANDLE_ISSUE"
+          },
+          "prerequisites": [
+            "ENROLL_AUTH.RECHECK_DECISION"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Recheck affected ProgramName and PlanName via resolve_program_name and resolve_plan_name after Apply changes associations or StartDate effective context; retain nonfailing unverified_forbidden status, clear removed association context, and skip calls when no relevant values changed",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 64
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ENROLL_AUTH.REFRESH_OVERLAPS",
+          "node_type": "decision",
+          "sequence": 21,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "checked": "ENROLL_AUTH.FINAL_WARNINGS",
+            "unverified": "ENROLL_AUTH.FINAL_WARNINGS",
+            "unchanged": "ENROLL_AUTH.FINAL_WARNINGS",
+            "skipped": "ENROLL_AUTH.FINAL_WARNINGS"
+          },
+          "prerequisites": [
+            "ENROLL_AUTH.RECHECK_REFERENCES"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Refresh changed or stale evidence after Apply through resolve_disclaimer_overlaps; retain unchanged evidence only while context remains current",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 63
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ENROLL_AUTH.FINAL_WARNINGS",
+          "node_type": "decision",
+          "sequence": 22,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "clear": "ENROLL_AUTH.GATE_EXECUTION",
+            "acknowledged": "ENROLL_AUTH.GATE_EXECUTION",
+            "pending": "ENROLL_AUTH.HANDLE_ISSUE"
+          },
+          "prerequisites": [
+            "ENROLL_AUTH.REFRESH_OVERLAPS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate final evidence after decision and revalidation; show only unacknowledged warnings and accept explicit acknowledgement of remaining best-practice failures before loader preview; another Apply starts a new persisted validation pass",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 68
           },
           "readiness": {
             "status": "ready",
@@ -87,7 +246,7 @@
         {
           "id": "ENROLL_AUTH.GATE_EXECUTION",
           "node_type": "decision",
-          "sequence": 20,
+          "sequence": 30,
           "action_type": "execution_gate",
           "execution_route": "local",
           "transitions": {
@@ -95,14 +254,14 @@
             "blocked": "ENROLL_AUTH.HANDLE_ISSUE"
           },
           "prerequisites": [
-            "ENROLL_AUTH.LOOKUP_PLAN"
+            "ENROLL_AUTH.FINAL_WARNINGS"
           ],
           "on_failure": "stop",
-          "applies_when": "Confirm approval is bound to the environment, operation, benefitLegalDisclaimers object, and preflighted immutable artifact; unverified_forbidden must be authoritatively resolved before live load",
+          "applies_when": "After recommendation decisions, Apply revalidation, and final warning acknowledgement, hand off to core.data-loader for preview and its separate approval. Confirm approval is bound to the environment, operation, benefitLegalDisclaimers object, and preflighted immutable artifact; unverified_forbidden must be authoritatively resolved before live load",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 47
+            "line": 54
           },
           "readiness": {
             "status": "ready",
@@ -124,7 +283,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 48
+            "line": 55
           },
           "readiness": {
             "status": "ready",
@@ -146,7 +305,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 49
+            "line": 56
           },
           "readiness": {
             "status": "ready",
@@ -166,7 +325,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 50
+            "line": 57
           },
           "readiness": {
             "status": "ready",

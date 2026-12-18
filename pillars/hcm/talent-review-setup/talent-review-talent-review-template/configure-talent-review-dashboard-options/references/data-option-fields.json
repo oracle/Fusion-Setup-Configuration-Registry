@@ -1,0 +1,42 @@
+{
+  "csv_member": "HRR_DASHBOARD_TMPLS.csv",
+  "groups": {
+    "population_filters": {
+      "manager": {"label": "Manager", "column": "FilterOrgHierarchy"},
+      "reviewers_and_participants": {"label": "Reviewers and participants", "column": "FilterReviewersNParticipants"},
+      "subordinate_level": {"label": "Subordinate level", "column": "FilterLevel"},
+      "business_unit": {"label": "Business unit", "column": "FilterBusinessunit"},
+      "department": {"label": "Department", "column": "FilterDepartment"},
+      "job": {"label": "Job", "column": "FilterJobroleAssgn"},
+      "location": {"label": "Location", "column": "FilterLocation"},
+      "job_family": {"label": "Job family", "column": "FilterJobFamily"},
+      "job_function": {"label": "Job function", "column": "FilterJobFunction"},
+      "grade": {"label": "Grade", "column": "FilterJobgrade"},
+      "management_level": {"label": "Management level", "column": "FilterMgmtLevel"},
+      "competency": {"label": "Competency", "column": "FilterCompetency"},
+      "proficiency": {"label": "Proficiency", "column": "FilterProficiency"}
+    },
+    "actions": {
+      "add_notes": {"label": "Add notes", "column": "UseNotesFlag"},
+      "add_tasks": {"label": "Add tasks", "column": "UseTasksFlag"},
+      "add_goals": {"label": "Add goals", "column": "CreateGoalsFlag"},
+      "holding_area": {"label": "Enable holding area", "column": "UseHoldingAreaFlag"},
+      "organization_chart": {"label": "Enable organization chart", "column": "UseOrgchartFlag"},
+      "potential_assessment": {"label": "Enable potential assessment", "column": "UsePotAssessFlag"}
+    },
+    "color_code_options": {
+      "gender": {"label": "Gender", "column": "DisplayGender"},
+      "age": {"label": "Age", "column": "DisplayAge"},
+      "ethnicity": {"label": "Ethnicity", "column": "DisplayEthnicity"},
+      "religion": {"label": "Religion", "column": "DisplayReligiousAffltn"},
+      "job": {"label": "Job", "column": "ColorJobroleAssgn"},
+      "location": {"label": "Location", "column": "ColorLocation"},
+      "manager": {"label": "Manager", "column": "ColorOrgHierarchy"}
+    }
+  },
+  "dependencies": {
+    "population_filters.proficiency": {"requires": "population_filters.competency"},
+    "actions.potential_assessment": {"requires_reference": "potential_assessment", "reference_column": "QuestionnaireCode"}
+  },
+  "metric_display_options": {"csv_member": "ORA_HRR_TMPL_DASHB_METRIC_CONFIG.csv", "column": "UseAsDisplayOptn"}
+}

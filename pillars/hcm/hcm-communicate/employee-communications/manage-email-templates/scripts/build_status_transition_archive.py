@@ -4,10 +4,30 @@
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import csv
 import io
 from pathlib import Path
 import zipfile
+import sys
+
+# Promote the trusted sibling directory even when a caller added it later.
+_HELPER_DIRECTORY = Path(__file__).resolve().parent
+if str(_HELPER_DIRECTORY) in sys.path:
+    sys.path.remove(str(_HELPER_DIRECTORY))
+sys.path.insert(0, str(_HELPER_DIRECTORY))
+_HELPER_PATH = _HELPER_DIRECTORY / "campaign_archive.py"
+try:
+    _HELPER_SPEC = importlib.util.find_spec("campaign_archive")
+    if (_HELPER_SPEC is None or _HELPER_SPEC.origin is None
+            or Path(_HELPER_SPEC.origin).resolve() != _HELPER_PATH
+            or ("campaign_archive" in sys.modules
+                and Path(getattr(sys.modules["campaign_archive"], "__file__", "")).resolve() != _HELPER_PATH)):
+        raise ImportError("Campaign helper must originate from this task's scripts directory.")
+except (ValueError, TypeError, OSError, RuntimeError):
+    raise ImportError("Campaign helper must originate from this task's scripts directory.") from None
+
+from campaign_archive import ArchiveError, csv_table, diagnostic, open_archive
 
 
 PARENT_MEMBER = "ORA_IRC_EMP_CAMP_EMAIL_TEMPL_MSG_DESIGN.csv"
@@ -20,19 +40,15 @@ REQUIRED_MEMBERS = (
 ALLOWED_STATUSES = {"ORA_ACTIVE", "ORA_INACTIVE"}
 
 
-class ArchiveError(ValueError):
-    """Raised when a controlled status archive cannot be built safely."""
-
-
 def read_parent(archive: zipfile.ZipFile) -> tuple[list[str], list[dict[str, str]]]:
     try:
-        content = archive.read(PARENT_MEMBER).decode("utf-8-sig")
+        content = archive.read(PARENT_MEMBER)
     except KeyError as error:
         raise ArchiveError(f"Archive is missing required member {PARENT_MEMBER}.") from error
-    reader = csv.DictReader(io.StringIO(content))
-    if not reader.fieldnames or not {"DesignName", "MessageDesignCode", "DesignStatusCode"} <= set(reader.fieldnames):
+    fields, rows = csv_table(content, PARENT_MEMBER)
+    if not {"DesignName", "MessageDesignCode", "DesignStatusCode"} <= set(fields):
         raise ArchiveError("Parent CSV must contain DesignName, MessageDesignCode, and DesignStatusCode.")
-    return reader.fieldnames, list(reader)
+    return fields, rows
 
 
 def parse_transition(value: str) -> tuple[str, str]:
@@ -55,7 +71,7 @@ def build_archive(source: Path, output: Path, transitions: dict[str, str]) -> No
         raise ArchiveError("Source export archive does not exist.")
     if output.resolve() == source.resolve():
         raise ArchiveError("Output archive must differ from the source export.")
-    with zipfile.ZipFile(source) as archive:
+    with open_archive(source, allowed_members=REQUIRED_MEMBERS) as archive:
         if len(archive.namelist()) != len(set(archive.namelist())):
             raise ArchiveError("Source archive contains duplicate member names.")
         missing = [member for member in REQUIRED_MEMBERS if member not in archive.namelist()]
@@ -106,7 +122,7 @@ def main() -> int:
     try:
         build_archive(args.source_export, args.output_archive, transitions)
     except (ArchiveError, OSError, UnicodeDecodeError, zipfile.BadZipFile) as error:
-        parser.error(str(error))
+        parser.error(diagnostic(error))
     return 0
 
 

@@ -23,7 +23,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 49
+            "line": 57
           },
           "readiness": {
             "status": "ready",
@@ -48,7 +48,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 43
+            "line": 44
           },
           "readiness": {
             "status": "ready",
@@ -73,7 +73,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 51
+            "line": 54
           },
           "readiness": {
             "status": "ready",
@@ -196,7 +196,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 55
+            "line": 62
           },
           "readiness": {
             "status": "ready",
@@ -221,7 +221,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 47
+            "line": 48
           },
           "readiness": {
             "status": "ready",
@@ -246,7 +246,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 54
+            "line": 57
           },
           "readiness": {
             "status": "ready",
@@ -271,7 +271,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 93
+            "line": 91
           },
           "readiness": {
             "status": "ready",
@@ -293,7 +293,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 94
+            "line": 92
           },
           "readiness": {
             "status": "ready",
@@ -315,7 +315,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 95
+            "line": 93
           },
           "readiness": {
             "status": "ready",
@@ -335,7 +335,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 96
+            "line": 94
           },
           "readiness": {
             "status": "ready",
@@ -369,7 +369,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 59
+            "line": 66
           },
           "readiness": {
             "status": "ready",
@@ -394,7 +394,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 48
+            "line": 49
           },
           "readiness": {
             "status": "ready",
@@ -419,7 +419,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 55
+            "line": 58
           },
           "readiness": {
             "status": "ready",
@@ -444,7 +444,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 103
+            "line": 106
           },
           "readiness": {
             "status": "ready",
@@ -466,7 +466,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 104
+            "line": 107
           },
           "readiness": {
             "status": "ready",
@@ -488,7 +488,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 105
+            "line": 108
           },
           "readiness": {
             "status": "ready",
@@ -508,7 +508,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 106
+            "line": 109
           },
           "readiness": {
             "status": "ready",
@@ -542,7 +542,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 48
+            "line": 56
           },
           "readiness": {
             "status": "ready",
@@ -568,7 +568,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 42
+            "line": 43
           },
           "readiness": {
             "status": "ready",
@@ -594,7 +594,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 50
+            "line": 53
           },
           "readiness": {
             "status": "ready",
@@ -740,7 +740,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 52
+            "line": 60
           },
           "readiness": {
             "status": "ready",
@@ -765,7 +765,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 44
+            "line": 45
           },
           "readiness": {
             "status": "ready",
@@ -792,7 +792,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 45
+            "line": 46
           },
           "readiness": {
             "status": "ready",
@@ -817,7 +817,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 52
+            "line": 55
           },
           "readiness": {
             "status": "ready",
@@ -984,7 +984,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 50
+            "line": 58
           },
           "readiness": {
             "status": "ready",
@@ -1060,7 +1060,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 54
+            "line": 61
           },
           "readiness": {
             "status": "ready",
@@ -1085,7 +1085,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 46
+            "line": 47
           },
           "readiness": {
             "status": "ready",
@@ -1110,7 +1110,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 53
+            "line": 56
           },
           "readiness": {
             "status": "ready",
@@ -1135,7 +1135,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 89
+            "line": 87
           },
           "readiness": {
             "status": "ready",
@@ -1157,7 +1157,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 90
+            "line": 88
           },
           "readiness": {
             "status": "ready",
@@ -1179,7 +1179,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 91
+            "line": 89
           },
           "readiness": {
             "status": "ready",
@@ -1199,7 +1199,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 92
+            "line": 90
           },
           "readiness": {
             "status": "ready",
@@ -1233,7 +1233,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 51
+            "line": 59
           },
           "readiness": {
             "status": "ready",
@@ -1295,32 +1295,26 @@
       "nodes": [
         {
           "id": "ASSIGNOBJ.VALIDATE",
-          "node_type": "step",
+          "node_type": "decision",
           "sequence": 10,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
-            "valid": "ASSIGNOBJ.DONE",
+            "guidance_only": "ASSIGNOBJ.DONE",
+            "automated_request": "ASSIGNOBJ.REFUSED",
             "issues": "RETURN_ISSUES"
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Every Service Assignment Objects request",
+          "applies_when": "Classify the supplied request intent only: manual guidance returns guidance_only; any request for automated validation, lookup, export, package preparation, preview, import or configuration returns automated_request; unclear intent returns issues. No Fusion fields or external calls are required",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 47
+            "line": 63
           },
           "readiness": {
-            "status": "incomplete",
-            "blocking_reasons": [
-              {
-                "file": "ora_input_validation.md",
-                "line": 16,
-                "column": "Accepted Fields",
-                "message": "Value is TBD"
-              }
-            ]
+            "status": "ready",
+            "blocking_reasons": []
           }
         },
         {
@@ -1334,11 +1328,11 @@
             "ASSIGNOBJ.VALIDATE"
           ],
           "on_failure": "stop",
-          "applies_when": "Assignment object guidance remains blocked until source contract is provided",
+          "applies_when": "Return a manual guidance handoff only; configuration is not executed or verified, and this terminal does not mark implementation complete",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 92
+            "line": 95
           },
           "readiness": {
             "status": "ready",
@@ -1346,86 +1340,17 @@
           }
         },
         {
-          "id": "RETURN_ISSUES",
+          "id": "ASSIGNOBJ.REFUSED",
           "node_type": "terminal",
-          "sequence": 99,
-          "action_type": "terminal",
-          "execution_route": "local",
-          "transitions": {},
-          "prerequisites": [],
-          "on_failure": "stop",
-          "applies_when": "Any assignment object gate produces issues",
-          "source": {
-            "file": "ora_error_handling.md",
-            "anchor": "task-nodes",
-            "line": 93
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        }
-      ],
-      "readiness": {
-        "status": "incomplete",
-        "blocking_reasons": [
-          {
-            "node_id": "ASSIGNOBJ.VALIDATE",
-            "file": "ora_input_validation.md",
-            "line": 16,
-            "column": "Accepted Fields",
-            "message": "Value is TBD"
-          }
-        ]
-      }
-    },
-    {
-      "task_code": "ORA_SVC_MANAGE_SERVICE_REQUEST_ASSIGNMENT_RULES",
-      "task_name": "Manage Service Assignment Rules",
-      "start_node": "ASSIGNRULE.VALIDATE",
-      "nodes": [
-        {
-          "id": "ASSIGNRULE.VALIDATE",
-          "node_type": "step",
-          "sequence": 10,
-          "action_type": "validate_input",
-          "execution_route": "local",
-          "transitions": {
-            "valid": "ASSIGNRULE.DONE",
-            "issues": "RETURN_ISSUES"
-          },
-          "prerequisites": [],
-          "on_failure": "stop",
-          "applies_when": "Every Service Assignment Rules request",
-          "source": {
-            "file": "ora_input_validation.md",
-            "anchor": "task-nodes",
-            "line": 49
-          },
-          "readiness": {
-            "status": "incomplete",
-            "blocking_reasons": [
-              {
-                "file": "ora_input_validation.md",
-                "line": 18,
-                "column": "Accepted Fields",
-                "message": "Value is TBD"
-              }
-            ]
-          }
-        },
-        {
-          "id": "ASSIGNRULE.DONE",
-          "node_type": "terminal",
-          "sequence": 90,
+          "sequence": 91,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
           "prerequisites": [
-            "ASSIGNRULE.VALIDATE"
+            "ASSIGNOBJ.VALIDATE"
           ],
           "on_failure": "stop",
-          "applies_when": "Assignment rule guidance remains blocked until source contract is provided",
+          "applies_when": "Return UNSUPPORTED for automated operations; approval or readiness override cannot authorize execution for this manual guidance task",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
@@ -1445,7 +1370,7 @@
           "transitions": {},
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Any assignment rule gate produces issues",
+          "applies_when": "Request intent is unclear; ask for clarification without invoking Fusion",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
@@ -1458,69 +1383,77 @@
         }
       ],
       "readiness": {
-        "status": "incomplete",
-        "blocking_reasons": [
-          {
-            "node_id": "ASSIGNRULE.VALIDATE",
-            "file": "ora_input_validation.md",
-            "line": 18,
-            "column": "Accepted Fields",
-            "message": "Value is TBD"
-          }
-        ]
+        "status": "ready",
+        "blocking_reasons": []
       }
     },
     {
-      "task_code": "ORA_SVC_MANAGE_SERVICE_ZONES",
-      "task_name": "Manage Service Regions",
-      "start_node": "ZONE.VALIDATE",
+      "task_code": "ORA_SVC_MANAGE_SERVICE_REQUEST_ASSIGNMENT_RULES",
+      "task_name": "Manage Service Assignment Rules",
+      "start_node": "ASSIGNRULE.VALIDATE",
       "nodes": [
         {
-          "id": "ZONE.VALIDATE",
-          "node_type": "step",
+          "id": "ASSIGNRULE.VALIDATE",
+          "node_type": "decision",
           "sequence": 10,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
-            "valid": "ZONE.DONE",
+            "guidance_only": "ASSIGNRULE.DONE",
+            "automated_request": "ASSIGNRULE.REFUSED",
             "issues": "RETURN_ISSUES"
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Every Service Regions request",
+          "applies_when": "Classify the supplied request intent only: manual guidance returns guidance_only; any request for automated validation, lookup, export, package preparation, preview, import or configuration returns automated_request; unclear intent returns issues. No Fusion fields or external calls are required",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 48
+            "line": 65
           },
           "readiness": {
-            "status": "incomplete",
-            "blocking_reasons": [
-              {
-                "file": "ora_input_validation.md",
-                "line": 17,
-                "column": "Accepted Fields",
-                "message": "Value is TBD"
-              }
-            ]
+            "status": "ready",
+            "blocking_reasons": []
           }
         },
         {
-          "id": "ZONE.DONE",
+          "id": "ASSIGNRULE.DONE",
           "node_type": "terminal",
           "sequence": 90,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
           "prerequisites": [
-            "ZONE.VALIDATE"
+            "ASSIGNRULE.VALIDATE"
           ],
           "on_failure": "stop",
-          "applies_when": "Service region guidance remains blocked until source contract is provided",
+          "applies_when": "Return a manual guidance handoff only; configuration is not executed or verified, and this terminal does not mark implementation complete",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 94
+            "line": 103
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ASSIGNRULE.REFUSED",
+          "node_type": "terminal",
+          "sequence": 91,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "ASSIGNRULE.VALIDATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return UNSUPPORTED for automated operations; approval or readiness override cannot authorize execution for this manual guidance task",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 104
           },
           "readiness": {
             "status": "ready",
@@ -1536,11 +1469,11 @@
           "transitions": {},
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Any service region gate produces issues",
+          "applies_when": "Request intent is unclear; ask for clarification without invoking Fusion",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 95
+            "line": 105
           },
           "readiness": {
             "status": "ready",
@@ -1549,16 +1482,206 @@
         }
       ],
       "readiness": {
-        "status": "incomplete",
-        "blocking_reasons": [
-          {
-            "node_id": "ZONE.VALIDATE",
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    },
+    {
+      "task_code": "ORA_SVC_MANAGE_SERVICE_ZONES",
+      "task_name": "Manage Service Regions",
+      "start_node": "ZONE.VALIDATE",
+      "nodes": [
+        {
+          "id": "ZONE.VALIDATE",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "ZONE.LOOKUP",
+            "issues": "RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Validate the supplied view/create/update zone-type input contract; no individual-zone request is selected",
+          "source": {
             "file": "ora_input_validation.md",
-            "line": 17,
-            "column": "Accepted Fields",
-            "message": "Value is TBD"
+            "anchor": "task-nodes",
+            "line": 64
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
           }
-        ]
+        },
+        {
+          "id": "ZONE.LOOKUP",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "view_ready": "ZONE.DONE",
+            "unchanged": "ZONE.DONE",
+            "change_ready": "ZONE.DESIGN",
+            "issues": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "ZONE.VALIDATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve the selected type and its translations/allowed levels through resolve_service_region_from_export; view_ready returns type details, unchanged skips import, and change_ready requires absent create code or one update target plus complete compatible template/reference evidence",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 50
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ZONE.DESIGN",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "ZONE.APPROVAL_GATE",
+            "blocked": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "ZONE.LOOKUP"
+          ],
+          "on_failure": "stop",
+          "applies_when": "A zone-type create or changed update requires mapped type/translation/allowed-level package and change-scope checks",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 59
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ZONE.APPROVAL_GATE",
+          "node_type": "decision",
+          "sequence": 40,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "approved": "ZONE.READY",
+            "denied": "ZONE.REFUSED",
+            "issues": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "ZONE.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require successful package validation, previewed type/translation/allowed-level changes and approval bound to the exact ZIP and target environment",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 98
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ZONE.READY",
+          "node_type": "terminal",
+          "sequence": 41,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "ZONE.APPROVAL_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return an approved validated zone-type package handoff to core.data-loader. This terminal performs no import and does not establish completion; require fresh same-task type/translation/relationship verification after import.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 99
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ZONE.REFUSED",
+          "node_type": "terminal",
+          "sequence": 42,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "ZONE.APPROVAL_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Approval is absent or denied; stop before import",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 100
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ZONE.DONE",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "ZONE.LOOKUP"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return the resolved zone-type list/details, or report the requested type update unchanged and skip import; no configuration write occurred",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 101
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 99,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return the exact missing input, ambiguous identity, unsupported requested change or failed package/design gate for this zone-type request",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 102
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
       }
     }
   ]

@@ -7,7 +7,8 @@
 | 1 | Task context | Confirm the selected task and target environment |
 | 2 | Immutable artifact | Complete core.data-loader validation and retain the exact resulting artifact |
 | 2a | Period type meaning | Validate supplied PeriodTypeMeaning through the workflow-selected read-only LOV; retain unverified_forbidden on 403 |
-| 3 | Approval | Obtain the selected Data Loader workflow approval before upload or initiation |
+| 3 | Date recommendations | Complete applicable date-pair checks, decisions, Apply revalidation and final warning acknowledgement before loader preview |
+| 4 | Approval | After handoff, obtain the separate selected Data Loader workflow approval for the final preview before upload or initiation |
 
 ## Dependency Rules
 
@@ -31,4 +32,4 @@
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| BEN_YR.CHECK_READINESS | decision | 20 | resolve_dependency | ready->BEN_YR.LOOKUP_PERIOD_TYPE;missing->BEN_YR.HANDLE_ISSUE | BEN_YR.VALIDATE_REQUEST | stop | Verify target context, immutable Data Loader validation artifact, and approval readiness |
+| BEN_YR.CHECK_READINESS | decision | 20 | resolve_dependency | ready->BEN_YR.LOOKUP_PERIOD_TYPE;missing->BEN_YR.HANDLE_ISSUE | BEN_YR.VALIDATE_REQUEST | stop | Verify target context and exact preliminary metadata-validated source; load approval is checked only by Core Data Loader after recommendations and final preview |

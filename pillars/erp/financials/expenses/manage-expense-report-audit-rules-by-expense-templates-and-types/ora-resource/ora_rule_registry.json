@@ -1,0 +1,329 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "EXM_MANAGE_AUDIT_RULES_BY_TEMPLATES_AND_TYPES",
+      "task_name": "Manage Expense Report Audit Rules by Expense Templates and Types",
+      "start_node": "TYPE_RULE_SCOPE",
+      "nodes": [
+        {
+          "id": "TYPE_RULE_SCOPE",
+          "node_type": "decision",
+          "sequence": 1,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "assignment": "TYPE_ASSIGN_INPUT",
+            "definition": "TYPE_DEF_INPUT",
+            "failure": "TYPE_ASSIGN_ERRORS"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every request; select one explicit mode from actual intent and headers",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 32
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TYPE_ASSIGN_INPUT",
+          "node_type": "step",
+          "sequence": 2,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "success": "TYPE_ASSIGN_REFERENCES",
+            "failure": "TYPE_ASSIGN_ERRORS"
+          },
+          "prerequisites": [
+            "TYPE_RULE_SCOPE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every supported assignment-only request",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 33
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TYPE_ASSIGN_REFERENCES",
+          "node_type": "step",
+          "sequence": 3,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "success": "TYPE_ASSIGN_DESIGN",
+            "failure": "TYPE_ASSIGN_ERRORS"
+          },
+          "prerequisites": [
+            "TYPE_ASSIGN_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Assignment mode; classify supplied current-request verified UI/export reference context",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 21
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TYPE_ASSIGN_DESIGN",
+          "node_type": "step",
+          "sequence": 4,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "success": "TYPE_ASSIGN_HANDOFF",
+            "failure": "TYPE_ASSIGN_ERRORS"
+          },
+          "prerequisites": [
+            "TYPE_ASSIGN_REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every supported assignment-only request",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 18
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TYPE_ASSIGN_HANDOFF",
+          "node_type": "step",
+          "sequence": 5,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "success": "TYPE_ASSIGN_DONE",
+            "failure": "TYPE_ASSIGN_ERRORS"
+          },
+          "prerequisites": [
+            "TYPE_ASSIGN_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Assignment validation complete; return facts for subsequent governed import workflow",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 17
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TYPE_ASSIGN_DONE",
+          "node_type": "terminal",
+          "sequence": 6,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TYPE_ASSIGN_HANDOFF"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return assignment validation facts without submission",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 18
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TYPE_DEF_INPUT",
+          "node_type": "step",
+          "sequence": 7,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "success": "TYPE_DEF_REFERENCES",
+            "failure": "TYPE_ASSIGN_ERRORS"
+          },
+          "prerequisites": [
+            "TYPE_RULE_SCOPE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Definition-only Create/Edit request",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 34
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TYPE_DEF_REFERENCES",
+          "node_type": "step",
+          "sequence": 8,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "success": "TYPE_DEF_DESIGN",
+            "failure": "TYPE_ASSIGN_ERRORS"
+          },
+          "prerequisites": [
+            "TYPE_DEF_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Definition mode; verify_template_type_definition_context must pass",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 22
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TYPE_DEF_DESIGN",
+          "node_type": "step",
+          "sequence": 9,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "success": "TYPE_DEF_HANDOFF",
+            "failure": "TYPE_ASSIGN_ERRORS"
+          },
+          "prerequisites": [
+            "TYPE_DEF_REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Definition-only Create/Edit after verified current references",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 19
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TYPE_DEF_HANDOFF",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "success": "TYPE_DEF_DONE",
+            "failure": "TYPE_ASSIGN_ERRORS"
+          },
+          "prerequisites": [
+            "TYPE_DEF_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return definition validation facts and unresolved live qualification obligations, without import readiness",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 19
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TYPE_DEF_DONE",
+          "node_type": "terminal",
+          "sequence": 11,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TYPE_DEF_HANDOFF"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return definition-only validation facts; qualification, shared validation and Data Loader approval remain subsequent workflow steps",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 20
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TYPE_ASSIGN_ERRORS",
+          "node_type": "step",
+          "sequence": 12,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "failure": "TYPE_ASSIGN_RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "An upstream gate fails in either mode",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 21
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TYPE_ASSIGN_RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 13,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TYPE_ASSIGN_ERRORS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return unresolved findings and known effects",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 22
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

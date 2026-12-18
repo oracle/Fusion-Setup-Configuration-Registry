@@ -10,47 +10,139 @@ Business relationships and provenance/freshness checks belong to the caller.
 
 from __future__ import annotations
 
+import ast
 import importlib
+import importlib.util
 import json
+import os
+import re
 import sys
 from dataclasses import replace
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
-
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[5]
 LINE_BREAKS = "\r\n\v\f\x1c\x1d\x1e\x85\u2028\u2029"
 
 
-class SourceContractError(ValueError):
-    """The supplied local contract or DAT cannot be used safely."""
+def _artifact_helpers():
+    """Select the exact sibling guard module before trusting its path checks."""
+    path = Path(__file__).with_name("absence_artifact_io.py")
+    for component in (path, *path.parents):
+        if component.is_symlink():
+            aliases = {Path("/var"): Path("/private/var"), Path("/tmp"): Path("/private/tmp")}
+            if sys.platform == "darwin" and aliases.get(component) == component.resolve():
+                continue
+            raise ValueError("Absence artifact provider must not contain redirects.")
+        if getattr(component.lstat(), "st_file_attributes", 0) & 0x400:
+            raise ValueError("Absence artifact provider must not contain redirects.")
+    name = "absence_artifact_io"
+    current = sys.modules.get(name)
+    if current is not None:
+        origin = getattr(current, "__file__", None)
+        if origin is None or Path(origin).resolve() != path.resolve():
+            raise ValueError("A different repository's Absence artifact provider is already imported.")
+        return current
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise ValueError("Absence artifact provider cannot be loaded.")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    try:
+        spec.loader.exec_module(module)
+    except BaseException:
+        sys.modules.pop(name, None)
+        raise
+    return module
+
+
+_artifacts = _artifact_helpers()
+SourceContractError = _artifacts.SourceContractError
+checked_local_path = _artifacts.checked_local_path
+write_new_artifact = _artifacts.write_new_artifact
+
+
+def checked_repository_module(path: Path | str) -> Path:
+    """Require an exact regular Python provider inside this repository checkout."""
+    selected = checked_local_path(path)
+    if selected.suffix != ".py" or not selected.is_relative_to(REPOSITORY_ROOT):
+        raise SourceContractError("Local Python provider must remain in this repository.")
+    return selected
+
+
+@lru_cache(maxsize=16)
+def _imports_processing_companion(source: bytes) -> bool:
+    """Cache only pure syntax inspection, bound to actual provider bytes."""
+    return any(
+        isinstance(node, ast.Import) and any(a.name == "processing_limits" for a in node.names)
+        or isinstance(node, ast.ImportFrom) and (
+            node.module == "processing_limits" or
+            node.module == "scripts" and any(a.name == "processing_limits" for a in node.names))
+        for node in ast.walk(ast.parse(source))
+    )
 
 
 def core_modules() -> tuple[Any, Any]:
     """Lazily load unchanged core modules after the local config prerequisite."""
     scripts = REPOSITORY_ROOT / "core" / "data-loader" / "scripts"
     properties = REPOSITORY_ROOT / "core" / "auth" / "fusionEnv.properties"
-    if not (scripts / "data_loader_metadata.py").is_file():
-        raise SourceContractError("The shared core/data-loader scripts are missing from this repository.")
+    names = ("data_loader_metadata", "generate_sample_dat", "data_loader_report",
+             "rest_sample_data", "xlsx_sample_workbook")
+    providers = {name: checked_repository_module(scripts / (name + ".py")) for name in names}
+    providers["fusion_auth"] = checked_repository_module(
+        REPOSITORY_ROOT / "core/auth/fusion-oauth-authentication/scripts/fusion_auth.py")
+    # Older governed Core revisions have no processing_limits companion. Do
+    # not require a newer provider merely to parse their DATs. When installed,
+    # or imported by this revision, it must have the same fixed local origin.
+    optional = scripts / "processing_limits.py"
+    if optional.exists() or optional.is_symlink():
+        providers["processing_limits"] = checked_repository_module(optional)
+    else:
+        providers["processing_limits"] = optional
+        for name in (*names, "fusion_auth"):
+            path = providers[name]
+            try:
+                needs_companion = _imports_processing_companion(path.read_bytes())
+            except (OSError, UnicodeError, SyntaxError) as error:
+                raise SourceContractError("Unable to inspect the local Core import prerequisites.") from error
+            if needs_companion:
+                raise SourceContractError("This Core revision requires its missing processing_limits companion.")
     if not properties.is_file():
         raise SourceContractError(
             "Core Data Loader requires local core/auth/fusionEnv.properties before import. "
             "Complete the repository's local configuration prerequisite; offline tests may "
             "use a blank non-secret fixture. This helper does not authenticate or call Fusion."
         )
-    if str(scripts) not in sys.path:
-        sys.path.insert(0, str(scripts))
-    for name in ("data_loader_metadata", "generate_sample_dat"):
-        existing = sys.modules.get(name)
-        if existing is not None and Path(existing.__file__).resolve() != (scripts / (name + ".py")).resolve():
-            raise SourceContractError("A different repository's Data Loader module is already imported.")
+    configured_root = os.environ.get("FDOS_ROOT")
+    if configured_root and checked_local_path(configured_root, directory=True) != REPOSITORY_ROOT:
+        raise SourceContractError("FDOS_ROOT must select the owning repository for offline preparation.")
+
+    def validate_imports():
+        for name, expected in providers.items():
+            for alias in (name, "scripts." + name):
+                existing = sys.modules.get(alias)
+                if existing is not None:
+                    origin = getattr(existing, "__file__", None)
+                    if not origin or checked_repository_module(origin) != expected:
+                        raise SourceContractError("A different repository's Data Loader/auth module is already imported.")
+
+    validate_imports()
+    original_path = sys.path[:]
     try:
-        return (
+        sys.path.insert(0, str(scripts))
+        result = (
             importlib.import_module("data_loader_metadata"),
             importlib.import_module("generate_sample_dat"),
         )
+        validate_imports()
+        if result[0].FDOS_ROOT != REPOSITORY_ROOT:
+            raise SourceContractError("Data Loader resolved a different repository.")
+        return result
     except (ImportError, RuntimeError) as error:
         raise SourceContractError("Unable to import the repository's core Data Loader primitives.") from error
+    finally:
+        sys.path[:] = original_path
 
 
 def _text(value: Any, label: str, *, allow_empty: bool = False) -> str:
@@ -58,6 +150,13 @@ def _text(value: Any, label: str, *, allow_empty: bool = False) -> str:
         raise SourceContractError(f"{label} must be a {'possibly empty ' if allow_empty else 'nonblank '}string.")
     if any(character in value for character in "|\x00" + LINE_BREAKS):
         raise SourceContractError(f"{label} contains a DAT delimiter, line break, or NUL.")
+    return value
+
+
+def _business_object(value: Any) -> str:
+    value = _text(value, "businessObject")
+    if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", value) is None:
+        raise SourceContractError("businessObject must be a safe DAT discriminator identifier.")
     return value
 
 
@@ -78,7 +177,7 @@ def export_contract(schema: Any) -> dict[str, Any]:
     The workflow persists its result through the existing artifact mechanism
     and retains environment/freshness evidence separately.
     """
-    business_object = _text(schema.discriminator, "businessObject")
+    business_object = _business_object(schema.discriminator)
     if schema.schema_source not in {"UCM_TEMPLATE", "dat-template"}:
         raise SourceContractError("Only a registered UCM DAT template schema can be exported.")
     sections: dict[str, list[str]] = {}
@@ -120,12 +219,12 @@ def load_contract(path: Path | str) -> Any:
     discriminator-to-metadata dictionary. This is parsing, not live verification.
     """
     try:
-        contract = json.loads(Path(path).read_text(encoding="utf-8"), object_pairs_hook=_unique_object)
+        contract = json.loads(checked_local_path(path).read_text(encoding="utf-8"), object_pairs_hook=_unique_object)
     except (OSError, UnicodeError, json.JSONDecodeError) as error:
         raise SourceContractError("Unable to read the local contract JSON.") from error
     if not isinstance(contract, dict):
         raise SourceContractError("The contract must be a JSON object.")
-    business_object = _text(contract.get("businessObject"), "businessObject")
+    business_object = _business_object(contract.get("businessObject"))
     sections = contract.get("sections")
     if not isinstance(sections, dict) or not sections or next(iter(sections)) != business_object:
         raise SourceContractError("Contract sections must begin with the named root business object.")
@@ -257,7 +356,7 @@ def render_rows(schema: Any, sections: dict[str, list[dict[str, str]]]) -> bytes
         if records and any(set(row) != set(records[0]) for row in records[1:]):
             raise SourceContractError(
                 f"Rows in DAT section {section.discriminator} must supply identical field sets; "
-                "implicit blank values could clear unspecified fields. Resolve every field through "
+                "a shared DAT header cannot preserve per-row omission. Resolve every field through "
                 "the task's supported preparation rules. Use separately reviewed archives only for "
                 "independent operations the task explicitly permits splitting; never split a new "
                 "absence type hierarchy merely to bypass this check."

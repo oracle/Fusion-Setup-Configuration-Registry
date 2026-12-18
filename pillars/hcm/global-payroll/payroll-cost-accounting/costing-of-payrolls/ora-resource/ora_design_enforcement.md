@@ -1,5 +1,17 @@
 # Costing of Payrolls HDL Design Enforcement
 
+## Minimum Release Design Rules
+
+| Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
+|---|---|---|---|---|---|
+| Minimum-release eligibility is checked by COP.CHECK_RELEASE | Blocker | find_target_environment_release | Current releaseVersion is missing, malformed, unverified for the exact target, or lower than 11.13.26.10.0 | Compare the five numeric components as an integer tuple against (11, 13, 26, 10, 0), inclusively; never compare version strings lexicographically. A lower release is unavailable; unknown or invalid evidence is blocked. Stop at COP.RELEASE_BLOCKED before task input validation, costing or reference reads, metadata, sample generation, export, preparation, preview, approval, or import. No waiver, alternate route, or registry-readiness override may bypass eligibility. | No |
+
+## Minimum Release Lookup Requirements
+
+| Resolver | When Required | Values Needed | Source File |
+|---|---|---|---|
+| find_target_environment_release | Every task operation before task-specific reads or artifacts | Verified current target releaseVersion and target identity | ora_reference_lookups.md |
+
 ## Enforcement Order
 
 | Sequence | Step | What Must Happen |
@@ -52,6 +64,11 @@
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| COP.HDL.ENFORCE_ROUTE | decision | 30 | design_enforcement | ready_create->COP.HDL.GATE_CREATE;ready_update->COP.HDL.GATE_UPDATE;blocked->COP.HDL.HANDLE_ERROR | COP.HDL.CHECK_DEPENDENCIES | stop | Before handoff, require the applicable successful source-validation node and all branch-specific lookup facts. Create uses COP.CREATE.VALIDATE_SOURCE; Update uses COP.UPDATE.VALIDATE_SOURCE. |
-| COP.END_DATE.ENFORCE | decision | 31 | design_enforcement | ready->COP.END_DATE.GATE;blocked->COP.HDL.HANDLE_ERROR | COP.END_DATE.VALIDATE_SOURCE | stop | Enforce parent-only End Date scope, preserved history/accounts and exact loader-approved source. Approval is obtained only for this immutable archive. |
-| COP.ZAP.ENFORCE | decision | 38 | design_enforcement | ready->COP.ZAP.GATE;blocked->COP.HDL.HANDLE_ERROR | COP.ZAP.VALIDATE_SOURCE | stop | Require complete logical history and exact account scope, loader-approved DELETE archive and successful Task Hook rules. Prepare the destructive preview before the single core.data-loader approval gate. |
+| COP.CHECK_RELEASE | decision | 2 | design_enforcement | supported->COP.SELECT_OPERATION;unsupported->COP.RELEASE_BLOCKED;blocked->COP.RELEASE_BLOCKED | COP.LOOKUP_RELEASE | stop | Every task operation; evaluate only minimum-release eligibility, not later costing design rules |
+| COP.HDL.ENFORCE_ROUTE | decision | 32 | design_enforcement | ready_create->COP.HDL.GATE_CREATE;ready_update->COP.HDL.GATE_UPDATE;blocked->COP.HDL.HANDLE_ERROR | COP.HDL.CHECK_DEPENDENCIES | stop | Before handoff, require the applicable successful source-validation node and all branch-specific lookup facts. Create uses COP.CREATE.VALIDATE_SOURCE; Update uses COP.UPDATE.VALIDATE_SOURCE. |
+| COP.END_DATE.ENFORCE | decision | 33 | design_enforcement | ready->COP.END_DATE.GATE;blocked->COP.HDL.HANDLE_ERROR | COP.END_DATE.VALIDATE_SOURCE | stop | Enforce parent-only End Date scope, preserved history/accounts and exact loader-approved source. Approval is obtained only for this immutable archive. |
+| COP.ZAP.ENFORCE | decision | 40 | design_enforcement | ready->COP.ZAP.GATE;blocked->COP.HDL.HANDLE_ERROR | COP.ZAP.VALIDATE_SOURCE | stop | Require complete logical history and exact account scope, loader-approved DELETE archive and successful Task Hook rules. Prepare the destructive preview before the single core.data-loader approval gate. |
+
+## Minimum Release Enforcement Source
+
+- Developer instruction: all Payroll Cost Accounting tasks must be unavailable in environments below 11.13.26.10.0. Only release-discovery preflight may run before eligibility passes. Informational help may explain availability without executing the tasks.

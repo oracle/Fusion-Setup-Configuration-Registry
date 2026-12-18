@@ -5,6 +5,56 @@ Before executing any REST lookup below, apply the
 and the REST request compatibility rule in Lookup Execution Rules. Existing
 matching, classification precedence and workflow gates continue to apply.
 
+## HCM framework discovery
+
+At `PUORG.FIND_ORGANIZATION`, or at `PUORG.VERIFY_POST_LOAD` after the
+status gate passes, resolve the Fusion base URL from the selected runtime
+properties. Confirm its HTTPS origin agrees with the active project Run Book
+binding. Use the same authorized OAuth profile for discovery and subsequent
+HCM requests.
+
+The first read in this phase is the HCM version catalog. This metadata request
+has no filter and uses the server default to discover the available versions.
+Run it through the standard core REST client:
+
+```bash
+python3 core/fusion-api/rest-api-client/scripts/fusion_rest_client.py \
+  /hcmRestApi/resources/ --method GET \
+  --properties "$FUSION_PROPERTIES" --output "$HCM_VERSION_METADATA"
+```
+
+Use the selected properties path and a preflighted, new project artifact path
+for the response. Use the catalog entry in `items` for the exact HCM resource
+release used by the lookups, `11.13.18.05`. Require exactly one matching
+entry and read its `adf:extension.defaultFrameworkVersion` and
+`adf:extension.allowedFrameworkVersions`. Accept positive integers or their
+decimal string representations and require the default to be in the allowed
+list. Use the advertised default when it supports expanded `q` expressions
+(version 2 or later). Otherwise use the lowest advertised version that
+supports those expressions. Stop on unsuccessful, missing, ambiguous or
+inconsistent metadata, or when no compatible version is advertised.
+
+Resolve the version from the saved catalog with the task's offline selector:
+
+```bash
+python3 pillars/erp/project-financial-management/project-organizations/manage-project-unit-organizations/scripts/select_hcm_framework.py "$HCM_VERSION_METADATA"
+```
+
+Use its `framework_version` as `workflow_rest_framework_version`. A selector
+failure blocks the phase before any filtered query. The selector makes no
+Fusion request.
+
+Record the runtime origin, resource release, phase, metadata artifact and
+selected version in the request evidence. Pass
+`--header "REST-Framework-Version=${workflow_rest_framework_version}"`
+with that value for organization Describe, search, pagination, classification,
+location and post-load child reads. For child links use the representation
+returned by the selected version, including `@context.links` where applicable,
+and keep the same origin and header. If the target or authenticated profile
+changes, resolve the version again in the newly selected context.
+
+See the [Oracle HCM framework version contract](https://docs.oracle.com/en/cloud/saas/human-resources/farws/Setting_the_REST_Framework_Version.html).
+
 For load-status and post-load checks, a retained Data Loader receipt means the
 registered append-only acceptance binding in the selected project, including the
 server-issued Request ID, exact target, approved archive hash and approval reference.
@@ -47,7 +97,7 @@ Missing request identity or durable binding blocks the later resume route.
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| PUORG.FIND_ORGANIZATION | step | 2 | reference_lookup | resolved->PUORG.ROUTE_OPERATION;failure->PUORG.RETURN_ISSUES | PUORG.VALIDATE_INPUT | stop | Search exact name, resolve optional filters, fetch unfiltered classifications as needed, and return routing evidence |
+| PUORG.FIND_ORGANIZATION | step | 2 | reference_lookup | resolved->PUORG.ROUTE_OPERATION;failure->PUORG.RETURN_ISSUES | PUORG.VALIDATE_INPUT | stop | Resolve the target HCM framework version, search exact name, resolve optional filters, fetch unfiltered classifications as needed, and return routing evidence |
 | PUORG.ROUTE_OPERATION | decision | 3 | evaluate_result | create_new->PUORG.APPLY_DEFAULTS;use_existing_organization->PUORG.RESOLVE_EXISTING_CLASSIFICATION;already_project_unit->PUORG.RETURN_ALREADY_PROJECT_UNIT;selection_required->PUORG.RETURN_ISSUES;failure->PUORG.RETURN_ISSUES | PUORG.FIND_ORGANIZATION | stop | Derive exactly one action from complete organization-search evidence; never use a user-selected action |
 | PUORG.RESOLVE_EXISTING_CLASSIFICATION | step | 4 | reference_lookup | resolved->PUORG.APPLY_DEFAULTS;failure->PUORG.RETURN_ISSUES | PUORG.ROUTE_OPERATION | stop | USE_EXISTING_ORGANIZATION only: resolve the exact selected returned ClassificationCode to one organizationClassificationsLOV display label before defaults or HDL generation |
 | PUORG.VERIFY_POST_LOAD | step | 11 | reference_lookup | created_verified->PUORG.RETURN_CREATED;existing_verified->PUORG.RETURN_EXISTING_DEFINED;mismatch->PUORG.RETURN_ISSUES;failure->PUORG.RETURN_ISSUES | PUORG.LOAD_COMPLETION_GATE | stop | After terminal Data Loader success, confirm active classification and sequence-1 Project Unit attributes for every archive row before task success |

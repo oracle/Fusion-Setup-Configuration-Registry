@@ -105,18 +105,21 @@ def _frozen_preview(preview_path, project, approved_digest, loader):
              and preflight.get("environment") == final["environment"]["name"]
              and preflight.get("runID") == final["runbook"]["runID"],
              "Shared preflight differs from the approved CAP update route or context")
-    _, _, current_binding = common._project_context(project, evidence, loader)
+    run_config = (common.project_run_config(project)
+                  if "runConfigPath" in final.get("projectBinding", {}) else None)
+    _, _, current_binding = common._project_context(project, evidence, loader, run_config_path=run_config)
     _require(current_binding == final.get("projectBinding"), "Project Run Book binding changed")
     return retained, final, archive, preflight_path
 
 
 def submit_update(*, preview_path, project_root, approved_preview_sha256,
-                  approve_upload=False):
+                  approve_upload=False, retry_upload=False):
     """Make one genuine approved attempt through shared services, never retry.
 
     Returns initiation only. Loader completion, business readback and CAP
     processing require their separately selected shared read workflows.
     """
+    raise ValueError('File-based load handoff is retired. Use catalog_import.py with an existing native source and cap_update_session.evaluate in the same interactive session. Saved previews cannot authorize execution.')
     _require(approve_upload is True, "Explicit exact-load approval is required before submission")
     project = Path(project_root).resolve(strict=True)
     _require(common._inside(project, common.REPO / "project"), "Invalid project workspace")
@@ -127,13 +130,28 @@ def submit_update(*, preview_path, project_root, approved_preview_sha256,
     _require(common._inside(run_dir, project), "Submission state must remain in the project")
     run_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
     key = attempt_key(final)
+    original_attempt = run_dir / (key + ".attempt.json")
+    if retry_upload:
+        # Explicit one-time retry of the same approved bytes only after the
+        # client stopped before initiation. Never erase or reinterpret history.
+        previous = common._json(run_dir / (key + ".result.json"))
+        original = common._json(original_attempt)
+        _require(previous.get("status") == "failed_or_uncertain"
+                 and previous.get("stage") == "ucm-upload" and previous.get("ContentId") is None
+                 and previous.get("httpStatus") not in (401, 403)
+                 and original.get("archiveSha256") == final["archiveSha256"]
+                 and original.get("previewSha256") == approved_preview_sha256
+                 and original.get("bindingSha256") == final["bindingSha256"],
+                 "Retry requires a separately approved pre-initiation upload failure for this exact artifact; authorization denials cannot be retried")
+        key += ".retry-001"
     attempt = run_dir / (key + ".attempt.json")
     receipt = run_dir / (key + ".result.json")
     _require(not attempt.exists() and not receipt.exists(),
              "An attempt already exists for this target and ZIP; reconcile it before any retry")
     approved = hook.approve_data_load_preview({"preview": retained["preview"]})
     checked = hook.verify_approved_data_load_archive(approved, archive)
-    envelope = Path(preview_path).resolve().parent / "cap-update-approved-task-envelope.json"
+    envelope = Path(preview_path).resolve().parent / (
+        "cap-update-retry-approved-task-envelope.json" if retry_upload else "cap-update-approved-task-envelope.json")
     _require(not envelope.exists(), "A retained approval envelope already exists; reconcile before retry")
     common._save_new(envelope, checked["taskValidationEnvelope"])
     # Frozen-state integrity on both sides of shared approval, not a second
@@ -145,12 +163,15 @@ def submit_update(*, preview_path, project_root, approved_preview_sha256,
             "previewSha256": approved_preview_sha256, "bindingSha256": final["bindingSha256"],
             "environment": final["environment"], "archiveSha256": final["archiveSha256"],
             "profileNumber": final["profileNumber"],
+            "retryOf": str(original_attempt) if retry_upload else None,
             "recordedAt": datetime.now(timezone.utc).isoformat(), "retryAllowed": False})
     except FileExistsError as exc:
         raise SubmissionBlocked("An attempt already exists; automatic retry is forbidden") from exc
     try:
         result = loader.upload_approved_preflight(
             preflight_path, task_validation_envelope=envelope,
+            **({"run_config_path": common.project_run_config(project)}
+               if "runConfigPath" in final["projectBinding"] else {}),
             auth_options={"token_cache": str(Path("auto"))})
     except BaseException as exc:
         # Preserve uncertain state, including interruptions, without persisting
@@ -159,6 +180,17 @@ def submit_update(*, preview_path, project_root, approved_preview_sha256,
         safe_stage = stage if stage in {"approval", "task-validation", "ucm-upload", "data-load-initiation", "authentication"} else "shared-submission"
         record = {"status": "failed_or_uncertain", "stage": safe_stage, "retryAllowed": False,
                   "ContentId": _safe_external_id(getattr(exc, "content_id", None))}
+        status = getattr(exc, "http_status", None)
+        if type(status) is int and 100 <= status <= 599:
+            record["httpStatus"] = status
+            record["failureClass"] = "auth/authz" if status in (401, 403) else "Fusion API"
+        else:
+            record["failureClass"] = "transport/environment"
+        # Capture only allowlisted transport categories, never exception text,
+        # response bodies, auth diagnostics or arbitrary exception class names.
+        causes = [exc, exc.__cause__, getattr(exc.__cause__, "reason", None)]
+        record["reason"] = ("timeout" if any(isinstance(cause, TimeoutError) for cause in causes)
+                            else "HTTP error" if "httpStatus" in record else "unclassified transport failure")
         try:
             _save_exclusive(receipt, record)
         except (OSError, ValueError):
@@ -167,6 +199,10 @@ def submit_update(*, preview_path, project_root, approved_preview_sha256,
     warnings = []
     try:
         _save_exclusive(receipt, {"status": "submitted", "operation": "update",
+            "previewSha256": approved_preview_sha256,
+            "archiveSha256": final["archiveSha256"],
+            "environment": final["environment"], "profileNumber": final["profileNumber"],
+            "submittedAt": datetime.now(timezone.utc).isoformat(),
             "readbackVerified": False, "processingVerified": False,
             "RequestId": _safe_external_id(result.get("RequestId")),
             "ContentId": _safe_external_id(result.get("ContentId")), "retryAllowed": False})
@@ -191,11 +227,13 @@ def main(argv=None):
     parser.add_argument("--project-root", type=Path, required=True)
     parser.add_argument("--approved-preview-sha256", required=True)
     parser.add_argument("--approve-upload", action="store_true")
+    parser.add_argument("--retry-upload", action="store_true",
+                        help="Only after separate approval: one retry of a recorded pre-initiation UCM upload failure")
     args = parser.parse_args(argv)
     try:
         result = submit_update(preview_path=args.preview, project_root=args.project_root,
                                approved_preview_sha256=args.approved_preview_sha256,
-                               approve_upload=args.approve_upload)
+                               approve_upload=args.approve_upload, retry_upload=args.retry_upload)
     except Exception as exc:
         blocked = isinstance(exc, (SubmissionBlocked, common.PreparationBlocked))
         message = str(exc) if blocked else "Submission did not complete; effects may be uncertain. Inspect retained state before any retry"

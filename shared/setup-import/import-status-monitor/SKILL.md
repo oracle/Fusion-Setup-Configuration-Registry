@@ -75,3 +75,40 @@ Use this shared skill when another router, shared, or pillar skill needs a reusa
 ## Implementation Notes
 
 This file defines the contract for the capability. Implementations must record request parameters, environment identity, side effects, and any job or API identifiers returned by Fusion.
+
+## Preflight
+
+Confirm the originating import skill, target environment/profile, entity scope,
+saved ProcessId and original process binding before monitoring. Validate the
+selected project, writable diagnostic paths, authentication/access and the
+caller's polling limit. This contract declares no polling executor: use only an
+implemented result helper selected by the owning import workflow. If none is
+available, stop with the missing capability; do not construct a direct REST
+fallback or start another import.
+
+## Failure handling
+
+Follow [Error Handling Guidelines](../../../governance/error-handling-guidelines.md) for failure classes and diagnostic fields.
+
+Use the guideline failure classes for invalid/mismatched process bindings,
+authentication/privilege, transport/API, process and persistence failures.
+Missing executor guidance blocks monitoring and must not be reported as success.
+Monitoring is read-only: never upload a ZIP, resubmit an import or replay a write.
+A safe status read may refresh a rejected cached token once through the owning
+auth workflow; stop on remaining authorization or transport errors.
+
+At the owner's polling limit, stop, save the existing ID and last status, and
+report environment, entity scope, elapsed wait and the supported next-check
+command; ask before another window. Retrieve available ProcessLog/status details
+on terminal failure via that helper. Unknown status remains unresolved even if
+a completed flag is set. Preserve partial results and redacted diagnostics in
+the selected project with stage, failure_class, message, recommended_action,
+external IDs and artifact_refs; keep the owning importer's status/exit contract.
+
+## Redaction
+
+Redact diagnostic summaries and logs before saving or sharing them. Never print
+or persist credentials, access/refresh tokens, token-cache contents, private keys,
+Authorization headers or full base64 ZIP payloads. Keep customer row values out
+of diagnostics; retain authorized setup packages only in the selected project's
+untracked export/artifact destinations.

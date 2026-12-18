@@ -1,0 +1,1689 @@
+{
+  "schemaVersion": "dunning-field-operation-contracts-v1",
+  "taskCode": "IEX_MANAGE_DUNNING_CONFIGURATIONS",
+  "scope": "Source-backed offline preparation; no live qualification",
+  "fields": [
+    {
+      "entity": "IEX_DUNNING_PLAN",
+      "field": "Name",
+      "type": "string",
+      "create": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANVO",
+          "DUN-SRC-DUNNINGPLANEO",
+          "DUN-SRC-UI-PLAN"
+        ],
+        "boundary": "Source-backed portable identity or parent link. Explicit on create; exact matching only on update. No rename, reparent, stage/line reassignment or identity override."
+      },
+      "update": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANVO",
+          "DUN-SRC-DUNNINGPLANEO",
+          "DUN-SRC-UI-PLAN"
+        ],
+        "boundary": "Source-backed portable identity or parent link. Explicit on create; exact matching only on update. No rename, reparent, stage/line reassignment or identity override.",
+        "overrideEligible": false,
+        "overrideBlockers": [
+          "Identity, history, reference or locale boundary is not eligible for a generic evidence override"
+        ]
+      }
+    },
+    {
+      "entity": "IEX_DUNNING_PLAN",
+      "field": "Description",
+      "type": "string",
+      "create": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANVO",
+          "DUN-SRC-DUNNINGPLANEO",
+          "DUN-SRC-UI-PLAN"
+        ],
+        "boundary": "Source-backed task-owned writable input. Apply the exact source type/conditional rules, preserve omitted values, and retain native application validation and post-import verification."
+      },
+      "update": {
+        "disposition": "supported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANVO",
+          "DUN-SRC-DUNNINGPLANEO",
+          "DUN-SRC-UI-PLAN"
+        ],
+        "boundary": "Source-backed task-owned writable input. Apply the exact source type/conditional rules, preserve omitted values, and retain native application validation and post-import verification.",
+        "overrideEligible": false,
+        "overrideBlockers": [
+          "Identity, history, reference or locale boundary is not eligible for a generic evidence override"
+        ]
+      }
+    },
+    {
+      "entity": "IEX_DUNNING_PLAN",
+      "field": "StartDate",
+      "type": "date",
+      "create": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANVO",
+          "DUN-SRC-DUNNINGPLANEO",
+          "DUN-SRC-UI-PLAN"
+        ],
+        "boundary": "Writable service/EO calendar-date input; explicit blank or strict ISO calendar date. Preserve omissions. No date-order, default, retirement or physical-deletion behavior is inferred."
+      },
+      "update": {
+        "disposition": "supported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANVO",
+          "DUN-SRC-DUNNINGPLANEO",
+          "DUN-SRC-UI-PLAN"
+        ],
+        "boundary": "Writable service/EO calendar-date input; explicit blank or strict ISO calendar date. Preserve omissions. No date-order, default, retirement or physical-deletion behavior is inferred.",
+        "overrideEligible": false,
+        "overrideBlockers": [
+          "Identity, history, reference or locale boundary is not eligible for a generic evidence override"
+        ]
+      }
+    },
+    {
+      "entity": "IEX_DUNNING_PLAN",
+      "field": "EndDate",
+      "type": "date",
+      "create": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANVO",
+          "DUN-SRC-DUNNINGPLANEO",
+          "DUN-SRC-UI-PLAN"
+        ],
+        "boundary": "Writable service/EO calendar-date input; explicit blank or strict ISO calendar date. Preserve omissions. No date-order, default, retirement or physical-deletion behavior is inferred."
+      },
+      "update": {
+        "disposition": "supported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANVO",
+          "DUN-SRC-DUNNINGPLANEO",
+          "DUN-SRC-UI-PLAN"
+        ],
+        "boundary": "Writable service/EO calendar-date input; explicit blank or strict ISO calendar date. Preserve omissions. No date-order, default, retirement or physical-deletion behavior is inferred.",
+        "overrideEligible": false,
+        "overrideBlockers": [
+          "Identity, history, reference or locale boundary is not eligible for a generic evidence override"
+        ]
+      }
+    },
+    {
+      "entity": "IEX_DUNNING_PLAN",
+      "field": "EnabledFlag",
+      "type": "string",
+      "create": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANVO",
+          "DUN-SRC-DUNNINGPLANEO",
+          "DUN-SRC-UI-PLAN"
+        ],
+        "boundary": "Source-backed task-owned writable input. Apply the exact source type/conditional rules, preserve omitted values, and retain native application validation and post-import verification."
+      },
+      "update": {
+        "disposition": "supported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANVO",
+          "DUN-SRC-DUNNINGPLANEO",
+          "DUN-SRC-UI-PLAN"
+        ],
+        "boundary": "Source-backed task-owned writable input. Apply the exact source type/conditional rules, preserve omitted values, and retain native application validation and post-import verification.",
+        "overrideEligible": false,
+        "overrideBlockers": [
+          "Identity, history, reference or locale boundary is not eligible for a generic evidence override"
+        ]
+      }
+    },
+    {
+      "entity": "IEX_DUNNING_PLAN",
+      "field": "DunningLevel",
+      "type": "string",
+      "create": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANVO",
+          "DUN-SRC-DUNNINGPLANEO",
+          "DUN-SRC-UI-PLAN",
+          "DUN-VM-DUNNINGPLANSD",
+          "DUN-SRC-FOLLOWUP-DUNNINGPLAN",
+          "DUN-LVL-FF68E09350",
+          "DUN-LVL-855707AD55",
+          "DUN-LVL-4565156EF8",
+          "DUN-LVL-C845F607D2"
+        ],
+        "boundary": "Nullable literal native String, maximum 30 characters, transported verbatim on Create/Update. No plan-specific enumeration, default, normalizer or business-level derivation is declared in the inspected service/VO/EO path. Preserve exact supplied values and require the immutable transport-only notice. The operational IEX_BUSINESS_LVL codes belong to the preference/questionnaire setting and must not be mapped to this field or advertised as its business effect. Native persistence is not qualified by this static contract."
+      },
+      "update": {
+        "disposition": "supported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANVO",
+          "DUN-SRC-DUNNINGPLANEO",
+          "DUN-SRC-UI-PLAN",
+          "DUN-LVL-FF68E09350",
+          "DUN-LVL-855707AD55",
+          "DUN-LVL-4565156EF8",
+          "DUN-LVL-C845F607D2"
+        ],
+        "boundary": "Nullable literal native String, maximum 30 characters, transported verbatim on Create/Update. No plan-specific enumeration, default, normalizer or business-level derivation is declared in the inspected service/VO/EO path. Preserve exact supplied values and require the immutable transport-only notice. The operational IEX_BUSINESS_LVL codes belong to the preference/questionnaire setting and must not be mapped to this field or advertised as its business effect. Native persistence is not qualified by this static contract.",
+        "overrideEligible": false,
+        "overrideBlockers": []
+      },
+      "lengthConstraint": {
+        "maxLength": 30,
+        "lengthUnit": "characters",
+        "sourceIds": [
+          "DUN-SRC-DUNNINGPLANEO",
+          "DUN-SRC-FOLLOWUP-IEX_DUNNING_PLANS_B"
+        ]
+      }
+    },
+    {
+      "entity": "IEX_DUNNING_PLAN",
+      "field": "CreationDate",
+      "type": "dateTime",
+      "create": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANVO",
+          "DUN-SRC-DUNNINGPLANEO",
+          "DUN-SRC-UI-PLAN"
+        ],
+        "boundary": "History-owned and service-VO IsUpdateable=false: never accept caller business values. Preserve existing transport values on update; leave new-row audit cells empty for the native service."
+      },
+      "update": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANVO",
+          "DUN-SRC-DUNNINGPLANEO",
+          "DUN-SRC-UI-PLAN"
+        ],
+        "boundary": "History-owned and service-VO IsUpdateable=false: never accept caller business values. Preserve existing transport values on update; leave new-row audit cells empty for the native service.",
+        "overrideEligible": false,
+        "overrideBlockers": [
+          "Identity, history, reference or locale boundary is not eligible for a generic evidence override"
+        ]
+      }
+    },
+    {
+      "entity": "IEX_DUNNING_PLAN",
+      "field": "CreatedBy",
+      "type": "string",
+      "create": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANVO",
+          "DUN-SRC-DUNNINGPLANEO",
+          "DUN-SRC-UI-PLAN"
+        ],
+        "boundary": "History-owned and service-VO IsUpdateable=false: never accept caller business values. Preserve existing transport values on update; leave new-row audit cells empty for the native service."
+      },
+      "update": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANVO",
+          "DUN-SRC-DUNNINGPLANEO",
+          "DUN-SRC-UI-PLAN"
+        ],
+        "boundary": "History-owned and service-VO IsUpdateable=false: never accept caller business values. Preserve existing transport values on update; leave new-row audit cells empty for the native service.",
+        "overrideEligible": false,
+        "overrideBlockers": [
+          "Identity, history, reference or locale boundary is not eligible for a generic evidence override"
+        ]
+      }
+    },
+    {
+      "entity": "IEX_DUNNING_PLAN",
+      "field": "LastUpdateDate",
+      "type": "dateTime",
+      "create": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANVO",
+          "DUN-SRC-DUNNINGPLANEO",
+          "DUN-SRC-UI-PLAN"
+        ],
+        "boundary": "History-owned and service-VO IsUpdateable=false: never accept caller business values. Preserve existing transport values on update; leave new-row audit cells empty for the native service."
+      },
+      "update": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANVO",
+          "DUN-SRC-DUNNINGPLANEO",
+          "DUN-SRC-UI-PLAN"
+        ],
+        "boundary": "History-owned and service-VO IsUpdateable=false: never accept caller business values. Preserve existing transport values on update; leave new-row audit cells empty for the native service.",
+        "overrideEligible": false,
+        "overrideBlockers": [
+          "Identity, history, reference or locale boundary is not eligible for a generic evidence override"
+        ]
+      }
+    },
+    {
+      "entity": "IEX_DUNNING_PLAN",
+      "field": "LastUpdatedBy",
+      "type": "string",
+      "create": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANVO",
+          "DUN-SRC-DUNNINGPLANEO",
+          "DUN-SRC-UI-PLAN"
+        ],
+        "boundary": "History-owned and service-VO IsUpdateable=false: never accept caller business values. Preserve existing transport values on update; leave new-row audit cells empty for the native service."
+      },
+      "update": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANVO",
+          "DUN-SRC-DUNNINGPLANEO",
+          "DUN-SRC-UI-PLAN"
+        ],
+        "boundary": "History-owned and service-VO IsUpdateable=false: never accept caller business values. Preserve existing transport values on update; leave new-row audit cells empty for the native service.",
+        "overrideEligible": false,
+        "overrideBlockers": [
+          "Identity, history, reference or locale boundary is not eligible for a generic evidence override"
+        ]
+      }
+    },
+    {
+      "entity": "IEX_DUNNING_PLAN",
+      "field": "LastUpdateLogin",
+      "type": "string",
+      "create": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANVO",
+          "DUN-SRC-DUNNINGPLANEO",
+          "DUN-SRC-UI-PLAN"
+        ],
+        "boundary": "History-owned and service-VO IsUpdateable=false: never accept caller business values. Preserve existing transport values on update; leave new-row audit cells empty for the native service."
+      },
+      "update": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANVO",
+          "DUN-SRC-DUNNINGPLANEO",
+          "DUN-SRC-UI-PLAN"
+        ],
+        "boundary": "History-owned and service-VO IsUpdateable=false: never accept caller business values. Preserve existing transport values on update; leave new-row audit cells empty for the native service.",
+        "overrideEligible": false,
+        "overrideBlockers": [
+          "Identity, history, reference or locale boundary is not eligible for a generic evidence override"
+        ]
+      }
+    },
+    {
+      "entity": "IEX_DUNNING_PLAN",
+      "field": "ProgramUpdateDate",
+      "type": "date",
+      "create": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANVO",
+          "DUN-SRC-DUNNINGPLANEO",
+          "DUN-SRC-UI-PLAN",
+          "DUN-SRC-PLAN-IMPL",
+          "DUN-SRC-FOLLOWUP-IEX_DUNNING_PLANS_B"
+        ],
+        "boundary": "Program audit metadata: the Dunning plan table defines PROGRAM_UPDATE_DATE as the date a concurrent program last updated the row. A transport setter does not make it a business input. Reject caller Create/Update values, including governed overrides; preserve existing transport values and leave new-row cells blank for the native service."
+      },
+      "update": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANVO",
+          "DUN-SRC-DUNNINGPLANEO",
+          "DUN-SRC-UI-PLAN",
+          "DUN-SRC-PLAN-IMPL",
+          "DUN-SRC-FOLLOWUP-IEX_DUNNING_PLANS_B"
+        ],
+        "boundary": "Program audit metadata: the Dunning plan table defines PROGRAM_UPDATE_DATE as the date a concurrent program last updated the row. A transport setter does not make it a business input. Reject caller Create/Update values, including governed overrides; preserve existing transport values and leave new-row cells blank for the native service.",
+        "overrideEligible": false,
+        "overrideBlockers": [
+          "Program audit metadata cannot be changed through a business-field override"
+        ]
+      }
+    },
+    {
+      "entity": "IEX_DUNNING_PLAN",
+      "field": "AgedStagedFlag",
+      "type": "string",
+      "create": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANVO",
+          "DUN-SRC-DUNNINGPLANEO",
+          "DUN-SRC-UI-PLAN"
+        ],
+        "boundary": "Create reference/methodology input is source-backed. Changing existing route or reference context can change aggregate identity/resolution; ordinary update remains unresolved and is not override eligible."
+      },
+      "update": {
+        "disposition": "supported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANVO",
+          "DUN-SRC-DUNNINGPLANEO",
+          "DUN-SRC-UI-PLAN",
+          "DUN-SRC-PLAN-IMPL"
+        ],
+        "boundary": "Writable plan context resolved by importData before readXML and matched by the unchanged Name alternate key. Offline Update is limited to a plan with no existing details; carry existing translations unchanged. Existing detail context migrations require a separately evidenced child lifecycle and remain blocked. Do not infer target reference existence or perform child deletion/rekeying.",
+        "overrideEligible": false,
+        "overrideBlockers": []
+      }
+    },
+    {
+      "entity": "IEX_DUNNING_PLAN",
+      "field": "IncludeCurrent",
+      "type": "string",
+      "create": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANVO",
+          "DUN-SRC-DUNNINGPLANEO",
+          "DUN-SRC-UI-PLAN"
+        ],
+        "boundary": "Source-backed task-owned writable input. Apply the exact source type/conditional rules, preserve omitted values, and retain native application validation and post-import verification."
+      },
+      "update": {
+        "disposition": "supported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANVO",
+          "DUN-SRC-DUNNINGPLANEO",
+          "DUN-SRC-UI-PLAN"
+        ],
+        "boundary": "Source-backed task-owned writable input. Apply the exact source type/conditional rules, preserve omitted values, and retain native application validation and post-import verification.",
+        "overrideEligible": false,
+        "overrideBlockers": [
+          "Identity, history, reference or locale boundary is not eligible for a generic evidence override"
+        ]
+      }
+    },
+    {
+      "entity": "IEX_DUNNING_PLAN",
+      "field": "IncludeDisputed",
+      "type": "string",
+      "create": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANVO",
+          "DUN-SRC-DUNNINGPLANEO",
+          "DUN-SRC-UI-PLAN"
+        ],
+        "boundary": "Source-backed task-owned writable input. Apply the exact source type/conditional rules, preserve omitted values, and retain native application validation and post-import verification."
+      },
+      "update": {
+        "disposition": "supported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANVO",
+          "DUN-SRC-DUNNINGPLANEO",
+          "DUN-SRC-UI-PLAN"
+        ],
+        "boundary": "Source-backed task-owned writable input. Apply the exact source type/conditional rules, preserve omitted values, and retain native application validation and post-import verification.",
+        "overrideEligible": false,
+        "overrideBlockers": [
+          "Identity, history, reference or locale boundary is not eligible for a generic evidence override"
+        ]
+      }
+    },
+    {
+      "entity": "IEX_DUNNING_PLAN",
+      "field": "IncludeTrxCopy",
+      "type": "string",
+      "create": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANVO",
+          "DUN-SRC-DUNNINGPLANEO",
+          "DUN-SRC-UI-PLAN",
+          "DUN-VM-DUNNINGPLANSD",
+          "DUN-SRC-FOLLOWUP-DUNNINGPLAN",
+          "DUN-SRC-PLAN-IMPL",
+          "DUN-NATIVE-84199E14D1"
+        ],
+        "boundary": "Nullable native String transport, maximum 10 characters. Preserve every supplied string verbatim without an enum, trimming, Boolean mapping or default N. Explicit null or blank requests a blank CSV cell; omission leaves a new Create cell blank and preserves the existing value on Update. Require the immutable literal-value notice. Native persistence/clearing and invoice delivery need independent verification; this is not a business-code or delivery guarantee."
+      },
+      "update": {
+        "disposition": "supported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANVO",
+          "DUN-SRC-DUNNINGPLANEO",
+          "DUN-SRC-UI-PLAN",
+          "DUN-VM-DUNNINGPLANSD",
+          "DUN-SRC-FOLLOWUP-DUNNINGPLAN",
+          "DUN-SRC-PLAN-IMPL",
+          "DUN-NATIVE-84199E14D1"
+        ],
+        "boundary": "Nullable native String transport, maximum 10 characters. Preserve every supplied string verbatim without an enum, trimming, Boolean mapping or default N. Explicit null or blank requests a blank CSV cell; omission leaves a new Create cell blank and preserves the existing value on Update. Require the immutable literal-value notice. Native persistence/clearing and invoice delivery need independent verification; this is not a business-code or delivery guarantee.",
+        "overrideEligible": false,
+        "overrideBlockers": []
+      },
+      "lengthConstraint": {
+        "maxLength": 10,
+        "lengthUnit": "characters",
+        "sourceIds": [
+          "DUN-SRC-DUNNINGPLANEO",
+          "DUN-SRC-FOLLOWUP-IEX_DUNNING_PLANS_B"
+        ]
+      }
+    },
+    {
+      "entity": "IEX_DUNNING_PLAN",
+      "field": "IncludeCreditMemo",
+      "type": "string",
+      "create": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANVO",
+          "DUN-SRC-DUNNINGPLANEO",
+          "DUN-SRC-UI-PLAN"
+        ],
+        "boundary": "Source-backed task-owned writable input. Apply the exact source type/conditional rules, preserve omitted values, and retain native application validation and post-import verification."
+      },
+      "update": {
+        "disposition": "supported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANVO",
+          "DUN-SRC-DUNNINGPLANEO",
+          "DUN-SRC-UI-PLAN"
+        ],
+        "boundary": "Source-backed task-owned writable input. Apply the exact source type/conditional rules, preserve omitted values, and retain native application validation and post-import verification.",
+        "overrideEligible": false,
+        "overrideBlockers": [
+          "Identity, history, reference or locale boundary is not eligible for a generic evidence override"
+        ]
+      }
+    },
+    {
+      "entity": "IEX_DUNNING_PLAN",
+      "field": "BucketName",
+      "type": "string",
+      "create": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANVO",
+          "DUN-SRC-DUNNINGPLANEO",
+          "DUN-SRC-UI-PLAN"
+        ],
+        "boundary": "Create reference/methodology input is source-backed. Changing existing route or reference context can change aggregate identity/resolution; ordinary update remains unresolved and is not override eligible."
+      },
+      "update": {
+        "disposition": "supported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANVO",
+          "DUN-SRC-DUNNINGPLANEO",
+          "DUN-SRC-UI-PLAN",
+          "DUN-SRC-PLAN-IMPL"
+        ],
+        "boundary": "Writable plan context resolved by importData before readXML and matched by the unchanged Name alternate key. Offline Update is limited to a plan with no existing details; carry existing translations unchanged. Existing detail context migrations require a separately evidenced child lifecycle and remain blocked. Do not infer target reference existence or perform child deletion/rekeying.",
+        "overrideEligible": false,
+        "overrideBlockers": []
+      }
+    },
+    {
+      "entity": "IEX_DUNNING_PLAN",
+      "field": "SetCode",
+      "type": "string",
+      "create": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANVO",
+          "DUN-SRC-DUNNINGPLANEO",
+          "DUN-SRC-UI-PLAN"
+        ],
+        "boundary": "Create reference/methodology input is source-backed. Changing existing route or reference context can change aggregate identity/resolution; ordinary update remains unresolved and is not override eligible."
+      },
+      "update": {
+        "disposition": "supported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANVO",
+          "DUN-SRC-DUNNINGPLANEO",
+          "DUN-SRC-UI-PLAN",
+          "DUN-SRC-PLAN-IMPL"
+        ],
+        "boundary": "Writable plan context resolved by importData before readXML and matched by the unchanged Name alternate key. Offline Update is limited to a plan with no existing details; carry existing translations unchanged. Existing detail context migrations require a separately evidenced child lifecycle and remain blocked. Do not infer target reference existence or perform child deletion/rekeying.",
+        "overrideEligible": false,
+        "overrideBlockers": []
+      }
+    },
+    {
+      "entity": "IEX_DUN_CONF_DETAIL",
+      "field": "IEX_DUNNING_PLAN.Name",
+      "type": "CSV relationship column; string parent Name",
+      "create": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNCONFDETAILVO",
+          "DUN-SRC-DUNCONFDETAILEO",
+          "DUN-SRC-UI-DETAIL",
+          "DUN-SRC-UI-BEAN"
+        ],
+        "boundary": "Source-backed portable identity or parent link. Explicit on create; exact matching only on update. No rename, reparent, stage/line reassignment or identity override."
+      },
+      "update": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNCONFDETAILVO",
+          "DUN-SRC-DUNCONFDETAILEO",
+          "DUN-SRC-UI-DETAIL",
+          "DUN-SRC-UI-BEAN"
+        ],
+        "boundary": "Source-backed portable identity or parent link. Explicit on create; exact matching only on update. No rename, reparent, stage/line reassignment or identity override.",
+        "overrideEligible": false,
+        "overrideBlockers": [
+          "Identity, history, reference or locale boundary is not eligible for a generic evidence override"
+        ]
+      }
+    },
+    {
+      "entity": "IEX_DUN_CONF_DETAIL",
+      "field": "StageNumber",
+      "type": "int",
+      "create": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNCONFDETAILVO",
+          "DUN-SRC-DUNCONFDETAILEO",
+          "DUN-SRC-UI-DETAIL",
+          "DUN-SRC-UI-BEAN"
+        ],
+        "boundary": "Source-backed portable identity or parent link. Explicit on create; exact matching only on update. No rename, reparent, stage/line reassignment or identity override."
+      },
+      "update": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNCONFDETAILVO",
+          "DUN-SRC-DUNCONFDETAILEO",
+          "DUN-SRC-UI-DETAIL",
+          "DUN-SRC-UI-BEAN"
+        ],
+        "boundary": "Source-backed portable identity or parent link. Explicit on create; exact matching only on update. No rename, reparent, stage/line reassignment or identity override.",
+        "overrideEligible": false,
+        "overrideBlockers": [
+          "Identity, history, reference or locale boundary is not eligible for a generic evidence override"
+        ]
+      }
+    },
+    {
+      "entity": "IEX_DUN_CONF_DETAIL",
+      "field": "BucketSequenceNum",
+      "type": "long",
+      "create": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNCONFDETAILVO",
+          "DUN-SRC-DUNCONFDETAILEO",
+          "DUN-SRC-UI-DETAIL",
+          "DUN-SRC-UI-BEAN"
+        ],
+        "boundary": "Source-backed portable identity or parent link. Explicit on create; exact matching only on update. No rename, reparent, stage/line reassignment or identity override."
+      },
+      "update": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNCONFDETAILVO",
+          "DUN-SRC-DUNCONFDETAILEO",
+          "DUN-SRC-UI-DETAIL",
+          "DUN-SRC-UI-BEAN"
+        ],
+        "boundary": "Source-backed portable identity or parent link. Explicit on create; exact matching only on update. No rename, reparent, stage/line reassignment or identity override.",
+        "overrideEligible": false,
+        "overrideBlockers": [
+          "Identity, history, reference or locale boundary is not eligible for a generic evidence override"
+        ]
+      }
+    },
+    {
+      "entity": "IEX_DUN_CONF_DETAIL",
+      "field": "BucketName",
+      "type": "string",
+      "create": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNCONFDETAILVO",
+          "DUN-SRC-DUNCONFDETAILEO",
+          "DUN-SRC-UI-DETAIL",
+          "DUN-SRC-UI-BEAN"
+        ],
+        "boundary": "Source-backed portable identity or parent link. Explicit on create; exact matching only on update. No rename, reparent, stage/line reassignment or identity override."
+      },
+      "update": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNCONFDETAILVO",
+          "DUN-SRC-DUNCONFDETAILEO",
+          "DUN-SRC-UI-DETAIL",
+          "DUN-SRC-UI-BEAN"
+        ],
+        "boundary": "Source-backed portable identity or parent link. Explicit on create; exact matching only on update. No rename, reparent, stage/line reassignment or identity override.",
+        "overrideEligible": false,
+        "overrideBlockers": [
+          "Identity, history, reference or locale boundary is not eligible for a generic evidence override"
+        ]
+      }
+    },
+    {
+      "entity": "IEX_DUN_CONF_DETAIL",
+      "field": "SetCode",
+      "type": "string",
+      "create": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNCONFDETAILVO",
+          "DUN-SRC-DUNCONFDETAILEO",
+          "DUN-SRC-UI-DETAIL",
+          "DUN-SRC-UI-BEAN"
+        ],
+        "boundary": "Source-backed portable identity or parent link. Explicit on create; exact matching only on update. No rename, reparent, stage/line reassignment or identity override."
+      },
+      "update": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNCONFDETAILVO",
+          "DUN-SRC-DUNCONFDETAILEO",
+          "DUN-SRC-UI-DETAIL",
+          "DUN-SRC-UI-BEAN"
+        ],
+        "boundary": "Source-backed portable identity or parent link. Explicit on create; exact matching only on update. No rename, reparent, stage/line reassignment or identity override.",
+        "overrideEligible": false,
+        "overrideBlockers": [
+          "Identity, history, reference or locale boundary is not eligible for a generic evidence override"
+        ]
+      }
+    },
+    {
+      "entity": "IEX_DUN_CONF_DETAIL",
+      "field": "XdoTemplateId",
+      "type": "long",
+      "create": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNCONFDETAILVO",
+          "DUN-SRC-DUNCONFDETAILEO",
+          "DUN-SRC-UI-DETAIL",
+          "DUN-SRC-UI-BEAN"
+        ],
+        "boundary": "Caller values are writable but their identity must remain an exact independently observed name/numeric-ID pair from the selected same-target task baseline. No name-to-number derivation; an unobserved pair blocks only that request pending owning asset evidence."
+      },
+      "update": {
+        "disposition": "supported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNCONFDETAILVO",
+          "DUN-SRC-DUNCONFDETAILEO",
+          "DUN-SRC-UI-DETAIL",
+          "DUN-SRC-UI-BEAN"
+        ],
+        "boundary": "Caller values are writable but their identity must remain an exact independently observed name/numeric-ID pair from the selected same-target task baseline. No name-to-number derivation; an unobserved pair blocks only that request pending owning asset evidence.",
+        "overrideEligible": false,
+        "overrideBlockers": [
+          "Identity, history, reference or locale boundary is not eligible for a generic evidence override"
+        ]
+      }
+    },
+    {
+      "entity": "IEX_DUN_CONF_DETAIL",
+      "field": "CallbackFlag",
+      "type": "string",
+      "create": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNCONFDETAILVO",
+          "DUN-SRC-DUNCONFDETAILEO",
+          "DUN-SRC-UI-DETAIL",
+          "DUN-SRC-UI-BEAN",
+          "DUN-SRC-DETAIL-IMPL"
+        ],
+        "boundary": "Explicit create inputs; callback Y requires positive days. The flag setter assigns 7 or clears days, so no omission default or assignment-order guarantee is inferred. Updating either field requires the complete explicit pair and exact informed acceptance of the unresolved effect."
+      },
+      "update": {
+        "disposition": "supported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNCONFDETAILVO",
+          "DUN-SRC-DUNCONFDETAILEO",
+          "DUN-SRC-UI-DETAIL",
+          "DUN-SRC-UI-BEAN",
+          "DUN-SRC-DETAIL-IMPL"
+        ],
+        "boundary": "Conditional Update: require both explicit fields. Y/7 and N/blank are invariant under either order of the reviewed flag/day setters and need no uncertainty override. Other explicit pairs retain exact informed acceptance of the unresolved XML assignment effect, immutable warning, native validation and separate candidate approval. Never insert 7 or clear a requested value as a default; positive-day and value-domain checks still apply.",
+        "overrideEligible": false,
+        "overrideBlockers": []
+      }
+    },
+    {
+      "entity": "IEX_DUN_CONF_DETAIL",
+      "field": "CallbackDays",
+      "type": "int",
+      "create": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNCONFDETAILVO",
+          "DUN-SRC-DUNCONFDETAILEO",
+          "DUN-SRC-UI-DETAIL",
+          "DUN-SRC-UI-BEAN",
+          "DUN-SRC-DETAIL-IMPL"
+        ],
+        "boundary": "Explicit create inputs; callback Y requires positive days. The flag setter assigns 7 or clears days, so no omission default or assignment-order guarantee is inferred. Updating either field requires the complete explicit pair and exact informed acceptance of the unresolved effect."
+      },
+      "update": {
+        "disposition": "supported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNCONFDETAILVO",
+          "DUN-SRC-DUNCONFDETAILEO",
+          "DUN-SRC-UI-DETAIL",
+          "DUN-SRC-UI-BEAN",
+          "DUN-SRC-DETAIL-IMPL"
+        ],
+        "boundary": "Conditional Update: require both explicit fields. Y/7 and N/blank are invariant under either order of the reviewed flag/day setters and need no uncertainty override. Other explicit pairs retain exact informed acceptance of the unresolved XML assignment effect, immutable warning, native validation and separate candidate approval. Never insert 7 or clear a requested value as a default; positive-day and value-domain checks still apply.",
+        "overrideEligible": false,
+        "overrideBlockers": []
+      }
+    },
+    {
+      "entity": "IEX_DUN_CONF_DETAIL",
+      "field": "WaitDays",
+      "type": "int",
+      "create": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNCONFDETAILVO",
+          "DUN-SRC-DUNCONFDETAILEO",
+          "DUN-SRC-UI-DETAIL",
+          "DUN-SRC-UI-BEAN"
+        ],
+        "boundary": "Source-backed task-owned writable input. Apply the exact source type/conditional rules, preserve omitted values, and retain native application validation and post-import verification."
+      },
+      "update": {
+        "disposition": "supported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNCONFDETAILVO",
+          "DUN-SRC-DUNCONFDETAILEO",
+          "DUN-SRC-UI-DETAIL",
+          "DUN-SRC-UI-BEAN"
+        ],
+        "boundary": "Source-backed task-owned writable input. Apply the exact source type/conditional rules, preserve omitted values, and retain native application validation and post-import verification.",
+        "overrideEligible": false,
+        "overrideBlockers": [
+          "Identity, history, reference or locale boundary is not eligible for a generic evidence override"
+        ]
+      }
+    },
+    {
+      "entity": "IEX_DUN_CONF_DETAIL",
+      "field": "CreatedBy",
+      "type": "string",
+      "create": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNCONFDETAILVO",
+          "DUN-SRC-DUNCONFDETAILEO",
+          "DUN-SRC-UI-DETAIL",
+          "DUN-SRC-UI-BEAN"
+        ],
+        "boundary": "History-owned and service-VO IsUpdateable=false: never accept caller business values. Preserve existing transport values on update; leave new-row audit cells empty for the native service."
+      },
+      "update": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNCONFDETAILVO",
+          "DUN-SRC-DUNCONFDETAILEO",
+          "DUN-SRC-UI-DETAIL",
+          "DUN-SRC-UI-BEAN"
+        ],
+        "boundary": "History-owned and service-VO IsUpdateable=false: never accept caller business values. Preserve existing transport values on update; leave new-row audit cells empty for the native service.",
+        "overrideEligible": false,
+        "overrideBlockers": [
+          "Identity, history, reference or locale boundary is not eligible for a generic evidence override"
+        ]
+      }
+    },
+    {
+      "entity": "IEX_DUN_CONF_DETAIL",
+      "field": "CreationDate",
+      "type": "dateTime",
+      "create": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNCONFDETAILVO",
+          "DUN-SRC-DUNCONFDETAILEO",
+          "DUN-SRC-UI-DETAIL",
+          "DUN-SRC-UI-BEAN"
+        ],
+        "boundary": "History-owned and service-VO IsUpdateable=false: never accept caller business values. Preserve existing transport values on update; leave new-row audit cells empty for the native service."
+      },
+      "update": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNCONFDETAILVO",
+          "DUN-SRC-DUNCONFDETAILEO",
+          "DUN-SRC-UI-DETAIL",
+          "DUN-SRC-UI-BEAN"
+        ],
+        "boundary": "History-owned and service-VO IsUpdateable=false: never accept caller business values. Preserve existing transport values on update; leave new-row audit cells empty for the native service.",
+        "overrideEligible": false,
+        "overrideBlockers": [
+          "Identity, history, reference or locale boundary is not eligible for a generic evidence override"
+        ]
+      }
+    },
+    {
+      "entity": "IEX_DUN_CONF_DETAIL",
+      "field": "LastUpdatedBy",
+      "type": "string",
+      "create": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNCONFDETAILVO",
+          "DUN-SRC-DUNCONFDETAILEO",
+          "DUN-SRC-UI-DETAIL",
+          "DUN-SRC-UI-BEAN"
+        ],
+        "boundary": "History-owned and service-VO IsUpdateable=false: never accept caller business values. Preserve existing transport values on update; leave new-row audit cells empty for the native service."
+      },
+      "update": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNCONFDETAILVO",
+          "DUN-SRC-DUNCONFDETAILEO",
+          "DUN-SRC-UI-DETAIL",
+          "DUN-SRC-UI-BEAN"
+        ],
+        "boundary": "History-owned and service-VO IsUpdateable=false: never accept caller business values. Preserve existing transport values on update; leave new-row audit cells empty for the native service.",
+        "overrideEligible": false,
+        "overrideBlockers": [
+          "Identity, history, reference or locale boundary is not eligible for a generic evidence override"
+        ]
+      }
+    },
+    {
+      "entity": "IEX_DUN_CONF_DETAIL",
+      "field": "LastUpdateDate",
+      "type": "dateTime",
+      "create": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNCONFDETAILVO",
+          "DUN-SRC-DUNCONFDETAILEO",
+          "DUN-SRC-UI-DETAIL",
+          "DUN-SRC-UI-BEAN"
+        ],
+        "boundary": "History-owned and service-VO IsUpdateable=false: never accept caller business values. Preserve existing transport values on update; leave new-row audit cells empty for the native service."
+      },
+      "update": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNCONFDETAILVO",
+          "DUN-SRC-DUNCONFDETAILEO",
+          "DUN-SRC-UI-DETAIL",
+          "DUN-SRC-UI-BEAN"
+        ],
+        "boundary": "History-owned and service-VO IsUpdateable=false: never accept caller business values. Preserve existing transport values on update; leave new-row audit cells empty for the native service.",
+        "overrideEligible": false,
+        "overrideBlockers": [
+          "Identity, history, reference or locale boundary is not eligible for a generic evidence override"
+        ]
+      }
+    },
+    {
+      "entity": "IEX_DUN_CONF_DETAIL",
+      "field": "LastUpdateLogin",
+      "type": "string",
+      "create": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNCONFDETAILVO",
+          "DUN-SRC-DUNCONFDETAILEO",
+          "DUN-SRC-UI-DETAIL",
+          "DUN-SRC-UI-BEAN"
+        ],
+        "boundary": "History-owned and service-VO IsUpdateable=false: never accept caller business values. Preserve existing transport values on update; leave new-row audit cells empty for the native service."
+      },
+      "update": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNCONFDETAILVO",
+          "DUN-SRC-DUNCONFDETAILEO",
+          "DUN-SRC-UI-DETAIL",
+          "DUN-SRC-UI-BEAN"
+        ],
+        "boundary": "History-owned and service-VO IsUpdateable=false: never accept caller business values. Preserve existing transport values on update; leave new-row audit cells empty for the native service.",
+        "overrideEligible": false,
+        "overrideBlockers": [
+          "Identity, history, reference or locale boundary is not eligible for a generic evidence override"
+        ]
+      }
+    },
+    {
+      "entity": "IEX_DUN_CONF_DETAIL",
+      "field": "TemplateName",
+      "type": "string",
+      "create": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNCONFDETAILVO",
+          "DUN-SRC-DUNCONFDETAILEO",
+          "DUN-SRC-UI-DETAIL",
+          "DUN-SRC-UI-BEAN"
+        ],
+        "boundary": "Caller values are writable but their identity must remain an exact independently observed name/numeric-ID pair from the selected same-target task baseline. No name-to-number derivation; an unobserved pair blocks only that request pending owning asset evidence."
+      },
+      "update": {
+        "disposition": "supported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNCONFDETAILVO",
+          "DUN-SRC-DUNCONFDETAILEO",
+          "DUN-SRC-UI-DETAIL",
+          "DUN-SRC-UI-BEAN"
+        ],
+        "boundary": "Caller values are writable but their identity must remain an exact independently observed name/numeric-ID pair from the selected same-target task baseline. No name-to-number derivation; an unobserved pair blocks only that request pending owning asset evidence.",
+        "overrideEligible": false,
+        "overrideBlockers": [
+          "Identity, history, reference or locale boundary is not eligible for a generic evidence override"
+        ]
+      }
+    },
+    {
+      "entity": "IEX_DUNNING_PLAN_TRANSLATION",
+      "field": "IEX_DUNNING_PLAN.Name",
+      "type": "CSV relationship column; string parent Name",
+      "create": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANTRANSLATIONVO",
+          "DUN-SRC-DUNNINGPLANTRANSLATIONEO"
+        ],
+        "boundary": "Source-backed portable identity or parent link. Explicit on create; exact matching only on update. No rename, reparent, stage/line reassignment or identity override."
+      },
+      "update": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANTRANSLATIONVO",
+          "DUN-SRC-DUNNINGPLANTRANSLATIONEO"
+        ],
+        "boundary": "Source-backed portable identity or parent link. Explicit on create; exact matching only on update. No rename, reparent, stage/line reassignment or identity override.",
+        "overrideEligible": false,
+        "overrideBlockers": [
+          "Identity, history, reference or locale boundary is not eligible for a generic evidence override"
+        ]
+      }
+    },
+    {
+      "entity": "IEX_DUNNING_PLAN_TRANSLATION",
+      "field": "Name",
+      "type": "string",
+      "create": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANTRANSLATIONVO",
+          "DUN-SRC-DUNNINGPLANTRANSLATIONEO"
+        ],
+        "boundary": "Explicit create translation input. Existing translated Name or original-language changes have identity/locale consequences; update remains unresolved and is not override eligible."
+      },
+      "update": {
+        "disposition": "supported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANTRANSLATIONVO",
+          "DUN-SRC-DUNNINGPLANTRANSLATIONEO"
+        ],
+        "boundary": "Writable TL text with unchanged parent Name and Language key. Update only a non-session-language Name after explicit descriptionLanguage selects a baseline translation whose Name equals the parent Name. Preserve the selected-language name, parent identity, SourceLang, all other translations and children. Session-language rename remains forbidden; target locale and native uniqueness validation remain required.",
+        "overrideEligible": false,
+        "overrideBlockers": []
+      }
+    },
+    {
+      "entity": "IEX_DUNNING_PLAN_TRANSLATION",
+      "field": "Description",
+      "type": "string",
+      "create": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANTRANSLATIONVO",
+          "DUN-SRC-DUNNINGPLANTRANSLATIONEO"
+        ],
+        "boundary": "Source-backed task-owned writable input. Apply the exact source type/conditional rules, preserve omitted values, and retain native application validation and post-import verification."
+      },
+      "update": {
+        "disposition": "supported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANTRANSLATIONVO",
+          "DUN-SRC-DUNNINGPLANTRANSLATIONEO"
+        ],
+        "boundary": "Source-backed task-owned writable input. Apply the exact source type/conditional rules, preserve omitted values, and retain native application validation and post-import verification.",
+        "overrideEligible": false,
+        "overrideBlockers": [
+          "Identity, history, reference or locale boundary is not eligible for a generic evidence override"
+        ]
+      }
+    },
+    {
+      "entity": "IEX_DUNNING_PLAN_TRANSLATION",
+      "field": "Language",
+      "type": "string",
+      "create": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANTRANSLATIONVO",
+          "DUN-SRC-DUNNINGPLANTRANSLATIONEO"
+        ],
+        "boundary": "Source-backed portable identity or parent link. Explicit on create; exact matching only on update. No rename, reparent, stage/line reassignment or identity override."
+      },
+      "update": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANTRANSLATIONVO",
+          "DUN-SRC-DUNNINGPLANTRANSLATIONEO"
+        ],
+        "boundary": "Source-backed portable identity or parent link. Explicit on create; exact matching only on update. No rename, reparent, stage/line reassignment or identity override.",
+        "overrideEligible": false,
+        "overrideBlockers": [
+          "Identity, history, reference or locale boundary is not eligible for a generic evidence override"
+        ]
+      },
+      "lengthConstraint": {
+        "maxLength": 4,
+        "lengthUnit": "characters",
+        "sourceIds": [
+          "DUN-VM-IEX_DUNNING_PLANS_TL"
+        ]
+      }
+    },
+    {
+      "entity": "IEX_DUNNING_PLAN_TRANSLATION",
+      "field": "SourceLang",
+      "type": "string",
+      "create": {
+        "disposition": "supported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANTRANSLATIONVO",
+          "DUN-SRC-DUNNINGPLANTRANSLATIONEO"
+        ],
+        "boundary": "Explicit independent Language/SourceLang Create inputs; no locale mapping or inferred text."
+      },
+      "update": {
+        "disposition": "supported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANTRANSLATIONVO",
+          "DUN-SRC-DUNNINGPLANTRANSLATIONEO",
+          "DUN-FOUR-2DFDBE6104",
+          "DUN-FOUR-408996107F",
+          "DUN-FOUR-AA9A655409"
+        ],
+        "boundary": "Explicit provenance Update of an existing translation, with unchanged parent/Language key. Supply intended Name and Description explicitly, even when unchanged; select SourceLang from an existing language row in the same plan. Do not infer translation, text propagation or locale mapping. Exact immutable notice, full-aggregate reconciliation and separately approved reverse update are required. This is offline preparation support, not native persistence qualification.",
+        "overrideEligible": false,
+        "overrideBlockers": []
+      },
+      "lengthConstraint": {
+        "maxLength": 4,
+        "lengthUnit": "characters",
+        "sourceIds": [
+          "DUN-VM-IEX_DUNNING_PLANS_TL"
+        ]
+      }
+    },
+    {
+      "entity": "IEX_DUNNING_PLAN_TRANSLATION",
+      "field": "CreatedBy",
+      "type": "string",
+      "create": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANTRANSLATIONVO",
+          "DUN-SRC-DUNNINGPLANTRANSLATIONEO"
+        ],
+        "boundary": "History-owned and service-VO IsUpdateable=false: never accept caller business values. Preserve existing transport values on update; leave new-row audit cells empty for the native service."
+      },
+      "update": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANTRANSLATIONVO",
+          "DUN-SRC-DUNNINGPLANTRANSLATIONEO"
+        ],
+        "boundary": "History-owned and service-VO IsUpdateable=false: never accept caller business values. Preserve existing transport values on update; leave new-row audit cells empty for the native service.",
+        "overrideEligible": false,
+        "overrideBlockers": [
+          "Identity, history, reference or locale boundary is not eligible for a generic evidence override"
+        ]
+      }
+    },
+    {
+      "entity": "IEX_DUNNING_PLAN_TRANSLATION",
+      "field": "CreationDate",
+      "type": "dateTime",
+      "create": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANTRANSLATIONVO",
+          "DUN-SRC-DUNNINGPLANTRANSLATIONEO"
+        ],
+        "boundary": "History-owned and service-VO IsUpdateable=false: never accept caller business values. Preserve existing transport values on update; leave new-row audit cells empty for the native service."
+      },
+      "update": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANTRANSLATIONVO",
+          "DUN-SRC-DUNNINGPLANTRANSLATIONEO"
+        ],
+        "boundary": "History-owned and service-VO IsUpdateable=false: never accept caller business values. Preserve existing transport values on update; leave new-row audit cells empty for the native service.",
+        "overrideEligible": false,
+        "overrideBlockers": [
+          "Identity, history, reference or locale boundary is not eligible for a generic evidence override"
+        ]
+      }
+    },
+    {
+      "entity": "IEX_DUNNING_PLAN_TRANSLATION",
+      "field": "LastUpdateDate",
+      "type": "dateTime",
+      "create": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANTRANSLATIONVO",
+          "DUN-SRC-DUNNINGPLANTRANSLATIONEO"
+        ],
+        "boundary": "History-owned and service-VO IsUpdateable=false: never accept caller business values. Preserve existing transport values on update; leave new-row audit cells empty for the native service."
+      },
+      "update": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANTRANSLATIONVO",
+          "DUN-SRC-DUNNINGPLANTRANSLATIONEO"
+        ],
+        "boundary": "History-owned and service-VO IsUpdateable=false: never accept caller business values. Preserve existing transport values on update; leave new-row audit cells empty for the native service.",
+        "overrideEligible": false,
+        "overrideBlockers": [
+          "Identity, history, reference or locale boundary is not eligible for a generic evidence override"
+        ]
+      }
+    },
+    {
+      "entity": "IEX_DUNNING_PLAN_TRANSLATION",
+      "field": "LastUpdatedBy",
+      "type": "string",
+      "create": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANTRANSLATIONVO",
+          "DUN-SRC-DUNNINGPLANTRANSLATIONEO"
+        ],
+        "boundary": "History-owned and service-VO IsUpdateable=false: never accept caller business values. Preserve existing transport values on update; leave new-row audit cells empty for the native service."
+      },
+      "update": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANTRANSLATIONVO",
+          "DUN-SRC-DUNNINGPLANTRANSLATIONEO"
+        ],
+        "boundary": "History-owned and service-VO IsUpdateable=false: never accept caller business values. Preserve existing transport values on update; leave new-row audit cells empty for the native service.",
+        "overrideEligible": false,
+        "overrideBlockers": [
+          "Identity, history, reference or locale boundary is not eligible for a generic evidence override"
+        ]
+      }
+    },
+    {
+      "entity": "IEX_DUNNING_PLAN_TRANSLATION",
+      "field": "LastUpdateLogin",
+      "type": "string",
+      "create": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "create"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANTRANSLATIONVO",
+          "DUN-SRC-DUNNINGPLANTRANSLATIONEO"
+        ],
+        "boundary": "History-owned and service-VO IsUpdateable=false: never accept caller business values. Preserve existing transport values on update; leave new-row audit cells empty for the native service."
+      },
+      "update": {
+        "disposition": "unsupported",
+        "appliesTo": [
+          "update"
+        ],
+        "sourceIds": [
+          "DUN-SRC-AM",
+          "DUN-SRC-AMIMPL",
+          "DUN-SRC-DUNNINGPLANTRANSLATIONVO",
+          "DUN-SRC-DUNNINGPLANTRANSLATIONEO"
+        ],
+        "boundary": "History-owned and service-VO IsUpdateable=false: never accept caller business values. Preserve existing transport values on update; leave new-row audit cells empty for the native service.",
+        "overrideEligible": false,
+        "overrideBlockers": [
+          "Identity, history, reference or locale boundary is not eligible for a generic evidence override"
+        ]
+      }
+    }
+  ]
+}

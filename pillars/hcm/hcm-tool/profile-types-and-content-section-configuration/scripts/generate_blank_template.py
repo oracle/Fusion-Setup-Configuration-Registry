@@ -41,11 +41,20 @@ Profiles V2 displays only the seeded types listed below. UI visibility does not 
 |---|---|---|---|---|---|---|---|
 | | | | | | | | |
 
-## Section Properties and Subscribers
+## Section Properties
 
-| Section | Property | Label | Field Type | Value Set or Lookup | Display (Summary, Detail, Hide) | Default Value | Subscriber |
-|---|---|---|---|---|---|---|---|
-| | | | | | | | |
+| Section | Property | Label | Field Type | Value Set or Lookup | Display (Summary, Detail, Hide) | Default Value |
+|---|---|---|---|---|---|---|
+| | | | | | | |
+
+## Person-Only Subscriber Choices
+
+Complete this part only for Person sections, after the skill shows the available subscriber choices. Leave unanswered choices pending; choose None explicitly if no assignments are wanted.
+For Job and every other model profile, skip this entire part: subscribers and subscriber-field synchronization are not supported. No subscriber lookup, selection, or None answer is needed; do not copy choices from the corresponding Person section.
+
+| Person Section | Selected Subscriber Names or Codes (or None) | Synchronize Selected Subscriber Fields (Yes/No; blank stays unset) |
+|---|---|---|
+| | | |
 
 ## Ratings, Access, and Dependencies
 
@@ -56,8 +65,8 @@ Profiles V2 displays only the seeded types listed below. UI visibility does not 
 | Role access | |
 | Item catalog or value set | |
 | Flexfield | |
-| Synchronization | |
-| Missing Person section prerequisite | Leave pending; the skill requests scope approval after the exact lookup |
+| Global Job-to-Position synchronization (separate from Person subscriber synchronization; only if explicitly requested) | |
+| Missing Person section prerequisite | Leave pending; after the exact lookup, the skill asks whether to add the Person section so it can be created first, followed by the requested non-Person section |
 """
 
 EXPORT_TEMPLATE = f"""# Profile Types and Content Section Instance Export Request

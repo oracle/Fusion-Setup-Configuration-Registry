@@ -1,6 +1,6 @@
 # User-friendly output
 
-Use these patterns for every Data Loader result. Return the complete Markdown report directly in chat. Inline HTML rendering is disabled; helper CLIs emit the complete Markdown report even when the deprecated `--inline-output` option is supplied.
+Use these patterns for every Data Loader result. Return the complete Markdown report directly in chat. Inline HTML rendering is disabled; helper CLIs emit the complete Markdown report even when the deprecated `--inline-output` option is supplied. The legacy template and HTML renderer have been removed.
 
 ## General rules
 

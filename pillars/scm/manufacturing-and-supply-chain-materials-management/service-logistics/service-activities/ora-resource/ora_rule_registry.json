@@ -1,0 +1,464 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "ORA_RCL_SERVICE_ACTIVITIES",
+      "task_name": "Service Activities",
+      "start_node": "SA.INPUT",
+      "nodes": [
+        {
+          "id": "SA.INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "success": "SA.DEFAULTS",
+            "failure": "SA.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Validate captured/mapped input and required schema evidence; permit documented create defaults only during input preparation, never by changing frozen source records.",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 59
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SA.DEFAULTS",
+          "node_type": "step",
+          "sequence": 15,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "success": "SA.TARGET",
+            "failure": "SA.ERROR"
+          },
+          "prerequisites": [
+            "SA.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate documented create defaults/proposals and preserve explicit/current values; never change captured load records.",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 46
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SA.TARGET",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "success": "SA.UNIQUE",
+            "skipped": "SA.UNIQUE",
+            "failure": "SA.ERROR"
+          },
+          "prerequisites": [
+            "SA.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Run resolve_service_activity_target for an existing-record action; otherwise record a successful not-applicable check and take skipped.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 55
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SA.UNIQUE",
+          "node_type": "step",
+          "sequence": 35,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "success": "SA.CATEGORY",
+            "skipped": "SA.CATEGORY",
+            "failure": "SA.ERROR"
+          },
+          "prerequisites": [
+            "SA.TARGET"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Run check_service_activity_code_unique for create or code change; otherwise record not applicable and take skipped.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 56
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SA.CATEGORY",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "success": "SA.PROCESS",
+            "skipped": "SA.PROCESS",
+            "failure": "SA.ERROR"
+          },
+          "prerequisites": [
+            "SA.UNIQUE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve supplied/defaulted/changed category; otherwise record not applicable and take skipped.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 57
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SA.PROCESS",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "success": "SA.USAGE",
+            "skipped": "SA.USAGE",
+            "failure": "SA.ERROR"
+          },
+          "prerequisites": [
+            "SA.CATEGORY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve required or changed business process; otherwise record not applicable and take skipped.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 58
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SA.USAGE",
+          "node_type": "step",
+          "sequence": 55,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "success": "SA.ORDER_TYPE",
+            "skipped": "SA.ORDER_TYPE",
+            "failure": "SA.ERROR"
+          },
+          "prerequisites": [
+            "SA.PROCESS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve applicable supplied usage; otherwise record not applicable and take skipped.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 59
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SA.ORDER_TYPE",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "success": "SA.LINE_TYPE",
+            "skipped": "SA.LINE_TYPE",
+            "failure": "SA.ERROR"
+          },
+          "prerequisites": [
+            "SA.USAGE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve an applicable supplied order type; otherwise record not applicable and take skipped.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 60
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SA.LINE_TYPE",
+          "node_type": "step",
+          "sequence": 70,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "success": "SA.RESOURCE",
+            "skipped": "SA.RESOURCE",
+            "failure": "SA.ERROR"
+          },
+          "prerequisites": [
+            "SA.ORDER_TYPE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve line type when OmInterfaceFlag is true; otherwise record not applicable and take skipped.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 61
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SA.RESOURCE",
+          "node_type": "step",
+          "sequence": 80,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "success": "SA.BILLING",
+            "skipped": "SA.BILLING",
+            "failure": "SA.ERROR"
+          },
+          "prerequisites": [
+            "SA.LINE_TYPE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve an applicable supplied resource mapping; otherwise record not applicable and take skipped.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 62
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SA.BILLING",
+          "node_type": "step",
+          "sequence": 90,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "success": "SA.BILLING_STATE",
+            "skipped": "SA.BILLING_STATE",
+            "failure": "SA.ERROR"
+          },
+          "prerequisites": [
+            "SA.RESOURCE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validate independently supplied authoritative billing-choice evidence locally; stop if missing. Otherwise record not applicable and take skipped.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 63
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SA.BILLING_STATE",
+          "node_type": "step",
+          "sequence": 95,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "success": "SA.DEPENDENCIES",
+            "skipped": "SA.DEPENDENCIES",
+            "failure": "SA.ERROR"
+          },
+          "prerequisites": [
+            "SA.BILLING"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve existing child state for an existing-record action; for a create record a successful no-existing-state check and take skipped.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 64
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SA.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 100,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "success": "SA.DESIGN",
+            "failure": "SA.ERROR"
+          },
+          "prerequisites": [
+            "SA.BILLING_STATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate required dependencies and explicit not-applicable evidence.",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 49
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SA.DESIGN",
+          "node_type": "step",
+          "sequence": 120,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "success": "SA.HANDOFF",
+            "failure": "SA.ERROR"
+          },
+          "prerequisites": [
+            "SA.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply business policy using verified proposed/current state and target capabilities.",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 55
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SA.HANDOFF",
+          "node_type": "step",
+          "sequence": 130,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "success": "SA.DONE",
+            "failure": "SA.ERROR"
+          },
+          "prerequisites": [
+            "SA.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require complete applicable task-rule evidence and preserve the selected Data Loader route, source validation and approval gates.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 80
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SA.DONE",
+          "node_type": "terminal",
+          "sequence": 180,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "SA.HANDOFF"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return task-rule results only; a successful validation terminal does not assert a saved record.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 81
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SA.ERROR",
+          "node_type": "step",
+          "sequence": 190,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "handled": "RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Classify the failure and disclose one safe next action.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 82
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 200,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return issues to the caller without side effects.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 83
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

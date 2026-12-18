@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Resolve GROW-8164 AC2 intake prompts without contacting Fusion.
+"""Resolve Profile Data Load AC2 intake prompts without contacting Fusion.
 
 This small, local contract is deliberately separate from validation and HDL
 generation.  It classifies a user's intake request and returns a predictable
@@ -10,6 +10,7 @@ No response from this module authorizes or initiates a Fusion operation.
 from __future__ import annotations
 
 import argparse
+import csv
 import importlib.util
 import json
 import re
@@ -25,12 +26,10 @@ CSV_COLUMNS = (
     "target_environment", "requested_operation", "root_record_type", "target_check_status",
     "object", "identifier", "parent_identifier", "language", "values_json",
 )
-SUPPORTED_EXECUTION_OBJECTS = ("Talent Profile", "Talent Profile Translation")
-PROVIDER_BLOCKED_OBJECTS = (
-    "Content Item", "Content Item Relationship", "Content Item Translation",
-    "Content Item Rating Description Translation", "Talent Model Profile Extra Information",
-    "Talent Model Profile Extra Information Translation", "Profile Attachment",
-)
+MAX_PROMPT_CHARS = 16384
+
+SUPPORTED_EXECUTION_SCOPE = "Profile Management registered objects and sections confirmed by the target's live Core Data Loader metadata"
+
 
 
 def _data_set_module() -> Any:
@@ -88,12 +87,39 @@ def _prefilled_form(prompt: str) -> tuple[dict[str, Any], list[str]]:
 
 def classify_prompt(prompt: str, source: Path | None = None) -> str:
     """Return a stable AC2 intake mode, without interpreting a request as approval."""
+    if not isinstance(prompt, str) or len(prompt) > MAX_PROMPT_CHARS:
+        raise ValueError("AC2 prompt exceeds the supported 16384-character limit.")
     text = prompt.casefold()
+    if source is not None and source.suffix.casefold() in {".xlsx", ".dat", ".txt", ".zip"} and "intake" not in text:
+        return "native-data-loader-source"
     if source is not None and source.suffix.casefold() == ".csv":
+        if "intake" not in text:
+            try:
+                headers = _data_set_module().csv_header(source)
+            except (OSError, ValueError, csv.Error):
+                # Core reports unreadable native sources at its normal preflight.
+                headers = []
+            if not set(CSV_COLUMNS).issubset(headers):
+                return "native-data-loader-source"
         return "csv-import-mapping-review"
-    if re.search(r"\b(import|validate|map|mapping review)\b.*\bcsv\b|\bcsv\b.*\b(import|validate|map)", text):
-        return "csv-import-mapping-review"
-    if re.search(r"\b(export|generate|create|give)\b.*\bcsv\b|\bcsv\s+template\b", text):
+    # Each line is scanned once; broad repeated .* searches were quadratic.
+    # Preserve import-before-export precedence and the old line-local ordering.
+    export_match = bool(re.search(r"\bcsv\s+template\b", text))
+    for line in text.split("\n"):
+        first_csv = last_csv = None
+        for match in re.finditer(r"\bcsv\b", line):
+            if first_csv is None:
+                first_csv = match
+            last_csv = match
+        if first_csv is None:
+            continue
+        before = line[:last_csv.start()]
+        after = line[first_csv.end():]
+        if (re.search(r"\b(import|validate|map|mapping review)\b", before)
+                or re.search(r"\b(import|validate|map)", after)):
+            return "csv-import-mapping-review"
+        export_match |= bool(re.search(r"\b(export|generate|create|give)\b", before))
+    if export_match:
         return "csv-export"
     if any(term in text for term in ("spreadsheet", "excel", "xlsx", "workbook", "template", "guideline", "guidance")):
         return "template-guidance"
@@ -108,8 +134,8 @@ def _base_response(mode: str) -> dict[str, Any]:
         "intake_mode": mode,
         "execution": "not-authorized",
         "fusion_activity": "none",
-        "supported_execution_scope": list(SUPPORTED_EXECUTION_OBJECTS),
-        "provider_blocked_objects": list(PROVIDER_BLOCKED_OBJECTS),
+        "supported_execution_scope": SUPPORTED_EXECUTION_SCOPE,
+        "server_support": "awaiting-live-metadata",
         "load_status": "no load initiated",
     }
 
@@ -118,13 +144,20 @@ def resolve_ac2_prompt(prompt: str, source: Path | None = None, preserve_source_
     """Resolve an AC2 prompt into a safe, machine-readable response."""
     mode = classify_prompt(prompt, source)
     response = _base_response(mode)
-    if mode == "template-guidance":
+    if mode == "native-data-loader-source":
+        response.update({
+            "source_path": str(source),
+            "execution_route": "core.data-loader interactive-session",
+            "next_safe_action": "Select the confirmed environment and active project task context, then start the profile session adapter for live validation and final-preview approval. Preserve every native section and row.",
+            "outstanding_inputs": ["confirmed environment and active project task context"],
+        })
+    elif mode == "template-guidance":
         response.update({
             "template": {"format": "xlsx", "path": str(DEFAULT_XLSX_TEMPLATE), "delivery": "attach-default-template"},
             "guidance": [
                 "Complete target environment, operation, root record type, and exact target-check status on Request.",
                 "Enter each parent and child record on Records; repeat rows for translations and relationships.",
-                "Use Language only for translations. Do not invent flexfield, attachment, or blocked-child attributes.",
+                "Use Language only for translations. Resolve all child, flexfield and attachment attributes against current live metadata.",
                 "This workbook is intake only, not an HDL payload or load approval.",
             ],
             "next_safe_action": "Complete the workbook and request a local validation and mapping review.",
@@ -182,7 +215,13 @@ def main() -> int:
     parser.add_argument("--source", type=Path, help="Optional supplied intake source, read locally")
     parser.add_argument("--preserve-source-dir", type=Path, help="Optional local evidence directory")
     args = parser.parse_args()
-    print(json.dumps(resolve_ac2_prompt(args.prompt, args.source, args.preserve_source_dir), indent=2))
+    try:
+        response = resolve_ac2_prompt(args.prompt, args.source, args.preserve_source_dir)
+    except ValueError as error:
+        print(json.dumps({"status": "blocked", "failure_class": "input validation",
+                          "message": str(error), "execution": "not-authorized"}))
+        return 2
+    print(json.dumps(response, indent=2))
     return 0
 
 

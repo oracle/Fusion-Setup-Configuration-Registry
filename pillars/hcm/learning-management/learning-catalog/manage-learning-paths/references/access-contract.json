@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "resource": "learningPaths",
+  "operations": [
+    "read",
+    "create",
+    "update",
+    "activate",
+    "retire",
+    "delete",
+    "create_section",
+    "update_section",
+    "delete_section",
+    "create_activity",
+    "update_activity",
+    "delete_activity"
+  ],
+  "scope": "cap",
+  "scope_source": "https://docs.oracle.com/en/cloud/saas/readiness/hcm/25d/lear-25d/25D-learning-wn-f40048.htm",
+  "delivered_roles": [
+    {
+      "role": "ORA_HRC_HUMAN_CAPITAL_MANAGEMENT_INTEGRATION_SPECIALIST_JOB",
+      "privilege": "ORA_WLF_REST_SERVICE_ACCESS_ALL_LEARNING_CATALOG_ITEMS",
+      "operations": [
+        "read",
+        "create",
+        "update",
+        "activate"
+      ],
+      "source": "references/activation-access-evidence.md"
+    },
+    {
+      "role": "ORA_WLF_LEARNING_SPECIALIST_REST_SERVICES_DUTY",
+      "privilege": "ORA_WLF_REST_SERVICE_ACCESS_LEARNING_SPECIALIZATION",
+      "operations": [
+        "read",
+        "create",
+        "update"
+      ],
+      "source": "../../references/catalog-access-source-evidence.md#delivered-mappings"
+    }
+  ],
+  "all_items_privileges": [
+    "ORA_WLF_REST_SERVICE_ACCESS_ALL_LEARNING_CATALOG_ITEMS"
+  ],
+  "default_cap_privileges": [],
+  "note": "Operation recognition is not execution support. Existing route, capability and child gates remain mandatory. Unmapped operations require exact effective-access audit evidence; no cross-resource privilege inference. For Data Loader section deletion only, section-deletion-evidence.md permits a disclosed assessed state for verified all-items operators with fresh loader metadata and complete deletion-safety checks. This is not a delivered child-delete grant; explicit denials and supplied audits never fall back to it. Existing-path create_section uses the analogous bounded assessed policy in ora-resource/ora_input_validation.md#add-a-section-to-an-existing-path; it does not establish child-create grants or apply to other child operations."
+}

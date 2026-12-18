@@ -1,0 +1,180 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "ORA_VRM_MANAGE_STANDALONE_SALES_POOL_EXCLUSION_RULES",
+      "task_name": "Manage Standalone Sales Pool Exclusion Rules",
+      "start_node": "SSPE.INPUT",
+      "nodes": [
+        {
+          "id": "SSPE.INPUT",
+          "node_type": "decision",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "SSPE.CONTEXT",
+            "invalid": "RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Verify exact-task package and requested operation",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 16
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SSPE.CONTEXT",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "resolved": "SSPE.READY",
+            "missing": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "SSPE.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Compare the scoped package references",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 17
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SSPE.READY",
+          "node_type": "decision",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "SSPE.DESIGN",
+            "missing": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "SSPE.CONTEXT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Verify prerequisites for the requested operation",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 15
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SSPE.DESIGN",
+          "node_type": "decision",
+          "sequence": 40,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "inspection_complete": "SSPE.INSPECTED",
+            "replay_qualified": "SSPE.REPLAY_HANDOFF",
+            "mutation_unqualified": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "SSPE.READY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Classify local inspection, qualified unchanged replay or an unqualified mutation",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 16
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SSPE.INSPECTED",
+          "node_type": "terminal",
+          "sequence": 50,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "SSPE.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return structural inspection findings only",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 16
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SSPE.REPLAY_HANDOFF",
+          "node_type": "terminal",
+          "sequence": 55,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "SSPE.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Hand the unchanged export to the governed Data Loader preview for approval",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 17
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 60,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return the evidence gap before building a candidate",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 18
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

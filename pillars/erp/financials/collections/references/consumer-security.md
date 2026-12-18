@@ -1,6 +1,6 @@
 # Collections consumer execution contract
 
-The ten registered task codes in `scripts/consumer_security.py` are the complete
+The eleven registered task codes in `scripts/consumer_security.py` are the complete
 scope. The parent decomposes an area request into those explicitly selected task
 operations and their normal previews/approvals. It does not submit an unrestricted
 functional-area export or a generic loader command. Multiple task exports require

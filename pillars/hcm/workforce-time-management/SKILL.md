@@ -22,7 +22,6 @@ depends_on:
   - "shared.project-intake.scope-definition"
   - "shared.implementation-planning.offering-task-map-builder"
 uses_core:
-  - "core.fusion-dev.pillar-skill-gen"
   - "core.project-mgmt.project-state-manager"
 persists_project_state: true
 token_usage_tracking:
@@ -73,7 +72,13 @@ Coordinates implementation work for offering `Workforce Time Management` (`ORA_W
 
 ## Routing Responsibility
 
-Use `core.fusion-dev.pillar-skill-gen` to create functional-area child skills registered under this offering in the effective catalog.
+This skill routes control to functional-area skills created by developers under this folder. Route to existing functional-area skills using the catalog-backed path pattern:
+
+```text
+pillars/hcm/workforce-time-management/{functional-area-slug}/
+```
+
+When a requested functional area is not yet present under this offering, use the setup catalog below to identify the matching functional area and report the missing child skill as a capability gap. Stop that route until a reviewed child skill is available.
 
 ## Functional Areas From Effective Catalog
 

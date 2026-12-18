@@ -196,6 +196,7 @@ does not automatically cover all other services.
 | --- | --- | --- |
 | `standard` (default) | `restBaseUrl` | `scope` |
 | `boss` | `restBaseUrl` | `boss_scope` |
+| `erp` | `restBaseUrl` | `erp_scope` |
 | `fusion-common` | `restBaseUrl` | `fusion_common_scope` |
 | `field-service` | `fs_restBaseUrl` | `fs_scope` |
 | `cdp` | `cdp_restBaseUrl` | `cdp_scope` |

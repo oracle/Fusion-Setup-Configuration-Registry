@@ -9,6 +9,7 @@
 
 | Situation | What Should Happen |
 |---|---|
+| Mandatory Restriction Gate blocks an update, field clear or deletion | Report blocked status, the exact source file and heading plus rule or field label, requested effect, and documented supported alternatives. Retain all requested changes and identify those not prepared or executed. For unresolved permission or evidence, report the specific gap. Do not report success or retry through another route; return to the gate only after a supported revised request or the required evidence is available. |
 | A required or conditionally required field is absent or invalid | Identify the affected field and stop before preview. |
 | Day start time is absent or invalid | Request a clock time in a clear format, such as 8:30 AM; do not ask the user for an internal timestamp. |
 | A WorkDay Definitions search returns multiple matching or nearest options | Present all business-facing options and request a selection; do not select the first row. |
@@ -20,6 +21,14 @@
 | Fusion rejects a later mutation, times out, or has an uncertain result | Preserve sanitized diagnostics, reconcile the current definition with a read-only GET, and stop before retry. |
 | Optimistic-locking behavior is required | Treat the ETag and If-Match contract as runtime-verified only; stop rather than assuming a retry strategy. |
 | A Complete Summary cannot be formed only from verified structured business values | Return to validation, lookup resolution, or defaulting; do not hand off to provider approval. |
+
+## Create Gate Blockers
+
+For a suitable existing candidate, offer reuse and stop duplicate creation. For a name conflict with different settings, show the differences and request an accepted distinct name checked through the existing search. For failed/incomplete search, unresolved suitability, missing creation intent, or missing proposal evidence, identify the unresolved business question and stop before provider approval. Preserve valid prior evidence and confirmations; do not overwrite existing definitions, create automatically, or repeat a mutation after an uncertain outcome.
+
+## Successful Load Readback
+
+On a requested status/verification check reporting successful Create or Update, follow Successful Create and Update Readback in ora_reference_lookups.md through verify_saved_workday_definition. Preserve the provider report. A missing or ambiguous record, identity mismatch, unavailable read, unmapped boundary setting, or saved-value discrepancy prevents a verified-completion claim. Show the affected business settings and distinguish approved intent from confirmed saved state. Retain evidence and stop without automatic correction or retry; failed or partial loads retain the existing failure flow.
 
 ## Error Classifications
 
@@ -65,3 +74,4 @@
 | WDD.PROVIDER_APPROVAL_READY_CREATE | terminal | 95 | terminal | none | WDD.COMPLETE_CREATE_SUMMARY | stop | A business-only Complete Summary is ready for the unchanged provider-owned approval process for create |
 | WDD.PROVIDER_APPROVAL_READY_CHANGE | terminal | 96 | terminal | none | WDD.COMPLETE_CHANGE_SUMMARY | stop | A business-only Complete Summary is ready for the unchanged provider-owned approval process for update |
 | WDD.PROVIDER_APPROVAL_READY_DELETE | terminal | 97 | terminal | none | WDD.COMPLETE_DELETE_SUMMARY | stop | A business-only Complete Summary is ready for the unchanged provider-owned approval process for delete; separate execution route and fresh approval remain required |
+| WDD.RETURN_REUSED | terminal | 98 | terminal | none | WDD.CONFIRM_CREATE_INTENT | stop | Return the confirmed suitable saved Name and configuration summary for reuse; no create, update, delete, or downstream association |

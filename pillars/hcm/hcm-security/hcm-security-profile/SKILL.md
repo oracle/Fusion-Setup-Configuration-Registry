@@ -23,6 +23,7 @@ outputs:
   - "skill_run_record"
   - "token_usage_record"
 depends_on:
+  - "core.fusion-api.apps-common.lookups"
   - "shared.implementation-planning.offering-task-map-builder"
   - "shared.implementation-planning.task-dependency-resolver"
   - "shared.setup-export.functional-area-export"
@@ -85,6 +86,8 @@ required_setup_tasks:
   - "ORA_PER_MANAGE_TRANSACTION_SECURITY_PROFILE"
   - "ORA_IRC_CAND_SRCH_SEC_PROFILES"
   - "ORA_IRC_MANAGE_JOB_REQUISITION_SECURITY_PROFILE"
+  - "ORA_HRM_TALENT_POOL_SECURITY_PROFILE"
+  - "PER_MANAGE_DOCUMENT_TYPE_SECURITY_PROFILE"
 applicability:
   industries:
     - "All"
@@ -123,6 +126,8 @@ Use this functional-area skill after HCM Security scope is confirmed and the pro
 7. [Manage Transaction Security Profile](manage-transaction-security-profile/SKILL.md) (`ORA_PER_MANAGE_TRANSACTION_SECURITY_PROFILE`)
 8. [Candidate Security Profiles](candidate-security-profiles/SKILL.md) (`ORA_IRC_CAND_SRCH_SEC_PROFILES`)
 9. [Job Requisition Security Profiles](job-requisition-security-profiles/SKILL.md) (`ORA_IRC_MANAGE_JOB_REQUISITION_SECURITY_PROFILE`)
+10. [Talent Pool Security Profile](talent-pool-security-profile/SKILL.md) (`ORA_HRM_TALENT_POOL_SECURITY_PROFILE`)
+11. [Manage Document Type Security Profile](manage-document-type-security-profile/SKILL.md) (`PER_MANAGE_DOCUMENT_TYPE_SECURITY_PROFILE`)
 
 ## Inputs
 
@@ -138,6 +143,26 @@ Use this functional-area skill after HCM Security scope is confirmed and the pro
 - `validation_checkpoints`
 - `skill_run_record`
 - `token_usage_record`
+
+## Application Lookup Foundation Dependency
+
+| Provider | Product and Team | FSCR API Skill | Lookup View | Resource Key |
+|---|---|---|---|---|
+| Apps Common Lookups | Common Applications / ApplCore | core.fusion-api.apps-common.lookups | Common, Standard, Generic, or Set-enabled as declared by the selected task | LookupType |
+
+For lookup-dependent HCM Security Profile setup, delegate to
+`core.fusion-api.apps-common.lookups` using its declared `lookup_request` input
+and the selected task's exact lookup view and lookup-type identifier. Map that
+identifier to the provider's documented `LookupType` resource key unchanged.
+Preserve task-specific lookup rules and Common lookup handoffs; lookup execution
+and CRUD behavior remain with the provider, and setup-task ownership remains
+with the selected task.
+
+If the task does not establish a lookup view, use only the provider's declared
+read-only discovery workflow. If it supplies no exact lookup-type identifier,
+stop the affected lookup and report the missing identifier rather than infer it
+from a display label. This dependency does not select or authorize a live lookup;
+the active implementation workflow and provider preflight still apply.
 
 ## Implementation Notes
 

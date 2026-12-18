@@ -19,7 +19,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "ERP financials pillar team"
-version: "0.10.2"
+version: "0.10.6"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -41,6 +41,8 @@ depends_on:
   - "shared.validation.reference-data-validator"
   - "core.data-loader"
 uses_core:
+  - "core.fusion-api.rest-api-client"
+  - "core.auth.fusion-oauth-authentication"
   - "core.project-mgmt.artifact-version-manager"
   - "core.project-mgmt.artifact-registry-manager"
   - "core.project-mgmt.project-state-manager"
@@ -271,6 +273,15 @@ resolve its immediate parent either in the fresh current export or in an
 earlier parent create in the same candidate graph. Keep dependency order as
 class, method, then method account or card error mapping.
 
+For a remittance-account create, also compare the same class, method, BU,
+bank and currency without StartDate, including end-dated assignments. A new
+start date does not prove a new FSM assignment: live reconciliation showed the
+existing row being updated. Ask whether to update the exact existing assignment
+or use a different eligible bank/method; never silently change create intent.
+Apply the same collision check across a mixed/bulk request before any ZIP.
+Keep StartDate in the exact update/reconciliation locator; this safeguard
+does not introduce date editing or change existing public adapter keys.
+
 For every child candidate row, emit every existing ancestor as an import-
 context row in its parent CSV. Copy non-audit values exactly from the fresh
 current export and blank the service-owned audit columns. Do not count these
@@ -298,11 +309,53 @@ account, currency, effective start, primary choice, override behavior, and every
 applicable accounting combination. Require one applicable primary account per
 currency/effective period and the required currency coverage. Never invent a
 bank account, business unit, currency, ledger segment, or account combination.
-Before opening the candidate ZIP, resolve every populated `*CcidSegments`
-business display value to the exact target-native 30-slot LF-delimited vector
-from the fresh current export. Require exactly 30 LF terminators, including the
-terminal LF. A hyphenated display string must never be written directly to the
-task CSV; zero or multiple native matches stop before ZIP creation.
+Cash, on-account receipts, unapplied receipts, and unidentified receipts accounts
+are mandatory for a new remittance-account assignment; a generic "accounting not
+applicable" declaration cannot waive them. Verify any proposed bank defaults and
+ask only for the remaining business choices. Do not assume that FSM import runs
+UI defaulting. Omitted update fields remain preserved; mandatory accounts cannot
+be explicitly cleared.
+
+Before preview or ZIP creation, obtain the operation-bound target accounting
+validation specified in [Reference lookups](ora-resource/ora_reference_lookups.md#accounting-validation-evidence).
+Resolve every new/changed populated `*CcidSegments` value, including native-vector
+input, to one valid target combination. A fresh receipt-method export alone is
+not GL eligibility proof. A validated new GL combination need not already occur
+in that export. Serialize exactly 30 LF-delimited slots including the terminal
+LF; do not emit display strings or add numeric CCID columns to the CSV.
+The offline adapter checks evidence bindings, not live GL state. If the routed
+reference-validation step cannot provide authoritative evidence, ask for the
+missing accounting choice/evidence and produce no partial package.
+
+### Task-local read-only account resolution
+
+For new/changed remittance-account accounting, run
+`scripts/resolve_accounting_prerequisites.py` through the declared
+Core REST/auth capabilities. Read its
+[execution contract](ora-resource/ora_reference_lookups.md#executable-accounting-resolver)
+first. The script owns only task-specific lookup semantics; Core owns OAuth,
+origin protection, and GET transport. It never writes GL/bank setup or imports.
+Obtain a fresh COA configuration export using the task's thin export-observation
+wrapper, which delegates export mechanics to shared Task Level Export.
+
+When a create prompt omits accounting combinations, also obtain a fresh
+`CE_MANAGE_BANK_ACCOUNTS` data export through that wrapper and pass
+`--bank-export` to the resolver. Keep the original business prompt and account-free
+input design. Discover defaults only for the exact bank/BU/primary-ledger row,
+then validate every discovered combination against the live ledger/COA. Show
+the validated defaults and their provenance in the design confirmation. Ask one
+consolidated question for only unresolved applicable accounts, never for defaults
+already validated. Explicit values or explicit blanks are not overwritten.
+Do not apply create defaults to omitted update fields.
+
+The resolver accepts exact business account strings or native vectors and
+returns operation-bound proof plus a resolved design. It does not split display
+strings into guessed segments. Use its offline `--verify-report` check immediately
+before normalize/build, retain both outputs in the project, and re-resolve when
+the baseline or requested account/effective window changes. Missing/ineligible
+accounts require a consolidated business follow-up; no partial candidate.
+Bank eligibility and optional-role applicability remain separate, source-backed
+prerequisites. Do not claim full cross-validation simulation from a REST lookup.
 
 ### Enforced follow-up question contract
 
@@ -483,7 +536,7 @@ token. Its commands are:
 | `build` | Apply the confirmed complete blueprint to the genuine template/current evidence, add baseline-preserving ancestor context rows for every child, canonicalize all populated dates before opening the ZIP, and emit a candidate handoff. |
 | `validate` | Independently compare task/schema, blueprint, baseline, candidate, audit fields, keys, hierarchy, required ancestor context, requirements, and canonical candidate date serialization. |
 | `determinism` | Rebuild from identical inputs and require identical SHA-256. |
-| `rollback` | Build only a narrow evidence-backed update reversal; this does not authorize live rollback. |
+| `rollback` | Build only a narrow evidence-backed update reversal; this does not authorize live rollback. An accounting-role reversal requires fresh operation-bound target validation through the normal update flow; forward evidence cannot authorize a reverse account change. |
 | `reconcile` | Compare each requirement and preservation assertion with a fresh post-process export. Treat source-equivalent date/numeric formatting as equal. For creates, require unrequested candidate fields to remain unset while allowing Fusion-owned persisted defaults; for updates, require non-requested values to match the baseline. |
 
 The adapter's generated-generic normalizer accepts only an explicit
@@ -604,6 +657,16 @@ to write database tables.
   or process completion without fresh-export reconciliation.
 
 ## Portability
+
+Use a fresh, caller-selected local attempt directory. Task helpers reject
+parent traversal and linked/reparse paths; they preserve an existing artifact
+unless its bytes are identical. Do not reuse an earlier report/candidate path
+for a changed attempt. Keep these parent directories under the current user's
+control throughout execution; this is not an operating-system sandbox. Shared
+helpers are loaded only from their fixed paths in this checkout, never from
+an arbitrary working directory. Use Core authentication and its private cache;
+do not copy credentials into the attempt directory. If the intended Fusion
+user changes, use Core's fresh-login flow before collecting new evidence.
 
 Resolve repository, project, target environment, release, exports, references,
 process IDs, and current CodeSearch series at runtime. Recorded source sandbox,

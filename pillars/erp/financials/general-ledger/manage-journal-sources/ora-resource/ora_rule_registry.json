@@ -1,0 +1,304 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "GL_MANAGE_JOURNAL_SOURCES",
+      "task_name": "Manage Journal Sources",
+      "start_node": "MJS.INPUT",
+      "nodes": [
+        {
+          "id": "MJS.INPUT",
+          "node_type": "decision",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "MJS.SOURCE_LOV",
+            "invalid": "MJS.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Validate the complete local input and both attribute contracts before resolver evaluation.",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 136
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MJS.SOURCE_LOV",
+          "node_type": "decision",
+          "sequence": 15,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "valid": "MJS.FREEZE_LOV",
+            "invalid": "MJS.ERROR"
+          },
+          "prerequisites": [
+            "MJS.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Run find_journal_sources_identity_lov with the complete documented read contract; no writes.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 145
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MJS.FREEZE_LOV",
+          "node_type": "decision",
+          "sequence": 17,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "MJS.DATE_RULE_LOV",
+            "invalid": "MJS.ERROR"
+          },
+          "prerequisites": [
+            "MJS.SOURCE_LOV"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Run verify_journal_source_override_code locally: verify current-attempt complete ERP BOSS preflight evidence and exact membership for the effective candidate, including proposed defaults and retained edit values. Missing, stale, incomplete or conflicting evidence blocks; no static fallback or BOSS call inside this node.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 146
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MJS.DATE_RULE_LOV",
+          "node_type": "decision",
+          "sequence": 18,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "MJS.LOOKUPS",
+            "invalid": "MJS.ERROR"
+          },
+          "prerequisites": [
+            "MJS.FREEZE_LOV"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Run verify_journal_source_accounting_date_rule locally: verify current-attempt complete ERP BOSS preflight evidence and exact membership for the effective candidate, including proposed defaults and retained edit values. Missing, stale, incomplete or conflicting evidence blocks; no static fallback or BOSS call inside this node.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 147
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MJS.LOOKUPS",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "MJS.DEPENDENCIES",
+            "invalid": "MJS.ERROR"
+          },
+          "prerequisites": [
+            "MJS.DATE_RULE_LOV"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate the local source identity and applicable translation-language resolvers after input validation; local code membership results are already owned by their preceding LoV nodes. Unresolved canonical source contracts block readiness.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 148
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MJS.DEPENDENCIES",
+          "node_type": "decision",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "satisfied": "MJS.DEFAULTS",
+            "blocked": "MJS.ERROR"
+          },
+          "prerequisites": [
+            "MJS.LOOKUPS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Consume the applicable resolver outcomes and classify all dependencies before defaulting.",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 38
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MJS.DEFAULTS",
+          "node_type": "decision",
+          "sequence": 40,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "MJS.DESIGN",
+            "blocked": "MJS.ERROR"
+          },
+          "prerequisites": [
+            "MJS.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Retain baseline values for omitted update inputs, distinguish explicit NULL from omission, and apply the spreadsheet defaults only to omitted create inputs and the documented Source Key fallback. Record original value, proposed default, condition and evidence.",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 31
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MJS.DESIGN",
+          "node_type": "decision",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "MJS.FSM_GATE",
+            "blocked": "MJS.ERROR"
+          },
+          "prerequisites": [
+            "MJS.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate every applicable policy above before the invoking runbook may preview or submit an FSM artifact.",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 38
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MJS.FSM_GATE",
+          "node_type": "decision",
+          "sequence": 60,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "MJS.SUCCESS",
+            "blocked": "MJS.ERROR"
+          },
+          "prerequisites": [
+            "MJS.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Before preview, require evaluated rule results or explicit scoped overrides, the resolved invoking FSM contract, immutable candidate fingerprint and verification/resume plan. Return preview readiness to Data Loader, which must then build the exact preview, obtain and verify current route-owned approval before upload/initiation. Do not require approval before its preview exists or claim that this node approves or performs an import.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 76
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MJS.ERROR",
+          "node_type": "step",
+          "sequence": 90,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "reported": "RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Classify any failed rule/gate, disclose missing inputs or unresolved authoring contracts, preserve sanitized evidence and safe resume stage.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 77
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 100,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return MISSING, UNSUPPORTED or FAILED with the exact blocker and no unverified success claim.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 78
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MJS.SUCCESS",
+          "node_type": "terminal",
+          "sequence": 110,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "MJS.FSM_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return accumulated task-rule results and preview readiness to the invoker; does not assert a completed Fusion mutation.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 79
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

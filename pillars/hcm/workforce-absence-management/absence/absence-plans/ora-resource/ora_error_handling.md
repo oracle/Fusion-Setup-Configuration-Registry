@@ -1,10 +1,25 @@
 # Absence Plans Error Handling
 
+## Execution scope
+
+This resource describes Absence business-object data. Apply the
+[execution routing boundaries](../../references/execution-routing.md) before selecting an executor.
+Data Loader instructions here do not route profile-option, lookup/value-set
+definition, or flexfield-definition/deployment changes through an Absence
+business object; enter the selected Apps Common provider for those operations.
+Setting values in already-deployed business-record DFF/DDF segments remains
+part of the owning Absence object workflow.
+
 ## Error Situations
 
 | Situation | What Should Happen |
 |---|---|
+| The Redwood Site profile prerequisite returns not_enabled | Notify the requester of the exact profile, target environment and observed Site value or verified missing Site record. Keep this Absence task stopped. Follow ../../../absence/references/redwood-profile-prerequisite.md to verify Site enabled/updatable capability and manage-profile-values privilege before offering a separate exact Site=Y approval through core.fusion-api.apps-common.profile-options. A decline leaves the task blocked; after an approved provider write, reread the configured Site value and rerun the prerequisite. No profile mutation occurs in this lookup graph, and business-data approval does not approve a profile change |
+| The Redwood Site profile prerequisite returns unresolved or lookup_failed | Stop with the owning input/catalog, authorization, transport or Fusion API classification and one corrective action. A missing definition, unsupported Site, ambiguous or malformed response, incomplete read or read failure does not authorize enablement. Do not substitute an effective, Product or User value, invent a definition, bypass the prerequisite or retry an uncertain profile write |
 | A required or policy-relevant value is absent, ambiguous, or supported only by a captured profile | Report the missing business decision and ask for the named setting and value. Do not treat general permission to use defaults as policy confirmation. Omit optional fields without a policy requirement; stop if applicability is uncertain. Retain decisions and unresolved items in the policy-to-configuration summary. |
+| Compensatory UOM is Days, another unsupported value or an explicit blank, including a conflicting supplied policy default | Classify as input validation. Explain: Compensatory plans support Hours only. A Compensatory plan cannot be created with Days or another UOM. Use Hours to continue. Stop before preview/upload; do not silently replace the input or initiate a loader request. |
+| Compensatory Processing Level differs from Assignment or is explicitly blank, including a conflicting supplied policy default | Classify as input validation. Explain: Compensatory plans always use Assignment as the Processing Level. This setting cannot be changed. Stop before preview/upload; do not silently repair the input. |
+| A control-changing parent maintenance row lacks verified resolvedPlanTypeCode or conflicts with its exact existing identity/type | Classify as input validation or catalog mismatch. Resolve the existing plan by the declared identity lookup before preparation, retain the type as non-payload validation context, and reject incompatible controls. Do not guess a type or add it to the mutation merely for validation. |
 | A required plan name or current-loader-required target value is missing | Identify the exact field and stop before Data Loader preparation |
 | EffectiveStartDate and RangeStartDate are both omitted for a create | Ask: No effective start date was supplied. Should I use today, <YYYY-MM-DD>? Stop before date normalization or DAT preparation until the user confirms that exact date or supplies another date. Then derive effectiveOf and disclose the confirmed date in the Data Loader handoff. |
 | An operation-required effective date is missing for a date-scoped non-create operation | Classify as input validation and request the exact operation-specific business date; do not default it. ZAP instead requires explicit complete-deletion scope for the selected logical target and a verified dated identity at its recorded lookup as-of date, not an invented range date. |
@@ -31,6 +46,7 @@
 | Fusion reports that LegislativeDataGroupId must be entered during a create | Classify as source-shape validation. Rebuild the compact parent DAT with the resolved numeric `LegislativeDataGroupId` field and matching value; remove `LegislativeDataGroup` when it was used as a substitute. Revalidate the changed archive and obtain a new immutable approval before resubmission. |
 | A captured code is rejected during current Data Loader source review | Show the field and supplied value when safe, then request one precise current value or correct the profile selection |
 | An explicit Accrual Method is emitted as `I` when the requester selected a non-Incremental method | Classify as input validation. `I` is capture-proven only for Incremental. Remove the substituted value, resolve the requested method against the current target contract, preserve its code in the compact DAT, revalidate the archive, and obtain new approval before submission. |
+| Fusion reports that `RoundingRule` must be entered | Classify as conditional input/default validation. For a new Accrual plan, apply No rounding only when omitted, resolve it through the current named lookup, preserve explicit choices, and verify the corrected captured parent column/value. Obtain fresh Data Loader approval before resubmission; do not replay the failed archive. |
 | Fusion reports that `RoundingPrecision` must be entered | Classify as conditional input/default validation. Confirm the selected Rounding Rule. Preserve an explicitly supplied precision; when Always round down, Always round up, or Standard rounding was selected without one, add `RoundingPrecision=0` for whole plan-UOM units. Record and disclose the default, revalidate the changed archive, and obtain a new immutable approval before resubmission. Do not retry the failed archive unchanged. |
 | A Termination Rules request is represented by `EnrollmentPositiveBalanceFlag` or `EnrollmentNegativeBalanceFlag` | Classify as input validation. Map Disburse positive balance to `EmployeeEnrollmentPositiveBalanceFlag`, Forfeit positive balance to `TerminationForfeitBalanceFlag`, and Recover negative balance to `EmployeeEnrollmentNegativeBalanceFlag`. Revalidate the changed archive and obtain new approval before submission. |
 | A Loss of plan eligibility Disburse or Recover request renders disabled after the load | Classify as mapping validation. Map Disburse positive balance to `EnrollmentPositiveBalanceFlag` and Recover negative balance to `EnrollmentNegativeBalanceFlag`; do not use GTEnrollmentPositiveBalanceFlag or GTEnrollmentNegativeBalanceFlag as substitutes. Preserve any other supplied Loss of plan eligibility selections through their observed dedicated fields, revalidate the changed archive, and obtain new approval before submission. |
@@ -139,3 +155,23 @@
 | AP.RETURN_SEARCH_RESULTS | terminal | 135 | terminal | none | AP.RESOLVE_PLAN_IDENTITY | stop | Read-only keyword plan-search candidates were returned; no mutation is prepared |
 | AP.RETURN_PLAN_HISTORY | terminal | 137 | terminal | none | AP.RETRIEVE_PLAN_HISTORY | stop | Complete AC9 effective-dated history was derived from full plan slices and returned without mutation preparation |
 | AP.DONE_VALIDATED | terminal | 140 | terminal | none | AP.READINESS_GATE | stop | Absence Plans data is validated and ready for the separate core.data-loader workflow |
+
+## Fast Formula Owner Recovery
+
+Follow the [dependency and resume contract](../../references/fast-formula-dependency.md).
+Keep the full absence request and each exact attachment while handing control
+to the existing Payroll owner skill. FORMULA_HANDOFF_REQUIRED offers owner work
+only when it has not been requested. FORMULA_CREATE_AND_RESUME returns the
+confirmed owner-work dispatch and resume context to orchestration; continue
+input collection, preparation, separately approved save and compilation, owner
+verification and fresh consumer invocation without another handoff question.
+Neither terminal performs a formula mutation itself. The original compound
+request authorizes continuation, not any live mutation. Do not claim completion
+from a source file or accepted job, or recreate/recompile a successful formula
+when consumer attachment validation fails. Record partial completion and the
+specific owner or consumer blocker.
+
+| Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
+|---|---|---|---|---|---|---|---|
+| AP.FORMULA_HANDOFF_REQUIRED | terminal | 150 | terminal | none | AP.CHECK_FORMULA_DEPENDENCY | stop | A selected formula is missing or not compiled-valid and owner work has not been requested; return the recovery offer and durable resume context. |
+| AP.FORMULA_CREATE_AND_RESUME | terminal | 151 | terminal | none | AP.CHECK_FORMULA_DEPENDENCY | continue | Explicit owner work was requested for a missing formula after a successful complete lookup, or for a persisted formula requiring compilation; return confirmed owner dispatch, missing-input collection and automatic fresh-consumer resume context under the shared create-save-compile-attach contract. No direct formula write or inherited mutation approval. |

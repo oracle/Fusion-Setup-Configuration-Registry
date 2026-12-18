@@ -1,0 +1,207 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "GL_MANAGE_TRANSACTION_CALENDARS",
+      "task_name": "Manage Transaction Calendars",
+      "start_node": "TC.INPUT",
+      "nodes": [
+        {
+          "id": "TC.INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "success": "TC.LOOKUPS",
+            "failure": "TC.RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Always; apply source rows for the requested operation",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 31
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TC.LOOKUPS",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "success": "TC.DEPENDENCIES",
+            "failure": "TC.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "TC.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve only the lookups required by the requested operation; unresolved contracts block",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 69
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TC.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "success": "TC.DEFAULTS",
+            "failure": "TC.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "TC.LOOKUPS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate resolved dependency outputs for the requested operation",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 29
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TC.DEFAULTS",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "success": "TC.DESIGN",
+            "failure": "TC.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "TC.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only defaults applicable to omitted inputs",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 17
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TC.DESIGN",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "success": "TC.GATE",
+            "failure": "TC.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "TC.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validate only policies applicable to the proposed operation",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 34
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TC.GATE",
+          "node_type": "decision",
+          "sequence": 60,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "success": "TC.READY",
+            "failure": "TC.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "TC.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Check that applicable task validation has no unresolved issue; core import approval and execution remain later steps",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 42
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TC.READY",
+          "node_type": "terminal",
+          "sequence": 70,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TC.GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Applicable task validation passed; return to the selected framework workflow",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 43
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TC.RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return accumulated errors and required next actions without a Fusion mutation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 44
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

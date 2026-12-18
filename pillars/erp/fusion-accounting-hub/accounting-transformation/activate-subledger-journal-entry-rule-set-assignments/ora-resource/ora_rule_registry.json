@@ -1,0 +1,204 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "XLA_ACTIVATE_SUBLEDGER_JOURNAL_ENTRY_RULE_SET_ASSIGNMENTS",
+      "task_name": "Activate Subledger Journal Entry Rule Set Assignments",
+      "start_node": "XLAABACR.VALIDATE_INPUT",
+      "nodes": [
+        {
+          "id": "XLAABACR.VALIDATE_INPUT",
+          "node_type": "decision",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "XLAABACR.APPLY_DEFAULTS",
+            "invalid": "XLAABACR.HANDLE_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Validate operation and supplied shape; require resolved technical values only after their declared lookups",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 38
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "XLAABACR.APPLY_DEFAULTS",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "resolved": "XLAABACR.RESOLVE_REFERENCES",
+            "blocked": "XLAABACR.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "XLAABACR.VALIDATE_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Retain established parameter semantics and identify unresolved bindings; resolve canonical values through declared lookups before an executable preview",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 32
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "XLAABACR.RESOLVE_REFERENCES",
+          "node_type": "decision",
+          "sequence": 30,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "XLAABACR.CHECK_DEPENDENCIES",
+            "blocked": "XLAABACR.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "XLAABACR.APPLY_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Run applicable declared lookups for preview, new submission preparation or resume/result reconciliation; unresolved required target contracts block",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 36
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "XLAABACR.CHECK_DEPENDENCIES",
+          "node_type": "decision",
+          "sequence": 40,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "satisfied": "XLAABACR.ENFORCE_DESIGN",
+            "blocked": "XLAABACR.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "XLAABACR.RESOLVE_REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate only operation-applicable dependencies; pending or unresolved prerequisites cannot produce submission readiness or a successful job-status claim",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 35
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "XLAABACR.ENFORCE_DESIGN",
+          "node_type": "decision",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "XLAABACR.RETURN_READY",
+            "blocked": "XLAABACR.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "XLAABACR.CHECK_DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validate scope, mode, applicable request/result evidence and execution boundary; return readiness only, never submit or poll from the resource graph",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 38
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "XLAABACR.RETURN_READY",
+          "node_type": "terminal",
+          "sequence": 60,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "XLAABACR.ENFORCE_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return accumulated applicable validation results only; execution approval and submission belong to the enclosing workflow",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 58
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "XLAABACR.HANDLE_ISSUES",
+          "node_type": "step",
+          "sequence": 70,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "reported": "XLAABACR.RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Classify and preserve a reached input, binding, reference, dependency, design or verification failure with the owning resolver and safe next action",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 59
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "XLAABACR.RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return blocking issues without submitting, retrying or claiming an activation result",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 60
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Leave Agreements Input Validation
 
-Source guidance: [Absence Agreement Templates - REST API Details](https://confluence.oraclecorp.com/confluence/display/FUSIONANC/Absence+Agreement+Templates+-+REST+API+Details?src=contextnavpagetreemode) and [Absence Agreement Templates Create Payload - Minimal Details](https://confluence.oraclecorp.com/confluence/pages/viewpage.action?pageId=21882862289).
+Validation uses task-local agreement field mappings and reviewed minimal-create captures. Resolve operation-relevant values against the current target contract.
 
 The REST documentation is evidence for fields, finders, and observed create behavior. The registered `absenceLeaveAgreementTemplates` Data Loader template remains authoritative for loader sections, attributes, and effective-dating controls.
 
@@ -106,6 +106,6 @@ Requester-facing interactions use business labels and display meanings. Ask for 
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| LA.VALIDATE_INPUT | step | 10 | validate_input | valid->LA.NORMALIZE_EFFECTIVE_OF;invalid->LA.HANDLE_ISSUE | none | stop | A supported Create, Edit or Delete request is supplied; absent Redwood actions return unavailable with supported choices before this execution graph |
+| LA.VALIDATE_INPUT | step | 10 | validate_input | valid->LA.NORMALIZE_EFFECTIVE_OF;invalid->LA.HANDLE_ISSUE | LA.CHECK_REDWOOD_PROFILE | stop | A supported Create, Edit or Delete request is supplied; absent Redwood actions return unavailable with supported choices before this execution graph |
 | LA.NORMALIZE_EFFECTIVE_OF | step | 20 | validate_input | create_normalized->LA.RESOLVE_EXISTING_TEMPLATE;non_create_normalized->LA.RESOLVE_EXISTING_TEMPLATE;invalid->LA.HANDLE_ISSUE | LA.VALIDATE_INPUT | stop | Normalize Create Start Date; Edit uses internal CORRECTION with verified stored Start Date, whole-object Delete uses date-free ZAP; neither accepts a new date |
 | LA.VALIDATE_EFFECTIVE_CONTEXT | step | 130 | validate_input | valid->LA.CHECK_DEPENDENCIES;invalid->LA.HANDLE_ISSUE | LA.APPLY_DEFAULTS | stop | Validate native controls: Create uses its new Start Date; Edit uses CORRECTION and RangeStartDate equal to verified stored Start Date; whole-object Delete uses date-free ZAP; no stored date changes |

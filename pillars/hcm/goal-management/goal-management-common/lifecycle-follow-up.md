@@ -42,3 +42,17 @@ If status was omitted and a goal is inactive, use `pending` until the consultant
 chooses activation or retention, and present both options in the same task
 review. A pending optional choice does not prevent marking creation complete.
 Do not include pre-existing or skipped duplicate goals.
+
+For native Library Goal creation with omitted external IDs, follow
+[library-goal-identity.md](library-goal-identity.md). Persist and reconcile its
+identity stage before lifecycle handoff. Every verified create must include
+GoalId and GoalExternalId; include approved_external_id for a supplied ID.
+Null, blank or mismatched IDs prevent handoff even if the loader succeeded.
+
+## Final business task review
+
+Apply [business-completion evidence](task-completion-evidence.md) after this
+local handoff validation. `creation_complete` alone is not final task completion;
+require `lifecycle_ready` for the requested outcome and the other approved nested
+operation results. A Core load preview approval cannot substitute for the final
+business completion decision. Preserve the actual Core Run Book status in reports.

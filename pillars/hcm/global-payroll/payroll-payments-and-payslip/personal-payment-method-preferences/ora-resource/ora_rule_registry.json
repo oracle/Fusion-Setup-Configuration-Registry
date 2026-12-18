@@ -5,25 +5,77 @@
     {
       "task_code": "CUSTOM_PERSONAL_PAYMENT_METHOD_PREFERENCES",
       "task_name": "Personal Payment Method Preferences",
-      "start_node": "PPMP.VALIDATE_INPUT",
+      "start_node": "PPMP.LOOKUP_RELEASE",
       "nodes": [
+        {
+          "id": "PPMP.LOOKUP_RELEASE",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PPMP.CHECK_RELEASE",
+            "blocked": "RETURN_ISSUES",
+            "failure": "RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Always; execute only find_target_environment_release as read-only release eligibility preflight",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 147
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PPMP.CHECK_RELEASE",
+          "node_type": "decision",
+          "sequence": 2,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "supported": "PPMP.VALIDATE_INPUT",
+            "unsupported": "RETURN_ISSUES",
+            "blocked": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PPMP.LOOKUP_RELEASE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Always; evaluate only minimum-release eligibility, not later preference design rules",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 48
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
         {
           "id": "PPMP.VALIDATE_INPUT",
           "node_type": "step",
-          "sequence": 1,
+          "sequence": 3,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
             "valid": "PPMP.RESOLVE_DEPENDENCIES",
             "invalid": "RETURN_ISSUES"
           },
-          "prerequisites": [],
+          "prerequisites": [
+            "PPMP.CHECK_RELEASE"
+          ],
           "on_failure": "stop",
           "applies_when": "Always",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 79
+            "line": 88
           },
           "readiness": {
             "status": "ready",
@@ -33,7 +85,7 @@
         {
           "id": "PPMP.RESOLVE_DEPENDENCIES",
           "node_type": "decision",
-          "sequence": 2,
+          "sequence": 4,
           "action_type": "resolve_dependency",
           "execution_route": "local",
           "transitions": {
@@ -60,13 +112,13 @@
         {
           "id": "PPMP.LOOKUP_PREFERENCES",
           "node_type": "step",
-          "sequence": 3,
+          "sequence": 5,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
-            "create": "PPMP.APPLY_DEFAULTS",
-            "merge": "PPMP.APPLY_DEFAULTS",
-            "delete": "PPMP.APPLY_DEFAULTS",
+            "create": "PPMP.ENFORCE_DESIGN",
+            "merge": "PPMP.ENFORCE_DESIGN",
+            "delete": "PPMP.ENFORCE_DESIGN",
             "not_found_for_delete": "RETURN_ISSUES",
             "ambiguous": "RETURN_ISSUES"
           },
@@ -78,7 +130,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 143
+            "line": 148
           },
           "readiness": {
             "status": "ready",
@@ -88,12 +140,12 @@
         {
           "id": "PPMP.LOOKUP_LDG",
           "node_type": "decision",
-          "sequence": 4,
+          "sequence": 6,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
             "opm_required": "PPMP.LOOKUP_OPMS",
-            "resolved": "PPMP.APPLY_DEFAULTS",
+            "resolved": "PPMP.ENFORCE_DESIGN",
             "not_found": "RETURN_ISSUES",
             "ambiguous": "RETURN_ISSUES"
           },
@@ -105,7 +157,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 144
+            "line": 149
           },
           "readiness": {
             "status": "ready",
@@ -115,11 +167,11 @@
         {
           "id": "PPMP.LOOKUP_OPMS",
           "node_type": "step",
-          "sequence": 5,
+          "sequence": 7,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
-            "resolved": "PPMP.APPLY_DEFAULTS",
+            "resolved": "PPMP.ENFORCE_DESIGN",
             "not_found": "RETURN_ISSUES",
             "ambiguous": "RETURN_ISSUES"
           },
@@ -131,7 +183,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 145
+            "line": 150
           },
           "readiness": {
             "status": "ready",
@@ -141,11 +193,11 @@
         {
           "id": "PPMP.LOOKUP_YES_NO",
           "node_type": "step",
-          "sequence": 6,
+          "sequence": 8,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
-            "resolved": "PPMP.APPLY_DEFAULTS",
+            "resolved": "PPMP.ENFORCE_DESIGN",
             "not_found": "RETURN_ISSUES",
             "ambiguous": "RETURN_ISSUES"
           },
@@ -157,29 +209,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 146
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "PPMP.APPLY_DEFAULTS",
-          "node_type": "step",
-          "sequence": 7,
-          "action_type": "apply_default",
-          "execution_route": "local",
-          "transitions": {
-            "applied": "PPMP.ENFORCE_DESIGN"
-          },
-          "prerequisites": [],
-          "on_failure": "stop",
-          "applies_when": "A documented default applies after its selected read-only branch succeeds",
-          "source": {
-            "file": "ora_defaulting_rules.md",
-            "anchor": "task-nodes",
-            "line": 15
+            "line": 151
           },
           "readiness": {
             "status": "ready",
@@ -189,22 +219,20 @@
         {
           "id": "PPMP.ENFORCE_DESIGN",
           "node_type": "decision",
-          "sequence": 8,
+          "sequence": 10,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
             "pass": "PPMP.EXECUTION_GATE",
             "blocked": "RETURN_ISSUES"
           },
-          "prerequisites": [
-            "PPMP.APPLY_DEFAULTS"
-          ],
+          "prerequisites": [],
           "on_failure": "stop",
           "applies_when": "Any preference request",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 46
+            "line": 49
           },
           "readiness": {
             "status": "ready",
@@ -214,7 +242,7 @@
         {
           "id": "PPMP.EXECUTION_GATE",
           "node_type": "decision",
-          "sequence": 9,
+          "sequence": 11,
           "action_type": "execution_gate",
           "execution_route": "local",
           "transitions": {
@@ -230,7 +258,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 78
+            "line": 82
           },
           "readiness": {
             "status": "ready",
@@ -240,7 +268,7 @@
         {
           "id": "RETURN_ISSUES",
           "node_type": "terminal",
-          "sequence": 10,
+          "sequence": 12,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -250,7 +278,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 79
+            "line": 83
           },
           "readiness": {
             "status": "ready",
@@ -260,7 +288,7 @@
         {
           "id": "PPMP.DONE_READ",
           "node_type": "terminal",
-          "sequence": 11,
+          "sequence": 13,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -272,7 +300,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 80
+            "line": 84
           },
           "readiness": {
             "status": "ready",
@@ -282,7 +310,7 @@
         {
           "id": "PPMP.DONE_MUTATION",
           "node_type": "terminal",
-          "sequence": 12,
+          "sequence": 14,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -294,7 +322,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 81
+            "line": 85
           },
           "readiness": {
             "status": "ready",

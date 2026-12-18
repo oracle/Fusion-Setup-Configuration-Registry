@@ -1,5 +1,8 @@
 # Educational Establishments Input Validation
 
+> For FSM imports, [existing-record policy](../../../profile-types-and-content-section-configuration/references/fsm-existing-record-policy.md) governs duplicate-only checks and reporting: no duplicate-check exports, REST failures are advisory, and users may continue with existing records or optionally remove them. Older duplicate-only blocking rules in this resource are superseded; required payload/provider checks and non-FSM contracts still apply.
+
+
 ## Required Groups
 
 | Requirement Group | Accepted Fields | If Missing | How to Resolve | Applies When | Resolver |
@@ -37,14 +40,23 @@
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| EE.CAPTURE_CONFIGURATION | decision | 1 | validate_input | valid->EE.CHECK_DEPENDENCIES;ambiguous->EE.RETURN_QUESTION;unsupported->EE.RETURN_UNSUPPORTED;invalid->EE.RETURN_BLOCKED | none | stop | Every Educational Establishments request, with supplied configuration values or explicit task scope |
-| EE.VALIDATE_FSM_IMPORT | decision | 11 | validate_input | valid->EE.ENFORCE_FSM_IMPORT;invalid->EE.RETURN_IMPORT_BLOCKED;changed->EE.RETURN_IMPORT_BLOCKED | EE.CHECK_DEPENDENCIES | stop | A create-only Educational Establishments package is presented to Task Hook for core.data-loader preview |
+| EE.CAPTURE_CONFIGURATION | decision | 2 | validate_input | valid->EE.CHECK_DEPENDENCIES;ambiguous->EE.RETURN_QUESTION;unsupported->EE.RETURN_UNSUPPORTED;invalid->EE.RETURN_BLOCKED | none | stop | Every Educational Establishments request, with supplied configuration values or explicit task scope |
+| EE.VALIDATE_FSM_IMPORT | decision | 12 | validate_input | valid->EE.ENFORCE_FSM_IMPORT;invalid->EE.RETURN_IMPORT_BLOCKED;changed->EE.RETURN_IMPORT_BLOCKED | EE.CHECK_DEPENDENCIES | stop | A create-only Educational Establishments package is presented to Task Hook for core.data-loader preview |
 
 ## Sources
 
 - Source: `educationEstablishmentService/view/EstablishmentVO.xml`, UserKey and ViewAttribute declarations, plus `model/entity/EstablishmentEO.xml` and `EstablishmentTranslationEO.xml`. The migration VO declares Description `IsNotNull=true`; Location has no `IsNotNull`. This source contract does not establish deployed release or target privileges.
 
-- [GROW-8154 FDD v3 AC1-AC7](https://confluence.oraclecorp.com/confluence/pages/viewpage.action?pageId=21882990113)
 
-- [GROW-8154](https://jira.oraclecorp.com/jira/browse/GROW-8154)
 - [Using Enhanced Talent Profiles](https://docs.oracle.com/en/cloud/saas/talent-management/fauep/using-enhanced-talent-profiles.pdf)
+
+## Supplied Native Sources
+
+Use the [shared native-source route](../../../profile-management-data-load-migration-and-maintenance/references/native-server-source-route.md) for user-supplied loader-ready sources. Keep the existing task checks for generated proposals/packages; never relabel a failed generated candidate as native. Evaluate only captured records and native members. Inactive generator branches are not_applicable with source-mode evidence.
+
+## Native Source Task Nodes
+
+| Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
+|---|---|---|---|---|---|---|---|
+| HRT_MANAGE_EDUCATIONAL_ESTABLISHMENTS.SOURCE_MODE | decision | 1 | evaluate_result | generated_configuration->EE.CAPTURE_CONFIGURATION;native_source->HRT_MANAGE_EDUCATIONAL_ESTABLISHMENTS.NATIVE.VALIDATE | none | stop | Select source mode from trusted request and confirmed native format; guided requirements and pillar-generated candidates retain generated_configuration |
+| HRT_MANAGE_EDUCATIONAL_ESTABLISHMENTS.NATIVE.VALIDATE | step | 24 | validate_input | valid->HRT_MANAGE_EDUCATIONAL_ESTABLISHMENTS.NATIVE.GATE;invalid->HRT_MANAGE_EDUCATIONAL_ESTABLISHMENTS.NATIVE.BLOCKED | HRT_MANAGE_EDUCATIONAL_ESTABLISHMENTS.SOURCE_MODE | stop | Supplied native source only; validate the current Core event with native_profile_source.py, preserve all data and reject unauthorized DELETE or mismatched task metadata |

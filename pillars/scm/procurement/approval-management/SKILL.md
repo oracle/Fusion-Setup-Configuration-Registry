@@ -31,6 +31,8 @@ required_setup_tasks:
   - "ORA_POZ_MANAGE_SUPPLIER_PROFILE_CHANGE_APPROVALS"
   - "PO_MANAGE_PURCHASING_DOCUMENT_APPROVALS"
   - "ORA_PO_MANAGE_INTAKE_REQUEST_APPROVALS"
+  - "ORA_PO_MANAGE_WORK_CONFIRMATION_APPROVALS"
+  - "PO_MANAGE_TASK_CONFIGURATIONS"
 token_usage_tracking:
   enabled: true
   granularity: "per_skill_run"
@@ -80,3 +82,5 @@ Use the matching task-specific guidance with the approved configuration change a
 - [Manage Supplier Profile Change Approvals](manage-supplier-profile-change-approvals.md) (`ORA_POZ_MANAGE_SUPPLIER_PROFILE_CHANGE_APPROVALS`)
 - [Manage Purchasing Document Approvals](manage-purchasing-document-approvals.md) (`PO_MANAGE_PURCHASING_DOCUMENT_APPROVALS`)
 - [Manage Intake Request Approvals](manage-intake-request-approvals.md) (`ORA_PO_MANAGE_INTAKE_REQUEST_APPROVALS`)
+- [Manage Work Confirmation Approvals](manage-work-confirmation-approvals.md) (`ORA_PO_MANAGE_WORK_CONFIRMATION_APPROVALS`)
+- [Manage Task Configurations for Procurement](manage-task-configurations-for-procurement.md) (`PO_MANAGE_TASK_CONFIGURATIONS`)

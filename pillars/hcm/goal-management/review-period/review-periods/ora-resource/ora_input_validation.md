@@ -119,3 +119,38 @@
 | Export | Explicit csv_export request |
 | Import | Validated ZIP, row summary, exact environment, and separate import approval |
 | Partial failure | Preserve sanitized row errors and do not retry uncertain writes automatically |
+
+
+## Provider selection before source validation
+
+For default create/update, resolve the dedicated loader capability before entering
+LOADER_VALIDATE. A complete exact catalog read proving the dedicated registration
+missing records that candidate as unavailable and returns to the existing
+`goal_management_route_selector.py` with trusted capability evidence, following
+`goal-management-common/mutation-routing.md`. It does not prove every Review
+Period loader is unavailable. Select the remaining supported provider before
+resuming its validation nodes. Authentication errors, ambiguous registration,
+incomplete metadata and uncertain submissions cannot trigger fallback.
+
+## Data Loader source validation
+
+REVIEW_PERIODS.LOADER_VALIDATE applies only to the policy-selected Data Loader route
+for create/update. Follow the owning SKILL.md Review Period Data Loader route.
+Require Core's captured records and successful current-template validation for
+reviewPeriods, type ADF_REST; a comment-only UCM template, missing registration,
+unknown fields, ambiguous source, wrong object, or unresolved business inputs
+returns invalid. For create require RestAction=POST; for update require
+RestAction=PATCH and the freshly resolved existing ReviewPeriodId. Validate all
+rows, operation-specific keys and required values; structural Core validation
+alone does not prove that an update target exists. Preserve omitted update
+fields and reject unsupported/read-only business fields. Do not perform a
+write, synthesize a fallback schema, or collect approval in this node.
+On valid, return captured validation evidence to Core through LOADER_READY.
+If invoked outside a captured Core session, stop and start the owning skill's
+Core validation flow; never claim load readiness from a filename alone.
+
+## Task Nodes
+
+| Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
+|---|---|---|---|---|---|---|---|
+| REVIEW_PERIODS.LOADER_VALIDATE | step | 65 | validate_input | valid->REVIEW_PERIODS.LOADER_READY;invalid->REVIEW_PERIODS.BLOCKED | REVIEW_PERIODS.DESIGN | stop | Policy-selected Review Period Data Loader create/update after design checks |

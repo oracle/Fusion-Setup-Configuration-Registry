@@ -30,4 +30,4 @@
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| ELE.CHECK_DEPENDENCIES | decision | 3 | resolve_dependency | ready->ELE.RESOLVE_LDG;blocked->ELE.HANDLE_ERROR | ELE.APPLY_DEFAULTS | stop | Confirm LDG input and active project route permit the declared lookup; defer live DAT schema validation to core.data-loader. |
+| ELE.CHECK_DEPENDENCIES | decision | 5 | resolve_dependency | ready->ELE.RESOLVE_LDG;blocked->ELE.HANDLE_ERROR | ELE.APPLY_DEFAULTS | stop | Confirm LDG input and active project route permit the declared lookup; defer live DAT schema validation to core.data-loader. |

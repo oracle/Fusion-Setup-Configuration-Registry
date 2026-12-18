@@ -40,7 +40,10 @@ within the target profile type.
 
 The documented content-section controls include section name, description,
 active state, default behavior, display order, approvals, property display,
-subscriber configuration, and supported descriptive-flexfield references.
+Person-only subscriber configuration, and supported descriptive-flexfield
+references. Model profiles, including Job, do not support subscribers or
+subscriber-field synchronization; skip that intake and never inherit Person
+assignments into a model section.
 Content section access is configured through the Profile Content Section Access
 task and remains part of the same business proposal when supplied.
 

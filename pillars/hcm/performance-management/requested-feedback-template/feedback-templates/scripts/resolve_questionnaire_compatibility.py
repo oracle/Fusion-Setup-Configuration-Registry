@@ -9,7 +9,7 @@ import copy
 from datetime import datetime, timezone
 import json
 from pathlib import Path
-import sys
+from runpy import run_path
 
 from validate_questionnaire_compatibility import evaluate, seeded_only_error, goal_policy
 
@@ -42,25 +42,25 @@ CONDITIONAL_PROFILE_RUNBOOK_TASK = {
 }
 SUPPORTED_ALTERNATIVES = [
     "Inspect Feedback Templates through declared REST GET operations.",
-    "Plan creation through REST POST or supported updates through REST PATCH, with validation and separate approval.",
-    "Use CSV/workbooks or a BRD as requirements for a separately requested REST plan, not as template import data.",
+    "Plan creation or supported updates through HDL Data Loader, with validation and separate approval.",
+    "Use CSV/workbooks or a BRD as requirements or a Core-validated registered loader source.",
     "For General Feedback, delegate new questionnaires to the Questionnaire provider; Goal Feedback uses its seeded questionnaire.",
 ]
 
 
 def channel_guidance(spec):
     """Consume the agent's explicit channel classification; never rewrite intent."""
-    channel = spec.get("requested_channel", "REST")
+    channel = spec.get("requested_channel", "AUTO")
     require(isinstance(channel, str) and bool(channel.strip()), "INVALID_INPUT", "Classify the requested channel.")
-    if channel.strip().upper() == "REST":
+    if channel.strip().upper() in ("AUTO", "HDL", "DATA_LOADER", "DATA LOADER", "HDL DATA LOADER", "REST"):
         return None
     return with_profile_prerequisites({
         "status": "unsupported_request", "code": "UNSUPPORTED_EXECUTION_CHANNEL",
-        "message": "Feedback Template setup supports declared REST GET, POST and PATCH operations. "
-                   "CSV/FSM import/export, HDL/HSDL and Data Loader execution are unsupported for this object.",
+        "message": "Feedback Template writes use HDL Data Loader; REST is read-only. "
+                   "FSM/CSV migration and HSDL execution remain unsupported for this object.",
         "requested_channel": channel, "executable_tasks": [],
         "supported_alternatives": copy.deepcopy(SUPPORTED_ALTERNATIVES),
-        "follow_up_questions": ["Would you like a separately requested REST configuration plan or read-only inspection?"],
+        "follow_up_questions": ["Would you like an HDL Data Loader configuration plan or read-only inspection?"],
         "next_action": "await_revised_request", "write_authorized": False,
     })
 
@@ -158,17 +158,22 @@ class CoreClient:
     handoff outside this helper. Tests inject a fake client; no live calls needed.
     """
     def __init__(self, base_url):
-        sys.path.insert(0, str(REPO_ROOT / "core/fusion-api/rest-api-client/scripts"))
-        import rest_client_common as core
+        load_repo_module = run_path(str(
+            REPO_ROOT / "pillars/hcm/goal-management/goal-management-common/scripts/repository_module.py"
+        ))["load_repo_module"]
+        # Bind auth first: the REST helper also imports it, including at request
+        # time. The repository loader rejects a cached module from another path.
+        self.auth = load_repo_module("core/auth/fusion-oauth-authentication/scripts/fusion_auth.py")
+        core = load_repo_module("core/fusion-api/rest-api-client/scripts/rest_client_common.py")
         self.core = core
-        import fusion_auth
-        self.auth = fusion_auth
         self.props = core.read_properties(core.DEFAULT_PROPERTIES_PATH)
         require(self.props.get("restBaseUrl", "").rstrip("/") == base_url.rstrip("/"),
                 "TARGET_MISMATCH", "Configured Fusion host differs from the workflow target.")
         self.token = None
 
     def request(self, method, path, query=None, body=None, headers=None):
+        require(method == "GET" and body is None, "DIRECT_REST_MUTATION_UNSUPPORTED",
+                "This task client is read-only; delegate writes to Core Data Loader.")
         url = self.core.build_url(self.props, path, query or {})
         if self.token is None:
             self.token = self.auth.load_cached_access_token(self.props)

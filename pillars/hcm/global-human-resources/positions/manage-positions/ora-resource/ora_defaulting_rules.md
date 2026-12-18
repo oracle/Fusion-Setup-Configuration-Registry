@@ -44,6 +44,7 @@ Before applying any Standard Defaults row, confirm that current operation-specif
 | ActionReasonCode | An effective-dated edit or update is authored | Do not copy, default, or preserve a create/correct action reason. Leave it absent unless the user explicitly supplies an update-appropriate action reason. | not_required |
 | Explicit resolved workforce reference | A supplied reference resolves exactly | Preserve the resolved value | preserved |
 | Omitted child section or field | The user did not request that child section or field | Do not add it and do not copy a value from another section | not_required |
+| Job valid grades missing from a Position | The matching profile resolves to Y and a complete comparison finds missing grades | Do not default or copy rows automatically. Offer POSITION_VALID_GRADE_DEFAULTING; only Apply adds the exact displayed missing PositionGrade rows to the local request, then restarts validation. Keep as configured or Skip preserves the request. | not_required |
 
 ## Task Nodes
 

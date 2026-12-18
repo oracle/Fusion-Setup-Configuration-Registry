@@ -14,6 +14,10 @@ import zipfile
 import xml.etree.ElementTree as ET
 
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import daas_archive_safety as archive_safety  # noqa: E402
+
+
 TASK_CODE = "ORA_ZCM_DAAS_ATTRIBUTE_MAPPING_PREFERENCES"
 CSV_MEMBERS = (
     "ORA_ZCM_DATA_CLOUD_ENRICH_PREFERENCE.csv",
@@ -346,11 +350,11 @@ def build_package(
     attribute_catalogs, attribute_evidence = load_attribute_metadata(attribute_metadata_paths or {})
 
     try:
-        source = zipfile.ZipFile(export_zip)
+        source = archive_safety.open_archive(archive_safety.snapshot(export_zip))
     except (OSError, zipfile.BadZipFile) as exc:
         raise PackageError(f"not a readable ZIP archive: {export_zip}") from exc
 
-    with source:
+    with source as source:
         infos = source.infolist()
         names = [info.filename for info in infos]
         for name in names:
@@ -366,7 +370,7 @@ def build_package(
             raise PackageError(f"export ZIP contains unexpected members: {', '.join(unexpected)}")
         if [Path(name).name for name in names].count(METADATA_MEMBER) != 1:
             raise PackageError("export ZIP must contain exactly one FSM metadata member")
-        _validate_metadata(source.read(METADATA_MEMBER))
+        _validate_metadata(ET.tostring(archive_safety.metadata_root(source, METADATA_MEMBER)))
 
         member_rows: dict[str, list[dict[str, str]]] = {}
         member_headers: dict[str, list[str]] = {}
@@ -465,7 +469,7 @@ def main(argv: list[str] | None = None) -> int:
         if not args.dry_run:
             args.output_zip.parent.mkdir(parents=True, exist_ok=True)
             args.output_zip.write_bytes(package_bytes)
-    except (OSError, PackageError) as exc:
+    except (OSError, ValueError, zipfile.BadZipFile) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     print(json.dumps(preview, indent=2, sort_keys=True))

@@ -10,10 +10,12 @@ import csv
 import hashlib
 import io
 import json
+import os
 import re
 import stat
 import sys
 import zipfile
+from contextlib import contextmanager
 from datetime import date, datetime, timezone
 from decimal import Decimal
 from pathlib import Path, PurePosixPath
@@ -34,6 +36,7 @@ OPTIONAL = {"Description", "StartDateActive", "EndDateActive", "DisplaySequence"
 # explicit-null importer contract. Parent Description has its own qualified contract.
 NATIVE_CODE_CLEAR_FIELDS = frozenset({"Description", "Tag", "StartDateActive", "EndDateActive", "DisplaySequence"})
 NATIVE_PARENT_CLEAR_FIELDS = frozenset({"Description"})
+MAX_NATIVE_ARCHIVE_SIZE = 2_000_000
 
 
 class NativeClearContractError(ValueError):
@@ -98,22 +101,26 @@ def normalize(request):
         raise ValueError("Unresolved language context")
     if channel == "rest" and delivery == "native-package":
         raise ValueError("REST cannot deliver a native FSM package; clarify the conflicting request")
-    if channel == "fsm" or delivery == "native-package":
-        route = "fsm"
-    elif channel == "rest":
-        route = "rest"
-    else:
-        route = "fsm" if operation in {"create", "update"} and language == "service-default" else "rest"
-    if route == "fsm" and (operation not in {"create", "update"} or language != "service-default"):
-        raise ValueError("FSM supports service-default base creates and updates only; no automatic route fallback")
     rows = request.get("records")
     if not isinstance(rows, list) or not rows or len(rows) > 500:
         raise ValueError("Supply between 1 and 500 priority records")
     has_dff = any(isinstance(row, dict) and "dff" in row for row in rows)
     if operation == "update" and has_dff:
         raise ValueError("Use separate standard update and explicit update_dff requests")
-    if has_dff and channel == "auto" and delivery == "configuration" and len(rows) == 1:
-        route = "rest"
+    # Preserve native clear semantics and the existing split for DFF-bearing creates.
+    has_clear = operation == "update" and any(
+        isinstance(row, dict) and any(field in row and row[field] is None for field in NATIVE_CODE_CLEAR_FIELDS)
+        for row in rows
+    )
+    route = "rest"
+    if channel == "fsm" or delivery == "native-package":
+        route = "fsm"
+    elif channel == "auto" and language == "service-default" and (
+        has_clear or (operation == "create" and has_dff and len(rows) > 1)
+    ):
+        route = "fsm"
+    if route == "fsm" and (operation not in {"create", "update"} or language != "service-default"):
+        raise ValueError("FSM supports service-default base creates and updates only; no automatic route fallback")
     normalized, mappings, codes, meanings = [], [], set(), set()
     pending_dff = []
     for position, source in enumerate(rows, 1):
@@ -199,14 +206,17 @@ def normalize(request):
                              "provenance": "supplied numeric sequence; discard fractional part toward zero after range validation" if field == "DisplaySequence" and prepared is not None and supplied else "explicit empty create optional normalized to null; no inferred default" if create_empty else "explicit sequence clear retained as null; selected route clear contract required" if field == "DisplaySequence" and sequence_clear else "supplied" if supplied else "create default Y" if operation == "create" and field == "EnabledFlag" else "omitted; preserve on update" if operation != "create" else "omitted; empty native cell, effect unverified" if route == "fsm" else "omitted from create payload; saved default unverified",
                              "native_column": field if route == "fsm" else None,
                              "fsm_blank_semantics": "explicit empty optional on create; independent saved-state verification required" if route == "fsm" and create_empty else "explicit null through traced native CSV/XML importer; independent saved-state verification required" if route == "fsm" and operation == "update" and supplied and field in NATIVE_CODE_CLEAR_FIELDS and prepared is None else "unverified for absent create optionals" if route == "fsm" and operation == "create" and field in OPTIONAL and not supplied else None})
+    availability = "pending_native_preparation" if route == "fsm" else "pending_apps_common_validation_and_approval"
+    if pending_dff or (route == "rest" and language != "service-default"):
+        availability = "held_pending_write_route_qualification"
     return {"task_code": TASK, "lookup_type": LOOKUP, "operation": operation, "channel": route,
             "language": language.lower(), "status": "prepared_not_approved", "provisional": route == "fsm",
-            "mutation_allowed": False, "execution_availability": "pending_native_preparation" if route == "fsm" else "held_pending_write_route_qualification",
+            "mutation_allowed": False, "execution_availability": availability,
             "records": normalized, "mappings": mappings,
             "pending_dff": pending_dff,
             "execution_phases": (["DFF_UPDATE"] if operation == "update_dff" else (["FSM_BASE_CREATE" if operation == "create" else "FSM_BASE_UPDATE"] if route == "fsm" else ["REST_BASE_CREATE" if operation == "create" else "REST_BASE_UPDATE"]) + (["DFF_UPDATE_AFTER_VERIFIED_BASE"] if pending_dff else [])),
             "required_live_checks": ["configured authenticated target and authorized business operation", "complete current code/Meaning state", "customer ownership for updates", "merged stored/requested update dates", "fresh baseline before execution", "deployed DFF metadata and complete child state when requested", "independent saved-state verification"],
-            "submission_owner": "core.data-loader interactive session" if route == "fsm" else "core.fusion-api.apps-common.lookups supported workflow"}
+            "submission_owner": "core.data-loader preflight and Task Hook" if route == "fsm" else "core.fusion-api.apps-common Standard Lookups workflow"}
 
 
 def normalize_parent_request(request):
@@ -253,8 +263,8 @@ def normalize_parent_request(request):
             "records": [], "parent_change": {"identity": LOOKUP, "body": body},
             "mappings": mappings, "pending_dff": [],
             "execution_phases": [("FSM_" if route == "fsm" else "REST_") + ("LOOKUP_SECURITY_UPDATE" if operation == "update_lookup_security" else "LOOKUP_TYPE_UPDATE")],
-            "required_live_checks": ["exact fixed parent and complete code baseline", "target-bound writable parent describe", "native acquisition and persistent Data Loader Task Hook" if route == "fsm" else "policy-qualified public REST write route", "exact owner approval including REST visibility impact when requested", "fresh pre-dispatch baseline", "independent parent and child preservation verification"],
-            "submission_owner": "core.data-loader interactive session" if route == "fsm" else "core.fusion-api.apps-common.lookups public standard-lookup workflow; policy qualification required"}
+            "required_live_checks": ["exact fixed parent and complete code baseline", "target-bound writable parent describe", "native acquisition and Data Loader Task Hook" if route == "fsm" else "policy-qualified public REST write route", "exact owner approval including REST visibility impact when requested", "fresh pre-dispatch baseline", "independent parent and child preservation verification"],
+            "submission_owner": "core.data-loader preflight and Task Hook" if route == "fsm" else "core.fusion-api.apps-common.lookups public standard-lookup workflow; policy qualification required"}
 
 
 def state_fingerprint(parent, items):
@@ -334,9 +344,8 @@ def validate_parent_state(plan, snapshot, schema_evidence, environment):
             "mappings": [{**mapping, "before_value": parent[mapping["field"]], "changed": mapping["field"] in delta} for mapping in plan["mappings"]]}
 
 
-def inspect_template(path, populated=False):
-    raw = Path(path).read_bytes()
-    if len(raw) > 2_000_000:
+def inspect_template(raw, populated=False):
+    if len(raw) > MAX_NATIVE_ARCHIVE_SIZE:
         raise ValueError("Template archive exceeds supported size")
     with zipfile.ZipFile(io.BytesIO(raw)) as archive:
         infos = archive.infolist()
@@ -367,10 +376,23 @@ def inspect_template(path, populated=False):
     services = xml.findall(".//ServiceName")
     if len(services) != 1 or services[0].text != "oracle.apps.fnd.applcore.lookups.webservice.LookupWS":
         raise ValueError("Unexpected native lookup importer service")
-    scopes = {row.findtext("ScopeValueBoAttributeId"): row.findtext("ScopeValueBoAttributeValue")
-              for row in xml.findall(".//MigrationProcessScopeValueCSVMetadataVORow")}
-    if scopes.get("lookupType") != LOOKUP or scopes.get("mode") != "edit":
-        raise ValueError("Template lookup scope differs")
+    process_rows = xml.findall("./MigrationProcessCSVMetadataVORow")
+    scope_containers = xml.findall("./MigrationProcessCSVMetadataVORow/MigrationProcessScopeValueCSVMetadata")
+    if xml.tag != "MigrationProcessCSVMetadataVO" or len(process_rows) != 1 or len(scope_containers) != 1:
+        raise ValueError("Native ASM requires one process row and one scope container")
+    scope_tag = "MigrationProcessScopeValueCSVMetadataVORow"
+    scope_rows = scope_containers[0].findall(scope_tag)
+    if len(scope_rows) != 2 or scope_rows != xml.findall(".//" + scope_tag):
+        raise ValueError("Native ASM requires exactly two scope rows in the process scope container")
+    expected_scope = {"lookupType": LOOKUP, "mode": "edit"}
+    fields = ("ScopeValueBoAttributeId", "ScopeValueBoAttributeValue",
+              "ScopeValueBoAttributeValueCode", "BusinessObjectShortName")
+    for row in scope_rows:
+        if any(len(row.findall(field)) != 1 for field in fields):
+            raise ValueError("Native ASM scope fields must occur exactly once per row")
+        key, value, code, owner = (row.findtext(field) for field in fields)
+        if key not in expected_scope or value != expected_scope.pop(key) or code != value or owner != PARENT[:-4]:
+            raise ValueError("Native ASM scope differs from the fixed Project Priority lookup edit")
     entries = xml.findall(".//MigrationProcessBusinessObjectCSVMetadataVORow")
     expected = {"FND_APP_STANDARD_LOOKUP": ("/StandardLookupType1VO/StandardLookupType1VORow", HEADERS[PARENT]),
                 "ORA_FND_APP_STANDARD_LOOKUP_CODE": ("/StandardLookupType1VO/StandardLookupType1VORow/Lookup1VO/Lookup1VORow", HEADERS[CHILD][1:])}
@@ -383,28 +405,74 @@ def inspect_template(path, populated=False):
     return raw, members, xml
 
 
-def validate_update_state(plan, snapshot, environment):
-    """Reconcile a standard update with host-acquired complete current state.
-
-    The host still owns authenticated acquisition, freshness, approval, writable
-    schema checks and the public execution workflow. No body is executed here.
-    """
-    if plan["operation"] != "update" or plan["channel"] not in {"rest", "fsm"}:
-        raise ValueError("Update-state validation requires a standard code update")
+def read_code_snapshot(snapshot, environment, *, expected_language=None):
     if not isinstance(snapshot, dict) or not isinstance(snapshot.get("captured_at"), str):
         raise ValueError("Target-bound snapshot with capture timestamp required")
     captured = datetime.fromisoformat(snapshot["captured_at"].replace("Z", "+00:00"))
-    if not environment or snapshot.get("environment", "").casefold() != environment.casefold() or snapshot.get("hasMore") is not False or captured.tzinfo is None or captured > datetime.now(timezone.utc):
-        raise ValueError("Complete target-bound update snapshot required")
+    target = snapshot.get("environment")
+    if not environment or not isinstance(target, str) or target.casefold() != environment.casefold() or snapshot.get("hasMore") is not False or captured.tzinfo is None or captured > datetime.now(timezone.utc):
+        raise ValueError("Complete target-bound code snapshot required")
+    if expected_language is not None:
+        snapshot_language = snapshot.get("language", "service-default")
+        if not isinstance(snapshot_language, str) or snapshot_language.casefold() != expected_language:
+            raise ValueError("Snapshot language must match the REST request language")
     parent = snapshot.get("parent", {})
-    if parent.get("LookupType") != LOOKUP or parent.get("CustomizationLevel") != "E":
+    if not isinstance(parent, dict) or parent.get("LookupType") != LOOKUP or parent.get("CustomizationLevel") != "E":
         raise ValueError("Exact extensible Priority parent required")
     items = snapshot.get("items")
-    if not isinstance(items, list) or any(not isinstance(r, dict) or not isinstance(r.get("LookupCode"), str) for r in items):
-        raise ValueError("Complete current identities required")
+    if not isinstance(items, list) or any(
+        not isinstance(row, dict) or not isinstance(row.get("LookupCode"), str)
+        or not row["LookupCode"] or not isinstance(row.get("Meaning"), str)
+        for row in items
+    ):
+        raise ValueError("Complete current code and Meaning state required")
     current = {row["LookupCode"]: row for row in items}
     if len(current) != len(items):
         raise ValueError("Ambiguous current identities")
+    return parent, current
+
+
+def validate_rest_create_state(plan, snapshot, environment):
+    """Prepare absent codes using only the independently acquired live snapshot."""
+    parent, current = read_code_snapshot(snapshot, environment, expected_language=plan["language"])
+    changes, already_configured = [], []
+    for row in plan["records"]:
+        code, body = row["identity"], row["body"]
+        if any(other != code and saved["Meaning"] == body["Meaning"] for other, saved in current.items()):
+            raise ValueError("Requested Meaning belongs to another code")
+        if code not in current:
+            changes.append(row)
+            continue
+        saved = current[code]
+        if any(not isinstance(saved.get(field), str) or not saved[field] or saved[field] == "SEED_DATA_FROM_APPLICATION"
+               for field in ("CreatedBy", "LastUpdatedBy")):
+            raise ValueError("Existing customer ownership evidence required")
+        if plan["pending_dff"]:
+            raise ValueError("Pending DFF intent requires independent child-state verification")
+        for field, value in body.items():
+            observed = saved.get(field)
+            matches = observed == value or (value is None and observed == "")
+            if field == "DisplaySequence" and type(value) is int:
+                matches = (type(observed) is int and observed == value) or (
+                    isinstance(observed, str) and bool(re.fullmatch(r"-?\d{1,18}", observed))
+                    and int(observed) == value
+                )
+            if field not in saved or not matches:
+                raise ValueError("Existing code differs from requested values; explicit update intent required")
+        already_configured.append(code)
+    return {**plan, "records": changes, "already_configured_codes": already_configured,
+            "baseline_state_sha256": state_fingerprint(parent, list(current.values())),
+            "status": plan["status"] if changes else "already_configured",
+            "execution_phases": plan["execution_phases"] if changes else [],
+            "execution_availability": plan["execution_availability"] if changes else "no_write_required"}
+
+
+def validate_update_state(plan, snapshot, environment):
+    """Reconcile a standard update with host-acquired complete current state."""
+    if plan["operation"] != "update" or plan["channel"] not in {"rest", "fsm"}:
+        raise ValueError("Update-state validation requires a standard code update")
+    expected_language = plan["language"] if plan["channel"] == "rest" else None
+    parent, current = read_code_snapshot(snapshot, environment, expected_language=expected_language)
     changes = []
     for row in plan["records"]:
         saved = current.get(row["identity"])
@@ -433,34 +501,105 @@ def validate_update_state(plan, snapshot, environment):
             date.fromisoformat(end)
         if start and end and end < start:
             raise ValueError("Merged end date precedes start date")
-        if "Meaning" in row["body"] and any(other["LookupCode"] != row["identity"] and other.get("Meaning") == merged["Meaning"] for other in items):
+        if "Meaning" in row["body"] and any(code != row["identity"] and other.get("Meaning") == merged["Meaning"] for code, other in current.items()):
             raise ValueError("Resulting Meaning belongs to another code")
         delta = {k: v for k, v in row["body"].items() if saved[k] != v}
         changes.append({"identity": row["identity"], "body": delta, "omitted_fields": sorted(MANAGED - row["body"].keys())})
     changed = any(r["body"] for r in changes)
     return {**plan, "records": changes, "status": "prepared_not_approved" if changed else "already_configured",
+            "baseline_state_sha256": state_fingerprint(parent, list(current.values())),
             "execution_phases": plan["execution_phases"] if changed else [],
             "execution_availability": plan["execution_availability"] if changed else "no_write_required"}
+
+
+def project_export_path(path, selected_project, project):
+    """Accept only paths beneath exports with no links inside the project."""
+    if ".." in Path(path).parts:
+        raise ValueError("Native ZIP files must stay under the selected project's exports directory without traversal")
+    path = Path(os.path.abspath(path))
+    if path.is_relative_to(selected_project):
+        path = project / path.relative_to(selected_project)
+    if not path.is_relative_to(project / "exports") or path == project / "exports" or path.resolve() != path:
+        raise ValueError("Native ZIP files must stay under the selected project's exports directory without symlinks")
+    return path
+
+
+@contextmanager
+def open_native_directory(path, *, parent=None, create=False):
+    """Open each directory component without following links."""
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    descriptor = os.open(path.anchor, flags) if parent is None else os.dup(parent)
+    parts = path.parts[1:] if parent is None else path.parts
+    try:
+        for part in parts:
+            if create:
+                try:
+                    os.mkdir(part, mode=0o700, dir_fd=descriptor)
+                except FileExistsError:
+                    pass
+            child = os.open(part, flags, dir_fd=descriptor)
+            os.close(descriptor)
+            descriptor = child
+        yield descriptor
+    finally:
+        os.close(descriptor)
+
+
+def require_secure_file_io():
+    if (not all(hasattr(os, flag) for flag in ("O_DIRECTORY", "O_NOFOLLOW", "O_NONBLOCK"))
+            or os.open not in os.supports_dir_fd or os.mkdir not in os.supports_dir_fd):
+        raise ValueError("Preparation requires descriptor-relative, no-follow file operations")
+
+
+def read_native_file(root, relative, *, limit=None):
+    with open_native_directory(relative.parent, parent=root) as directory:
+        flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
+        with os.fdopen(os.open(relative.name, flags, dir_fd=directory), "rb") as stream:
+            info = os.fstat(stream.fileno())
+            if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+                raise ValueError("Native input must be a regular file with one link")
+            return stream.read() if limit is None else stream.read(limit + 1)
 
 
 def prepare_fsm(plan, template, output, project_root, environment, allow_provisional=False, baseline=None, snapshot=None, parent_schema=None, *, schema_from_baseline=False):
     if plan["channel"] != "fsm" or plan["operation"] not in {"create", "update", *PARENT_OPERATIONS} or not allow_provisional:
         raise ValueError("FSM preparation requires an explicitly selected supported native operation")
-    project = Path(project_root).resolve(strict=True)
-    state = json.loads((project / "state/project-state.json").read_text())
-    if not state.get("project_id"):
+    require_secure_file_io()
+    if ".." in Path(project_root).parts:
+        raise ValueError("Select an initialized project without path traversal")
+    selected_project = Path(os.path.abspath(project_root))
+    project = selected_project.resolve(strict=True)
+    if project.name == "_template":
         raise ValueError("Select an initialized project")
-    destination = Path(output).absolute()
-    destination = destination.resolve()
-    if not destination.is_relative_to(project / "exports") or project.name == "_template" or destination.suffix.lower() != ".zip":
-        raise ValueError("FSM ZIP must be a new file under the selected project's exports directory")
     if schema_from_baseline and template is not None:
         raise ValueError("Select either a header-only template or schema from baseline, not both")
     if not schema_from_baseline and template is None:
         raise ValueError("Select a header-only template or explicit schema from baseline")
     if baseline is None or not isinstance(snapshot, dict):
         raise ValueError("FSM requires a fresh populated native baseline and independent complete business snapshot")
-    baseline_raw, baseline_members, baseline_xml = inspect_template(baseline, populated=True)
+    destination = project_export_path(output, selected_project, project)
+    if destination.suffix.lower() != ".zip":
+        raise ValueError("FSM ZIP must be a new file under the selected project's exports directory")
+    baseline = project_export_path(baseline, selected_project, project)
+    if template is not None:
+        template = project_export_path(template, selected_project, project)
+    exports = project / "exports"
+    with open_native_directory(project) as project_fd:
+        state = json.loads(read_native_file(project_fd, Path("state/project-state.json")))
+        if not isinstance(state, dict) or not state.get("project_id"):
+            raise ValueError("Select an initialized project")
+        with open_native_directory(Path("exports"), parent=project_fd) as exports_fd:
+            baseline_raw = read_native_file(exports_fd, baseline.relative_to(exports), limit=MAX_NATIVE_ARCHIVE_SIZE)
+            template_raw = None
+            if template is not None:
+                template_raw = read_native_file(exports_fd, template.relative_to(exports), limit=MAX_NATIVE_ARCHIVE_SIZE)
+            return prepare_native_archive(plan, baseline_raw, template_raw, destination, exports, exports_fd,
+                                          environment, snapshot, parent_schema)
+
+
+def prepare_native_archive(plan, baseline_raw, template_raw, destination, exports, exports_fd, environment, snapshot, parent_schema):
+    baseline_raw, baseline_members, baseline_xml = inspect_template(baseline_raw, populated=True)
+    schema_from_baseline = template_raw is None
     if schema_from_baseline:
         # This checks native provenance only. The public export workflow owns
         # successful acquisition evidence; local metadata never establishes it.
@@ -474,7 +613,7 @@ def prepare_fsm(plan, template, output, project_root, environment, allow_provisi
                 raise ValueError("Baseline schema requires unique nonblank metadata: " + field)
         raw, members, xml = baseline_raw, dict(baseline_members), baseline_xml
     else:
-        raw, members, xml = inspect_template(template)
+        raw, members, xml = inspect_template(template_raw)
     if not isinstance(environment, str) or not environment or xml.findtext(".//ProcessEnv", "").casefold() != environment.casefold():
         raise ValueError("Native schema environment differs from the selected target")
     if baseline_xml.findtext(".//ProcessEnv", "").casefold() != environment.casefold() or baseline_xml.findtext(".//ProcessRelease") != xml.findtext(".//ProcessRelease"):
@@ -598,9 +737,13 @@ def prepare_fsm(plan, template, output, project_root, environment, allow_provisi
         for name in (PARENT, CHILD, ASM):
             archive.writestr(name, members[name])
     payload = output_bytes.getvalue()
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    with destination.open("xb") as stream:
-        stream.write(payload)
+    with open_native_directory(destination.parent.relative_to(exports), parent=exports_fd, create=True) as directory:
+        with open_native_directory(destination.parent) as named_directory:
+            if not os.path.samestat(os.fstat(directory), os.fstat(named_directory)):
+                raise ValueError("Native ZIP output directory changed")
+        flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW
+        with os.fdopen(os.open(destination.name, flags, 0o600, dir_fd=directory), "wb") as stream:
+            stream.write(payload)
     emitted = {row["LookupCode"]: row for row in output_rows}
     native_mappings = []
     for mapping in plan["mappings"]:
@@ -636,7 +779,7 @@ def main():
     schema_source.add_argument("--schema-from-baseline", action="store_true", help="Use the successfully acquired populated baseline as native schema/ASM source; acquisition remains owned by the public export workflow")
     parser.add_argument("--baseline", help="Fresh populated exact-task native export; never a manual counterpart comparison export")
     parser.add_argument("--snapshot", help="Independent complete same-target Apps Common parent/code read envelope")
-    parser.add_argument("--update-snapshot", help="Host-acquired complete current state for standard REST merged-date/conflict validation")
+    parser.add_argument("--update-snapshot", help="Compatibility alias for --snapshot on standard REST updates")
     parser.add_argument("--parent-snapshot", help="Target-bound fixed parent and complete code preservation snapshot for parent-only proposals")
     parser.add_argument("--parent-schema", help="Target-bound evidence envelope containing the actual standardLookups describe")
     parser.add_argument("--output")
@@ -659,12 +802,21 @@ def main():
     if args.update_snapshot:
         if plan["channel"] == "fsm":
             raise ValueError("--update-snapshot is REST-only; native updates require the complete native --snapshot")
-        plan = validate_update_state(plan, read_request(args.update_snapshot), args.environment)
+        if args.snapshot or plan["operation"] != "update":
+            raise ValueError("--update-snapshot requires a standard REST update and cannot be combined with --snapshot")
+    if plan["channel"] == "rest" and (args.snapshot or args.update_snapshot):
+        snapshot = read_request(args.snapshot or args.update_snapshot)
+        if plan["operation"] == "create":
+            plan = validate_rest_create_state(plan, snapshot, args.environment)
+        elif plan["operation"] == "update":
+            plan = validate_update_state(plan, snapshot, args.environment)
+        else:
+            raise ValueError("Code snapshot requires a standard REST create or update")
     if plan["channel"] == "fsm":
         if not all((args.template or args.schema_from_baseline, args.baseline, args.snapshot, args.output, args.project_root, args.environment)):
             raise ValueError("FSM requires a selected native schema source, baseline, snapshot, new ZIP output, project and environment")
         plan = prepare_fsm(plan, args.template, args.output, args.project_root, args.environment, args.allow_provisional_fsm, args.baseline, read_request(args.snapshot), read_request(args.parent_schema) if args.parent_schema else None, schema_from_baseline=args.schema_from_baseline)
-    elif any((args.template, args.schema_from_baseline, args.baseline, args.snapshot, args.output, args.allow_provisional_fsm)):
+    elif any((args.template, args.schema_from_baseline, args.baseline, args.output, args.allow_provisional_fsm)):
         raise ValueError("FSM-only arguments conflict with the selected REST route")
     print(json.dumps(plan, ensure_ascii=False, allow_nan=False))
 

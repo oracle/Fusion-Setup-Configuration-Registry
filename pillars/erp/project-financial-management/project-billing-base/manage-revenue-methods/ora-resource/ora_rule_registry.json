@@ -1,0 +1,231 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "PJB_MANAGE_REVENUE_METHODS",
+      "task_name": "Manage Revenue Methods",
+      "start_node": "PJB.RM.INPUT",
+      "nodes": [
+        {
+          "id": "PJB.RM.INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PJB.RM.REFERENCES",
+            "issues": "PJB.RM.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Validate supported operation intent and supplied business fields; preserve presence information",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 64
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJB.RM.REFERENCES",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJB.RM.DEPENDENCIES",
+            "issues": "PJB.RM.ERROR"
+          },
+          "prerequisites": [
+            "PJB.RM.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply applicable named reference contracts; do not skip unresolved target-state evidence",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 54
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJB.RM.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "satisfied": "PJB.RM.DEFAULTS",
+            "issues": "PJB.RM.ERROR"
+          },
+          "prerequisites": [
+            "PJB.RM.REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Only selected assignment dependencies; no downstream calculation prerequisites",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 39
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJB.RM.DEFAULTS",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "PJB.RM.DESIGN",
+            "issues": "PJB.RM.ERROR"
+          },
+          "prerequisites": [
+            "PJB.RM.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply channel-correct create defaults only; preserve existing full state",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 39
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJB.RM.DESIGN",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "PJB.RM.HANDOFF",
+            "issues": "PJB.RM.ERROR"
+          },
+          "prerequisites": [
+            "PJB.RM.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply business rules and supported-operation limits; incomplete runtime contracts block handoff",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 52
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJB.RM.HANDOFF",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "PJB.RM.RETURN_SUCCESS",
+            "issues": "PJB.RM.ERROR"
+          },
+          "prerequisites": [
+            "PJB.RM.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return validated facts and immutable artifact to owning core.data-loader only when every contract is qualified; do not submit here",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 58
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJB.RM.RETURN_SUCCESS",
+          "node_type": "terminal",
+          "sequence": 70,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJB.RM.HANDOFF"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return task validation readiness; never report a Fusion write or business PASS from this terminal alone",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 59
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJB.RM.ERROR",
+          "node_type": "step",
+          "sequence": 80,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "reported": "PJB.RM.RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Classify established causes and retain actual partial state; a blocked graph cannot reach mutation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 60
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJB.RM.RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJB.RM.ERROR"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return consolidated blockers and one safe owner next action",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 61
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

@@ -45,10 +45,10 @@
       "hdl_create_certification": {
         "status": "verified",
         "release": "26C",
-        "reason": "Historical evidence only; not a current GROW-8154 V1 execution route. The enhanced-profile 26C BEHAVIOR provider is verified by a controlled non-production load, exact REST and complete unfiltered Item Catalog export readback, and a duplicate rerun blocked before package creation; exact run identifiers remain in project evidence."
+        "reason": "Historical evidence only; not a current Profile Content Library V1 execution route. The enhanced-profile 26C BEHAVIOR provider is verified by a controlled non-production load, exact REST and complete unfiltered Item Catalog export readback, and a duplicate rerun blocked before package creation; exact run identifiers remain in project evidence."
       },
       "ownership_restrictions": [
-        "Current GROW-8154 V1: this registry selects read evidence only. Historical HDL certification does not authorize HDL/HSDL execution or an FSM fallback.",
+        "Current Profile Content Library V1: this registry selects read evidence only. Historical HDL certification does not authorize HDL/HSDL execution or an FSM fallback.",
         "Do not infer competency-to-behavior relationships from Behavior item evidence.",
         "Historical ContentItem V2 HDL scope was one catalog-bound item under its lifecycle contract; it is inactive in current V1. Relationships and Content Section changes remain separate."
       ]
@@ -69,10 +69,10 @@
       "hdl_create_certification": {
         "status": "verified",
         "release": "26C",
-        "reason": "Historical evidence only; not a current GROW-8154 V1 execution route. The enhanced-profile 26C CERTIFICATION provider is verified by a controlled non-production load, exact REST and complete unfiltered Item Catalog export readback, and a duplicate rerun blocked before package creation; exact run identifiers remain in project evidence."
+        "reason": "Historical evidence only; not a current Profile Content Library V1 execution route. The enhanced-profile 26C CERTIFICATION provider is verified by a controlled non-production load, exact REST and complete unfiltered Item Catalog export readback, and a duplicate rerun blocked before package creation; exact run identifiers remain in project evidence."
       },
       "ownership_restrictions": [
-        "Current GROW-8154 V1: this registry selects read evidence only. Historical HDL certification does not authorize HDL/HSDL execution or an FSM fallback."
+        "Current Profile Content Library V1: this registry selects read evidence only. Historical HDL certification does not authorize HDL/HSDL execution or an FSM fallback."
       ]
     },
     {
@@ -91,10 +91,10 @@
       "hdl_create_certification": {
         "status": "verified",
         "release": "26C",
-        "reason": "Historical evidence only; not a current GROW-8154 V1 execution route. The existing ContentItem V2 competency package, load, exact child readback, and duplicate lock were verified."
+        "reason": "Historical evidence only; not a current Profile Content Library V1 execution route. The existing ContentItem V2 competency package, load, exact child readback, and duplicate lock were verified."
       },
       "ownership_restrictions": [
-        "Current GROW-8154 V1: this registry selects read evidence only. Historical HDL certification does not authorize HDL/HSDL execution or an FSM fallback.",
+        "Current Profile Content Library V1: this registry selects read evidence only. Historical HDL certification does not authorize HDL/HSDL execution or an FSM fallback.",
         "A standard request may select CVS_COMPETENCY_104 and Competencies only when that exact pair exists in the live response."
       ]
     },
@@ -114,10 +114,10 @@
       "hdl_create_certification": {
         "status": "verified",
         "release": "26C",
-        "reason": "Historical evidence only; not a current GROW-8154 V1 execution route. The enhanced-profile 26C DEGREE provider is verified by a controlled non-production load, exact REST and complete unfiltered Item Catalog export readback, and a duplicate rerun blocked before package creation; exact run identifiers remain in project evidence."
+        "reason": "Historical evidence only; not a current Profile Content Library V1 execution route. The enhanced-profile 26C DEGREE provider is verified by a controlled non-production load, exact REST and complete unfiltered Item Catalog export readback, and a duplicate rerun blocked before package creation; exact run identifiers remain in project evidence."
       },
       "ownership_restrictions": [
-        "Current GROW-8154 V1: this registry selects read evidence only. Historical HDL certification does not authorize HDL/HSDL execution or an FSM fallback.",
+        "Current Profile Content Library V1: this registry selects read evidence only. Historical HDL certification does not authorize HDL/HSDL execution or an FSM fallback.",
         "Do not infer Education Level or Educational Establishment ownership from the Degree educationContentItems child name."
       ]
     },
@@ -137,10 +137,10 @@
       "hdl_create_certification": {
         "status": "verified",
         "release": "26C",
-        "reason": "Historical evidence only; not a current GROW-8154 V1 execution route. The enhanced-profile 26C EDUCATION_LEVEL provider is verified by a controlled non-production load, exact REST and complete unfiltered Item Catalog export readback, and a duplicate rerun blocked before package creation; exact run identifiers remain in project evidence."
+        "reason": "Historical evidence only; not a current Profile Content Library V1 execution route. The enhanced-profile 26C EDUCATION_LEVEL provider is verified by a controlled non-production load, exact REST and complete unfiltered Item Catalog export readback, and a duplicate rerun blocked before package creation; exact run identifiers remain in project evidence."
       },
       "ownership_restrictions": [
-        "Current GROW-8154 V1: this registry selects read evidence only. Historical HDL certification does not authorize HDL/HSDL execution or an FSM fallback."
+        "Current Profile Content Library V1: this registry selects read evidence only. Historical HDL certification does not authorize HDL/HSDL execution or an FSM fallback."
       ]
     },
     {
@@ -159,10 +159,10 @@
       "hdl_create_certification": {
         "status": "blocked",
         "release": "26C",
-        "reason": "Historical evidence only; not a current GROW-8154 V1 execution route. The boundary with HRT_MANAGE_EDUCATIONAL_ESTABLISHMENTS and its FSM provider is unresolved for ContentItem V2."
+        "reason": "Historical evidence only; not a current Profile Content Library V1 execution route. The boundary with HRT_MANAGE_EDUCATIONAL_ESTABLISHMENTS and its FSM provider is unresolved for ContentItem V2."
       },
       "ownership_restrictions": [
-        "Current GROW-8154 V1: this registry selects read evidence only. Historical HDL certification does not authorize HDL/HSDL execution or an FSM fallback.",
+        "Current Profile Content Library V1: this registry selects read evidence only. Historical HDL certification does not authorize HDL/HSDL execution or an FSM fallback.",
         "Read evidence must not be treated as authority to create or replace an Educational Establishment.",
         "Creation remains owned by the Educational Establishments task until a reviewed boundary contract says otherwise."
       ]
@@ -183,10 +183,10 @@
       "hdl_create_certification": {
         "status": "verified",
         "release": "26C",
-        "reason": "Historical evidence only; not a current GROW-8154 V1 execution route. The enhanced-profile 26C HONOR provider is verified by a controlled non-production load, exact REST and complete unfiltered Item Catalog export readback, and a duplicate rerun blocked before package creation; exact run identifiers remain in project evidence."
+        "reason": "Historical evidence only; not a current Profile Content Library V1 execution route. The enhanced-profile 26C HONOR provider is verified by a controlled non-production load, exact REST and complete unfiltered Item Catalog export readback, and a duplicate rerun blocked before package creation; exact run identifiers remain in project evidence."
       },
       "ownership_restrictions": [
-        "Current GROW-8154 V1: this registry selects read evidence only. Historical HDL certification does not authorize HDL/HSDL execution or an FSM fallback."
+        "Current Profile Content Library V1: this registry selects read evidence only. Historical HDL certification does not authorize HDL/HSDL execution or an FSM fallback."
       ]
     },
     {
@@ -205,10 +205,10 @@
       "hdl_create_certification": {
         "status": "verified",
         "release": "26C",
-        "reason": "Historical evidence only; not a current GROW-8154 V1 execution route. The enhanced-profile 26C LANGUAGE provider is verified by a controlled non-production load, exact REST and complete unfiltered Item Catalog export readback, and a duplicate rerun blocked before package creation; exact run identifiers remain in project evidence."
+        "reason": "Historical evidence only; not a current Profile Content Library V1 execution route. The enhanced-profile 26C LANGUAGE provider is verified by a controlled non-production load, exact REST and complete unfiltered Item Catalog export readback, and a duplicate rerun blocked before package creation; exact run identifiers remain in project evidence."
       },
       "ownership_restrictions": [
-        "Current GROW-8154 V1: this registry selects read evidence only. Historical HDL certification does not authorize HDL/HSDL execution or an FSM fallback.",
+        "Current Profile Content Library V1: this registry selects read evidence only. Historical HDL certification does not authorize HDL/HSDL execution or an FSM fallback.",
         "Do not create a replacement for an Oracle-seeded language code."
       ]
     },
@@ -228,10 +228,10 @@
       "hdl_create_certification": {
         "status": "verified",
         "release": "26C",
-        "reason": "Historical evidence only; not a current GROW-8154 V1 execution route. The enhanced-profile 26C MEMBERSHIP provider is verified by a controlled non-production load, exact REST and complete unfiltered Item Catalog export readback, and a duplicate rerun blocked before package creation; exact run identifiers remain in project evidence."
+        "reason": "Historical evidence only; not a current Profile Content Library V1 execution route. The enhanced-profile 26C MEMBERSHIP provider is verified by a controlled non-production load, exact REST and complete unfiltered Item Catalog export readback, and a duplicate rerun blocked before package creation; exact run identifiers remain in project evidence."
       },
       "ownership_restrictions": [
-        "Current GROW-8154 V1: this registry selects read evidence only. Historical HDL certification does not authorize HDL/HSDL execution or an FSM fallback."
+        "Current Profile Content Library V1: this registry selects read evidence only. Historical HDL certification does not authorize HDL/HSDL execution or an FSM fallback."
       ]
     },
     {
@@ -253,7 +253,7 @@
         "reason": "Historical HDL evidence only: live HDL metadata, controlled HDL create, readback, and duplicate-rerun proof are not certified. This does not block the separate certification-only Item Catalog new-set FSM route for SKILL; its runtime acceptance remains unverified."
       },
       "ownership_restrictions": [
-        "Current GROW-8154 V1: this registry selects read evidence only. Historical HDL certification does not authorize HDL/HSDL execution or an FSM fallback.",
+        "Current Profile Content Library V1: this registry selects read evidence only. Historical HDL certification does not authorize HDL/HSDL execution or an FSM fallback.",
         "SKILL catalog/item creation may use the separately approved non-production Item Catalog new-set FSM contract. Do not infer Skills Center configuration, catalog subscription, or runtime certification from a skillContentItems read."
       ]
     },
@@ -273,10 +273,10 @@
       "hdl_create_certification": {
         "status": "verified",
         "release": "26C",
-        "reason": "Historical evidence only; not a current GROW-8154 V1 execution route. The enhanced-profile 26C PROJECT provider is verified by a controlled non-production load, exact REST and complete unfiltered Item Catalog export readback, and a duplicate rerun blocked before package creation; exact run identifiers remain in project evidence."
+        "reason": "Historical evidence only; not a current Profile Content Library V1 execution route. The enhanced-profile 26C PROJECT provider is verified by a controlled non-production load, exact REST and complete unfiltered Item Catalog export readback, and a duplicate rerun blocked before package creation; exact run identifiers remain in project evidence."
       },
       "ownership_restrictions": [
-        "Current GROW-8154 V1: this registry selects read evidence only. Historical HDL certification does not authorize HDL/HSDL execution or an FSM fallback."
+        "Current Profile Content Library V1: this registry selects read evidence only. Historical HDL certification does not authorize HDL/HSDL execution or an FSM fallback."
       ]
     }
   ]

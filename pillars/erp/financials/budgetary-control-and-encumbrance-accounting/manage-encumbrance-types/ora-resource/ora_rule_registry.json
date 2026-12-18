@@ -1,0 +1,254 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "ORA_GL_MANAGE_ENCUMBRANCE_TYPES",
+      "task_name": "Manage Encumbrance Types",
+      "start_node": "ENC.INPUT",
+      "nodes": [
+        {
+          "id": "ENC.INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "ENC.DEFAULTS",
+            "failed": "ENC.DIAGNOSE"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every selected request; pre-default input shape and package contract",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 93
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ENC.DEFAULTS",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "ENC.REFERENCES",
+            "failed": "ENC.DIAGNOSE"
+          },
+          "prerequisites": [
+            "ENC.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply literal create defaults; queue lookup-dependent defaults for ENC.RESOLVED_DEFAULTS",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 41
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ENC.REFERENCES",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "ENC.RESOLVED_DEFAULTS",
+            "failed": "ENC.DIAGNOSE"
+          },
+          "prerequisites": [
+            "ENC.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve existing types always; resolve installed languages only when required by its Runs When condition; no applicable conditional lookup is recorded as not applicable",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 40
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ENC.RESOLVED_DEFAULTS",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "ENC.DEPENDENCIES",
+            "failed": "ENC.DIAGNOSE"
+          },
+          "prerequisites": [
+            "ENC.REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Materialize lookup-dependent defaults and preserve explicit input",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 42
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ENC.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "ENC.PREPARED",
+            "failed": "ENC.DIAGNOSE"
+          },
+          "prerequisites": [
+            "ENC.RESOLVED_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve applicable dependency rows without creating related setup",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 44
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ENC.PREPARED",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "ENC.DESIGN",
+            "failed": "ENC.DIAGNOSE"
+          },
+          "prerequisites": [
+            "ENC.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Recheck materialized native fields, row inventory and archive after defaults and lookups",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 94
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ENC.DESIGN",
+          "node_type": "step",
+          "sequence": 70,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "ENC.VALIDATED",
+            "failed": "ENC.DIAGNOSE"
+          },
+          "prerequisites": [
+            "ENC.PREPARED"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate every applicable design rule before preview",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 52
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ENC.VALIDATED",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "ENC.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "All applicable validation nodes passed; return validation results to Task Hook",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 66
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ENC.DIAGNOSE",
+          "node_type": "step",
+          "sequence": 90,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "handled": "RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Any reached validation failure; retain its source, classification and corrective action",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 67
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 100,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return blocking issues; do not approve or submit",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 68
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

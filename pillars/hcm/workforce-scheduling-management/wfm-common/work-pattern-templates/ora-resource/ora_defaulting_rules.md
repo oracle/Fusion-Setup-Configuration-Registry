@@ -27,6 +27,7 @@
 | DayOfWorkPattern | No default | A Shift row is created | No; derive each value from its selected cycle and weekday as (cycle - 1) x 7 + weekday index, where Sunday is 1 and Saturday is 7 |  |
 | WorkPatternCode | Fusion-generated value | A template is created | No; do not send a user-created or name-derived value |  |
 | TemplateName | WPT <Population or Purpose> <Shift behavior or Pattern> - <Cycle> | A template is created, no explicit Template Name or customer naming convention is supplied, and the relevant naming inputs are available from supplied values, applicable conversation, selected values, and configured defaults | No; preserve an explicit user-provided Template Name or a supplied customer naming convention. When neither is supplied, use the naming-guideline result and include population or purpose, shift behavior, and cycle when useful and available. Only when neither an explicit name nor a derivable result is available, ask for Template Name directly |  |
+| Any explicitly cleared field | No default; retain the explicit null defined in ora_input_validation.md | An update explicitly clears a field value; run existing validation rather than filling it from a current value or a create default | No | |
 
 ## Defaulting Boundaries
 

@@ -9,6 +9,7 @@ import importlib.util
 import io
 from pathlib import Path
 import sys
+import json
 import threading
 from urllib.parse import urlsplit
 
@@ -71,7 +72,40 @@ def load_core_client(reference_service="standard"):
         sys.path[:] = original_path
 
 
-def run_client(client, gate, *, reference_service="standard") -> int:
+def _validate_lookup_patch(args, gate, evidence):
+    message = "Only an approved, validated Payables parent Meaning or Description PATCH is allowed."
+    if (args.method != "PATCH" or args.scim_only or args.query
+            or not isinstance(evidence, dict) or not isinstance(evidence.get("preview"), dict)):
+        raise RestActorGuardError(message)
+    preview = evidence["preview"]
+    target = preview.get("targetKey")
+    if not isinstance(target, dict):
+        raise RestActorGuardError(message)
+    policy = _load_module("payables_lookup_patch_policy", Path(__file__).parent.parent
+                          / "manage-payables-lookups/scripts/check_configuration_context.py")
+    result = policy.check_configuration_context(preview, evidence.get("parentPages"),
+                                                lookup_type=target.get("LookupType"),
+                                                view_application_id=target.get("ViewApplicationId"))
+    request = result.get("core_request")
+    if not request or request != evidence.get("approvedRequest"):
+        raise RestActorGuardError(message)
+    if request["authenticatedUsername"] != gate.expected_username or args.endpoint != request["endpoint"]:
+        raise RestActorGuardError(message)
+    if bool(args.body) == bool(args.body_file):
+        raise RestActorGuardError(message)
+    try:
+        raw_body = Path(args.body_file).read_text(encoding="utf-8") if args.body_file else args.body
+        body = json.loads(raw_body, object_pairs_hook=policy.CONTEXT._unique_json_object,
+                          parse_constant=policy.CONTEXT._invalid_json_constant)
+    except (OSError, ValueError, RecursionError):
+        raise RestActorGuardError(message) from None
+    if body != request["body"] or args.header:
+        raise RestActorGuardError(message)
+    # Freeze the verified body in process so Core cannot reopen a changed file.
+    return request, json.dumps(body, ensure_ascii=True, allow_nan=False)
+
+
+def run_client(client, gate, *, reference_service="standard", approved_lookup_patch=None) -> int:
     """Run Core with every acquired or refreshed token checked by the same gate.
 
     The caller owns the existing request preview and approval. For a write,
@@ -103,6 +137,11 @@ def run_client(client, gate, *, reference_service="standard") -> int:
                 or args.access_token is not None or args.auth_code is not None
                 or args.token_cache != "auto"):
             raise RestActorGuardError("BOSS is limited to Core-authenticated Lookups taxonomy GETs with separate automatic caches.")
+    if gate.task_code == "AP_MANAGE_PAYABLES_LOOKUPS" and (
+            args.method != "GET" or args.body is not None or args.body_file is not None):
+        lookup_request, lookup_body = _validate_lookup_patch(args, gate, approved_lookup_patch)
+    else:
+        lookup_request, lookup_body = None, None
     if args.output is not None:
         raise RestActorGuardError("Persist Payables responses through the declared project artifact services, not the Core --output option.")
     if args.method in {"POST", "PUT", "PATCH", "DELETE"}:
@@ -112,6 +151,7 @@ def run_client(client, gate, *, reference_service="standard") -> int:
             raise RestActorGuardError("A mutation requires the preflight token supplied in process.")
     original_get_token = common.get_token
     original_read_properties = common.read_properties
+    original_load_json_body = common.load_json_body
     selected_profile = None
 
     def read_selected_properties(path):
@@ -139,17 +179,24 @@ def run_client(client, gate, *, reference_service="standard") -> int:
             # A refresh/login must not change the selected profile mid-read.
             read_selected_properties(Path(args.properties))
             return gate.verify_boss_reference(fusion_props, fusion_token, props, token)
+        if lookup_request is not None:
+            policy = sys.modules["payables_lookup_patch_policy"]
+            if policy._origin(props.get("restBaseUrl")) != policy._origin(lookup_request["origin"]):
+                raise RestActorGuardError("The Core target differs from the approved Payables PATCH origin.")
         token = original_get_token(props, options, force_login=force_login)
         return gate.verify(props, token)
 
     _ACTIVE = True
     common.get_token = verified_token
+    if lookup_body is not None:
+        common.load_json_body = lambda _options: json.loads(lookup_body)
     if reference_service == "boss":
         common.read_properties = read_selected_properties
     try:
         return client.main()
     finally:
         common.get_token = original_get_token
+        common.load_json_body = original_load_json_body
         common.read_properties = original_read_properties
         _ACTIVE = False
 

@@ -107,6 +107,10 @@ Provides task-specific setup planning, routing, export, import, and validation g
 - businessObject: `bypassApprovalsCases`
 - source_catalog: `knowledge/setup-task-catalog/effective/setupTasksAll.json`
 
+## Process Selection
+
+Apply the parent skill's [Fresh Process Selection for Multiple Matches](../SKILL.md#fresh-process-selection-for-multiple-matches) for every report, configuration request, and verification lookup. Multiple returned records always require a fresh choice of Process Name or ProcessId. Do not resolve ambiguity from chat history or reuse a selection from an earlier request. A reply may resolve only the pending lookup's displayed candidates.
+
 ## Usage
 
 Use this skill when planning, sequencing, exporting, importing, or validating setup data for `Bypass Approvals` under `Approval Options`.
@@ -139,12 +143,16 @@ Route every Bypass Approvals mutation through `core.data-loader` using the regis
 
 Treat this field as the authoritative readback for the Bypass Approvals setting. Its name is inverted relative to the user-facing setting, so state the mapped meaning explicitly in previews and verification results.
 
+### Async Bypass reporting
+
+Apply the parent skill's [Async Bypass Reporting](../SKILL.md#async-bypass-reporting) section and the task's [flag-based reporting rules](ora-resource/ora_design_enforcement.md#async-bypass-reporting) to every status report and readback. Use `resolve_async_bypass_flags` in `ora_reference_lookups.md` to retain the exact-process support/enabled flag pair. Report false/null as **Unsupported**, true/null as **Supported but not set**, true/false as **Supported but disabled**, and true/true as **Supported and enabled**. These labels require no UI check. An omitted field is not an explicit null; disclose missing or inconsistent flags rather than guessing. Preserve the existing mutation routing and approval gates.
+
 1. Apply the parent Approval Options process scope gate and resolve exactly one approval process before preparing a mutation.
 2. Confirm that the selected operation is the registered `bypassApprovalsCases` action and validate the request against the task's Bypass Approvals request-payload schema and the runtime-advertised action link. Do not infer an action URL, method, or media type.
 3. Bind the mutation only to the resolved `processId` and `approvalOptionsId`. Prepare an immutable preview identifying the target environment, process, action, and requested bypass value.
 4. Obtain explicit user approval immediately before the first state-changing request. A changed process, identifier, action link, or payload invalidates the preview and requires a new approval.
 5. Dispatch the approved request through `core.data-loader`, with `core.fusion-api.rest-api-client` used only as the Data Loader-authorized REST execution adapter for the discovered action link. Do not retry a live mutation automatically.
-6. Perform a fresh read through the parent process scope gate and report the resulting Bypass Approvals setting. If the action link, contract, or verification field is unavailable, fail closed and record the route gap; do not attempt an alternate endpoint.
+6. Perform a fresh read through the parent process scope gate and report the resulting Bypass Approvals setting. If the action link, contract, or verification field is unavailable, fail closed and record the route gap; do not attempt an alternate endpoint. Follow the parent [Post-Data-Loader Verification](../SKILL.md#post-data-loader-verification) policy: after submission, do not send or request approval for manual REST writes or fallback actions. A mismatching readback is not yet verified; stop without another mutation.
 
 
 ## Download Fusion Data Loader Sample

@@ -47,12 +47,12 @@ that can provide more context and forecasting insight.
 
 The public page specifically states that in release 26B only opportunity
 attributes can be enabled and that the agent cannot extract Dynamic Choice List
-values, dependent-list values, or child-object data. Treat this as a 26B
-statement. Revalidate it against documentation and API metadata for any later
-target release; do not silently apply it to 26C or beyond.
+values, dependent-list values, or child-object data. These limits describe 26B.
+If a question depends on whether these limits apply in a later release, check
+the documentation or API metadata for that release.
 
 Do not infer record fields, REST payloads, statuses, or validation behavior from
-the setup examples. Use the target-release BOSS contract or return
+the setup examples. Use the documented BOSS read contract or return
 `SOURCE_GAP`.
 
 ## Source

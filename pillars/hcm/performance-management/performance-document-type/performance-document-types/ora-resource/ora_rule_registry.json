@@ -74,7 +74,7 @@
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 34
+            "line": 50
           },
           "readiness": {
             "status": "ready",
@@ -123,7 +123,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 32
+            "line": 65
           },
           "readiness": {
             "status": "ready",
@@ -148,7 +148,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 46
+            "line": 50
           },
           "readiness": {
             "status": "ready",
@@ -170,7 +170,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 47
+            "line": 51
           },
           "readiness": {
             "status": "ready",
@@ -190,7 +190,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 48
+            "line": 52
           },
           "readiness": {
             "status": "ready",
@@ -210,7 +210,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 49
+            "line": 53
           },
           "readiness": {
             "status": "ready",
@@ -230,7 +230,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 50
+            "line": 54
           },
           "readiness": {
             "status": "ready",
@@ -252,7 +252,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 51
+            "line": 55
           },
           "readiness": {
             "status": "ready",

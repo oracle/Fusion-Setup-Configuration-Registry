@@ -138,8 +138,8 @@ Use this skill when planning, sequencing, exporting, importing, or validating se
 `CSVExportImportSupportedFlag` is `Y` for this task, so route task setup data work through the relevant skills:
 
 1. Apply Runtime Rule Execution below to the shipped registry and require ready source/graph consistency. Load the task-local error guidance before preview.
-2. Obtain complete current native task exports and request-applicable owning references through `shared.setup-export.task-level-export`: Spread Curves for a spread request, or Project Unit Organizations, Project Units, Project Unit Set Assignments and Expenditure Types for one additive seeded-class association. Bind completed receipts, no user filtering and checksums to the exact target/task; a failed read never establishes current state.
-3. Select exactly one supported request shape below. Validate the complete selected parent, unchanged children and requested delta through `shared.validation.setup-data-validator` and `shared.validation.reference-data-validator`. Return a verified spread no-op without import when complete current state matches; an already existing additive class/unit pair blocks rather than updating it.
+2. Obtain the current native template and complete data export through `shared.setup-export.task-level-export`. Use Spread Curves for a spread request. For an expenditure-default request, use Project Unit Organizations, Project Units, Project Unit Set Assignments and Expenditure Types, plus Spread Curves when the selected seeded parent is omitted. Bind completed receipts, no user filtering and checksums to the exact target/task. A failed or incomplete read cannot select the seed fallback.
+3. Select exactly one supported request shape below. Validate the selected parent, unchanged exported children and requested delta through `shared.validation.setup-data-validator` and `shared.validation.reference-data-validator`. If a qualified export omits a selected seeded parent, prepare its seeded FSM row. Return a verified spread no-op only when the exported assignment matches. Hold a known existing class/unit pair under the additive route.
 4. Return the validated proposal to the invoking `core.runbook` workflow. Use the existing `core.data-loader` immutable preview and exact-artifact approval workflow for the selected FSM operation, then submit once. The task graph itself performs no import.
 5. Report accepted initiation separately from terminal success. Require fresh independent native task export/readback comparing every requested class, all child defaults and every preserved class before reporting completion. Native groups can succeed independently; partial results hold completion.
 
@@ -210,12 +210,12 @@ Use [scripts/native_association.py](scripts/native_association.py) and
 additive path. Four actual owning export schemas are pinned in
 `scripts/native-association-schema.json`. The assignment task permits only its
 intrinsic determinantType=PU scope, no extra predicates. A qualified date checks
-the organization/information/classification intervals. Without one, require the
+the organization/information/classification intervals. Without one, use the
 same native organization Name/classification/start-date occurrence in the fresh
 Resource Classes baseline, whose child VO filters the current organization
 interval, and require information/classification to cover that entire interval.
 This is organization corroboration only; type linkage/set eligibility is resolved
-independently. SysEffectiveDate is not a proven clock reader. Missing evidence
+independently. For an omitted seed parent with no exported occurrence, require overlapping unit intervals and defer current effectivity to Fusion. SysEffectiveDate is not a proven clock reader. Missing evidence
 holds; nothing is guessed or created.
 
 ## Execution and Completion
@@ -224,7 +224,11 @@ Resolve current references, enforce usage restrictions, and bind target, operati
 
 Migration can reject an entire class-default group because one parent or child reference is invalid while other groups succeed. Require terminal process/log evidence and a fresh independent task export comparing each requested class/unit pair and every preserved value. Submission acceptance alone is insufficient. Identical independently verified spread state returns a no-op without another write; an additive request never silently updates an existing pair. Partial, unknown or mismatched results hold downstream planning setup.
 
-Do not enter the live UI merely to inspect missing defaults: task entry can create and commit each missing seeded default before Cancel. Initialization uses ObjectType CLASS and EnabledFlag Y; it does not choose optional references. Existing exported ObjectId values remain unchanged: do not derive them from ResourceClassId or manufacture missing defaults.
+### Seeded defaults omitted by the export
+
+All four Resource Classes and their default rows are seeded. A qualified FSM data export can omit unchanged seed rows, even if its CSVs contain only headers. Prepare an FSM update using the selected `ResourceClassId`, seed `ObjectId=1` for every class, `ObjectType=CLASS`, `EnabledFlag=Y` and blank optional seed fields. For a spread request, write the resolved requested curve Name. For an expenditure default, resolve the target Name of seeded `PRORATED_EVEN` and carry it unchanged because a blank Name can clear the spread. Keep the original XML, header order and all exported rows required for selected groups. Prefer an exported parent verbatim, including its ObjectId and material settings. Disclose the seed source in preview and require fresh readback of the requested changes and previously exported state.
+
+Source evidence comes from `ProjectPlanningResourceDefaultSeedSD.xml` in PJF Resources, ID 1 in PJO's `SpreadCurveSD.xml`, and the seed exclusion and alternate-key import behavior in `ResourceClassServiceAMImpl.java`.
 
 ## Local Native FSM Checks
 

@@ -69,7 +69,7 @@
             "AIT.DESIGN_REVIEW"
           ],
           "on_failure": "stop",
-          "applies_when": "Before execution; approved path/hash/envelope and the native FSM adapter must match.",
+          "applies_when": "Before execution; retained path/hash/session approval, active Run Book, and native FSM adapter must match.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",

@@ -7,28 +7,35 @@ access tokens produced by the FSCR Fusion OAuth authentication skill.
 
 from __future__ import annotations
 
-import importlib.util
+import hashlib
 import json
+import os
 import re
+import stat
 import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
 from typing import Any
 
-_transport_path = (
-    Path(__file__).resolve().parents[5]
-    / "core/fusion-api/rest-api-client/scripts/trusted_http.py"
+_CHECKOUT = Path(__file__).resolve().parents[5]
+# Pin the bootstrap source because these checkout scripts also run without an installed package.
+_loader_path = _CHECKOUT / "core/security/trusted_module.py"
+if _loader_path.resolve() != _loader_path or not _loader_path.is_file():
+    raise ImportError("The FSCR module loader is missing or redirected.")
+with os.fdopen(os.open(_loader_path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+                      | getattr(os, "O_NONBLOCK", 0)), "rb") as _loader_stream:
+    if not stat.S_ISREG(os.fstat(_loader_stream.fileno()).st_mode):
+        raise ImportError("The FSCR module loader must be a regular file.")
+    _loader_source = _loader_stream.read(65536).replace(b"\r\n", b"\n")
+if hashlib.sha256(_loader_source).hexdigest() != "34e091dd2af0618a6e6f75605feb3ba4fa7a81dbc4eafa9c23f73535e5ce2a1c":
+    raise ImportError("The FSCR module loader does not match the expected source.")
+_loader = {"__name__": "_fscr_trusted_module"}
+exec(compile(_loader_source, str(_loader_path), "exec", dont_inherit=True), _loader)
+_loader["verify_bootstrap"](_CHECKOUT, _loader_source)
+trusted_http = _loader["load_trusted_module"](
+    _CHECKOUT, "core/fusion-api/rest-api-client/scripts/trusted_http.py", "_fsm_optin_trusted_http",
 )
-# Load the new security boundary from this code installation only. Do not
-# fall back to a same-named module in cwd/PYTHONPATH or sys.modules.
-if _transport_path.resolve() != _transport_path or not _transport_path.is_file():
-    raise ImportError("Trusted core HTTP transport is missing or redirected; restore the FSCR installation.")
-_transport_spec = importlib.util.spec_from_file_location("_fsm_optin_trusted_http", _transport_path)
-if _transport_spec is None or _transport_spec.loader is None:
-    raise ImportError("Trusted core HTTP transport could not be loaded.")
-trusted_http = importlib.util.module_from_spec(_transport_spec)
-_transport_spec.loader.exec_module(trusted_http)
 DestinationError = trusted_http.DestinationError
 normalize_service_origin = trusted_http.normalize_service_origin
 open_authenticated = trusted_http.open_authenticated

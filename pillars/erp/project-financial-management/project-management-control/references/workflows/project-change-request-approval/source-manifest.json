@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "workflowName": "PrjPjeChangeRequestApproval",
+  "files": [
+    {
+      "path": "enablement.md",
+      "sha256": "a620a5f7141c151950d9208f2feb54bb79e632b15583be3a8ecdc51f0f52b364",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "dependent-objects/src-enterprise-context.md",
+      "sha256": "7eaf5c3fe8c12d0379d9de8b82d9c4bdf30d94e43b3b7ec651228ab045d60360",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "dependent-objects/src-project-classification.md",
+      "sha256": "fcc4ebf7a18a96bff5cffc12e6b5869f437f7712e827ae12866d2929acb8429e",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "dependent-objects/src-project-resources.md",
+      "sha256": "0d9c9e5c3a0b9c968391e68961065ab63de964c4d63f83b021607b676e55e8e1",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "dependent-objects/src-project.md",
+      "sha256": "e24f305d94fabd63b41d23e1b9ecb0f3dac60f565cc0d67e1ae3d40fc2fbb9f3",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "flexfields/dff.md",
+      "sha256": "ab1d7660514545bf23cab4ce5c3910380d0064cb3f634c0b1f644439616653e1",
+      "authority": "Navigation and inspection evidence only; not runtime certification"
+    },
+    {
+      "path": "flexfields/kff.md",
+      "sha256": "1975dbdb304c22cc320ace5a8fa812faa26689fca8b973e998c836389a2a6ac7",
+      "authority": "Navigation and inspection evidence only; not runtime certification"
+    },
+    {
+      "path": "object-attribute-metadata/associations.md",
+      "sha256": "a2f765fbbf80bbf59da700e2eab991bc70ff4daffa941a01c536b6da1470ed66",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "object-attribute-metadata/attributes/src-change-request-header.md",
+      "sha256": "1bc4cdc18fad29a69074d07291e0c48be516f57ff2d845ee2f27a4abb38a96bb",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "object-attribute-metadata/objects.md",
+      "sha256": "36f985bd153ee5dbd8f228a9b30beda8a0f75f5267a1e6ca839b6582d1108e29",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "policy-documents/ambiguous-policy.md",
+      "sha256": "638585af42f58c8225dffe925cf00f3d424088b2e5ceead25fb35e2e8a291abb",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "policy-documents/cost-threshold-policy.md",
+      "sha256": "27752f7f3205b663f4f7b966bef47c158105608dac7818d04acd79b724c561b1",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "policy-documents/custom-role-threshold-policy.md",
+      "sha256": "f796717b42abb33fe1b68c5fffbb431aac0eb94e063a17279842529a970870c9",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "policy-documents/project-role-policy.md",
+      "sha256": "95a26872298c781da820e3df29c254a98b972150ea453419ff5ee219d3a04308",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "policy-documents/simple-project-manager-policy.md",
+      "sha256": "2986304e49e8c937b0fe2593b0d85753ac05751120fa03a0508b154424f1cf8a",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "sample-templates/ProjectChangeRequestApprovalRulesTemplate_By_Project_Role.xlsm",
+      "sha256": "fbf1386facb8e49b87d6366cd10b8881f8b93e79deccddd51ae80abf2c37ce03",
+      "authority": "Bundled derivative with unresolved printer-driver data removed. Pre-cleanup workbook SHA-256 e340f1332efb36c6ca4259bd77bcc4229f852efbe8cd58cf605b67685c268804. Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "sample-templates/ProjectChangeRequestApprovalRulesTemplate_Custom_Role_Multilevel.xlsm",
+      "sha256": "68214cfa9eb0b742a724ee2325043d36031ace96452f86f911689dd677f78961",
+      "authority": "Bundled derivative with unresolved printer-driver data removed. Pre-cleanup workbook SHA-256 635bbf6a56c510b5ebe84c119d6e58877f656d87b334b126e7682af953b658e8. Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "sample-templates/ProjectChangeRequestApprovalRulesTemplate_Simple_Routing.xlsm",
+      "sha256": "a004b83b20f6613e5bda3983225cc5e8e6993c350fd3d0e3d62439fa95f57394",
+      "authority": "Bundled derivative with unresolved printer-driver data removed. Pre-cleanup workbook SHA-256 e6d4eb528f1609f50c33ce942195feb09c2ee4860b7f26475ed73dae272ef984. Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "template-contract.md",
+      "sha256": "d394d1b50718c488f965339f0098e0b033e63df420cda6d5b48e667dd8fef8c0",
+      "authority": "Navigation and inspection evidence only; not runtime certification"
+    },
+    {
+      "path": "sample-templates/sample-policy-mapping.md",
+      "sha256": "09f9be0b804479d5a26eec1bdce483997cb45a5885d17e8a0299329a00329cb1",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "seeded-templates/ProjectChangeRequestApprovalRulesTemplate.xlsm",
+      "sha256": "7aee2b470f4fdbe09aebebabc2720805fe860e40d83da4b72c9aeed0dde58acb",
+      "authority": "Bundled derivative with unresolved printer-driver data removed. Pre-cleanup workbook SHA-256 f6128ca38e66bbd618823b6123c691f7d2fa1ebaddc0cdebaa4ee877b4e1da4c. Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "test-cases/acceptance-cases.md",
+      "sha256": "85f8c1ef9291e4869efde11d9476fe8f4d5bd1a0b2ea697b774b50f19c073791",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "policy-interpretation.md",
+      "sha256": "64682b92aa6b8a1da1d1fba680e4f05dedca40a9c6d6be0d4f5250c8cdf384db",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "workflow-exceptions.md",
+      "sha256": "17f458b0d370d53ec94f50d9a3074a824e6bfd5dd3170a2d3aa2e3f4b90a0c49",
+      "authority": "Navigation and inspection evidence only; not runtime certification"
+    }
+  ],
+  "pathBase": "workflow-directory"
+}

@@ -25,14 +25,14 @@ Sources: Confluence page 21736675148, Manage Predefined Links — ORA_IRC_EMP_CA
 | Process failed | Fusion export process fails or times out | Preserve ProcessId, status, and log; wait for an explicit retry request |
 | Artifact persistence | ZIP or extracted CSV cannot be inspected | Report the artifact path and failure |
 | Verification blocker | Status field or Active representation is not observable in the exported content | Preserve header/value evidence and obtain the export schema |
-| Approval blocker | Immutable activation or rename archive is not previewed and freshly approved | Present the exact archive SHA-256 and await confirmation |
+| Approval blocker | Immutable activation or rename archive is not previewed and freshly approved | Display the returned Core validation Markdown and await a later contextual affirmative |
 
 ## Disclosure Rules
 
 | Gate | What Must Be Shown |
 |---|---|
 | Before export | Environment, task code, query filter, project export destination, and read-only scope |
-| Before activation or rename import | Exact target row, current ORA_DRAFT status, requested field change, archive path, SHA-256, environment, and post-import verification method |
+| Before activation or rename import | Display Core's returned validation Markdown unchanged. Retain the exact target, operation, business scope, identity, metadata, and verification method internally. Require a later contextual affirmative for the same session. |
 | After export | ProcessId, final process status, archive path, and inspected CSV metadata/header evidence |
 | On successful count | Status field and Active representation used, matching row count, and archive reference |
 | When blocked | Failure class, affected stage, and one safe next action |

@@ -1,7 +1,7 @@
 ---
 skill_id: "cx.sales.sales-orchestration.pre-requisites"
 name: "Sales Orchestration Pre-requisite Readiness Guidance"
-description: "Answers source-backed questions about Sales Orchestration prerequisite readiness, including the Oracle Sales baseline, signals, Dispatcher routing, Knowledge Management content readiness, Microsoft Outlook and email integration, supported web-conference capture, Exchange email and calendar integration, and general end-user access. Use for functional prerequisite questions under CUSTOM_PRE_REQUISITES; route Sales Motion, Sales Plays and Content, and Data Capture Rule setup or security questions to their owning nested skills without duplicating their guidance or executing configuration changes."
+description: "Answers source-backed questions and read-only smoke-test checks about Sales Orchestration prerequisite readiness, including the Oracle Sales baseline, signals, Dispatcher routing, Knowledge Management content readiness, Microsoft Outlook and email integration, supported web-conference capture, Exchange email and calendar integration, and general end-user access. Use for functional prerequisite questions under CUSTOM_PRE_REQUISITES; route Sales Motion, Sales Plays and Content, and Data Capture Rule setup or security questions to their owning nested skills without duplicating their guidance or executing configuration changes."
 layer: "pillar"
 pillar: "CX"
 offering: "Sales"
@@ -17,7 +17,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "CX sales pillar team"
-version: "0.6.1"
+version: "0.6.2"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -33,9 +33,11 @@ outputs:
   - "setup_task_plan"
   - "setup_data_routing"
   - "validation_checkpoints"
+  - "smoke_test_report"
   - "skill_run_record"
   - "token_usage_record"
 uses_core:
+  - "core.fusion-api.rest-api-client"
   - "core.project-mgmt.artifact-version-manager"
   - "core.project-mgmt.artifact-registry-manager"
   - "core.project-mgmt.project-state-manager"
@@ -83,8 +85,10 @@ applicability:
     - "All"
   fusion_releases:
     - "Current Oracle Fusion Cloud release"
-side_effects: []
-required_privileges: []
+side_effects:
+  - "Performs authorized read-only Fusion REST requests and may refresh the managed OAuth cache."
+required_privileges:
+  - "Read access to the selected prerequisite resource for live checks."
 ---
 
 # Sales Orchestration Pre-requisite Readiness Guidance
@@ -138,6 +142,15 @@ contract in `references/sales-orchestration-prerequisites.md`. Do not execute
 the PATCH from this assisted skill; provide the documented sample only after
 stating its target-environment, signal-ID, and explicit-approval requirements.
 
+For a smoke-test or prerequisite-verification request, use `READ` mode when the
+target environment and acting-user context are available. Run the ADF reads
+through the **Standard Fusion REST Read Route** in
+`references/sales-orchestration-prerequisites.md`. Follow the owning skill's
+declared read workflow for other checks. When a prerequisite cannot be verified
+through available REST, BOSS, Knowledge, Data Loader, or authorized administrator
+evidence, return it as `UNKNOWN` with the exact manual check the user or
+administrator must perform. A `PASS` requires observed evidence.
+
 ## Execution Safety
 
 ### Preflight
@@ -145,8 +158,12 @@ stating its target-environment, signal-ID, and explicit-approval requirements.
 Before a live validation read is selected, confirm the parent implementation
 workflow selected this skill, the target environment and acting-user context
 are present, the operation is read-only, and the requested signal name or
-validation scope is bounded. For the documented signal-remediation sample,
-confirm the signal-definition ID was resolved by an exact-name GET in the same
+validation scope is bounded. For a smoke test, the validation scope may be the
+complete prerequisite checklist from
+`references/sales-orchestration-prerequisites.md`; use the required signal
+list from that reference rather than asking the user to enumerate signals. For
+the documented signal-remediation sample, confirm the signal-definition ID was
+resolved by an exact-name GET in the same
 environment and that an authorized administrator has explicit approval
 immediately before any PATCH. Do not authenticate, navigate a browser, submit
 an ESS job, or make an external request for explanation-only guidance.
@@ -155,11 +172,14 @@ an ESS job, or make an external request for explanation-only guidance.
 
 Classify a missing target, acting-user context, exact signal name, or supported
 source as `input_validation` or `SOURCE_GAP` and stop with the documented
-checklist. Treat a missing signal, `ActiveFlag` other than `true`, inactive
-email or Outlook integration record, or missing Dispatcher rule as a failed
-prerequisite—not as authorization to change it. Do not retry a failed PATCH;
-route remediation to the authorized environment administrator, require fresh
-approval, and rerun the bounded validation after remediation. Preserve only
+checklist. In smoke-test reports, classify each check as `PASS`, `FAIL`, or
+`UNKNOWN`; include endpoint/status evidence for observed checks and a manual
+verification step for every `UNKNOWN`. For signals, apply the completeness and
+status rules in `references/sales-orchestration-prerequisites.md`. An inactive
+email or Outlook integration record or missing Dispatcher rule is a failed
+prerequisite. Remediation requires separate authorization. Do not retry a failed
+PATCH. Route remediation to the authorized environment administrator, require
+fresh approval, and rerun the bounded validation after remediation. Preserve only
 sanitized status, failure class, recommended action, environment identifier,
 and artifact reference when a project validation result is required.
 
@@ -197,7 +217,7 @@ browser, direct REST call, or another loader.
 - `setup_task_scope`
 - `setup_data_artifacts`
 - `prerequisite_question`
-- `requested_answer_mode`: EXPLAIN, CLARIFY, ROUTE, GAP, or REFUSE
+- `requested_answer_mode`: EXPLAIN, READ, CLARIFY, ROUTE, GAP, or REFUSE; use READ for smoke-test prerequisite verification
 
 ## Outputs
 
@@ -208,6 +228,7 @@ browser, direct REST call, or another loader.
 - `setup_task_plan`
 - `setup_data_routing`
 - `validation_checkpoints`
+- `smoke_test_report`
 - `skill_run_record`
 - `token_usage_record`
 

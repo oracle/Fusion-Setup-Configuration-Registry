@@ -84,7 +84,7 @@ applicability:
   countries:
     - "All"
   fusion_releases:
-    - "Current Oracle Fusion Cloud release"
+    - "11.13.27.01.0 or later"
 side_effects: []
 required_privileges: []
 ---
@@ -104,6 +104,21 @@ Use this functional-area skill after Payroll scope is confirmed and the project 
 - Pillar: `HCM`
 - Offering: `Global Payroll` (`ORA_GLOBAL_PAYROLL`)
 - Functional area / Setup Object: `Payroll Rates and Values` (`ORA_PAYROLL_RATES_AND_VALUES`)
+
+## Minimum Release Availability
+
+Every task in this functional area requires the exact target environment's
+current release to be **11.13.27.01.0 or later**, inclusive. Before task-level
+planning, reads, metadata requests, sample generation, export, validation,
+preparation, preview, or import, route through the selected nested task's
+Minimum Release Availability gate and compiled release lookup/check nodes.
+This applies to Rate Definitions and Values Defined by Criteria, including
+requests initiated at functional-area level.
+
+A verified lower release makes the task unavailable. Missing, invalid, or
+failed release verification blocks execution. Do not bypass a task's gate
+through functional-area export, another route, or a readiness override.
+Informational help may explain availability without executing the tasks.
 
 ## Setup Tasks
 

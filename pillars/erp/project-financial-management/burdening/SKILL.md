@@ -10,7 +10,7 @@ functional_area_code: "PJF_BURDENING"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "ERP project financial management pillar team"
-version: "0.1.0"
+version: "0.1.1"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -78,6 +78,8 @@ workspace_outputs:
 required_setup_tasks:
   - "PJF_MANAGE_BURDEN_STRUCTURES"
   - "PJF_SUBMIT_PROCESS_TO_BUILD_NEW_ORGANIZATION_BURDEN_MULTIPLIERS"
+  - "PJF_MANAGE_BURDEN_TRANSACTION_PROJECT_STATUS_CONTROLS"
+  - "PJF_MANAGE_BURDEN_OPTIONS_ON_PROJECT_TYPES"
 applicability:
   industries:
     - "All"
@@ -114,6 +116,8 @@ Use this functional-area skill after Project Financial Management scope is confi
 4. [Manage Burden Cost Bases](manage-burden-cost-bases/SKILL.md) (`PJF_MANAGE_BURDEN_COST_BASES`)
 5. [Manage Burden Cost Codes](manage-burden-cost-codes/SKILL.md) (`PJF_MANAGE_BURDEN_COST_CODES`)
 6. [Manage Burden Schedules](manage-burden-schedules/SKILL.md) (`PJF_MANAGE_BURDEN_SCHEDULES`)
+7. [Manage Project Statuses: Burden Transaction Creation Status Control](manage-project-statuses-burden-transaction-creation-status-control/SKILL.md) (`PJF_MANAGE_BURDEN_TRANSACTION_PROJECT_STATUS_CONTROLS`)
+8. [Manage Project Types: Burdening Options](manage-project-types-burdening-options/SKILL.md) (`PJF_MANAGE_BURDEN_OPTIONS_ON_PROJECT_TYPES`)
 
 ## Inputs
 

@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Learning Resources foundation assessment v1 (not an approval envelope)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "runId", "target", "requestFingerprint", "observations"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "runId": {"$ref": "#/$defs/text"},
+    "target": {"$ref": "#/$defs/text"},
+    "requestFingerprint": {"$ref": "#/$defs/hash"},
+    "observations": {"type": "array", "items": {"$ref": "#/$defs/observation"}}
+  },
+  "$defs": {
+    "text": {"type": "string", "pattern": "\\S"},
+    "hash": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "time": {"type": "string", "format": "date-time"},
+    "dependency": {"enum": ["redwood_enablement", "set_filtering", "resource_dff", "value_sets", "functional_access", "person_visibility", "locations", "lookups", "booking_search", "redwood_extension"]},
+    "evidence": {
+      "type": "object", "additionalProperties": false, "required": ["path", "sha256"],
+      "properties": {"path": {"$ref": "#/$defs/text"}, "sha256": {"$ref": "#/$defs/hash"}}
+    },
+    "requirement": {
+      "type": "object", "additionalProperties": false, "required": ["dependency", "scope", "mandatory"],
+      "properties": {"dependency": {"$ref": "#/$defs/dependency"}, "scope": {"$ref": "#/$defs/text"}, "mandatory": {"type": "boolean"}}
+    },
+    "row": {
+      "type": "object", "additionalProperties": false, "required": ["rowId", "resourceType", "requirements"],
+      "properties": {
+        "rowId": {"$ref": "#/$defs/text"},
+        "resourceType": {"enum": ["learningClassrooms", "learningTrainingSuppliers", "learningInstructors"]},
+        "requirements": {"type": "array", "minItems": 7, "items": {"$ref": "#/$defs/requirement"}}
+      }
+    },
+    "context": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "runId", "target", "requestFingerprint", "observedAfter", "rows"],
+      "properties": {
+        "schemaVersion": {"const": 1}, "runId": {"$ref": "#/$defs/text"}, "target": {"$ref": "#/$defs/text"},
+        "requestFingerprint": {"$ref": "#/$defs/hash"}, "observedAfter": {"$ref": "#/$defs/time"},
+        "rows": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/row"}}
+      }
+    },
+    "observation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["dependency", "scope", "mandatory", "applicable", "provider", "target", "observedAt", "rowIds", "evidenceRefs", "outcome", "reason", "nextAction"],
+      "properties": {
+        "dependency": {"$ref": "#/$defs/dependency"}, "scope": {"$ref": "#/$defs/text"}, "mandatory": {"type": "boolean"},
+        "applicable": {"type": ["boolean", "null"]}, "provider": {"$ref": "#/$defs/text"}, "target": {"$ref": "#/$defs/text"},
+        "observedAt": {"$ref": "#/$defs/time"}, "rowIds": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/text"}},
+        "evidenceRefs": {"type": "array", "items": {"$ref": "#/$defs/evidence"}},
+        "outcome": {"enum": ["satisfied", "not_applicable", "change_proposed", "blocked", "unverified", "advisory"]},
+        "reason": {"$ref": "#/$defs/text"}, "nextAction": {"type": "string"}
+      },
+      "allOf": [
+        {"if": {"properties": {"outcome": {"const": "advisory"}}}, "then": {"properties": {"dependency": {"const": "redwood_enablement"}, "applicable": {"const": true}, "evidenceRefs": {"minItems": 1}}}},
+        {"if": {"properties": {"outcome": {"const": "satisfied"}}}, "then": {"properties": {"applicable": {"const": true}, "evidenceRefs": {"minItems": 1}}}},
+        {"if": {"properties": {"outcome": {"const": "not_applicable"}}}, "then": {"properties": {"applicable": {"const": false}, "evidenceRefs": {"minItems": 1}}}},
+        {"if": {"properties": {"outcome": {"enum": ["blocked", "change_proposed", "unverified"]}}}, "then": {"properties": {"applicable": {"enum": [true, null]}, "nextAction": {"$ref": "#/$defs/text"}}}}
+      ]
+    },
+    "securitySelection": {
+      "type": "object", "additionalProperties": false,
+      "required": ["profileId", "selectionSource", "decisionReference", "isViewAll"],
+      "properties": {
+        "profileId": {"$ref": "#/$defs/text"}, "selectionSource": {"const": "explicit"},
+        "decisionReference": {"$ref": "#/$defs/text"}, "isViewAll": {"type": "boolean"}
+      }
+    },
+    "securityHandoff": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "runId", "target", "requestFingerprint", "roleId", "observedAt", "evidenceRefs", "returnedTypes", "selections"],
+      "properties": {
+        "schemaVersion": {"const": 1}, "runId": {"$ref": "#/$defs/text"}, "target": {"$ref": "#/$defs/text"},
+        "requestFingerprint": {"$ref": "#/$defs/hash"}, "roleId": {"$ref": "#/$defs/text"}, "observedAt": {"$ref": "#/$defs/time"},
+        "evidenceRefs": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/evidence"}},
+        "returnedTypes": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/text"}},
+        "selections": {"type": "object", "minProperties": 1, "additionalProperties": {"$ref": "#/$defs/securitySelection"}}
+      }
+    }
+  }
+}

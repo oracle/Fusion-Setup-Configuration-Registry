@@ -1,12 +1,19 @@
 # Explicit Goal Management REST batch
 
+Direct batch submission is disabled. The helpers and capability descriptors below
+are retained only for offline domain validation. Supported writes require the
+Core Data Loader handoff; unsupported operations stop with a capability gap.
+See [the execution boundary](rest-execution.md).
+
 This opt-in transport supplements existing object workflows. It is not HDL batch
 upload, FSM CSV import, or ESS assignment. Existing specialized batching is unchanged.
 
 ## Selection
 
 Run `goal-management-common/scripts/goal_management_route_selector.py`. Positive explicit REST +
-batch intent selects `route=rest`, `transportIntent=adf_batch`. Multiple records,
+batch intent with 1–4 resolved records per object selects `route=rest`,
+`transportIntent=adf_batch`. Five or more requires a Data Loader proposal;
+unknown counts block REST. Multiple records,
 “bulk”, and one approval alone do not select it. HDL requests retain the loader
 route. Conflicting REST/HDL instructions stop for clarification. Normalize source
 documents first, then reselect with the same intent. No new HTTP/auth client is used.
@@ -48,11 +55,12 @@ documents first, then reselect with the same intent. No new HTTP/auth client is 
    and transaction boundary. Obtain explicit approval immediately before execution.
    Re-read preconditions; stale state requires a rebuilt preview and new approval.
    Call assert_approved with the stored approved fingerprint.
-7. Submit the exact request once through the owning workflow's existing
-   core.fusion-api.rest-api-client and auth. POST to the resolved HCM resource root
-   with application/vnd.oracle.adf.batch+json. Never append /$batch. Never execute
-   directly from this helper, bypass a workflow gate, or infer live approval from
-   repository-edit approval.
+7. Direct submission through `scripts/goal_management_rest_executor.py:execute`
+   is disabled. Preserve these offline payload checks when preparing supported
+   business changes for Core Data Loader; do not submit this REST envelope.
+   Core owns the generated loader artifact, current metadata, approval and
+   submission under [rest-execution.md](rest-execution.md). Unsupported operations
+   remain blocked. An offline `assert_approved` result is not loader approval.
 8. Re-read every affected object/child through the owning skill, including protected
    fields. Call reconcile with HTTP status, response, and verified_after keyed by
    part ID containing matches and actual after values. Persist the per-part audit,
@@ -110,3 +118,27 @@ the existing auth/authz, transport/environment, or Fusion API categories. Retain
 the exact request identity on timeout; no automatic retry.
 
 Reference: [Oracle ADF batch requests](https://docs.oracle.com/en/middleware/developer-tools/adf/12.2.1.4/develop/consuming-adf-restful-web-services.html).
+
+## Required mutation routing policy
+
+Before REST CRUD preview, apply `goal_management_route_selector.py` with the
+resolved operation and full-request record count per object. Data Loader is the
+default. Only explicit REST intent with 1–4 records per object permits REST.
+At five or more, propose Data Loader and block REST; unknown counts require
+resolution. Never split stages to avoid the limit. Read-only calls (including
+POST search), provider actions, FSM transfers and ESS keep their own contracts.
+
+The REST executor requires `preconditions.mutationRouting` containing `intent`
+and `recordCounts`. For an individual request the count key is its owning path
+(e.g. `review-period/review-periods`); ADF batches use resource keys from
+`batch_record_counts`, including resolved `libraryGoals:PERFORMANCE` and
+`libraryGoals:DEVELOPMENT`. For updates/deletes without TypeCode in their narrow payload, carry the fresh
+resolved variant as each operation's `objectKey` and bind the part-ID-to-object
+map in `mutationRouting.recordObjects`. Unresolved variants must be counted together. Child
+collections have their own record counts. Counts cover the entire approved
+request, including later stages, and must cover the dispatched records. Derive
+these from normalized input and resolved identities; never guess one per call.
+Retain this evidence in the preview and refresh it before dispatch. The batch
+builders also reject stages at the limit, but their stage check alone never
+authorizes execution. Existing validators, batch capabilities, concurrency,
+approvals and verification remain mandatory.

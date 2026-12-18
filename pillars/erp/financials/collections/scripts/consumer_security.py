@@ -20,6 +20,7 @@ AREA = Path(__file__).resolve().parents[1]
 REPOSITORY = AREA.parents[3]
 TASKS = {
     'manage-aging-methods': 'IEX_MANAGE_AGING_METHODS',
+    'manage-collections-lookups': 'IEX_MANAGE_COLLECTIONS_LOOKUPS',
     'manage-collections-methods': 'ORA_IEX_MANAGE_COLLECTIONS_METHODS',
     'manage-collections-preferences': 'IEX_MANAGE_COLLECTIONS_PREFERENCES',
     'manage-collections-scoring': 'ORA_IEX_MANAGE_COLLECTIONS_SCORING',

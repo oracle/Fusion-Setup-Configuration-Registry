@@ -83,7 +83,7 @@ applicability:
   countries:
     - "All"
   fusion_releases:
-    - "Current Oracle Fusion Cloud release"
+    - "11.13.27.01.0 or later"
 side_effects: []
 required_privileges: []
 ---
@@ -110,6 +110,27 @@ Provides task-specific setup planning, routing, export, import, and validation g
 - businessObject: ``
 - source_catalog: `knowledge/setup-task-catalog/effective/setupTasksAll.json`
 
+## Minimum Release Availability
+
+This task requires the exact target environment's current release to be
+**11.13.27.01.0 or later**, inclusive. Before every task-specific operation,
+including extract and reference reads, metadata requests, sample generation,
+export, validation, preparation, preview, or import, execute HCM_EXT_LOOKUPS.LOOKUP_RELEASE
+and HCM_EXT_LOOKUPS.CHECK_RELEASE from the compiled ora-resource graph. The lookup contract
+is owned by ora-resource/ora_reference_lookups.md; eligibility policy is owned
+by ora-resource/ora_design_enforcement.md.
+
+A lower release makes the task unavailable. Missing, invalid, or failed release
+verification blocks execution. Both paths stop at HCM_EXT_LOOKUPS.RELEASE_BLOCKED; no waiver,
+alternate route, or registry-readiness override may bypass eligibility.
+Informational help may explain availability without executing the task. This
+controls FSCR task availability and does not change Fusion server-side API
+permissions.
+
+After HCM_EXT_LOOKUPS.RELEASE_ELIGIBLE, continue through the existing task
+metadata routing below. The release preflight grants no task-execution or
+mutation authorization; all normal workflow prerequisites and approvals remain required.
+
 ## Usage
 
 Use this skill when planning, sequencing, exporting, importing, or validating setup data for `Manage HCM Extract Lookups` under `HCM Extract`.
@@ -126,6 +147,8 @@ Use this skill when planning, sequencing, exporting, importing, or validating se
 - Business Object: ``
 
 ## CSV Export, Import, and Validation Workflow
+
+First pass the Minimum Release Availability gate for the exact target environment.
 
 `CSVExportImportSupportedFlag` is `Y` for this task, so route task setup data work through the relevant skills:
 

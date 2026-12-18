@@ -27,9 +27,9 @@ import hashlib
 import json
 import os
 import re
+import stat
 import subprocess
 import sys
-import tempfile
 import time
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -114,6 +114,10 @@ for script_path in (
 ):
     sys.path.insert(0, str(script_path))
 
+import abo_artifacts
+from abo_cli import profile_pipe
+from abo_outcomes import with_command_outcome
+
 from cpq_rest_service import (  # noqa: E402
     CpqClientError,
     CpqRestClient,
@@ -126,11 +130,14 @@ from cpq_settings_client import (  # noqa: E402
     classify_fusion_abo_preflight,
     normalize_fusion_abo_feature_states,
 )
+from cpq_settings_readiness import (  # noqa: E402
+    PREEXISTING_SETTINGS, CpqSettingsReadinessError,
+    build_preexisting_cpq_verification, validate_preexisting_cpq_verification,
+)
 from cpq_settings_write_executor import (  # noqa: E402
     CpqSettingsWriteExecutorError,
     OAuthOptions as CpqOAuthOptions,
     build_cpq_settings_write_preview,
-    execute_approved_cpq_settings_write,
     prepare_cpq_settings_data_loader_loads,
     prepare_cpq_task_hook_previews,
 )
@@ -582,9 +589,9 @@ def _cpq_client_from_args(
 ) -> CpqSettingsClient:
     """Build the approved CPQ reader from the exact profile used for preflight.
 
-    The coordinator reads a private profile once per preflight.  Passing that
-    same in-memory mapping to both the Fusion and CPQ readers prevents a local
-    profile edit between those reads from creating cross-target evidence.
+    The coordinator reads a private profile once per preflight. The CPQ adapter
+    binds that mapping to its source file by fingerprint and checks it in the
+    child before invoking Core; a changed profile requires fresh preflight.
     """
 
     options = CpqReadOAuthOptions(
@@ -598,12 +605,13 @@ def _cpq_client_from_args(
         properties = _read_properties(args.properties)
     client = CpqRestClient(
         properties,
+        properties_path=Path(args.properties),
         token_cache=args.cpq_token_cache,
         timeout=args.timeout,
         oauth_options=options,
     )
     if args.force_cpq_login:
-        client._access_token(force_login=True)  # noqa: SLF001 - explicit CLI request
+        client.request_fresh_login()
     return CpqSettingsClient(client)
 
 
@@ -929,8 +937,7 @@ def _write_json(path_value: str | None, payload: Mapping[str, Any]) -> None:
     rendered = json.dumps(payload, indent=2, sort_keys=True)
     if path_value:
         path = Path(path_value)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(rendered + "\n", encoding="utf-8")
+        abo_artifacts.write_output(path, rendered + "\n")
         print(f"Wrote {path}")
     print(rendered)
 
@@ -1051,28 +1058,42 @@ def _read_json_mapping(path: Path, field_name: str) -> dict[str, Any]:
     return payload
 
 
-def _write_json_atomic(path: Path, payload: Mapping[str, Any]) -> None:
-    """Write a JSON record atomically so a stopped run never leaves partial JSON."""
-
-    _assert_safe_for_persistence(payload)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    rendered = json.dumps(payload, indent=2, sort_keys=True) + "\n"
-    descriptor, temporary_name = tempfile.mkstemp(
-        dir=path.parent,
-        prefix=f".{path.name}.",
-        suffix=".tmp",
-        text=True,
-    )
-    temporary_path = Path(temporary_name)
+@contextmanager
+def _project_directory(project_root: Path, directory: Path, *, create: bool = False) -> Iterator[int]:
     try:
-        with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
-            handle.write(rendered)
-            handle.flush()
-            os.fsync(handle.fileno())
-        os.replace(temporary_path, path)
-    finally:
-        if temporary_path.exists():
-            temporary_path.unlink()
+        with abo_artifacts.artifact_directory(project_root, directory, create=create) as descriptor:
+            yield descriptor
+    except abo_artifacts.ArtifactPersistenceError as exc:
+        raise FusionAboWorkflowError(str(exc)) from exc
+
+
+def _verify_project_directory(project_root: Path, directory: Path, descriptor: int) -> None:
+    try:
+        abo_artifacts.verify_artifact_directory(project_root, directory, descriptor)
+    except abo_artifacts.ArtifactPersistenceError as exc:
+        raise FusionAboWorkflowError(str(exc)) from exc
+
+
+def _regular_project_file(descriptor: int, name: str) -> os.stat_result | None:
+    try:
+        return abo_artifacts.regular_artifact_file(descriptor, name)
+    except abo_artifacts.ArtifactPersistenceError as exc:
+        raise FusionAboWorkflowError(str(exc)) from exc
+
+
+def _persist_project_json(path: Path, payload: Mapping[str, Any], *,
+                          project_root: Path, exclusive: bool) -> bool:
+    _assert_safe_for_persistence(payload)
+    rendered = json.dumps(payload, indent=2, sort_keys=True) + "\n"
+    try:
+        return abo_artifacts.persist_text(path, rendered, project_root=project_root, exclusive=exclusive)
+    except abo_artifacts.ArtifactPersistenceError as exc:
+        raise FusionAboWorkflowError(str(exc)) from exc
+
+
+def _write_json_atomic(path: Path, payload: Mapping[str, Any], *, project_root: Path) -> None:
+    """Update a complete JSON record within the selected project."""
+    _persist_project_json(path, payload, project_root=project_root, exclusive=False)
 
 
 def _assert_safe_for_persistence(value: Any, *, field_path: str = "record") -> None:
@@ -1112,8 +1133,8 @@ def _project_workspace(project_id_value: str) -> tuple[str, Path, Path, Path, di
     """Resolve one initialized project workspace and reject traversal or stale roots."""
 
     project_id = _safe_project_id(project_id_value)
-    project_container = (REPO_ROOT / "project").resolve()
-    project_root = (project_container / project_id).resolve()
+    project_container = REPO_ROOT.resolve() / "project"
+    project_root = project_container / project_id
     try:
         project_root.relative_to(project_container)
     except ValueError as exc:
@@ -1122,6 +1143,8 @@ def _project_workspace(project_id_value: str) -> tuple[str, Path, Path, Path, di
         raise FusionAboWorkflowError(
             "A CPQ Settings preview or execution requires an existing initialized project workspace."
         )
+    with _project_directory(REPO_ROOT.resolve(), project_root):
+        pass
     state_path = project_root / "state" / "project-state.json"
     index_path = project_root / "artifacts" / "artifact-index.json"
     if not state_path.is_file() or not index_path.is_file():
@@ -1321,7 +1344,7 @@ def _write_workspace_preview_record(
         "skill_id": TASK_SKILL_ID,
     }
     artifact_payload[safe_record_field] = dict(preview)
-    _write_json_atomic(artifact_path, artifact_payload)
+    _write_json_atomic(artifact_path, artifact_payload, project_root=project_root)
     artifact_ref = _relative_to_repo(artifact_path)
     run_ref = _relative_to_repo(run_path)
     run = {
@@ -1335,7 +1358,7 @@ def _write_workspace_preview_record(
         "artifact_refs": [artifact_ref],
         "notes": safe_notes,
     }
-    _write_json_atomic(run_path, run)
+    _write_json_atomic(run_path, run, project_root=project_root)
     token_log, token_usage = _token_usage(
         project_id=project_id,
         project_root=project_root,
@@ -1346,7 +1369,7 @@ def _write_workspace_preview_record(
         notes=safe_token_notes,
     )
     run["token_usage"] = token_usage
-    _write_json_atomic(run_path, run)
+    _write_json_atomic(run_path, run, project_root=project_root)
 
     token_log_ref = _relative_to_repo(token_log)
     _append_artifact_records(
@@ -1385,8 +1408,8 @@ def _write_workspace_preview_record(
         status=project_status,
         timestamp=timestamp,
     )
-    _write_json_atomic(index_path, artifact_index)
-    _write_json_atomic(state_path, state)
+    _write_json_atomic(index_path, artifact_index, project_root=project_root)
+    _write_json_atomic(state_path, state, project_root=project_root)
     return {"artifact_ref": artifact_ref, "run_ref": run_ref}
 
 
@@ -1415,7 +1438,7 @@ def _start_cpq_settings_write_record(
         "preview": dict(preview),
         "side_effects": "No CPQ Settings Data Loader import had been submitted when this approved execution record was created.",
     }
-    _write_json_atomic(artifact_path, artifact_payload)
+    _write_json_atomic(artifact_path, artifact_payload, project_root=project_root)
     artifact_ref = _relative_to_repo(artifact_path)
     run_ref = _relative_to_repo(run_path)
     run = {
@@ -1433,7 +1456,7 @@ def _start_cpq_settings_write_record(
         "artifact_refs": [artifact_ref],
         "notes": "Approved Fusion ABO CPQ Settings Data Loader sequence started; no automatic retry or rollback is allowed.",
     }
-    _write_json_atomic(run_path, run)
+    _write_json_atomic(run_path, run, project_root=project_root)
     token_log, token_usage = _token_usage(
         project_id=project_id,
         project_root=project_root,
@@ -1444,7 +1467,7 @@ def _start_cpq_settings_write_record(
         notes="Token estimate recorded before the one approved CPQ Settings mutation sequence.",
     )
     run["token_usage"] = token_usage
-    _write_json_atomic(run_path, run)
+    _write_json_atomic(run_path, run, project_root=project_root)
 
     token_log_ref = _relative_to_repo(token_log)
     _append_artifact_records(
@@ -1483,8 +1506,8 @@ def _start_cpq_settings_write_record(
         status="in_progress",
         timestamp=timestamp,
     )
-    _write_json_atomic(index_path, artifact_index)
-    _write_json_atomic(state_path, state)
+    _write_json_atomic(index_path, artifact_index, project_root=project_root)
+    _write_json_atomic(state_path, state, project_root=project_root)
     return {
         "project_id": project_id,
         "project_root": project_root,
@@ -1533,7 +1556,7 @@ def _complete_cpq_settings_write_record(
         "skill_id": TASK_SKILL_ID,
         "execution_result": dict(execution_result),
     }
-    _write_json_atomic(artifact_path, result_payload)
+    _write_json_atomic(artifact_path, result_payload, project_root=project_root)
     artifact_ref = _relative_to_repo(artifact_path)
 
     run = _read_json_mapping(run_path, "started CPQ Settings run")
@@ -1546,7 +1569,7 @@ def _complete_cpq_settings_write_record(
         if completed
         else "CPQ Settings sequence stopped without retry or rollback; reconcile current CPQ state before another approval."
     )
-    _write_json_atomic(run_path, run)
+    _write_json_atomic(run_path, run, project_root=project_root)
 
     token_log, token_usage = _token_usage(
         project_id=project_id,
@@ -1562,7 +1585,7 @@ def _complete_cpq_settings_write_record(
         ),
     )
     run["token_usage"] = token_usage
-    _write_json_atomic(run_path, run)
+    _write_json_atomic(run_path, run, project_root=project_root)
 
     token_log_ref = _relative_to_repo(token_log)
     _append_artifact_records(
@@ -1593,8 +1616,8 @@ def _complete_cpq_settings_write_record(
         status="ready_for_review" if completed else "blocked",
         timestamp=timestamp,
     )
-    _write_json_atomic(index_path, artifact_index)
-    _write_json_atomic(state_path, state)
+    _write_json_atomic(index_path, artifact_index, project_root=project_root)
+    _write_json_atomic(state_path, state, project_root=project_root)
     return {"artifact_ref": artifact_ref, "run_ref": run_ref}
 
 
@@ -2036,13 +2059,13 @@ def build_shared_optin_command(
     feature_code: str,
     feature_choice: str,
 ) -> list[str]:
-    """Return the one-feature delegated writer command without any secret values."""
+    """Build the one-feature writer command; keep runtime auth arguments private."""
 
     if not SHARED_OPTIN_WRAPPER.is_file():
         raise FusionAboWorkflowError("The existing shared FSM Set Optin Features writer is unavailable.")
     command = [
         sys.executable,
-        str(SHARED_OPTIN_WRAPPER),
+        str(TASK_SCRIPTS / "abo_optin_write.py"),
         "--properties",
         args.properties,
         "--feature-code",
@@ -2059,6 +2082,8 @@ def build_shared_optin_command(
         args.boss_token_cache,
         "--fusion-common-token-cache",
         args.fusion_common_token_cache,
+        "--callback-timeout",
+        str(args.callback_timeout),
     ]
     if args.redirect_url:
         command.extend(["--redirect-url", args.redirect_url])
@@ -2074,34 +2099,27 @@ def build_shared_optin_command(
 def run_shared_optin_writer(
     command: list[str],
     *,
+    properties: Mapping[str, str],
     runner: Callable[..., subprocess.CompletedProcess[str]] = subprocess.run,
 ) -> dict[str, Any]:
-    """Delegate one approved write without replaying or exposing its output."""
+    """Delegate one approved write with visible login and a structured result."""
 
-    completed = runner(command, check=False, capture_output=True, text=True)
+    with profile_pipe(properties) as (profile_path, descriptor):
+        bound_command = list(command)
+        bound_command[bound_command.index("--properties") + 1] = profile_path
+        completed = runner(bound_command, check=False, stdout=subprocess.PIPE,
+                           text=True, pass_fds=(descriptor,))
     if completed.returncode != 0:
         raise FusionAboWorkflowError(
             "The shared FSM Set Optin Features workflow failed. No CPQ setting was changed; inspect its sanitized project report before any new approval."
         )
-    # The shared OAuth helper may print safe login progress before its final
-    # machine-readable result.  Locate the one JSON object that consumes the
-    # end of stdout instead of assuming stdout contains JSON only.
-    payload: Any | None = None
-    decoder = json.JSONDecoder()
-    for start, character in enumerate(completed.stdout):
-        if character != "{":
-            continue
-        try:
-            candidate, end = decoder.raw_decode(completed.stdout[start:])
-        except json.JSONDecodeError:
-            continue
-        if not completed.stdout[start + end :].strip():
-            payload = candidate
-            break
-    if payload is None:
+    # The ABO wrapper relays login prompts to stderr and emits only JSON here.
+    try:
+        payload = json.loads(completed.stdout)
+    except (TypeError, json.JSONDecodeError):
         raise FusionAboWorkflowError(
             "The shared FSM Set Optin Features workflow returned an unreadable result. Treat the feature update as indeterminate and reread feature state before retrying."
-        )
+        ) from None
     if not isinstance(payload, Mapping) or payload.get("ok") is not True:
         raise FusionAboWorkflowError(
             "The shared FSM Set Optin Features workflow did not confirm a completed operation. Treat the feature update as indeterminate."
@@ -2160,7 +2178,8 @@ def execute_approved_prerequisite_update(args: argparse.Namespace) -> dict[str, 
         raise FusionAboWorkflowError(
             "--execute-approved-prerequisite-update requires --project-id so the shared writer can persist its governed records."
         )
-    current_preflight, settings_client, feature_states_reader = _run_preflight_from_args(args)
+    profile = _read_properties(args.properties)
+    current_preflight, settings_client, feature_states_reader = _run_preflight_from_args(args, properties=profile)
     current_preview = build_prerequisite_update_preview(
         current_preflight,
         feature_code=args.feature_code,
@@ -2183,7 +2202,8 @@ def execute_approved_prerequisite_update(args: argparse.Namespace) -> dict[str, 
                 args,
                 feature_code=args.feature_code,
                 feature_choice=args.feature_choice,
-            )
+            ),
+            properties=profile,
         )
     except Exception as exc:
         message, provider_error = _with_safe_provider_detail(
@@ -2345,6 +2365,11 @@ def _prepare_cpq_settings_write(
     properties = _read_properties(args.properties)
     preflight, _, _ = _run_preflight_from_args(args, properties=properties)
     try:
+        if preflight.get("status") == "already_configured":
+            proof = build_preexisting_cpq_verification(
+                preflight, project_id=args.project_id,
+                workflow_id=hashlib.sha256(uuid.uuid4().bytes).hexdigest(), verified_at=_utc_timestamp())
+            return preflight, proof, {"target": proof["target"]}, properties
         plan = build_fusion_abo_cpq_settings_write_plan(preflight)
         if approved_plan_fingerprint and hashlib.sha256(
             _canonical_json(plan).encode("utf-8")
@@ -2362,7 +2387,7 @@ def _prepare_cpq_settings_write(
             plan=plan,
             now=preview_issued_at,
         )
-    except (CpqSettingsWritePlanError, CpqSettingsWriteExecutorError) as exc:
+    except (CpqSettingsWritePlanError, CpqSettingsWriteExecutorError, CpqSettingsReadinessError) as exc:
         message, provider_error = _with_safe_provider_detail(
             "The CPQ Settings write plan could not be prepared safely before any CPQ Settings Data Loader import was attempted.",
             exc,
@@ -2446,7 +2471,7 @@ def _prepare_adaptive_search_publish(
     internal_output_path = request_path.with_name(
         request_path.name.replace("-request-", "-internal-")
     )
-    _write_json_atomic(request_path, request)
+    _write_json_atomic(request_path, request, project_root=project_root)
     result = _run_json_command(
         [
             sys.executable,
@@ -2496,79 +2521,6 @@ def _prepare_cpq_settings_data_loader(
         return prepare_cpq_task_hook_previews(loads=loads, project_root=project_root)
     except CpqSettingsWriteExecutorError as exc:
         raise FusionAboWorkflowError(str(exc)) from exc
-
-
-def preview_cpq_settings_write(args: argparse.Namespace) -> dict[str, Any]:
-    """Create the immutable CPQ approval preview and downstream plan."""
-
-    if not args.project_id:
-        raise FusionAboWorkflowError(
-            "--preview-cpq-settings-write requires --project-id for its sanitized project record."
-        )
-    # Validate the workspace before selected read-only routes start OAuth or
-    # make external GET calls. A preview must have somewhere safe to persist.
-    _, project_root, _, _, _, _ = _project_workspace(args.project_id)
-    preflight, plan, cpq_preview, _ = _prepare_cpq_settings_write(args)
-    cpq_data_loader_preparation = _prepare_cpq_settings_data_loader(
-        args, project_root=project_root, plan=plan, cpq_preview=cpq_preview
-    )
-    adaptive_preparation = _prepare_adaptive_search_publish(
-        args,
-        project_root=project_root,
-        cpq_preview=cpq_preview,
-    )
-    preview = build_fusion_abo_workflow_preview(
-        project_id=args.project_id,
-        cpq_settings_preview=cpq_preview,
-        adaptive_preparation=adaptive_preparation,
-        cpq_data_loader_preparation=cpq_data_loader_preparation,
-    )
-    presentation_context: dict[str, Any] = {
-        "feature_states": dict(
-            _required_mapping(preflight.get("feature_states"), "Fresh preflight feature states")
-        ),
-        "validated_process_variable_name": preview["validated_process_variable_name"],
-    }
-    if preflight.get("status") == "requires_abo_delta_action_library_function_recovery":
-        cpq_state = _required_mapping(preflight.get("cpq_preflight"), "Recovery CPQ preflight")
-        function_state = _required_mapping(
-            cpq_state.get("abo_delta_action_library_function"), "Current Library Function"
-        )
-        current_function = function_state.get("configured_function")
-        if current_function is not None and not isinstance(current_function, str):
-            raise FusionAboWorkflowError("Current Library Function is not a valid display value.")
-        presentation_context["cpq_function_recovery_current_value"] = current_function
-    persistence = _write_workspace_preview_record(
-        project_id_value=args.project_id,
-        preview=preview,
-        trigger="Fusion ABO complete enablement workflow preview",
-        preview_stage="fusion_abo_workflow_preview",
-        run_kind="fusion-abo-workflow-preview",
-        artifact_prefix="fusion-abo-workflow-preview",
-        artifact_name="Fusion ABO Complete Enablement Workflow Preview",
-        inputs=[
-            "fresh_cpq_and_fusion_preflight",
-            "canonical_cpq_settings_write_plan",
-            "validated_immutable_cpq_settings_data_loader_sources",
-            "validated_immutable_adaptive_search_source",
-            "fixed_conditional_ess_scope",
-        ],
-        notes=(
-            "Read-only Fusion ABO plan completed; the first explicit approval covers only the "
-            "exact prepared CPQ Settings Data Loader source. Publish and ESS have later gates."
-        ),
-        token_notes="Token estimate for the sanitized complete Fusion ABO workflow preview.",
-    )
-    result = dict(preview)
-    # The current readback is for presentation only; the immutable approval
-    # preview and every execution payload retain their existing shape.
-    result["presentation_context"] = presentation_context
-    result["project_artifact_ref"] = persistence["artifact_ref"]
-    result["project_run_ref"] = persistence["run_ref"]
-    result["side_effects"] = (
-        "Fresh CPQ and Fusion preflight plus CPQ Settings and Adaptive Search source preparation completed. No CPQ Settings Data Loader import, Adaptive Search publish request, or ESS POST was attempted."
-    )
-    return result
 
 
 def _adaptive_preparation_from_preview(preview: Mapping[str, Any]) -> dict[str, Any]:
@@ -2858,106 +2810,6 @@ def _recovery_preexisting_cpq_readback(
     }
 
 
-def reconcile_cpq_settings_write_from_args(args: argparse.Namespace) -> dict[str, Any]:
-    """Promote a prior indeterminate CPQ write only from read-only reconciliation evidence."""
-
-    preview, approval_record_ref, approval_record_fingerprint = _load_approved_workflow_preview(
-        args, require_current=False
-    )
-    _, project_root, _, _, _, _ = _project_workspace(args.project_id)
-    workflow_record_path = _workflow_record_path(project_root, preview["approval_fingerprint"])
-    preflight = _read_json_mapping(Path(args.preflight_result), "CPQ reconciliation preflight result")
-    if preflight.get("status") != "already_configured":
-        raise FusionAboWorkflowError("CPQ reconciliation requires a fresh already_configured preflight result.")
-    if _safe_target(preflight.get("target"), "reconciliation preflight target") != _safe_target(
-        preview.get("target"), "approved workflow target"
-    ):
-        raise FusionAboWorkflowError("CPQ reconciliation target differs from the approved Fusion ABO workflow.")
-    cpq = _required_mapping(preflight.get("cpq_preflight"), "reconciliation CPQ preflight")
-    process_validation = _required_mapping(cpq.get("process_validation"), "reconciliation process validation")
-    process_name = _require_nonblank_string(
-        process_validation.get("process_variable_name"), "reconciliation process variable name"
-    )
-    if process_name != preview.get("validated_process_variable_name") or process_validation.get("process_type") != 0:
-        raise FusionAboWorkflowError("CPQ reconciliation does not prove the approved Standard Process.")
-    components = _required_mapping(preview.get("components"), "approved workflow components")
-    cpq_component = _required_mapping(components.get("cpq_settings"), "approved CPQ component")
-    loads = _required_mapping(cpq_component.get("data_loader_loads"), "approved CPQ Data Loader loads")
-    if len(loads) != 1 or next(iter(loads)) not in {
-        "configure_fusion_abo_settings", "configure_abo_delta_action_library_function"
-    }:
-        raise FusionAboWorkflowError("Reconciliation requires one exact approved CPQ Settings load.")
-    operation_id = next(iter(loads))
-    load = _required_mapping(loads[operation_id], "approved CPQ settings load")
-    approved_operations = cpq_component.get("operations")
-    if not isinstance(approved_operations, list) or [
-        item.get("id") for item in approved_operations
-        if isinstance(item, Mapping) and item.get("id") in {
-            "configure_fusion_abo_settings", "configure_abo_delta_action_library_function"
-        }
-    ] != [operation_id]:
-        raise FusionAboWorkflowError("Reconciliation load differs from the approved CPQ operation.")
-    operations = _cpq_operations_from_reconciliation(
-        preflight=preflight,
-        operation_id=operation_id,
-        data_set_name=_require_nonblank_string(args.data_set_name, "data_set_name"),
-        data_load_status=_require_nonblank_string(args.data_load_status, "data_load_status"),
-        loaded=args.loaded,
-        errors=args.errors,
-        skipped=args.skipped,
-    )
-    preexisting = (
-        _recovery_preexisting_cpq_readback(preflight, process_name)
-        if operation_id == "configure_abo_delta_action_library_function" else None
-    )
-    archive_name = Path(_require_nonblank_string(load.get("archive_path"), "approved CPQ archive path")).name
-    if archive_name != args.data_set_name:
-        raise FusionAboWorkflowError("CPQ Data Load Status does not match the approved CPQ Settings archive.")
-    with _workflow_lock(project_root, preview["approval_fingerprint"]):
-        if not workflow_record_path.is_file():
-            raise FusionAboWorkflowError("No persisted CPQ workflow checkpoint exists to reconcile.")
-        workflow_record = _read_json_mapping(workflow_record_path, "automatic Fusion ABO workflow record")
-        if (
-            workflow_record.get("approval_record_ref") != approval_record_ref
-            or workflow_record.get("approval_record_fingerprint") != approval_record_fingerprint
-        ):
-            raise FusionAboWorkflowError("The persisted automatic workflow does not match the approved provenance record.")
-        if workflow_record.get("state") not in {"cpq_not_completed", "cpq_completed"}:
-            raise FusionAboWorkflowError("Only a prior CPQ-not-completed checkpoint may be reconciled.")
-        workflow_record.update(
-            {
-                "state": "cpq_completed",
-                "cpq_verification": {
-                    "status": "completed",
-                    "target": _safe_target(preview.get("target"), "approved workflow target"),
-                    "validated_process_variable_name": process_name,
-                    "completed_operations": operations,
-                    **({"preexisting_cpq_readback": preexisting} if preexisting else {}),
-                    "reconciliation_evidence": {
-                        "cpq_readback_ref": _relative_to_repo(Path(args.preflight_result)),
-                        "data_load_status": {
-                            "data_set_name": args.data_set_name,
-                            "business_object": "CpqCommerceSettings",
-                            "status": "Success",
-                            "loaded": args.loaded,
-                            "errors": args.errors,
-                            "skipped": args.skipped,
-                        },
-                    },
-                },
-                "updated_at": _utc_timestamp(),
-            }
-        )
-        _write_json_atomic(workflow_record_path, workflow_record)
-    return {
-        "status": "completed",
-        "stage": "cpq_settings_write_reconciliation",
-        "workflow_status": "awaiting_adaptive_search_approval",
-        "workflow_record_ref": _relative_to_repo(workflow_record_path),
-        "next_action": "Prepare the exact Adaptive Search Task Hook preview and obtain its separate approval.",
-    }
-
-
 def _safe_cpq_write_exception_result(
     *,
     error: Exception,
@@ -3004,230 +2856,6 @@ def _safe_cpq_write_exception_result(
     return result
 
 
-def execute_approved_cpq_settings_write_from_args(args: argparse.Namespace) -> dict[str, Any]:
-    """Execute only the explicitly approved CPQ stage, then pause for publish."""
-
-    if not args.approve_cpq_settings_write:
-        raise FusionAboWorkflowError(
-            "--execute-approved-cpq-settings-write requires explicit approval of the exact CPQ Data Loader preview."
-        )
-    if not args.project_id:
-        raise FusionAboWorkflowError(
-            "--execute-approved-cpq-settings-write requires --project-id for its governed audit record."
-        )
-    preview, approval_record_ref, approval_record_fingerprint = _load_approved_workflow_preview(args)
-    _, project_root, _, _, _, _ = _project_workspace(args.project_id)
-    workflow_record_path = _workflow_record_path(project_root, preview["approval_fingerprint"])
-    with _workflow_lock(project_root, preview["approval_fingerprint"]):
-        if workflow_record_path.is_file():
-            persisted = _read_json_mapping(workflow_record_path, "automatic Fusion ABO workflow record")
-            if (
-                persisted.get("approval_record_ref") != approval_record_ref
-                or persisted.get("approval_record_fingerprint") != approval_record_fingerprint
-            ):
-                raise FusionAboWorkflowError(
-                    "The persisted automatic workflow does not match the approved provenance record."
-                )
-            state = _validate_downstream_resume_state(
-                persisted, workflow_record_path=workflow_record_path
-            )
-            if state == "completed":
-                return _completed_workflow_result(
-                    persisted, workflow_record_path=workflow_record_path
-                )
-            return {
-                "status": "approval_required", "stage": "adaptive_search",
-                "workflow_record_ref": _relative_to_repo(workflow_record_path),
-                "next_action": "Prepare the exact Adaptive Search Task Hook preview and obtain its separate approval.",
-            }
-
-        # This approval-keyed reservation is deliberately before preflight and
-        # before the CPQ executor. A crash after any CPQ Settings Data Loader import can therefore
-        # never be turned into another automatic CPQ attempt on rerun.
-        workflow_record = {
-            "schema_version": "1.0",
-            "state": "reserved_before_cpq_execution",
-            "project_id": preview["project_id"],
-            "workflow_approval_fingerprint": preview["approval_fingerprint"],
-            "approval_record_ref": approval_record_ref,
-            "approval_record_fingerprint": approval_record_fingerprint,
-            "created_at": _utc_timestamp(),
-            "updated_at": _utc_timestamp(),
-        }
-        if not _write_json_exclusive(workflow_record_path, workflow_record):
-            raise FusionAboWorkflowError(
-                "A prior run already reserved this approval; do not repeat CPQ or downstream submission automatically."
-            )
-        approval_issued_at = _parse_rfc3339_timestamp(args.approval_issued_at, "approval_issued_at")
-        try:
-            preflight, plan, cpq_preview, properties = _prepare_cpq_settings_write(
-                args,
-                preview_issued_at=approval_issued_at,
-                approved_plan_fingerprint=_required_mapping(
-                    _required_mapping(preview.get("components"), "approved workflow components").get("cpq_settings"),
-                    "approved CPQ Settings component",
-                ).get("plan_fingerprint"),
-            )
-            _validate_fresh_cpq_preview_against_approval(
-                approved_preview=preview, fresh_cpq_preview=cpq_preview
-            )
-            recovery_readback = (
-                _recovery_preexisting_cpq_readback(
-                    preflight, preview["validated_process_variable_name"]
-                )
-                if plan.get("write_scope") == "abo_delta_action_library_function_recovery_only"
-                else None
-            )
-            feature_states = preflight.get("feature_states")
-            if (
-                isinstance(feature_states, Mapping)
-                and set(feature_states) == set(FUSION_ABO_PREREQUISITE_FEATURE_CODES)
-                and all(
-                    feature_states[code] is True
-                    for code in FUSION_ABO_PREREQUISITE_FEATURE_CODES
-                )
-            ):
-                workflow_record["presentation_context"] = {
-                    "target": dict(preview["target"]),
-                    "validated_process_variable_name": preview["validated_process_variable_name"],
-                    "feature_states": dict(feature_states),
-                    "feature_states_verified_at": _utc_timestamp(),
-                }
-        except Exception:
-            workflow_record.update({"state": "cpq_preflight_failed", "updated_at": _utc_timestamp()})
-            _write_json_atomic(workflow_record_path, workflow_record)
-            raise
-
-        # Durable evidence must exist immediately before the first CPQ Settings Data Loader import.
-        context = _start_cpq_settings_write_record(
-            project_id_value=args.project_id,
-            preview=preview,
-        )
-        try:
-            execution_result = execute_approved_cpq_settings_write(
-                oauth_properties=properties,
-                fusion_abo_preflight_result=preflight,
-                plan=plan,
-                approval_fingerprint=cpq_preview["approval_fingerprint"],
-                approval_issued_at=args.approval_issued_at,
-                approval_confirmed=True,
-                prepared_loads=_required_mapping(
-                    _required_mapping(preview.get("components"), "approved workflow components").get("cpq_settings"),
-                    "approved CPQ Settings component",
-                ).get("data_loader_loads", {}),
-                workflow_preview=preview,
-                approval_record_ref=approval_record_ref,
-                approval_record_fingerprint=approval_record_fingerprint,
-                project_root=project_root,
-                properties=Path(args.properties),
-                token_cache=args.cpq_token_cache,
-                fusion_token_cache=args.fusion_token_cache,
-                timeout=args.timeout,
-                oauth_options=_cpq_oauth_options_from_args(args),
-            )
-        except (CpqSettingsWriteExecutorError, CpqSettingsWritePlanError, CpqClientError) as exc:
-            execution_result = _safe_cpq_write_exception_result(error=exc, preview=preview)
-
-        cpq_result = _complete_cpq_settings_write_result(
-            context=context,
-            execution_result=execution_result,
-        )
-        cpq_result["workflow_approval_fingerprint"] = preview["approval_fingerprint"]
-        cpq_result["cpq_settings_approval_fingerprint"] = cpq_preview["approval_fingerprint"]
-        if cpq_result.get("status") != "completed":
-            workflow_record.update(
-                {
-                    "state": "cpq_not_completed",
-                    "cpq_run_ref": cpq_result.get("project_run_ref"),
-                    "updated_at": _utc_timestamp(),
-                }
-            )
-            _write_json_atomic(workflow_record_path, workflow_record)
-            cpq_result["workflow_status"] = "blocked_before_adaptive_search_publish"
-            cpq_result["ess_sync"] = {
-                "status": "not_started",
-                "side_effects": "No Adaptive Search or ESS POST was attempted.",
-            }
-            return cpq_result
-
-        workflow_record.update(
-            {
-                "state": "cpq_completed",
-                "cpq_run_ref": cpq_result.get("project_run_ref"),
-                "cpq_verification": {
-                    "status": cpq_result.get("status"),
-                    "target": cpq_result.get("target"),
-                    "validated_process_variable_name": cpq_result.get("validated_process_variable_name"),
-                    "completed_operations": cpq_result.get("completed_operations"),
-                    **({"preexisting_cpq_readback": recovery_readback} if recovery_readback else {}),
-                },
-                "updated_at": _utc_timestamp(),
-            }
-        )
-        _write_json_atomic(workflow_record_path, workflow_record)
-        return {
-            **cpq_result,
-            "workflow_status": "awaiting_adaptive_search_approval",
-            "approval_required": {
-                "stage": "adaptive_search",
-                "next_action": "Prepare the exact Adaptive Search Task Hook preview, then request a separate publish approval.",
-            },
-            "workflow_record_ref": _relative_to_repo(workflow_record_path),
-        }
-
-
-def preview_adaptive_search_from_args(args: argparse.Namespace) -> dict[str, Any]:
-    """Return the separate publish approval preview after verified CPQ success."""
-    preview, record_ref, record_sha = _load_approved_workflow_preview(args, require_current=False)
-    _, project_root, _, _, _, _ = _project_workspace(args.project_id)
-    workflow_path = _workflow_record_path(project_root, preview["approval_fingerprint"])
-    with _workflow_lock(project_root, preview["approval_fingerprint"]):
-        record = _read_json_mapping(workflow_path, "Fusion ABO workflow record")
-        if record.get("approval_record_ref") != record_ref or record.get("approval_record_fingerprint") != record_sha:
-            raise FusionAboWorkflowError("The CPQ predecessor record differs from the approved plan.")
-        return _preview_adaptive_submission(
-            args, project_root=project_root, workflow_preview=preview,
-            workflow_record_path=workflow_path, workflow_record=record,
-            approval_record_ref=record_ref, approval_record_fingerprint=record_sha,
-        )
-
-
-def execute_approved_adaptive_search_from_args(args: argparse.Namespace) -> dict[str, Any]:
-    """Submit the separately approved publish once and monitor its exact job."""
-    if getattr(args, "adaptive_approval_preview", None):
-        workflow_fingerprint, preview_sha = _adaptive_approval_preview_values(
-            args.adaptive_approval_preview,
-            project_id=args.project_id,
-        )
-        args.adaptive_preview_sha256 = preview_sha
-        preview, record_ref, record_sha = _load_workflow_preview_by_fingerprint(
-            args,
-            approval_fingerprint=workflow_fingerprint,
-            require_current=False,
-        )
-    else:
-        if not args.approval_fingerprint or not args.approval_issued_at:
-            raise FusionAboWorkflowError(
-                "Supply --adaptive-approval-preview or the exact workflow approval fingerprint and issued_at."
-            )
-        preview, record_ref, record_sha = _load_approved_workflow_preview(args, require_current=False)
-    if not args.approve_adaptive_search or not re.fullmatch(r"[a-f0-9]{64}", args.adaptive_preview_sha256 or ""):
-        raise FusionAboWorkflowError("Explicit approval of the exact Adaptive Search preview is required.")
-    _, project_root, _, _, _, _ = _project_workspace(args.project_id)
-    workflow_path = _workflow_record_path(project_root, preview["approval_fingerprint"])
-    with _workflow_lock(project_root, preview["approval_fingerprint"]):
-        record = _read_json_mapping(workflow_path, "Fusion ABO workflow record")
-        if record.get("state") != "awaiting_adaptive_search_approval" or record.get("adaptive_preview_sha256") != args.adaptive_preview_sha256:
-            raise FusionAboWorkflowError("This workflow is not awaiting approval of that exact Adaptive Search preview.")
-        if record.get("approval_record_ref") != record_ref or record.get("approval_record_fingerprint") != record_sha:
-            raise FusionAboWorkflowError("The Adaptive Search predecessor record differs from the approved plan.")
-        return _run_automatic_downstream_controller(
-            args, workflow_preview=preview, approval_record_ref=record_ref,
-            approval_record_fingerprint=record_sha, workflow_record_path=workflow_path,
-            workflow_record=record,
-        )
-
-
 def submit_approved_ess_from_args(args: argparse.Namespace) -> dict[str, Any]:
     """Submit ESS only after a fresh, separate approval of its exact payload."""
     if not args.approve_ess or not re.fullmatch(r"[a-f0-9]{64}", args.ess_approval_sha256 or ""):
@@ -3246,11 +2874,12 @@ def submit_approved_ess_from_args(args: argparse.Namespace) -> dict[str, Any]:
         ess = _submit_or_monitor_ess(
             args, workflow_preview=preview, workflow_record_path=workflow_path,
             workflow_record=record, adaptive_status=adaptive,
+            project_root=project_root,
         )
         completed = ess.get("terminal") is True and ess.get("success") is True
         record.update({"state": "completed" if completed else "ess_pending_or_failed", "ess_sync": ess,
                        "updated_at": _utc_timestamp()})
-        _write_json_atomic(workflow_path, record)
+        _write_json_atomic(workflow_path, record, project_root=project_root)
         return {"status": "completed" if completed else "incomplete",
                 "workflow_status": record["state"], "adaptive_search": adaptive, "ess_sync": ess,
                 "workflow_record_ref": _relative_to_repo(workflow_path)}
@@ -3308,11 +2937,12 @@ def resume_approved_fusion_abo_workflow_from_args(args: argparse.Namespace) -> d
             ess = _submit_or_monitor_ess(
                 args, workflow_preview=preview, workflow_record_path=workflow_record_path,
                 workflow_record=workflow_record, adaptive_status=adaptive,
+                project_root=project_root,
             )
             complete = ess.get("terminal") is True and ess.get("success") is True
             workflow_record.update({"state": "completed" if complete else "ess_pending_or_failed",
                                     "ess_sync": ess, "updated_at": _utc_timestamp()})
-            _write_json_atomic(workflow_record_path, workflow_record)
+            _write_json_atomic(workflow_record_path, workflow_record, project_root=project_root)
             return {"status": "completed" if complete else "incomplete",
                     "workflow_status": workflow_record["state"], "adaptive_search": adaptive,
                     "ess_sync": ess, "workflow_record_ref": _relative_to_repo(workflow_record_path)}
@@ -3488,52 +3118,46 @@ def _workflow_work_directory(workflow_record_path: Path) -> Path:
     return workflow_record_path.parent / name
 
 
-def _write_json_exclusive(path: Path, payload: Mapping[str, Any]) -> bool:
+def _write_json_exclusive(path: Path, payload: Mapping[str, Any], *, project_root: Path) -> bool:
     """Create a durable before-POST reservation without overwriting a prior run."""
-
-    _assert_safe_for_persistence(payload)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    rendered = json.dumps(payload, indent=2, sort_keys=True) + "\n"
-    try:
-        descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-    except FileExistsError:
-        return False
-    try:
-        with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
-            handle.write(rendered)
-            handle.flush()
-            os.fsync(handle.fileno())
-    except Exception:
-        try:
-            path.unlink()
-        except OSError:
-            pass
-        raise
-    return True
+    return _persist_project_json(path, payload, project_root=project_root, exclusive=True)
 
 
 @contextmanager
 def _workflow_lock(project_root: Path, approval_fingerprint: str) -> Iterator[None]:
-    """Prevent two local controllers from issuing the approved mutations twice."""
-
+    """Prevent duplicate controllers without following redirected lock paths."""
     if fcntl is None:
         raise FusionAboWorkflowError("The automatic Fusion ABO controller requires POSIX file locking.")
-    lock_path = project_root / TASK_ARTIFACT_DIRECTORY / f".automatic-workflow-{approval_fingerprint}.lock"
-    lock_path.parent.mkdir(parents=True, exist_ok=True)
-    descriptor = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o600)
-    try:
+    record_path = _workflow_record_path(project_root, approval_fingerprint)
+    lock_path = record_path.with_name(f".automatic-workflow-{approval_fingerprint}.lock")
+    with _project_directory(project_root, lock_path.parent, create=True) as directory:
+        _regular_project_file(directory, lock_path.name)
+        _regular_project_file(directory, record_path.name)
         try:
-            fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError as exc:
-            raise FusionAboWorkflowError(
-                "This approved Fusion ABO workflow is already being controlled by another local process."
-            ) from exc
-        yield
-    finally:
+            descriptor = os.open(lock_path.name, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK,
+                                 0o600, dir_fd=directory)
+        except OSError as exc:
+            raise FusionAboWorkflowError("Unable to open a safe workflow lock; stop and reconcile.") from exc
         try:
-            fcntl.flock(descriptor, fcntl.LOCK_UN)
+            opened = os.fstat(descriptor)
+            if not stat.S_ISREG(opened.st_mode) or opened.st_nlink != 1:
+                raise FusionAboWorkflowError("Workflow lock must be a regular file without links.")
+            try:
+                fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError as exc:
+                raise FusionAboWorkflowError(
+                    "This approved Fusion ABO workflow is already being controlled by another local process."
+                ) from exc
+            _verify_project_directory(project_root, lock_path.parent, directory)
+            current = _regular_project_file(directory, lock_path.name)
+            if current is None or (current.st_dev, current.st_ino) != (opened.st_dev, opened.st_ino):
+                raise FusionAboWorkflowError("Workflow lock changed; stop and reconcile without retrying.")
+            yield
         finally:
-            os.close(descriptor)
+            try:
+                fcntl.flock(descriptor, fcntl.LOCK_UN)
+            finally:
+                os.close(descriptor)
 
 
 def _completed_workflow_result(
@@ -3657,18 +3281,19 @@ def _preview_adaptive_submission(
         field_name="Adaptive Search prepared record",
     )
     work = _workflow_work_directory(workflow_record_path)
-    work.mkdir(parents=True, exist_ok=True)
+    with _project_directory(project_root, work, create=True):
+        pass
     request_path = work / "adaptive-search-submission-request.json"
     predecessor_path = work / "cpq-settings-predecessor.json"
     internal_output_path = work / "adaptive-search-preview-internal.json"
-    _write_json_atomic(request_path, request)
+    _write_json_atomic(request_path, request, project_root=project_root)
     _write_json_atomic(predecessor_path, {
         "status": "completed",
         "workflow_approval_fingerprint": workflow_preview["approval_fingerprint"],
         "project_id": workflow_preview["project_id"],
         "target": _adaptive_target_from_workflow_preview(workflow_preview),
         "cpq_verification": workflow_record.get("cpq_verification"),
-    })
+    }, project_root=project_root)
     result = _run_json_command([
         sys.executable, str(ADAPTIVE_SEARCH_EXECUTOR), "--request", str(request_path),
         "--preview-submit", "--predecessor-result", str(predecessor_path),
@@ -3691,7 +3316,7 @@ def _preview_adaptive_submission(
         "adaptive_preview_request_sha256": _sha256_file(request_path),
         "updated_at": _utc_timestamp(),
     })
-    _write_json_atomic(workflow_record_path, workflow_record)
+    _write_json_atomic(workflow_record_path, workflow_record, project_root=project_root)
     return {"status": "approval_required", "stage": "adaptive_search", "approval_required": dict(approval),
             "workflow_record_ref": _relative_to_repo(workflow_record_path)}
 
@@ -3736,11 +3361,12 @@ def _adaptive_submission(
         field_name="Adaptive Search prepared record",
     )
     work = _workflow_work_directory(workflow_record_path)
-    work.mkdir(parents=True, exist_ok=True)
+    with _project_directory(project_root, work, create=True):
+        pass
     request_path = work / "adaptive-search-submission-request.json"
     predecessor_path = work / "cpq-settings-predecessor.json"
     internal_output_path = work / "adaptive-search-submission-internal.json"
-    _write_json_atomic(request_path, request)
+    _write_json_atomic(request_path, request, project_root=project_root)
     _write_json_atomic(
         predecessor_path,
         {
@@ -3749,13 +3375,13 @@ def _adaptive_submission(
             "project_id": workflow_preview["project_id"],
             "target": _adaptive_target_from_workflow_preview(workflow_preview),
             "cpq_verification": workflow_record.get("cpq_verification"),
-        },
+        }, project_root=project_root,
     )
     if workflow_record.get("adaptive_preview_request_sha256") != _sha256_file(request_path):
         raise FusionAboWorkflowError("The Adaptive Search request changed after its approval preview.")
     workflow_record["adaptive_submission_state"] = "reserved_before_data_loader_submission"
     workflow_record["updated_at"] = _utc_timestamp()
-    _write_json_atomic(workflow_record_path, workflow_record)
+    _write_json_atomic(workflow_record_path, workflow_record, project_root=project_root)
     result = _run_json_command(
         [
             sys.executable,
@@ -3800,7 +3426,7 @@ def _adaptive_submission(
             "updated_at": _utc_timestamp(),
         }
     )
-    _write_json_atomic(workflow_record_path, workflow_record)
+    _write_json_atomic(workflow_record_path, workflow_record, project_root=project_root)
     return dict(submission), operation_path
 
 
@@ -4213,6 +3839,7 @@ def _submit_or_monitor_ess(
     workflow_record_path: Path,
     workflow_record: dict[str, Any],
     adaptive_status: Mapping[str, Any],
+    project_root: Path,
     runner: Callable[..., subprocess.CompletedProcess[str]] = subprocess.run,
 ) -> dict[str, Any]:
     """Use one local reservation to guarantee at-most-once ESS POST behavior."""
@@ -4239,7 +3866,8 @@ def _submit_or_monitor_ess(
         _canonical_json(delegation_contract).encode("utf-8")
     ).hexdigest()
     work = _workflow_work_directory(workflow_record_path)
-    work.mkdir(parents=True, exist_ok=True)
+    with _project_directory(project_root, work, create=True):
+        pass
     ess_record_path = work / "ess-submission.json"
     contract_path = work / "ess-delegation-contract.json"
     corrected_contract_path = work / "ess-delegation-contract.corrected.json"
@@ -4255,7 +3883,7 @@ def _submit_or_monitor_ess(
     ]
     contract_validated_for_dispatch = False
     if not ess_record_path.exists():
-        _write_json_atomic(contract_path, delegation_contract)
+        _write_json_atomic(contract_path, delegation_contract, project_root=project_root)
         valid, _ = _run_ess_contract_validation_command(
             validation_command,
             expected_payload_sha256=payload_sha256,
@@ -4274,7 +3902,7 @@ def _submit_or_monitor_ess(
                 "approved_payload_sha256": payload_sha256,
                 "delegation_contract_sha256": contract_sha256,
                 "created_at": _utc_timestamp(),
-            },
+            }, project_root=project_root,
         )
         if not created:
             raise FusionAboWorkflowError("Concurrent ESS submission reservation detected; do not submit again automatically.")
@@ -4337,7 +3965,7 @@ def _submit_or_monitor_ess(
                 raise FusionAboWorkflowError(
                     "The legacy ESS contract is valid, so its prior dispatch remains indeterminate; do not submit again automatically."
                 )
-            _write_json_atomic(corrected_contract_path, delegation_contract)
+            _write_json_atomic(corrected_contract_path, delegation_contract, project_root=project_root)
             corrected_validation_command = list(validation_command)
             corrected_validation_command[
                 corrected_validation_command.index(str(contract_path))
@@ -4352,8 +3980,8 @@ def _submit_or_monitor_ess(
                     "The corrected ESS contract did not pass local validation."
                 )
             contract_validated_for_dispatch = True
-            _write_json_atomic(failed_contract_path, legacy_contract)
-            _write_json_atomic(contract_path, delegation_contract)
+            _write_json_atomic(failed_contract_path, legacy_contract, project_root=project_root)
+            _write_json_atomic(contract_path, delegation_contract, project_root=project_root)
             ess_record.update(
                 {
                     "state": "validated_ready_to_dispatch",
@@ -4367,7 +3995,7 @@ def _submit_or_monitor_ess(
                     },
                 }
             )
-            _write_json_atomic(ess_record_path, ess_record)
+            _write_json_atomic(ess_record_path, ess_record, project_root=project_root)
             state = "validated_ready_to_dispatch"
         elif state == "pre_dispatch_failed_retryable":
             valid, _ = _run_ess_contract_validation_command(
@@ -4381,7 +4009,7 @@ def _submit_or_monitor_ess(
                 )
             contract_validated_for_dispatch = True
             ess_record.update({"state": "validated_ready_to_dispatch", "updated_at": _utc_timestamp()})
-            _write_json_atomic(ess_record_path, ess_record)
+            _write_json_atomic(ess_record_path, ess_record, project_root=project_root)
             state = "validated_ready_to_dispatch"
         elif state == "dispatch_started":
             request_id = _reconcile_ess_dispatch_started_request_id(
@@ -4401,7 +4029,7 @@ def _submit_or_monitor_ess(
                     },
                 }
             )
-            _write_json_atomic(ess_record_path, ess_record)
+            _write_json_atomic(ess_record_path, ess_record, project_root=project_root)
             state = "submitted"
         if state == "validated_ready_to_dispatch":
             if not contract_path.exists():
@@ -4445,7 +4073,7 @@ def _submit_or_monitor_ess(
                     "A separate current approval is required before every new ESS POST, including a pre-dispatch retry."
                 )
             ess_record.update({"state": "dispatch_started", "dispatch_started_at": _utc_timestamp()})
-            _write_json_atomic(ess_record_path, ess_record)
+            _write_json_atomic(ess_record_path, ess_record, project_root=project_root)
             submit_succeeded, submit_result = _run_ess_submit_json_command(
                 [
                     sys.executable,
@@ -4480,7 +4108,7 @@ def _submit_or_monitor_ess(
                         "updated_at": _utc_timestamp(),
                     }
                 )
-                _write_json_atomic(ess_record_path, ess_record)
+                _write_json_atomic(ess_record_path, ess_record, project_root=project_root)
                 if dispatch_attempted:
                     raise FusionAboWorkflowError(
                         "ESS submission became indeterminate after dispatch began; do not submit again automatically."
@@ -4496,7 +4124,7 @@ def _submit_or_monitor_ess(
             ess_record.update(
                 {"state": "submitted", "request_id": request_id, "submitted_at": _utc_timestamp()}
             )
-            _write_json_atomic(ess_record_path, ess_record)
+            _write_json_atomic(ess_record_path, ess_record, project_root=project_root)
     if isinstance(request_id, bool) or not isinstance(request_id, int) or request_id < 1:
         raise FusionAboWorkflowError("The persisted ESS request id is invalid.")
     monitor_result = _run_ess_monitor_json_command(
@@ -4519,11 +4147,11 @@ def _submit_or_monitor_ess(
     )
     safe_result = _safe_ess_result(monitor_result, request_id=request_id)
     ess_record.update({"state": "terminal" if safe_result["terminal"] else "monitoring", "last_result": safe_result, "updated_at": _utc_timestamp()})
-    _write_json_atomic(ess_record_path, ess_record)
+    _write_json_atomic(ess_record_path, ess_record, project_root=project_root)
     workflow_record.update(
         {"ess_submission_record_ref": _relative_to_repo(ess_record_path), "ess_sync": safe_result, "updated_at": _utc_timestamp()}
     )
-    _write_json_atomic(workflow_record_path, workflow_record)
+    _write_json_atomic(workflow_record_path, workflow_record, project_root=project_root)
     return safe_result
 
 
@@ -4648,7 +4276,7 @@ def _run_automatic_downstream_controller(
             {"last_adaptive_search_status": adaptive_status,
              "last_adaptive_search_checked_at": _utc_timestamp(), "updated_at": _utc_timestamp()}
         )
-        _write_json_atomic(workflow_record_path, workflow_record)
+        _write_json_atomic(workflow_record_path, workflow_record, project_root=project_root)
         if adaptive_status.get("monitoring", {}).get("stage") == "data_loader":
             return {
                 "handover_version": "2.0", "status": "pending", "stage": "adaptive_data_loader",
@@ -4689,7 +4317,7 @@ def _run_automatic_downstream_controller(
                 workflow_record.update(
                     {"state": "adaptive_search_indeterminate", "updated_at": _utc_timestamp()}
                 )
-                _write_json_atomic(workflow_record_path, workflow_record)
+                _write_json_atomic(workflow_record_path, workflow_record, project_root=project_root)
                 if live:
                     _persist_live_checkpoint(args, workflow_record_path, workflow_record)
                 return {
@@ -4705,7 +4333,7 @@ def _run_automatic_downstream_controller(
                 "state": "awaiting_ess_approval", "ess_preview_payload_sha256": payload_sha,
                 "ess_preview_target": workflow_preview["target"], "updated_at": _utc_timestamp(),
             })
-            _write_json_atomic(workflow_record_path, workflow_record)
+            _write_json_atomic(workflow_record_path, workflow_record, project_root=project_root)
             if live:
                 _persist_live_checkpoint(args, workflow_record_path, workflow_record)
             return {
@@ -4718,7 +4346,7 @@ def _run_automatic_downstream_controller(
             }
         if adaptive_status.get("terminal") is True:
             workflow_record.update({"state": "adaptive_search_failed", "updated_at": _utc_timestamp()})
-            _write_json_atomic(workflow_record_path, workflow_record)
+            _write_json_atomic(workflow_record_path, workflow_record, project_root=project_root)
             if live:
                 _persist_live_checkpoint(args, workflow_record_path, workflow_record)
             return {
@@ -4736,7 +4364,7 @@ def _run_automatic_downstream_controller(
         if remaining <= 0:
             workflow_record.update({"state": "monitoring_timeout", "updated_at": _utc_timestamp()})
             workflow_record["adaptive_monitoring_elapsed_seconds"] = float(wait_seconds) - remaining
-            _write_json_atomic(workflow_record_path, workflow_record)
+            _write_json_atomic(workflow_record_path, workflow_record, project_root=project_root)
             if live:
                 _persist_live_checkpoint(args, workflow_record_path, workflow_record)
             return {
@@ -4766,7 +4394,7 @@ def _add_runtime_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--properties",
         default=str(REPO_ROOT / "core" / "auth" / "fusionEnv.properties"),
-        help="Private local profile containing approved Fusion and CPQ OAuth fields. Keep it gitignored.",
+        help="Local Fusion/CPQ profile; Core owns OAuth trust and private credential storage.",
     )
     parser.add_argument(
         "--process-variable-name",
@@ -4782,8 +4410,8 @@ def _add_runtime_arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--cpq-token-cache", default=DEFAULT_CPQ_TOKEN_CACHE)
     parser.add_argument("--boss-token-cache", default=DEFAULT_BOSS_TOKEN_CACHE)
     parser.add_argument("--fusion-common-token-cache", default=DEFAULT_FUSION_COMMON_TOKEN_CACHE)
-    parser.add_argument("--auth-code")
-    parser.add_argument("--code-verifier")
+    parser.add_argument("--auth-code", help="CPQ reads accept a manual OAuth authorization code only for non-PKCE login. For PKCE, use Core's interactive login.")
+    parser.add_argument("--code-verifier", help="Unsupported for CPQ reads: manual PKCE input is rejected. Use Core's interactive login.")
     parser.add_argument("--redirect-url")
     parser.add_argument(
         "--callback-timeout",
@@ -4839,8 +4467,8 @@ def _live_context(args, plan, target, workflow_id):
 
 def _persist_live_checkpoint(args, path, record):
     """Persist non-executable state and register a sanitized durable skill run."""
-    _write_json_atomic(path, record)
     project_id, root, state_path, index_path, state, index = _project_workspace(args.project_id)
+    _write_json_atomic(path, record, project_root=root)
     timestamp = _utc_timestamp()
     run_id = _new_run_id("live-checkpoint", timestamp)
     run_path = root / "state" / "runs" / f"{run_id}.json"
@@ -4849,12 +4477,12 @@ def _persist_live_checkpoint(args, path, record):
            "inputs": ["workflow_identity"], "outputs": [_relative_to_repo(path)],
            "artifact_refs": [_relative_to_repo(path)],
            "notes": f"Checkpoint state: {record['state']}. Core preflight and Task Hook preview use the persisted 26.10 protocol."}
-    _write_json_atomic(run_path, run)
+    _write_json_atomic(run_path, run, project_root=root)
     _, usage = _token_usage(project_id=project_id, project_root=root, timestamp=timestamp,
         trigger=args.command, artifact_paths=[path, run_path], files_read=3,
         notes="Checkpoint estimate excludes live Core source/preview data and private configuration.")
     run["token_usage"] = usage
-    _write_json_atomic(run_path, run)
+    _write_json_atomic(run_path, run, project_root=root)
     _append_artifact_records(index, timestamp=timestamp, records=[
         _artifact_record(artifact_id=f"live-checkpoint-{run_id}", name="Fusion ABO Live Checkpoint",
             artifact_type="validation_result", location=_relative_to_repo(path), timestamp=timestamp,
@@ -4866,8 +4494,8 @@ def _persist_live_checkpoint(args, path, record):
                       if record["state"] in {"cpq_indeterminate", "cpq_verification_failed", "adaptive_search_indeterminate", "preparation_failed"}
                       else "in_progress")
     _update_project_state(state, latest_run_ref=_relative_to_repo(run_path), status=project_status, timestamp=timestamp)
-    _write_json_atomic(index_path, index)
-    _write_json_atomic(state_path, state)
+    _write_json_atomic(index_path, index, project_root=root)
+    _write_json_atomic(state_path, state, project_root=root)
 
 
 def _load_live_workflow(args):
@@ -4890,13 +4518,20 @@ def _load_live_workflow(args):
 
 
 def _live_stage_result(record, path, *, stage, status=None, next_action=None):
-    return {"handover_version": "2.0", "status": status or record["state"],
+    result = {"handover_version": "2.0", "status": status or record["state"],
             "workflow_status": record["state"], "stage": stage, "target": record["target"],
             "validated_process_variable_name": record["workflow_context"]["validated_process_variable_name"],
             "presentation_context": record.get("presentation_context", {}),
             "workflow_id": record["workflow_approval_fingerprint"],
             "workflow_record_ref": _relative_to_repo(path),
             "next_action": next_action or "Resume the exact workflow; never replay a submission."}
+    # Preserve the last observed failure through a generic resume; the durable
+    # submission state alone can still say submitted after a terminal load error.
+    if stage == "cpq_data_loader" and record.get("last_cpq_load_status"):
+        result["data_loader_status"] = record["last_cpq_load_status"]
+    if stage in {"adaptive_data_loader", "adaptive_search"} and record.get("last_adaptive_search_status"):
+        result["adaptive_search"] = record["last_adaptive_search_status"]
+    return result
 
 
 def _cpq_preparation_scope(args, plan, semantic):
@@ -4905,6 +4540,23 @@ def _cpq_preparation_scope(args, plan, semantic):
         raise FusionAboWorkflowError("A validated semantic CPQ preflight fingerprint is required.")
     return {"project_id": args.project_id, "target": _safe_target(semantic["target"], "CPQ target"),
             "business_plan": plan, "preflight_fingerprint": fingerprint}
+
+
+def _cpq_preparation_scope_matches(current, approved):
+    """Compare fresh scope without invalidating an older approved audit snapshot.
+
+    Only the historical function read's audit_summary is non-semantic. Keep
+    the stored proposal and approval digest intact; compare every business field.
+    Callers still verify the original proposal digest and fixed load contents.
+    """
+    compatible = json.loads(_canonical_json(approved))
+    function = compatible.get("business_plan", {}).get("source_preflight_summary", {}).get(
+        "abo_delta_action_library_function")
+    if (isinstance(function, dict)
+            and set(function) == {"configured_function", "is_expected", "audit_summary"}
+            and isinstance(function["audit_summary"], dict)):
+        function.pop("audit_summary")
+    return current == approved or current == compatible
 
 
 def _cpq_preparation_result(record, path):
@@ -4920,12 +4572,13 @@ def preview_cpq_preparation_from_args(args):
     """Read current business state and stop before workbook/Core preparation."""
     root = _project_workspace(args.project_id)[1]
     preflight, plan, semantic, properties = _prepare_cpq_settings_write(args)
-    scope = _cpq_preparation_scope(args, plan, semantic)
-    target = scope["target"]
+    preexisting = preflight.get("status") == "already_configured"
+    scope = None if preexisting else _cpq_preparation_scope(args, plan, semantic)
+    target = _safe_target(semantic["target"], "CPQ target")
     # Serialize equivalent preparation attempts across the project/target/scope.
     scope_key = hashlib.sha256(_canonical_json({"target": target, "project_id": args.project_id,
                                                 "process": plan["validated_process_variable_name"]}).encode()).hexdigest()
-    workflow_id = hashlib.sha256(uuid.uuid4().bytes).hexdigest()
+    workflow_id = plan["workflow_id"] if preexisting else hashlib.sha256(uuid.uuid4().bytes).hexdigest()
     with _workflow_lock(root, scope_key), _workflow_lock(root, workflow_id):
         for existing in (root / TASK_ARTIFACT_DIRECTORY).glob("automatic-workflow-*.json"):
             prior = _read_json_mapping(existing, "prior workflow checkpoint")
@@ -4939,7 +4592,7 @@ def preview_cpq_preparation_from_args(args):
                 raise FusionAboWorkflowError("A matching workflow already exists; resume/status-check it instead of preparing another load.")
         path = _workflow_record_path(root, workflow_id)
         issued = datetime.now(timezone.utc).replace(microsecond=0)
-        proposal = {"schema_version": "1.0", "purpose": "cpq_preparation_only", **scope,
+        proposal = {"schema_version": "1.0", "purpose": "cpq_preparation_only", **(scope or {}),
                     "workflow_id": workflow_id, "issued_at": _utc_timestamp(issued),
                     "expires_at": _utc_timestamp(issued + timedelta(seconds=CPQ_SETTINGS_APPROVAL_TTL_SECONDS))}
         record = {"schema_version": "2.0", "state": "awaiting_cpq_preparation_approval", "project_id": args.project_id,
@@ -4949,11 +4602,23 @@ def preview_cpq_preparation_from_args(args):
                   "cpq_preparation_proposal": proposal,
                   "cpq_preparation_sha256": hashlib.sha256(_canonical_json(proposal).encode()).hexdigest(),
                   "presentation_context": {"target": target, "feature_states": preflight.get("feature_states", {})}}
+        if preexisting:
+            validate_preexisting_cpq_verification(plan, project_id=args.project_id, workflow_id=workflow_id,
+                                                 target=target, process=plan["validated_process_variable_name"])
+            for key in ("business_plan", "cpq_preparation_proposal", "cpq_preparation_sha256"):
+                record.pop(key)
+            record.update({"state": "cpq_completed", "cpq_verification": plan})
+            record["presentation_context"]["cpq_settings_preexisting"] = True
         if preflight.get("status") == "requires_abo_delta_action_library_function_recovery":
             record["presentation_context"]["cpq_function_recovery_current_value"] = (
                 preflight["cpq_preflight"]["abo_delta_action_library_function"]["configured_function"])
         _persist_live_checkpoint(args, path, record)
-        return _cpq_preparation_result(record, path)
+        if not preexisting:
+            return _cpq_preparation_result(record, path)
+    # The next separately approved stage acquires the workflow lock itself.
+    continuation = argparse.Namespace(**vars(args))
+    continuation.workflow_id = workflow_id
+    return preview_adaptive_preparation_from_args(continuation)
 
 
 def prepare_cpq_load_from_args(args, *, load_runner=None):
@@ -4994,7 +4659,7 @@ def prepare_cpq_load_from_args(args, *, load_runner=None):
         try:
             preflight, plan, semantic, properties = _prepare_cpq_settings_write(fresh_args)
             expected = {key: proposal[key] for key in ("project_id", "target", "business_plan", "preflight_fingerprint")}
-            if _cpq_preparation_scope(args, plan, semantic) != expected:
+            if not _cpq_preparation_scope_matches(_cpq_preparation_scope(args, plan, semantic), expected):
                 raise FusionAboWorkflowError("CPQ scope or prerequisites changed; create and approve a fresh proposal.")
         except Exception:
             record["state"] = "preparation_failed"
@@ -5066,7 +4731,7 @@ def cancel_cpq_preparation_from_args(args):
 def check_cpq_load_from_args(args, *, runner=None, start_adaptive=True):
     from cpq_settings_write_executor import (
         data_loader_status_handoff, validate_data_loader_status_result,
-        verify_cpq_settings_after_load,
+        verify_cpq_settings_from_preflight,
     )
     root, path, record, context, properties = _load_live_workflow(args)
     with _workflow_lock(root, args.workflow_id):
@@ -5110,9 +4775,8 @@ def check_cpq_load_from_args(args, *, runner=None, start_adaptive=True):
             fresh, _, _ = _run_preflight_from_args(fresh_args, properties=properties)
             if fresh.get("status") != "already_configured" or fresh.get("target") != record["target"]:
                 raise FusionAboWorkflowError("Fresh CPQ process/enablement and Fusion prerequisites do not confirm completion.")
-            verification = verify_cpq_settings_after_load(plan=record["business_plan"], oauth_properties=properties,
-                submission=submission, token_cache=args.cpq_token_cache, timeout=args.timeout,
-                oauth_options=_cpq_oauth_options_from_args(args))
+            verification = verify_cpq_settings_from_preflight(plan=record["business_plan"],
+                preflight=fresh, submission=submission, target=record["target"])
         except Exception:
             record["state"] = "cpq_verification_failed"
             _persist_live_checkpoint(args, path, record)
@@ -5129,6 +4793,27 @@ def check_cpq_load_from_args(args, *, runner=None, start_adaptive=True):
 def _adaptive_preparation_scope(record, context):
     """Fixed business provenance only; no workbook, Core preview or source hash."""
     verification = _required_mapping(record.get("cpq_verification"), "verified CPQ completion")
+    mode = verification.get("verification_mode")
+    if mode == PREEXISTING_SETTINGS:
+        try:
+            completion = validate_preexisting_cpq_verification(
+                verification, project_id=record["project_id"], workflow_id=record["workflow_approval_fingerprint"],
+                target=record["target"], process=context["validated_process_variable_name"])
+        except CpqSettingsReadinessError as exc:
+            raise FusionAboWorkflowError(str(exc)) from exc
+        if any(key in record for key in ("cpq_submission", "cpq_loader", "business_plan", "cpq_preparation_proposal")):
+            raise FusionAboWorkflowError("Existing-settings proof cannot replace a CPQ import checkpoint.")
+        adaptive = context["components"]["adaptive_search"]
+        if (adaptive.get("target") != _adaptive_search_target(record["target"])
+                or adaptive.get("entities") != list(ADAPTIVE_SEARCH_REQUIRED_ENTITIES)
+                or adaptive.get("publish_type") != "selective"):
+            raise FusionAboWorkflowError("Adaptive Search preparation must retain the exact fixed selective scope.")
+        return {"project_id": record["project_id"], "workflow_id": record["workflow_approval_fingerprint"],
+                "target": record["target"], "cpq_process": context["validated_process_variable_name"],
+                "adaptive_target": adaptive["target"], "entities": list(ADAPTIVE_SEARCH_REQUIRED_ENTITIES),
+                "publish_type": "selective", "cpq_completion": completion}
+    if mode is not None:
+        raise FusionAboWorkflowError("Unsupported CPQ verification mode.")
     submission = _required_mapping(record.get("cpq_submission"), "CPQ receipt")
     operations = verification.get("completed_operations")
     expected_ids = [record["business_plan"]["operations"][0]["id"],
@@ -5360,7 +5045,9 @@ def _revalidate_adaptive_readiness(args, record, context, properties):
     if args.process_variable_name and args.process_variable_name != context["validated_process_variable_name"]:
         raise FusionAboWorkflowError("Process differs from the approved workflow.")
     fresh_args = argparse.Namespace(**vars(args))
-    default_selected = record["business_plan"].get("process_selection", {}).get("selection_source") == "cpq_default"
+    preexisting = record["cpq_verification"].get("verification_mode") == PREEXISTING_SETTINGS
+    selection = record["cpq_verification"] if preexisting else record["business_plan"]
+    default_selected = selection.get("process_selection", {}).get("selection_source") == "cpq_default"
     if args.use_default_process and not default_selected:
         raise FusionAboWorkflowError("Default selection differs from the approved workflow.")
     fresh_args.process_variable_name = None if default_selected else context["validated_process_variable_name"]
@@ -5368,10 +5055,17 @@ def _revalidate_adaptive_readiness(args, record, context, properties):
     fresh, _, _ = _run_preflight_from_args(fresh_args, properties=properties)
     if fresh.get("status") != "already_configured" or fresh.get("target") != record["target"]:
         raise FusionAboWorkflowError("Fresh CPQ and Fusion reads do not confirm readiness for Adaptive Search.")
-    from cpq_settings_write_executor import verify_cpq_settings_after_load
-    verification = verify_cpq_settings_after_load(plan=record["business_plan"], oauth_properties=properties,
-        submission=record["cpq_verification"]["completed_operations"][0], token_cache=args.cpq_token_cache,
-        timeout=args.timeout, oauth_options=_cpq_oauth_options_from_args(args))
+    if preexisting:
+        try:
+            verification = build_preexisting_cpq_verification(
+                fresh, project_id=record["project_id"], workflow_id=record["workflow_approval_fingerprint"],
+                verified_at=_utc_timestamp())
+        except CpqSettingsReadinessError as exc:
+            raise FusionAboWorkflowError(str(exc)) from exc
+    else:
+        from cpq_settings_write_executor import verify_cpq_settings_from_preflight
+        verification = verify_cpq_settings_from_preflight(plan=record["business_plan"], preflight=fresh,
+            submission=record["cpq_verification"]["completed_operations"][0], target=record["target"])
     verification["target"] = record["target"]
     record["cpq_verification"] = verification
     if _adaptive_preparation_scope(record, context) != expected_scope:
@@ -5793,11 +5487,49 @@ def submit_live_ess_from_args(args):
         adaptive = _required_mapping(record.get("last_adaptive_search_status"), "Adaptive Search readiness")
         _validate_adaptive_status_for_ess(context, record, adaptive)
         ess = _submit_or_monitor_ess(args, workflow_preview=context, workflow_record_path=path,
-                                   workflow_record=record, adaptive_status=adaptive)
+                                   workflow_record=record, adaptive_status=adaptive, project_root=root)
         record.update({"state": "completed" if ess.get("terminal") and ess.get("success") else "ess_pending_or_failed",
                        "ess_sync": ess})
         _persist_live_checkpoint(args, path, record)
         return {**_live_stage_result(record, path, stage="ess"), "ess_sync": ess}
+
+
+def _companion_preparation_handoff(args, root, record, stage, preparation_path):
+    """Bind an unfinished companion handoff to its consumed parent approval."""
+    from cpq_settings_write_executor import _artifact_inside, validate_preparation_handoff
+    preparation_path = _artifact_inside(preparation_path, root)
+    bound_record = {**record, stage + "_preparation_record_ref": _relative_to_repo(preparation_path)}
+    expected = _expected_pending_load(bound_record, root, stage)
+    preparation = _read_json_object(str(preparation_path), "Adaptive Search preparation")
+    if preparation.get("source_row") != expected["sections"]["publish"][0]:
+        raise FusionAboWorkflowError("Saved publish values differ from the approved operation.")
+    if preparation.get("state") == "awaiting_workbook":
+        if record["state"] == stage + "_core_handoff":
+            raise FusionAboWorkflowError("Saved preparation would rewind the Core preflight stage.")
+        handoff = {"handoff_version": "26.10.1", "handoff_id": preparation.get("handoff_id"),
+                   "kind": "generate_populated_workbook", "business_object": "publish",
+                   "values_json_path": preparation.get("values_json_path"),
+                   "output_directory": str(preparation_path.parent)}
+        state = stage + "_workbook_handoff"
+    elif preparation.get("state") == "awaiting_core_preflight":
+        handoff = dict(_required_mapping(preparation.get("preflight_handoff"), "Core preflight handoff"))
+        if (handoff.get("handoff_id") != preparation.get("handoff_id")
+                or handoff.get("source_path") != preparation.get("source_path")
+                or Path(str(handoff.get("source_path"))).absolute() != preparation_path.parent / "publish.xlsx"):
+            raise FusionAboWorkflowError("Saved preflight differs from the companion workbook handoff.")
+        state = stage + "_core_handoff"
+    else:
+        raise FusionAboWorkflowError("Companion preparation is not awaiting a workbook or Core preflight.")
+    validate_preparation_handoff(handoff, project_root=root,
+        kind="generate_populated_workbook" if state.endswith("_workbook_handoff") else "prepare_persisted_load",
+        business_object="publish")
+    if state.endswith("_workbook_handoff"):
+        values = _read_json_object(handoff["values_json_path"], "publish values")
+        if values != expected["sections"]:
+            raise FusionAboWorkflowError("Saved workbook values differ from the approved publish operation.")
+    handoff["authentication_reference"] = {"properties": str(args.properties),
+        **({"token_cache": args.fusion_token_cache} if args.fusion_token_cache else {})}
+    return state, handoff
 
 
 def resume_live_workflow_from_args(args):
@@ -5808,6 +5540,10 @@ def resume_live_workflow_from_args(args):
         if record["state"] in {"cpq_workbook_handoff", "cpq_core_handoff"}:
             key = "workbook_handoff" if record["state"] == "cpq_workbook_handoff" else "preflight_handoff"
             handoff = dict(record["cpq_loader"][key])
+            from cpq_settings_write_executor import validate_preparation_handoff
+            validate_preparation_handoff(handoff, project_root=root,
+                kind="generate_populated_workbook" if key == "workbook_handoff" else "prepare_persisted_load",
+                business_object="CpqCommerceSettings")
             handoff["authentication_reference"] = {"properties": str(args.properties),
                 **({"token_cache": args.fusion_token_cache} if args.fusion_token_cache else {})}
             return {**_live_stage_result(record, path, stage="cpq_data_loader", status="handoff_required"),
@@ -5816,23 +5552,14 @@ def resume_live_workflow_from_args(args):
                                "adaptive_core_handoff", "initialization_core_handoff"}:
             stage = "initialization" if record["state"].startswith("initialization") else "adaptive"
             preparation_path = REPO_ROOT / record[stage + "_preparation_record_ref"]
-            preparation = _read_json_object(str(preparation_path), "Adaptive Search preparation")
-            if record["state"].endswith("_core_handoff"):
-                handoff = dict(preparation["preflight_handoff"])
-                handoff["authentication_reference"] = {"properties": str(args.properties),
-                    **({"token_cache": args.fusion_token_cache} if args.fusion_token_cache else {})}
-            else:
-                handoff = {"handoff_version": "26.10.1", "handoff_id": preparation["handoff_id"],
-                           "kind": "generate_populated_workbook", "business_object": "publish",
-                           "values_json_path": preparation["values_json_path"],
-                           "output_directory": str(preparation_path.parent),
-                           "authentication_reference": {"properties": str(args.properties),
-                               **({"token_cache": args.fusion_token_cache} if args.fusion_token_cache else {})}}
+            _, handoff = _companion_preparation_handoff(args, root, record, stage, preparation_path)
             return {**_live_stage_result(record, path, stage="adaptive_data_loader", status="handoff_required"),
                     "core_data_loader_handoff": handoff}
         if record["state"].endswith(("_load_validation_required", "_load_approval_required")):
             stage = record["state"].split("_load_", 1)[0]
             _, saved_load, _ = _persisted_load_binding(record, root, stage)
+            if saved_load.get("preview_refresh"):
+                return _refresh_load_handoff_result(args, record, path, root, stage)
             if (record["state"] == stage + "_load_validation_required"
                     and saved_load["state"] == "awaiting_approval"):
                 # Core saved the preview before the parent checkpoint advanced.
@@ -5900,7 +5627,7 @@ def resume_live_workflow_from_args(args):
             adaptive = record["last_adaptive_search_status"]
             _validate_adaptive_status_for_ess(context, record, adaptive)
             ess = _submit_or_monitor_ess(args, workflow_preview=context, workflow_record_path=path,
-                                        workflow_record=record, adaptive_status=adaptive)
+                                        workflow_record=record, adaptive_status=adaptive, project_root=root)
             record.update({"state": "completed" if ess.get("terminal") and ess.get("success") else "ess_pending_or_failed",
                            "ess_sync": ess})
             _persist_live_checkpoint(args, path, record)
@@ -5918,7 +5645,7 @@ def resume_live_workflow_from_args(args):
 
 
 def _recover_orphaned_preparation(args, root, path, record, context):
-    """Adopt only an exact prepared load saved before its parent checkpoint."""
+    """Recover the saved preparation stage without replaying its approval."""
     from cpq_settings_write_executor import load_persisted_load
     if (record["state"] in {"preparing_cpq", "preparation_failed"}
             and record.get("cpq_preparation_approval_consumed")
@@ -5946,11 +5673,13 @@ def _recover_orphaned_preparation(args, root, path, record, context):
             raise FusionAboWorkflowError("Saved CPQ preparation differs from the approved business plan.")
         stage = "cpq"
         record["cpq_prepared_load_ref"] = _relative_to_repo(candidates[0])
-    elif (record["state"] == "cpq_completed" and not record.get("adaptive_initialization_blocker")
+    elif (record["state"] in {"cpq_completed", "adaptive_workbook_handoff", "adaptive_core_handoff"}
+          and not record.get("adaptive_initialization_blocker")
           and record.get("adaptive_preparation", {}).get("status") in {"consumed", "preparation_failed"}
           and not record.get("adaptive_prepared_load_ref")):
         stage = "adaptive"
-    elif (record.get("adaptive_initialization_blocker")
+    elif (record["state"] in {"cpq_completed", "initialization_workbook_handoff", "initialization_core_handoff"}
+          and record.get("adaptive_initialization_blocker")
           and record.get("adaptive_initialization", {}).get("status") in {"consumed", "preparation_failed"}
           and not record.get("initialization_prepared_load_ref")):
         stage = "initialization"
@@ -5963,6 +5692,16 @@ def _recover_orphaned_preparation(args, root, path, record, context):
             return False
         if str(ADAPTIVE_SEARCH_EXECUTOR.parent) not in sys.path:
             sys.path.insert(0, str(ADAPTIVE_SEARCH_EXECUTOR.parent))
+        from cpq_settings_write_executor import _artifact_inside
+        preparation_path = _artifact_inside(preparation_path, root)
+        saved_preparation = _read_json_object(str(preparation_path), "Adaptive Search preparation")
+        if saved_preparation.get("state") in {"awaiting_workbook", "awaiting_core_preflight"}:
+            state, _ = _companion_preparation_handoff(args, root, record, stage, preparation_path)
+            reference = _relative_to_repo(preparation_path)
+            if record["state"] != state or record.get(stage + "_preparation_record_ref") != reference:
+                record.update({"state": state, stage + "_preparation_record_ref": reference})
+                _persist_live_checkpoint(args, path, record)
+            return True
         from adaptive_publish_executor import _prepared_publish_binding
         preparation, load_path, load = _prepared_publish_binding(preparation_path, root, args.workflow_id)
         if bool(preparation["initialization"]) != (stage == "initialization"):
@@ -5971,10 +5710,79 @@ def _recover_orphaned_preparation(args, root, path, record, context):
         record[stage + "_preparation_record_ref"] = _relative_to_repo(preparation_path)
     if load["state"] not in {"awaiting_task_rules", "awaiting_approval"}:
         raise FusionAboWorkflowError("Saved preparation may have submitted; reconcile its receipt before continuing.")
+    _validate_pending_load(record, root, stage, load)
     record["state"] = stage + ("_load_validation_required" if load["state"] == "awaiting_task_rules"
                              else "_load_approval_required")
     _persist_live_checkpoint(args, path, record)
     return True
+
+
+def _expected_pending_load(record, root, stage):
+    """Bind fixed content to consumed ABO preparation, independently of files."""
+    from cpq_settings_write_executor import cpq_expected_load
+    context = record["workflow_context"]
+    workflow_id = record["workflow_approval_fingerprint"]
+    if stage == "cpq":
+        proposal = _required_mapping(record.get("cpq_preparation_proposal"), "CPQ preparation")
+        plan = record["business_plan"]
+        if (record.get("cpq_preparation_approval_consumed") is not True
+                or proposal.get("purpose") != "cpq_preparation_only"
+                or proposal.get("workflow_id") != workflow_id
+                or proposal.get("project_id") != record["project_id"]
+                or proposal.get("target") != record["target"]
+                or proposal.get("business_plan") != plan
+                or record.get("cpq_preparation_sha256") != hashlib.sha256(_canonical_json(proposal).encode()).hexdigest()
+                or plan.get("validated_process_variable_name") != context["validated_process_variable_name"]):
+            raise FusionAboWorkflowError("CPQ load differs from its approved preparation.")
+        return cpq_expected_load(plan)
+    if stage not in {"adaptive", "initialization"}:
+        raise FusionAboWorkflowError("The exact ABO load stage is required.")
+    initialization = stage == "initialization"
+    permission = record.get("adaptive_initialization" if initialization else "adaptive_preparation", {})
+    proposal = _required_mapping(permission.get("proposal"), "publish preparation proposal")
+    scope = _initialization_scope(record, context) if initialization else _adaptive_preparation_scope(record, context)
+    approved = permission.get("status") == "consumed"
+    if permission.get("status") == "preparation_failed" and permission.get("approved_at"):
+        # Preparation may finish saving before the parent checkpoint fails.
+        # Preserve orphan recovery only when approval was already consumed.
+        _parse_rfc3339_timestamp(permission["approved_at"], "preparation approved_at")
+        approved = True
+    purpose = "adaptive_initialization_preparation_only" if initialization else "adaptive_preparation_only"
+    if (not approved or proposal.get("purpose") != purpose
+            or permission.get("proposal_sha256") != hashlib.sha256(_canonical_json(proposal).encode()).hexdigest()
+            or any(proposal.get(key) != value for key, value in scope.items())):
+        raise FusionAboWorkflowError("Publish load differs from its approved preparation.")
+    preparation_path = REPO_ROOT / _project_relative_path(
+        record[stage + "_preparation_record_ref"], project_id=record["project_id"], field_name="publish preparation")
+    from cpq_settings_write_executor import _artifact_inside
+    preparation_path = _artifact_inside(preparation_path, root)
+    preparation = _read_json_object(str(preparation_path), "publish preparation")
+    request = _required_mapping(preparation.get("request"), "publish request")
+    if (preparation.get("workflow_fingerprint") != workflow_id
+            or preparation.get("initialization") is not initialization
+            or request.get("project_id") != record["project_id"]
+            or request.get("target") != scope["adaptive_target"]
+            or request.get("entities") != scope["entities"]
+            or (initialization and request.get("initialization_id") != "afi_" + str(proposal.get("proposal_id")))):
+        raise FusionAboWorkflowError("Publish preparation belongs to a different ABO operation.")
+    return _initialization_module().expected_companion_load(request, initialization=initialization)
+
+
+def _validate_pending_load(record, root, stage, load):
+    if load["state"] not in {"awaiting_task_rules", "awaiting_approval"}:
+        return  # Submitted records remain available for receipt/status recovery.
+    from abo_load_validation import validate_frozen_load
+    from cpq_settings_write_executor import _data_loader_mutations, _data_loader_subject
+    expected = _expected_pending_load(record, root, stage)
+    if stage == "cpq":
+        mutation = _data_loader_mutations(record["business_plan"])[0]
+        scope = _data_loader_subject(mutation["id"], mutation["settings"])
+    else:
+        scope = {"business_object": "publish", "row": expected["sections"]["publish"][0]}
+    if load.get("scope") != scope:
+        raise FusionAboWorkflowError("Saved load scope differs from the approved business operation.")
+    validate_frozen_load(Path(load["archive_path"]), project_root=root,
+        archive_sha256=load["archive_sha256"], expected=expected)
 
 
 def _persisted_load_binding(record, root, stage):
@@ -5988,6 +5796,7 @@ def _persisted_load_binding(record, root, stage):
     path = REPO_ROOT / reference
     load = load_persisted_load(path, project_root=root,
         workflow_id=record["workflow_approval_fingerprint"], target=target)
+    _validate_pending_load(record, root, stage, load)
     return path, load, target
 
 
@@ -6023,9 +5832,13 @@ def persisted_load_stage_result(record, path, root):
                 "execution_guide": "core/data-loader/references/task-rule-registry-execution.md",
                 "next_action": "Evaluate every ordered Core task rule against the prepared source and current-stage evidence, then build the load preview."}
     if load["state"] == "awaiting_approval":
+        from cpq_settings_write_executor import persisted_preview_expired
+        if persisted_preview_expired(load, project_root=root):
+            return {**result, "status": "expired", "load_stage": stage,
+                    "next_action": "Preview expired. Run refresh-load-preview for this load stage, complete fresh Core validation, then approve the new preview. No load was submitted."}
         from abo_presentation import render_workbook_access
         try:
-            workbook_access = render_workbook_access(Path(load["source_path"]), project_root=root)
+            workbook_access = render_workbook_access(Path(load.get("original_workbook_path", load["source_path"])), project_root=root)
         except (ValueError, OSError, RuntimeError):
             workbook_access = "The generated workbook link is unavailable. The validated load is unchanged.\n"
         return {**result, "status": "approval_required", "load_preview_sha256": load["preview_sha256"],
@@ -6035,21 +5848,82 @@ def persisted_load_stage_result(record, path, root):
     raise FusionAboWorkflowError("The saved load is submitted or uncertain; reconcile without repeating preparation.")
 
 
+def _revalidate_load_readiness(args, record, context, properties, stage, load):
+    if stage != "cpq":
+        _revalidate_adaptive_readiness(args, record, context, properties)
+        return
+    fresh_args = argparse.Namespace(**vars(args))
+    selection = record["business_plan"].get("process_selection", {})
+    default_selected = selection.get("selection_source") == "cpq_default"
+    fresh_args.process_variable_name = None if default_selected else context["validated_process_variable_name"]
+    fresh_args.use_default_process = default_selected
+    _, plan, semantic, _ = _prepare_cpq_settings_write(fresh_args)
+    proposal = record["cpq_preparation_proposal"]
+    if not _cpq_preparation_scope_matches(_cpq_preparation_scope(args, plan, semantic),
+            {key: proposal[key] for key in ("project_id", "target", "business_plan", "preflight_fingerprint")}):
+        raise FusionAboWorkflowError("CPQ readiness or scope changed; obtain fresh preparation and load approval.")
+    from cpq_settings_write_executor import _data_loader_mutations, _data_loader_subject
+    mutations = _data_loader_mutations(plan)
+    if len(mutations) != 1 or load["scope"] != _data_loader_subject(mutations[0]["id"], mutations[0]["settings"]):
+        raise FusionAboWorkflowError("The prepared CPQ load differs from the fixed approved business plan.")
+
+
+def _refresh_load_handoff_result(args, record, path, root, stage):
+    from cpq_settings_write_executor import refresh_persisted_preview
+    load_path, _, target = _persisted_load_binding(record, root, stage)
+    handoff = refresh_persisted_preview(load_path, project_root=root,
+        workflow_id=args.workflow_id, target=target, properties=Path(args.properties),
+        token_cache=args.fusion_token_cache, expected_load=_expected_pending_load(record, root, stage))
+    return {**_live_stage_result(record, path, stage="cpq_data_loader" if stage == "cpq" else "adaptive_data_loader",
+                                status="handoff_required"),
+            "core_data_loader_handoff": handoff,
+            "next_action": "Revalidate the frozen ZIP through Core and its Task Hook, save a new preview file, then return through build-load-preview. Fresh load approval is required; do not upload."}
+
+
+def refresh_load_preview_from_args(args):
+    root, path, _, _, _ = _load_live_workflow(args)
+    with _workflow_lock(root, args.workflow_id):
+        root, path, record, context, properties = _load_live_workflow(args)
+        stage = args.load_stage
+        if record["state"] != stage + "_load_approval_required":
+            raise FusionAboWorkflowError("Only the current unsubmitted load preview can be refreshed.")
+        load_path, load, _ = _persisted_load_binding(record, root, stage)
+        from cpq_settings_write_executor import require_unsubmitted_load, persisted_preview_expired
+        require_unsubmitted_load(load_path, load, project_root=root)
+        if not load.get("preview_refresh") and not persisted_preview_expired(load, project_root=root):
+            raise FusionAboWorkflowError("The current load preview has not expired.")
+        _revalidate_load_readiness(args, record, context, properties, stage, load)
+        return _refresh_load_handoff_result(args, record, path, root, stage)
+
+
 def build_persisted_preview_from_args(args):
     """Accept the 26.10 Core preflight and Task Hook preview for one stage."""
     root, path, record, _, _ = _load_live_workflow(args)
     core_result = _read_json_object(args.core_handoff_result, "Core preflight result")
     with _workflow_lock(root, args.workflow_id):
-        root, path, record, _, _ = _load_live_workflow(args)
+        root, path, record, context, properties = _load_live_workflow(args)
         stage = args.load_stage
+        if record["state"] == stage + "_load_approval_required":
+            from cpq_settings_write_executor import prepare_persisted_load, require_unsubmitted_load
+            load_path, load, target = _persisted_load_binding(record, root, stage)
+            require_unsubmitted_load(load_path, load, project_root=root)
+            refresh = _required_mapping(load.get("preview_refresh"), "pending preview refresh")
+            _revalidate_load_readiness(args, record, context, properties, stage, load)
+            prepare_persisted_load(core_result, handoff=refresh["handoff"],
+                workbook_source=Path(load["archive_path"]), workbook_project_root=root,
+                target=target, scope=load["scope"], workflow_id=args.workflow_id,
+                expected_load=_expected_pending_load(record, root, stage), refresh_record_path=load_path)
+            return persisted_load_stage_result(record, path, root)
         if record["state"] != stage + "_core_handoff":
             raise FusionAboWorkflowError("Only the current Core handoff can complete load validation.")
+        expected = _expected_pending_load(record, root, stage)
         if stage == "cpq":
             from cpq_settings_write_executor import prepare_persisted_load
             load = _required_mapping(record.get("cpq_loader"), "CPQ Core handoff")
             result = prepare_persisted_load(core_result, handoff=load["preflight_handoff"],
                 workbook_source=Path(load["source_path"]), workbook_project_root=root,
-                target=record["target"], scope=load["approved_subject"], workflow_id=args.workflow_id)
+                target=record["target"], scope=load["approved_subject"], workflow_id=args.workflow_id,
+                expected_load=expected)
         elif stage in {"adaptive", "initialization"}:
             preparation_path = REPO_ROOT / _project_relative_path(
                 record[stage + "_preparation_record_ref"], project_id=record["project_id"],
@@ -6077,23 +5951,7 @@ def submit_persisted_load_from_args(args):
         if record["state"] != stage + "_load_approval_required":
             raise FusionAboWorkflowError("This load is not awaiting approval; never repeat a submitted load.")
         load_path, load, target = _persisted_load_binding(record, root, stage)
-        if stage == "cpq":
-            fresh_args = argparse.Namespace(**vars(args))
-            selection = record["business_plan"].get("process_selection", {})
-            default_selected = selection.get("selection_source") == "cpq_default"
-            fresh_args.process_variable_name = None if default_selected else context["validated_process_variable_name"]
-            fresh_args.use_default_process = default_selected
-            _, plan, semantic, _ = _prepare_cpq_settings_write(fresh_args)
-            proposal = record["cpq_preparation_proposal"]
-            if _cpq_preparation_scope(args, plan, semantic) != {key: proposal[key] for key in
-                    ("project_id", "target", "business_plan", "preflight_fingerprint")}:
-                raise FusionAboWorkflowError("CPQ readiness or scope changed; obtain fresh preparation and load approval.")
-            from cpq_settings_write_executor import _data_loader_mutations, _data_loader_subject
-            mutations = _data_loader_mutations(plan)
-            if len(mutations) != 1 or load["scope"] != _data_loader_subject(mutations[0]["id"], mutations[0]["settings"]):
-                raise FusionAboWorkflowError("The prepared CPQ load differs from the fixed approved business plan.")
-        else:
-            _revalidate_adaptive_readiness(args, record, context, properties)
+        _revalidate_load_readiness(args, record, context, properties, stage, load)
         def reserve():
             record["state"] = stage + "_possibly_submitted"
             _persist_live_checkpoint(args, path, record)
@@ -6102,7 +5960,8 @@ def submit_persisted_load_from_args(args):
                 from cpq_settings_write_executor import submit_persisted_load
                 result = submit_persisted_load(load_path, project_root=root, workflow_id=args.workflow_id,
                     target=target, explicit_approval=True, preview_sha256=args.load_preview_sha256,
-                    before_submit=reserve, properties=Path(args.properties), token_cache=args.fusion_token_cache)
+                    before_submit=reserve, properties=Path(args.properties), token_cache=args.fusion_token_cache,
+                    expected_load=_expected_pending_load(record, root, stage))
             else:
                 result = _initialization_module().submit_prepared_publish(REPO_ROOT / record[stage + "_preparation_record_ref"],
                     project_root=root, workflow_id=args.workflow_id, properties=Path(args.properties),
@@ -6173,7 +6032,7 @@ def build_parser() -> argparse.ArgumentParser:
                  "check-adaptive-load-status", "check-adaptive-publish-status", "choose-adaptive-monitoring",
                  "preview-adaptive-initialization", "cancel-adaptive-initialization",
                  "prepare-adaptive-initialization", "check-adaptive-initialization-status",
-                 "build-load-preview", "submit-data-load", "submit-live-ess-sync", "resume-live-workflow"):
+                 "build-load-preview", "refresh-load-preview", "submit-data-load", "submit-live-ess-sync", "resume-live-workflow"):
         stage = commands.add_parser(name, help="V2 persisted Core load workflow; status commands require an explicit user request.")
         _add_runtime_arguments(stage)
         _add_automatic_controller_arguments(stage)
@@ -6197,7 +6056,7 @@ def build_parser() -> argparse.ArgumentParser:
         if name == "submit-live-ess-sync":
             stage.add_argument("--approve-ess", action="store_true")
             stage.add_argument("--ess-approval-sha256", required=True)
-        if name in {"build-load-preview", "submit-data-load", "complete-data-load", "accept-adaptive-workbook"}:
+        if name in {"build-load-preview", "refresh-load-preview", "submit-data-load", "complete-data-load", "accept-adaptive-workbook"}:
             stage.add_argument("--load-stage", choices=("cpq", "adaptive", "initialization"), required=True)
         if name == "build-load-preview":
             stage.add_argument("--core-handoff-result", required=True,
@@ -6249,7 +6108,7 @@ def build_parser() -> argparse.ArgumentParser:
     cpq_preview = commands.add_parser(
         "preview-cpq-settings-write",
         help=(
-            "Rerun fresh preflight and persist the exact CPQ Data Loader approval preview."
+            "Retired in 26.10; use preview-cpq-preparation and the persisted Core load flow."
         ),
     )
     _add_runtime_arguments(cpq_preview)
@@ -6263,7 +6122,7 @@ def build_parser() -> argparse.ArgumentParser:
     cpq_execute = commands.add_parser(
         "execute-approved-cpq-settings-write",
         help=(
-            "Execute the explicitly approved CPQ import once and pause before Adaptive Search."
+            "Retired in 26.10; use submit-data-load after approving the persisted Core preview."
         ),
     )
     _add_runtime_arguments(cpq_execute)
@@ -6295,8 +6154,8 @@ def build_parser() -> argparse.ArgumentParser:
     cpq_reconcile = commands.add_parser(
         "reconcile-cpq-settings-write",
         help=(
-            "Promote a prior indeterminate CPQ write only from Run Book Data Load Status "
-            "and fresh CPQ readback evidence."
+            "Retired in 26.10; use resume-live-workflow and exact status/reconciliation. "
+            "Never replay an uncertain load."
         ),
     )
     cpq_reconcile.add_argument("--project-id", required=True)
@@ -6311,8 +6170,8 @@ def build_parser() -> argparse.ArgumentParser:
     cpq_reconcile.add_argument("--output", help="Optional path for the sanitized reconciliation result JSON.")
 
     for command_name, description in (
-        ("preview-adaptive-search-publish", "Build the separate Adaptive Search Task Hook approval preview after CPQ verification."),
-        ("execute-approved-adaptive-search-publish", "Submit the separately approved partial publish once and monitor it."),
+        ("preview-adaptive-search-publish", "Retired in 26.10; use preview-adaptive-preparation."),
+        ("execute-approved-adaptive-search-publish", "Retired in 26.10; use the persisted Core load approval flow."),
         ("submit-approved-ess-sync", "Submit Unified Asset Read Model Sync after its separate exact-payload approval."),
     ):
         stage = commands.add_parser(command_name, help=description)
@@ -6364,7 +6223,9 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    abo_artifacts.validate_output(getattr(args, "output", None))
     live_commands = {"build-load-preview": build_persisted_preview_from_args,
+                     "refresh-load-preview": refresh_load_preview_from_args,
                      "submit-data-load": submit_persisted_load_from_args,
                      "complete-data-load": complete_persisted_load_from_args,
                      "accept-cpq-workbook": accept_cpq_workbook_from_args,
@@ -6386,9 +6247,9 @@ def main(argv: list[str] | None = None) -> int:
                      "submit-live-ess-sync": submit_live_ess_from_args,
                      "resume-live-workflow": resume_live_workflow_from_args}
     if args.command in live_commands:
-        result = live_commands[args.command](args)
+        result = with_command_outcome(live_commands[args.command](args), command=args.command)
         print(json.dumps(_with_customer_presentation(result), ensure_ascii=False), flush=True)
-        return 0
+        return result["command_exit_code"]
     if args.command in {"preview-cpq-settings-write", "execute-approved-cpq-settings-write",
                         "reconcile-cpq-settings-write", "preview-adaptive-search-publish",
                         "execute-approved-adaptive-search-publish"}:
@@ -6399,58 +6260,44 @@ def main(argv: list[str] | None = None) -> int:
         payload = _read_json_object(args.input, "ABO presentation input")
         rendered = render_abo_presentation(payload)
         if args.output:
-            Path(args.output).write_text(rendered, encoding="utf-8")
+            abo_artifacts.write_output(args.output, rendered)
         else:
             print(rendered, end="")
         return 0
     if args.command == "preflight":
         result, _, _ = _run_preflight_from_args(args)
+        result = with_command_outcome(result, command=args.command)
         _write_json(args.output, _with_customer_presentation(result))
-        return 0
+        return result["command_exit_code"]
     if args.command == "preview-prerequisite-update":
         result = build_prerequisite_update_preview(
             _read_json_object(args.preflight_result, "preflight result"),
             feature_code=args.feature_code,
             feature_choice=args.feature_choice,
         )
+        result = with_command_outcome(result, command=args.command)
         _write_json(args.output, _with_customer_presentation(result))
-        return 0
+        return result["command_exit_code"]
     if args.command == "execute-approved-prerequisite-update":
         result = execute_approved_prerequisite_update(args)
+        result = with_command_outcome(result, command=args.command)
         _write_json(args.output, _with_customer_presentation(result))
-        return 0
-    if args.command == "preview-cpq-settings-write":
-        result = preview_cpq_settings_write(args)
-        _write_json(args.output, _with_customer_presentation(result))
-        return 0
-    if args.command == "execute-approved-cpq-settings-write":
-        result = execute_approved_cpq_settings_write_from_args(args)
-        _write_json(args.output, _with_customer_presentation(result))
-        return 0
-    if args.command == "reconcile-cpq-settings-write":
-        result = reconcile_cpq_settings_write_from_args(args)
-        _write_json(args.output, _with_customer_presentation(result))
-        return 0
-    if args.command == "preview-adaptive-search-publish":
-        result = preview_adaptive_search_from_args(args)
-        _write_json(args.output, _with_customer_presentation(result))
-        return 0
-    if args.command == "execute-approved-adaptive-search-publish":
-        result = execute_approved_adaptive_search_from_args(args)
-        _write_json(args.output, _with_customer_presentation(result))
-        return 0
+        return result["command_exit_code"]
     if args.command == "submit-approved-ess-sync":
         result = submit_approved_ess_from_args(args)
+        result = with_command_outcome(result, command=args.command)
         _write_json(args.output, _with_customer_presentation(result))
-        return 0
+        return result["command_exit_code"]
     if args.command == "resume-approved-fusion-abo-workflow":
         result = resume_approved_fusion_abo_workflow_from_args(args)
+        result = with_command_outcome(result, command=args.command)
         _write_json(args.output, _with_customer_presentation(result))
-        return 0
+        return result["command_exit_code"]
     if args.command == "evaluate-adaptive-search-status":
         result = evaluate_adaptive_search_status_from_args(args)
+        result = with_command_outcome(result, command=args.command)
         _write_json(args.output, _with_customer_presentation(result))
-        return 0
+        return result["command_exit_code"]
     raise AssertionError(f"Unhandled command: {args.command}")
 
 
@@ -6463,7 +6310,16 @@ def _safe_cli_failure_result(error: BaseException) -> dict[str, Any]:
     only if an owned adapter supplied it through an allowlisted field.
     """
 
-    if isinstance(error, FeatureStatesError):
+    from abo_load_validation import AboLoadValidationError
+    if isinstance(error, AboLoadValidationError):
+        return with_command_outcome({"status": "failed", "task_code": TASK_CODE, "failure_class": "approval_blocker",
+                "message": "The frozen load does not match the approved ABO configuration or could not be validated safely.",
+                "next_action": "Stop this load; obtain fresh preparation, validation and approval. Do not retry a possibly submitted load."}, command="failure")
+    artifact_failure = isinstance(error, abo_artifacts.ArtifactPersistenceError) or isinstance(
+        error.__cause__, abo_artifacts.ArtifactPersistenceError)
+    if artifact_failure:
+        base_message = "The artifact destination is unsafe or unavailable; stop and reconcile without retrying."
+    elif isinstance(error, FeatureStatesError):
         base_message = "Fusion prerequisite state could not be read safely."
     elif isinstance(error, (CpqSettingsError, CpqClientError)):
         base_message = "CPQ state could not be read safely."
@@ -6478,9 +6334,11 @@ def _safe_cli_failure_result(error: BaseException) -> dict[str, Any]:
         "task_code": TASK_CODE,
         "message": message,
     }
+    if artifact_failure:
+        result["failure_class"] = "artifact_persistence"
     if provider_error:
         result["provider_error"] = provider_error
-    return result
+    return with_command_outcome(result, command="failure")
 
 
 if __name__ == "__main__":

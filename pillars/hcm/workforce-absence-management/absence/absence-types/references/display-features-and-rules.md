@@ -144,6 +144,53 @@ POST oracle_hcm_absencesUI:absencePatterns/doall_singlePersonnaUsages_absencePat
 
 Do not construct or use a runtime-version `rv:` route for either resolver.
 
+### Audit exception: read-only single-persona POST
+
+Exception ID: `ANC-SINGLE-PERSONA-READ-001`.
+
+The exact standard resource action above is a read-only metadata lookup despite
+using HTTP POST. It accepts only the selected `pattern` and returns the
+single-persona usage metadata needed to resolve shared Display Features:
+`AbsenceUsageCode`, `EmployeeDefaultCode`, and `EmployeeLookupType`. It does not
+create, update, delete, or persist Absence Types or pattern configuration. Keep
+the actual HTTP method as POST; do not replace it with GET.
+
+This exception records the functional clarification supplied by the Absences
+contributor on 11 November 2026, together with the existing resolver contract.
+It does not represent a new live verification or public-documentation check.
+
+For audit rule `execution.no_direct_adf_boss_mutations`, classify only
+`POST /hcmRestApi/resources/11.13.18.05/absencePatterns/action/singlePersonnaUsages`
+with body `{ "pattern": "<PATTERN>" }` as a semantic read. Data Loader mutation
+routing does not apply to this lookup. The spelling `singlePersonnaUsages` is
+the exact resource action name, including the double `n` in `Personna`.
+
+The exception covers the shared finding reported at
+`ora-resource/ora_reference_lookups.md:60` in the 10 November 2026 PMC report
+for MR 2977: `FDOS-DIRECT-MUTATION-001` in the Absence Types audit and
+`FDOS-DIRECT-MUTATION-002` in its Absence and offering parent audits. These
+are repeated reports of one operation, not separate mutation exceptions.
+
+Apply these limits:
+
+- Use only the selected environment and the existing routed core REST client,
+  authentication, privilege, Redwood readiness, response-validation, and
+  diagnostic checks. This exception does not start or authorize a live call.
+- Limit the request to the exact standard action and pattern-only body above.
+  The UI alias is provenance only; other actions, paths, payloads, and runtime
+  version routes are outside this exception.
+- Keep actual setup writes on their governed Data Loader or separately declared
+  execution route with its approval gates. This exception does not exempt any
+  create, update, delete, import, or deployment operation.
+- Preserve the existing bounded lookup recovery and guarded fallback rules.
+  Reassess the exception if the endpoint contract or side effects change.
+
+Use this rationale when completing the semantic disposition of the finding.
+This documentation does not suppress deterministic findings automatically or
+change the published audit result; the applicable auditor must recognize the
+exact exception and the audit must be rerun or completed through its supported
+review process. Other findings remain independently reviewable.
+
 ### Guarded US fallback when the action is unavailable
 
 The live single-persona action remains the primary resolver. If it is still

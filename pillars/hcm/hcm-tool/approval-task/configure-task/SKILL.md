@@ -19,7 +19,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "HCM hcm tool pillar team"
-version: "0.1.1"
+version: "0.1.2"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -35,8 +35,7 @@ uses_core:
   - "core.project-mgmt.artifact-version-manager"
   - "core.project-mgmt.artifact-registry-manager"
   - "core.project-mgmt.project-state-manager"
-  - "core.data-loader.task-rest"
-  - "core.fusion-api.hcm-approval-rules-client"
+  - "core.fusion-api.rest-api-client"
 persists_project_state: true
 token_usage_tracking:
   enabled: true
@@ -82,7 +81,7 @@ applicability:
   fusion_releases:
     - "Current Oracle Fusion Cloud release"
 side_effects:
-  - "May execute an explicitly approved writeTaskConfiguration action through the registered businessProcessApprovalRulesTasks adapter."
+  - "May execute one explicitly approved direct writeTaskConfiguration REST action through the shared Fusion client and verify by readback."
 required_privileges:
   - "Fusion privileges sufficient to read and update HCM approval task configuration."
 ---
@@ -130,12 +129,12 @@ Use this skill when planning, sequencing, exporting, importing, or validating se
 
 Do not route CSV export work to `shared.setup-export.task-level-export` or CSV import work to `core.data-loader` unless live Fusion metadata or Oracle guidance confirms support. Use `shared.validation.setup-data-validator` only when a setup data artifact is available for review. Use `shared.validation.reference-data-validator` when the task depends on cross-pillar reference data.
 
-## Registered Task-Configuration Write Adapter
+## Direct Task-Configuration REST Write Contract
 
-`businessProcessApprovalRulesTasks` is the registered Data Loader business
-object for the task-configuration write action. Use it as the registered
-`writeTaskConfiguration` adapter; it is a task REST operation, not a CSV, ZIP,
-or generic Data Loader-file import.
+`businessProcessApprovalRulesTasks` is the registered business object for the
+task-configuration action. This nested skill selects a direct REST execution
+route through `core.fusion-api.rest-api-client` for `writeTaskConfiguration`.
+Data Loader upload, Task Hook, CSV, and ZIP routes do not apply to this action.
 
 The documented action contract is:
 
@@ -143,15 +142,43 @@ The documented action contract is:
 |---|---|
 | Method and path | POST `/hcmRestApi/resources/11.13.18.05/businessProcessApprovalRulesTasks/action/writeTaskConfiguration` |
 | Content type | `application/vnd.oracle.adf.action+json` |
+| REST framework version | `9` |
 | processId | The one exact ProcessId resolved by the approval-process finder |
 | Json | The complete reviewed task configuration serialized as a JSON string |
 | commitNeededFlag | `true` or `false`; default to `true` only when the requester leaves it unset |
 
-Route a write through `core.data-loader.task-rest`, its Task Hook validation,
-and the shared REST client. Before dispatch, read the current configuration,
-preserve all unchanged settings, create an immutable preview with the exact
-environment and body, and obtain explicit approval immediately before the POST.
-Never retry an uncertain write.
+Run the `ora_rule_registry.json` task plan and its input, lookup, defaulting,
+and design gates first. Resolve one exact process name and processId, then
+read `readTaskConfiguration` for that processId. Confirm the current target
+environment, privileges, task identity, and request shape. Preserve all
+unchanged root sections and fields, including `notificationActions`; apply
+only the requested changes. Validate that `Json` is a JSON string containing
+the complete configuration, `processId` is numeric, and `commitNeededFlag`
+is a JSON boolean.
+
+Create an immutable preview with the exact environment, POST path, headers,
+complete request body, body SHA-256, field-level diff, expected result, and
+verification read. Keep the complete body in protected local temporary
+storage; persist only a redacted summary and digest in the project workspace.
+Obtain explicit approval bound to that preview immediately before the POST.
+If the current configuration or candidate changes, rebuild the preview and
+obtain new approval.
+
+After approval, invoke the shared client once with the previewed body file,
+`--method POST`, `Content-Type=application/vnd.oracle.adf.action+json`,
+`REST-Framework-Version=9`, and `--no-auth-retry`. The approved executor is
+the Codex skill invoker or a runbook following this exact contract. Do not
+invoke a browser, raw HTTP client, or Data Loader as a substitute. Capture
+the HTTP result and sanitized diagnostics. Never retry an uncertain write.
+If authentication fails, refresh it separately and require a new approval
+before another write attempt.
+
+Verify with the declared `readTaskConfiguration` action for the same
+processId. Compare the complete returned configuration with the candidate,
+including unchanged fields. A successful POST alone is not verification.
+If readback is stale, use bounded read-only checks; stop and report an
+unverified outcome without another POST. Persist the verified result or
+failure under the active project workspace with token usage recorded.
 
 The supplied internal HCM Config Task export is the contract source for the
 action's endpoint, field names, serialization shape, and example sections
@@ -165,7 +192,7 @@ the approved changes.
 
 ## Download Fusion Data Loader Sample
 
-Use this workflow when `dataloader_import_mode: "REST"` and a Fusion Data Loader sample is needed for the task’s business object.
+Use this optional metadata-sample workflow when `dataloader_import_mode: "REST"` and a Fusion Data Loader sample is needed for the task's business object. It does not execute or approve writeTaskConfiguration.
 
 1. Confirm that `businessProcessApprovalRulesTasks` is the exact registered Data Loader business object.
 2. Generate the default editable XLSX sample through `core.data-loader`:

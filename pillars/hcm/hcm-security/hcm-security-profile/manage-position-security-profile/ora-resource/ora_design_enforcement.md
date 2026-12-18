@@ -5,7 +5,7 @@
 | Sequence | Step | What Must Happen |
 |---|---|---|
 | 1 | Enforce CSV-only mutation route | Use the current Fusion task template and the core.data-loader-authorized task-level CSV import workflow for every create or update; do not use direct REST mutation |
-| 2 | Retrieve configuration | Retrieve the position security-specific profile option and enterprise configuration settings when area-of-responsibility or hierarchy security is selected |
+| 2 | Retrieve configuration | Retrieve the position security and enterprise configuration settings when area-of-responsibility or hierarchy security is selected |
 | 3 | Evaluate conditional fields | Apply the documented scope and hierarchy conditionality before previewing a profile change |
 
 ## Design Rules
@@ -26,7 +26,7 @@
 
 | Resolver | When Required | Values Needed | Source File |
 |---|---|---|---|
-| get_position_security_configuration | Area-of-responsibility or hierarchy security is selected | Position security-specific profile option and enterprise configuration setting values | ora_reference_lookups.md |
+| get_position_security_configuration | Area-of-responsibility or hierarchy security is selected | Position security and enterprise configuration setting values | ora_reference_lookups.md |
 | find_position_security_profile_by_id | An existing profile is updated or renamed | Verified current ID and Name | ora_reference_lookups.md |
 | verify_position_security_profile_name_unique | A profile is created or genuinely renamed | Proposed Name availability and exact-match count | ora_reference_lookups.md |
 | resolve_position_security_profile_csv_context | A profile create or update is requested | Current template ViewInstanceName, GroupingKey, and parent-child CSV context | ora_reference_lookups.md |

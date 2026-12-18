@@ -1,0 +1,876 @@
+{
+  "source": "Manage Standalone Sales Pool Exclusion Rules.xlsx",
+  "scope": "27B FPH design; shared across forward ports",
+  "worksheets": {
+    "Design Guide": {
+      "range": "A1:C174",
+      "boundary": "Workbook navigation",
+      "sha256": "308c1acab9c5f5e76a4ca665817f1f22c1c8018b8be5bc6b02ae6fe7df0205a6"
+    },
+    "Read Me": {
+      "range": "A1:B17",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "3f9931a652f7dcc93755ce66397e275eef13782ed092e87e5a9eca98b99bf37d"
+    },
+    "V4 Read Me Archive": {
+      "range": "A1:B23",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "132a6c5c66a50f71dedbcbe6887aa37cfb92c32c11b4484405f53f6f516ddcc8"
+    },
+    "Extraction Steps": {
+      "range": "A1:D14",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "3c4db88f7c30bd29038f66d399158a1a80a13fde0876ed5865eb9cdeac05d14e"
+    },
+    "Test Strategy": {
+      "range": "A1:B13",
+      "boundary": "Current consolidated design; qualification limits apply",
+      "sha256": "d58d4c52377722f83aa0ac9d7707273388998f63dcd52c34598f3a2f69d40a5b"
+    },
+    "Field Guide": {
+      "range": "A1:C192",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "9b7fe4300493603bda4aa09051382575d1662f6615912883d33a521deed65926"
+    },
+    "ADF Components": {
+      "range": "A1:E118",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "0af79b865ab5ff2dc1ce8d4b078d78814b8a4d214c74b716bcfd531231faa256"
+    },
+    "UI Expressions": {
+      "range": "A1:F81",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "3bf5c5629475f48f8efa728480c4f43b3b0f9cb000af169890be25c384e0f93d"
+    },
+    "Java Review Targets": {
+      "range": "A1:E1408",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "445dc78be2f5a89a0f63706f60423b60543e573d99484eae6f0f0f24f0220edc"
+    },
+    "Schema Columns": {
+      "range": "A1:J73",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "b0c0ed6094daf0e3270fd9fec3918cd6aa7a9242359d23c26406bd548a3e85db"
+    },
+    "FSM BO Metadata": {
+      "range": "A1:D2",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "66aac8da4e9fe91ca21eb5ead9f7fb4c7b6e4dfede8bda39d0b6c59fff6bbef5"
+    },
+    "Imperative Rule Candidates": {
+      "range": "A1:I1234",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "efe57aa9e18479acbf2b40e62571c922027fd224c4e2eb2e34365d1f71809048"
+    },
+    "Navigation": {
+      "range": "A1:M19",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "778cfe9faccfc5480ddbf4eaaed1a421ef5bf11ec32026fcf4451b92fc437c3e"
+    },
+    "BO Hierarchy": {
+      "range": "A1:M161",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "77862c1d22a3abed0af783b28212e85306536b61e8d74c5ad1f58cf3b29bebac"
+    },
+    "Data Model": {
+      "range": "A1:P698",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "feb0b82573b2923792b9a5a6e20cb0d85ecd79a1430654c5f665dbbbf88f6720"
+    },
+    "Attributes": {
+      "range": "A1:Q698",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "9b9e1df390597798592b390abc540d553c3063d306e4d45764c77c9690a6f17a"
+    },
+    "Rules": {
+      "range": "A1:P1176",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "5d8f7e2033965fb8220ba1030343a558441108816c66aaab3b8a952a78680f0e"
+    },
+    "LOVs": {
+      "range": "A1:P82",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "bd545faf327fcb568ab53d9f2efbd24467de313f08fb4e3d360c77441f945115"
+    },
+    "Search Matrix": {
+      "range": "A1:V333",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "785b7c4d92aae49462f425e1aad001a5c71944b803b7629d06d761ee7100242e"
+    },
+    "Security": {
+      "range": "A1:K1",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "6c061b0b6640da6f54bad967c382a08792c6302330b62161ac30d5323508ce0a"
+    },
+    "Lifecycle": {
+      "range": "A1:N1",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "271fb9db7069df4522ef6da6f14a131af0a4032b700807bb17eec2fb55e0eecf"
+    },
+    "Test Cases": {
+      "range": "A1:O1176",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "9817d2f171185fe7b8b72f0eaf898532b17c3f3757234498172cac2a3ee770fc"
+    },
+    "Evidence": {
+      "range": "A1:K1333",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "2d3962cb024dc8720c63a9e9aa2ab314aacc844473e25ee962a152cf7ab92fc6"
+    },
+    "Decisions and Gaps": {
+      "range": "A1:I3",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "aba8627a16023f282589ec9d19e70e4f99825c9391ac2ee297c39326a804956c"
+    },
+    "Bound BO Catalog": {
+      "range": "A1:K17",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "dd701d682e01c38812e42c1b4ec46c30fe4ca9e0324b72b1afbdeb03a0160c1c"
+    },
+    "Normalized Relations": {
+      "range": "A1:I14",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "895565efc0029b53e7371a28da32bc5fc6f052462156b8d9e5859fbd2172c606"
+    },
+    "Effective Attributes": {
+      "range": "A1:M219",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "ce53ab9f54a232cffa7053ed9d34026d4a023a641ce2b7f84b14a35616c8789e"
+    },
+    "Effective Search Matrix": {
+      "range": "A1:O219",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "128027ecd3afbfbf102eb468eaaab79da9527f76723c6973b40b8a14c72d126c"
+    },
+    "UI Field Bindings": {
+      "range": "A1:I20",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "8948fb70d0986a477467a78efa26dabe9cfe6d9de6f3e00a5c41e9f7b2770287"
+    },
+    "Exact UI Trace": {
+      "range": "A1:C15",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "a914d4df9d28ac1aab4a2344597c3965facecd69a7314195a81ddaf9692592a4"
+    },
+    "Source Security": {
+      "range": "A1:C6",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "fa0a8dbd4a36ccaaa74dafb579c18d98d38a1c39903c66321f49f78542ee711e"
+    },
+    "Read Query Design": {
+      "range": "A1:C21",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "9439a9c2fb9094aa0128483a524c66e99792506b552952eb13815280634681bc"
+    },
+    "Query Request Schema": {
+      "range": "A1:C9",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "9c55d114206ef4889430719e17171642278585747587c0d6f721000207bdb69c"
+    },
+    "Normalization Gaps": {
+      "range": "A1:C63",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "76f1755838bce149249af0712bf6c687edc4c248718bdf1c3ea85a0540459e6b"
+    },
+    "Query Contract": {
+      "range": "A1:R2",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "6d3b53e95eca05616a2e7d151e7c2e9ea67c67b5fefaaed8160f78ba3d8a0714"
+    },
+    "Query Fixture Design": {
+      "range": "A1:E19",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "ce40433da072ae86c96b24d9e67b4b119c4d0e9e557a8b56924698e46dca52ab"
+    },
+    "Normalized Rule Predicates": {
+      "range": "A1:M50",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "a578a13af991d617df64b71e99282877bc9b597aa74fcec1455c18b3b3fe4051"
+    },
+    "Defaults and Field Behavior": {
+      "range": "A1:J401",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "fd14ca569a53686ec709cbfd0e3e8774201d9a02be535d186b546ae1fe2f71e8"
+    },
+    "Normalized LOVs": {
+      "range": "A1:L31",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "eb38706108a587ddecd47950d0a64abeeef0eb484aa3a78084ef697c1f5ba2f3"
+    },
+    "EO Projection Coverage": {
+      "range": "A1:J465",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "3e7ab5b17e00eea382e5794e42cf35c177b46e00569c4f0b57f1efb06897efcb"
+    },
+    "Identity and DFF Facets": {
+      "range": "A1:D17",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "b51ef7b50692f9f1ae07189d9cd36fb24ac4063cd379071c7c5ad86947b25e62"
+    },
+    "EO Associations": {
+      "range": "A1:F52",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "ada78b7808197416cc31e32cacb0becbb0edbbce6e34cf2e0e316fb447576e0f"
+    },
+    "Translation Persistence": {
+      "range": "A1:G70",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "5a53c969f56f6899a7d22cc3046d48fdc18d4a25809da40d3eceb8ca5b3e2c33"
+    },
+    "DB Defaults and Columns": {
+      "range": "A1:F280",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "2fe061a550df98da6218088bc2f8cb547d958a2c4918daf23d03aacebb572244"
+    },
+    "DB Constraints and Indexes": {
+      "range": "A1:G66",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "103616ea8d35d2c9e0e33e65c9bc4d70510f6a0110ccddd2a5df60e571b6f811"
+    },
+    "UI Query Regions": {
+      "range": "A1:H1",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "5d72be8418e12b38b87ec9dd414c0762020ccfc996c1cbd4daa0c522ca5f01ce"
+    },
+    "Nested Search Fields": {
+      "range": "A1:K1",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "dc138bfe0415c9cc34d4c821cd5458fa845db7afaf5ca751e4918bea4bf7913e"
+    },
+    "Framework Validator Contracts": {
+      "range": "A1:F7",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "396c85ea51c6e902f4dc1793094c08b7f34104a9ee34714d54eb3eebac26a870"
+    },
+    "Semantic Closure Gaps": {
+      "range": "A1:E27",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "d3d1e77f8261871534d1e9306ec417cdfb6673d8ccca08a439995dda7434e955"
+    },
+    "Native Validator Semantics": {
+      "range": "A1:I6",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "a36dfed88c3c76b9667cd9f089bf40a18c8456c74b7bfbe1872c577531526ac5"
+    },
+    "Native Rule Test Design": {
+      "range": "A1:E11",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "849f02da03caec5a46bb4f64dafb1589750a1dbef38b6f34af13bbc789e37408"
+    },
+    "Native Helper Evidence": {
+      "range": "A1:B4",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "e3c014939f9c7502ed76dee39593f7787f0016eca195e26d750c00b6d4a4304c"
+    },
+    "Taskflow Modes and Guards": {
+      "range": "A1:G32",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "7cbe49836aa7b3ccdc5963c6ea342c62d918be48a6f5402b62c280feddc2b952"
+    },
+    "Mode Interpretation Policy": {
+      "range": "A1:B7",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "3375a362e6ede431b2f84b536a83628c00858b7ee7906fb9335e43e4b372029d"
+    },
+    "Completion Audit": {
+      "range": "A1:E16",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "e8eff6fb5a6557c8d56c88baf904934896b0fa9b7b45bb64c1e3e5a713c04c30"
+    },
+    "Validator Dispatch": {
+      "range": "A1:L6",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "e40ff45e81ad26766a7e9bfa148ec1ec822754c14dcf8a20242a4326c160e056"
+    },
+    "Framework Method Dispatch": {
+      "range": "A1:E4",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "81f01d7a37412120d01a259e6ccb0ee3a7b12a9c1ed351cba5492fbcc1e6c0ba"
+    },
+    "Logical BO Roles": {
+      "range": "A1:J17",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "e7769f7e8a9f89ca72a1d594aa654593f8bfe82760c338d685ab432ef856aae3"
+    },
+    "Pending Logical Roles": {
+      "range": "A1:E1",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "19adbe793ae0b8f5807b8a68d29d91cdf5ff40620a2c72e75ddb71f6fe7a0110"
+    },
+    "BO Source and Scope": {
+      "range": "A1:J17",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "7ece404092a5993fe6ab1914d87579fadb5d760fff5dea5473d3c55558eab73a"
+    },
+    "Entity Usage Roles": {
+      "range": "A1:I26",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "7229f7ec4461f7e45783c1fdd1334646d2df7e25e08837fbbbfbfe12e9ec78c2"
+    },
+    "Layered Search Sources": {
+      "range": "A1:N219",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "154651bfab9581d72a0422f83b68f649d56507feeea28945b8e815a086ac3e29"
+    },
+    "UI Query Declarations": {
+      "range": "A1:F1",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "d8b3adeb7256aa294580a1c19b01caa3cbf98d2770c411d7ec5b56c5448e0fdb"
+    },
+    "Role and Identity Tests": {
+      "range": "A1:F36",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "acd300775701c7a164f9c2b3084d7f1d1fc5a270035956544fb72d70b2ed2e0e"
+    },
+    "Relation Correlation Gaps": {
+      "range": "A1:F1",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "7c2de76ad325b66ab255ea2057677cf53a63a6c7b204af69330d2b4ff922f02e"
+    },
+    "Query Owner Correlation": {
+      "range": "A1:I2",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "1e08ed022fc4ced35d0a86e9a6f8779754d3698a5392fd9a9b3b012bc499ac66"
+    },
+    "Query Builder Behavior": {
+      "range": "A1:E7",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "13ae991b2fc97757f56c6fd45e39f0bf963743de9c889b66020d8292665096be"
+    },
+    "QB Native Method Evidence": {
+      "range": "A1:E20",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "1f0589a2fad0426969f4d330bdc541f63f328c6755e56c81b54cd2324adc25ce"
+    },
+    "QB Recursive Source Relations": {
+      "range": "A1:D6",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "215ef4b0fdf24d5163e9444f62ddab3e11041952ef1016fc4694706f616349c2"
+    },
+    "QB Criteria Type Metadata": {
+      "range": "A1:B5",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "f833f724c025c60fb739af458fd75505ca0cd2ab0052c39a57e7f6f2295aaa00"
+    },
+    "Query Builder Read Design": {
+      "range": "A1:B7",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "7585f7eb6a280690faf1fdda77604326c929657eb3d4552eab623f98613e1f23"
+    },
+    "Native Design Boundaries": {
+      "range": "A1:B6",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "42cf72fcadd465272d6ac41c94e303e4737f35a4167ee831a126096a72ea0037"
+    },
+    "Declaration Defaults": {
+      "range": "A1:D2",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "7e75f61dabfa21f36dd47b735f79c7250d6d6d89631263f3653011b127f828e9"
+    },
+    "Field Query Contracts v16": {
+      "range": "A1:L219",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "36a8527629715cc842d2d99245b20d0d123851a6d26a54989b87e7a3fa707ab2"
+    },
+    "BO Read Contracts v16": {
+      "range": "A1:H17",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "368c13aa8e01e84bd688b28c2895cf69949d2575e6cea7aa9bf0019d7f33c176"
+    },
+    "Bind Slot Inventory v16": {
+      "range": "A1:F5",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "6e96ebd1ab223c22ecd75f8d6d66bbc013758d5373d230b53ae4528ba3bc7358"
+    },
+    "Read Aliases v16": {
+      "range": "A1:D1",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "dcc87fe063dffa81f25f22eac22a415f1e4066ce2a089e8b898962f83787ccb8"
+    },
+    "UI Model Differences v16": {
+      "range": "A1:D1",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "dabc90b02dbcf23242941d89f986fcf7d7d17c4c96a89bcce396da07aeca87aa"
+    },
+    "Typed Literal Policies v16": {
+      "range": "A1:B8",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "7df99e6150a78838bb043251f41db735b9d01bb02e82aead7082f4477cc530f0"
+    },
+    "Field Query Design v16": {
+      "range": "A1:B8",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "283d9c7efc7de84b0d57af0aa8e6c94d18690679125ebebe450d969751df9c52"
+    },
+    "Bind Read Plans v17": {
+      "range": "A1:I5",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "fea413ec69651525196349c875031ab16d2f2983fb74a145c35ec5a21eab0052"
+    },
+    "Bind Consumers v17": {
+      "range": "A1:E5",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "7f5637e5bf46ce7053b3a2dce1f7a65e5054b7a31704fd9d310c6481ed29cc84"
+    },
+    "Bind Type Differences v17": {
+      "range": "A1:F2",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "0c6c1fe7c49706afd912e89ac4733c86ced0f4cbc88f36f359a700abc7a5eb76"
+    },
+    "BO Read Contracts v17": {
+      "range": "A1:F17",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "91d54a3db7001b000e0343de3a19065ad0889f189c6002b298e2f4ae85d80b54"
+    },
+    "Bind Design v17": {
+      "range": "A1:B9",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "6c229f3bd93994f7a083e086937df063796e61b7b588e97f7117054009650956"
+    },
+    "Task Access v18": {
+      "range": "A1:D2",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "f12e7a06c56854aa402b2335d57c76e51344affe0e6606253f7440a3b4fb8192"
+    },
+    "Source Task Permissions v18": {
+      "range": "A1:H2",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "2da4108fb8ee350feb0a2b22fa2256d9967ae6c7e1cd4da7609228e3e5d95ef8"
+    },
+    "Seed Role Grants v18": {
+      "range": "A1:F3",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "667f33e4df6e0e05fd5d2fe65d34d1778b66a9240ea351bcefab5793e28018c2"
+    },
+    "Related Resources v18": {
+      "range": "A1:F47",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "cfd0e8375e6931b01164a5ee1a9000b6bc4eacc13a498dd1cec0dafcc5f6e596"
+    },
+    "BO Access v18": {
+      "range": "A1:F17",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "44f51ec7624aa0bc461b1ebeab7f6a649a740129931c26eea8f41da3ad3c03d0"
+    },
+    "Field Access v18": {
+      "range": "A1:J219",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "620bb094a1c8d6abc0b7da95014690b76246934d2fcbb41f867b4f942ad3ff29"
+    },
+    "Read Context v18": {
+      "range": "A1:B9",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "7f1fe3ccbfd5026fae77c1300be71331e5473f7fee8736bbdb6f3217621cecb6"
+    },
+    "Policy Providers v18": {
+      "range": "A1:B8",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "35b645cdcb6f7249e304ed46a6854728e939ba453bdc1a69b48fabb4277455b6"
+    },
+    "Auth Local Model v18": {
+      "range": "A1:D37",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "20856abf82d96e428712a2f7fe4384bdf9cefeb47d8407451df7aedabae4cc53"
+    },
+    "Authorization Design v18": {
+      "range": "A1:B11",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "5264b3ea1a5ec625346bb5a18530143fa6d7bd1b61e93f0466b002629509241e"
+    },
+    "Security Hooks v19": {
+      "range": "A1:G9",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "2d52e66f817edd6ed5e0508667a2f20822af91e005316f4ab3a92497419ddac5"
+    },
+    "Security Tests v19": {
+      "range": "A1:E11",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "536c8b243ded3ebadc7ce2e576e6e54bd8d2d0be9425231e2e76241a7541812a"
+    },
+    "Security Hook Design v19": {
+      "range": "A1:B8",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "4602bd16a2f46ae479f98fa72fce12168b49e991e9cf16ea352fd771b4f391ca"
+    },
+    "Read Security v20": {
+      "range": "A1:F9",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "febaa3fb44a994878932dbcbe715d0b6249ec727c68ace8ad8c27af5136ea4f6"
+    },
+    "Read Security Tests v20": {
+      "range": "A1:C15",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "674ef8019572971acad77f335659911ca9bcd41979b4290c3dca74bf7a5fd1d5"
+    },
+    "Read Security Design v20": {
+      "range": "A1:B6",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "f30fd3d860d7693280b93b6b815c70831a40a1ab648789ef8edb42cf552fc7c0"
+    },
+    "BO Query Scope v21": {
+      "range": "A1:H17",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "331fa3267dcd73c848179bc73b90137c3e62b5caee856495c6c82c37c025d688"
+    },
+    "Query Class Sources v21": {
+      "range": "A1:F12",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "940c31a6328ce167c4c82876243cf63e8816e1c77ed73f3ea4380f59671c80ea"
+    },
+    "Query Framework v21": {
+      "range": "A1:D7",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "f7b1fbb05a5fb7d5c7c906161830c369b88715e5f967e230493a512fa415f06a"
+    },
+    "Custom Search v21": {
+      "range": "A1:I1",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "862e16c1d8b67becc1fc7967dc753e543473a8ee3df54e49e1bd273e7f2e21aa"
+    },
+    "Custom Search Tests v21": {
+      "range": "A1:F1",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "655dbaeea43f812e76eacb2692fedf1e22f4e89d00676ccf7b1a78dab882aa5a"
+    },
+    "Field Query Contracts v21": {
+      "range": "A1:G219",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "e220a0b8b29438a61bd0c24525f85eddc0966445a2e9cac463e1e03f124ebbf5"
+    },
+    "Query Design v21": {
+      "range": "A1:B13",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "75b9bfd84155bb0f99e6ae05c097f60dbdce36e922029b93b8781e49bd9e59ce"
+    },
+    "View Keys v41": {
+      "range": "A1:E17",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "395f135541a705c8eee68fd09d7fea5115b116584586650da15ebafe1e96d288"
+    },
+    "BO Query Scope v41": {
+      "range": "A1:C17",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "87f4b0d0970506bd97ad280ef94c76755f0a0ed40d3b05d05b434058b1759b97"
+    },
+    "Core Scope v46": {
+      "range": "A1:B34",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "80e37d13d1ea92aa325ba67e31d05f942e8d4ece4705a06e2b106ee97e51c707"
+    },
+    "Core Fields v46": {
+      "range": "A1:G219",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "0fcaed25cf03741a414a5539de61182a142ebecf39feb96270c847bc3ccc8580"
+    },
+    "Core EO Columns v46": {
+      "range": "A1:H260",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "19ca79eee1bb797b17bb810ec38e1fe0d43f4671b087c8f9c09bf05b34ebe308"
+    },
+    "Core SQL v46": {
+      "range": "A1:B16",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "7e728b1b56ca34fd0b8085900e74adf641cc4538f37cb9ba4e64aec7e1bb4050"
+    },
+    "Core Objects v46": {
+      "range": "A1:B34",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "f3519d1541f4e3bb64e9717ab0cdc656be6302db61d36101a606b24b2564e844"
+    },
+    "Core Controls v46": {
+      "range": "A1:B112",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "8f0a750f06cc06a40686dbd39ed1b95f3cbaf97dd632433a9078f4681bc54688"
+    },
+    "Core Policies v46": {
+      "range": "A1:B5",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "c169cc237fca6edc4e54cdeaa2a1fe6eee58036c3c4a168a603569f18f20905d"
+    },
+    "Core EO Rules v46": {
+      "range": "A1:G50",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "6b4c748a5b90129e04bf75ddd812b9b9e6ec30c961df82e3c06fca0cefb97188"
+    },
+    "Core Rule Tests v46": {
+      "range": "A1:B50",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "a1533a379bbf4ee1d282e3f98d2b7f83b2308326c330228aad29e43a4f577836"
+    },
+    "Core Mapping Gaps v46": {
+      "range": "A1:B32",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "38237b1ee106e8ed2836112ce768e21f4698a2c4c0777ca61e2c94de9e045de2"
+    },
+    "Core Schema Rules v46": {
+      "range": "A1:B9",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "7f75a0307a8245a52272f421fb6116f8edd9561c0d7dd0c08cd5d8bb9677d3db"
+    },
+    "Core Test Strategy v46": {
+      "range": "A1:B7",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "96d563c40c5bd6b3ccc268535e895201b7561373a55f2093540644f54a971f91"
+    },
+    "Read Projection Rules v47": {
+      "range": "A1:D5",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "0369f741399bc4a0e3c404176308717e0a21fe0693e04b9b4128dba3f85af566"
+    },
+    "Read Projection Tests v47": {
+      "range": "A1:B10",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "089edaba635f47117c5cb0dd9ec4d268bfd65f1cb098c564349a5e264187a9cf"
+    },
+    "Read Projection Fields v47": {
+      "range": "A1:F20",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "dd82965c95cd2088761fbfc2c065b439ef3ce8e5d723da7c551625aea6d44b33"
+    },
+    "Read Projection Sources v47": {
+      "range": "A1:B3",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "23f929948b4fa902084e92e2b3b418b4f1656a730bfce0a7b8ec6c330fd85c2f"
+    },
+    "Validator Coverage v48": {
+      "range": "A1:F6",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "66455ac75b771fa5c1792e2a1fdc5dc09cf918f3c9b406a4aea56f9c57c14ee2"
+    },
+    "Design Summary v49": {
+      "range": "A1:B14",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "bc01df4ba99ecb51d19b3c934aaba04cef4d5bb43b419c1dbf84478927d0ebdf"
+    },
+    "Open Design Items v49": {
+      "range": "A1:D10",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "9d980f1b110b1d578ba0f8cf715dbc3196009b942be650100bb6c440f54e745f"
+    },
+    "Coverage Summary v50": {
+      "range": "A1:B13",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "1a3bb30e36375ee8d558f4f6cccdfc12976cab05cf5d2452a34ad09c3f897334"
+    },
+    "Validator Coverage v50": {
+      "range": "A1:J6",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "16bc36ef77726104885c29ab40d6bfea341bf2eb6718ec02132c3a2ccda13fcf"
+    },
+    "Accessor Summary v53": {
+      "range": "A1:B11",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "74dd417befaa35635257f8382d08d73115b28172c9604dee56f6237e29ca8090"
+    },
+    "Attribute Accessors v53": {
+      "range": "A1:Q219",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "08516cb832fe6c456c546b321613917e3576866a4bcd97df74e03658d667ac72"
+    },
+    "Accessor Review Queue v53": {
+      "range": "A1:I67",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "058de4fc765aaaa632b006dd9730857704b9405cfe2b9b75e1d2e7086b370771"
+    },
+    "Accessor Method Sources v53": {
+      "range": "A1:I913",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "cfe52d49cd461757ce2e6bc4a7922a348851fbda777f293c2204426224154b6c"
+    },
+    "Accessor Class Sources v53": {
+      "range": "A1:D30",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "63d0ea1fcfe2cccaf13f9323ce4b5a1431ed488a9fa45d8011d89ed0f63c3915"
+    },
+    "Accessor Models v53": {
+      "range": "A1:C32",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "6b0584042bf3eda3f7779bd991dbdc5f3253e3af559c7734e24de6cf2a65fbe7"
+    },
+    "Accessor Source Archives v53": {
+      "range": "A1:D3",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "fe1f9b8e62a9cba14431a52f6467ddc17e51be4e4187869e4090ee2837975597"
+    },
+    "Accessor Test Strategy v53": {
+      "range": "A1:E9",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "3660ece35bdb18fb99667be215cb09d2bee983bd5b7e886b1742d7e6e8367a8e"
+    },
+    "QB Getter Summary v55": {
+      "range": "A1:B5",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "f331d2c8f9acbe72903ad6b201dcb57e83d8d94f70d9dbbf9bdc510b7b483a9b"
+    },
+    "QB Getter Rules v55": {
+      "range": "A1:F9",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "b3c1247cd95e5975195f86edec8975b275e0eb8aad80dff8ef0887a18ace58d7"
+    },
+    "QB Getter Tests v55": {
+      "range": "A1:F13",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "65f982cead5f8e64608a763b2dfbebc5cbe6f9f4a6ab55d908e57e4f8524363b"
+    },
+    "Field Query Overlay v55": {
+      "range": "A1:F7",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "07473c8564e9c4071b93a90468c833982b6e2dd32aa5831c86cb559d7f4261a4"
+    },
+    "QB Getter Source v55": {
+      "range": "A1:C59",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "defa150c0edbd864c98c9e8dd7668fa0916bb2171e02398a212266a12e625c86"
+    },
+    "Search Design Read Me": {
+      "range": "A1:B7",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "397e891567f1aae42a555403a19e604c71657a8a8d454502ddee6ccef7a16279"
+    },
+    "Current Search Design": {
+      "range": "A1:V219",
+      "boundary": "Current consolidated design; qualification limits apply",
+      "sha256": "a3d58b33dd05fe1931fd20fa4f7251636411994be1631b286dcd55c0ebc517f1"
+    },
+    "Current Query Contracts": {
+      "range": "A1:D219",
+      "boundary": "Current consolidated design; qualification limits apply",
+      "sha256": "097fd8473a0e68dd5956c229f0ca8d809cf5a9aff2975d5541a40adfe3735c18"
+    },
+    "Search Contract Sources": {
+      "range": "A1:C10",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "86e5b69799a61f30649813ca2b32012cf329e1641ba899328c36825d8424442d"
+    },
+    "Read Me History v66": {
+      "range": "A1:B14",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "7206269d15d00e06e1336395d143f49aaf4580e9906eed83e3facabd543710d1"
+    },
+    "Design Scope": {
+      "range": "A1:B12",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "8b0f94813eb25e4abe2830834f4306430f4e8351987af477073a09d4b19b4dcd"
+    },
+    "Attribute Design Guide v70": {
+      "range": "A1:B10",
+      "boundary": "Current consolidated design; qualification limits apply",
+      "sha256": "d06b69490d933c881787b79391cdce73738113017a3a5851569b4dfdba60566b"
+    },
+    "Attribute Design v70": {
+      "range": "A1:Q219",
+      "boundary": "Current consolidated design; qualification limits apply",
+      "sha256": "79da29e64d49af4bea6d254594fb43cd014361cd1018adbab014a8feadce3cb2"
+    },
+    "Attribute Rules v70": {
+      "range": "A1:F50",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "459898aa20da6c891a6fd5e9734422e9c907119eed2a0f1390bc4841d63985c0"
+    },
+    "Attribute LOVs v70": {
+      "range": "A1:E31",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "d31c73c079bdc3c03d19675441da8fc10410a6ea4d311bdb2542f91ccbf813ed"
+    },
+    "EO Attribute Design v70": {
+      "range": "A1:F260",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "76ad49ba2db792b07832b950afe9d4eb74f9f9f247af8e532e75bcf3fca67511"
+    },
+    "Attribute Imperative Index v70": {
+      "range": "A1:E6",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "772bda61627fa84e55a0817591c77ba124252bce46e8b04e8f2e58e8b200900d"
+    },
+    "Attribute Gaps v70": {
+      "range": "A1:C2",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "0a15ff24a5706675aca9a035d7c01363fa48ac2e45f67c9d7819b6cffaa8e446"
+    },
+    "Attribute Metadata Sources v70": {
+      "range": "A1:E34",
+      "boundary": "Retained source snapshot; current Read Me and Completion Audit take precedence",
+      "sha256": "4c04f4f5ce15c2bd35728ec86a9a187229f594ee2ba99103e671ed5bce72a8f8"
+    },
+    "Search and Sort": {
+      "range": "A1:U219",
+      "boundary": "Current consolidated design; qualification limits apply",
+      "sha256": "0016c8f44c83cd2b8c1bf4f4643048c73a6edc4a4e716a73e8770e3b59f8bc45"
+    },
+    "Setup Inventory": {
+      "range": "A1:K2",
+      "boundary": "Current consolidated design; qualification limits apply",
+      "sha256": "2b2150efb4916888f25edbd9613a48e1feebf3a29f61b7939e0325ad19366f4b"
+    },
+    "Design Status": {
+      "range": "A1:B15",
+      "boundary": "Current consolidated design; qualification limits apply",
+      "sha256": "c99086a7fb0f0b2c58da3f75be792769d671d4e70e1d1bcbef1c413a95501d2d"
+    },
+    "ESS Design Guide": {
+      "range": "A1:B10",
+      "boundary": "Current consolidated design; qualification limits apply",
+      "sha256": "ac44773c94c62af6b5473fd58bbe8a8079b7d2a4f287c8d5975e772c3ea58bd3"
+    },
+    "ESS Relationships": {
+      "range": "A1:H2",
+      "boundary": "Current consolidated design; qualification limits apply",
+      "sha256": "7eebc09483c2675435e20f4f931e17ee9643a6e31040cc7c7d9804e4ad81fc35"
+    },
+    "Rule Test Matrix": {
+      "range": "A1:J50",
+      "boundary": "Current consolidated design; qualification limits apply",
+      "sha256": "e01c12ff60f0cbf6765298365a550d76ae62cb90c80e619cb8005d7b3a82261b"
+    },
+    "Predicate Cases": {
+      "range": "A1:K266",
+      "boundary": "Current consolidated design; qualification limits apply",
+      "sha256": "5afff6fcfa53b361b4438e59d3ec436033e1dab5a0239eff0800af370aa6344c"
+    },
+    "Attribute Test Trace": {
+      "range": "A1:L219",
+      "boundary": "Current consolidated design; qualification limits apply",
+      "sha256": "f9915ab3a76607e798fb90dffabcc26465f778e0a35948de0a6319645c118131"
+    },
+    "Test Design Gaps": {
+      "range": "A1:C29",
+      "boundary": "Current consolidated design; qualification limits apply",
+      "sha256": "9cd7d2cd9c397b50cbc1180e1e6099d601d4d346b41887f07c3e3a81e60799e0"
+    },
+    "Validator Semantics": {
+      "range": "A1:B5",
+      "boundary": "Current consolidated design; qualification limits apply",
+      "sha256": "b0f7fa8d6c5eaf73b6e1212efe5499a617fbce32825806a17ae5d463314a3537"
+    },
+    "Reference Validation Guide": {
+      "range": "A1:B14",
+      "boundary": "Current consolidated design; qualification limits apply",
+      "sha256": "14a3ce5805a0134fc933bedb1cd813b3e5388982221cca85469c0de8e104e096"
+    },
+    "Reference Contracts": {
+      "range": "A1:J7",
+      "boundary": "Current consolidated design; qualification limits apply",
+      "sha256": "93a7cd08c08bc2613b98b10094bbf6ca35c4b5b41f74468df42b820fd64349ce"
+    },
+    "Reference Branch Cases": {
+      "range": "A1:K19",
+      "boundary": "Current consolidated design; qualification limits apply",
+      "sha256": "f54b1799d8fdee9d46ab80a2ecdff669b87794c4a84e93ed5f1f55ce3846232c"
+    },
+    "Reference Semantics": {
+      "range": "A1:B8",
+      "boundary": "Current consolidated design; qualification limits apply",
+      "sha256": "8a8b8c98afc06b72c2f6620f1ed05a69301dfcc9224b2bb51249789fb9871aaf"
+    },
+    "Reference Key Mapping": {
+      "range": "A1:J6",
+      "boundary": "Current consolidated design; qualification limits apply",
+      "sha256": "febcfe7f612257d84c6d5dbb52322b8741492348c13f8a634c6a4d1f0dd0047a"
+    },
+    "Reference Mapping Gaps": {
+      "range": "A1:D2",
+      "boundary": "Current consolidated design; qualification limits apply",
+      "sha256": "d01f5df7c8f6906f6e4528022de85590a71fac2bba600c7c4b44dab98c771c75"
+    }
+  }
+}

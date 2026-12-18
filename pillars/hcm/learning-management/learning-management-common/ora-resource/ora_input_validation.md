@@ -1,6 +1,6 @@
 # Common input contract
 
-Source: PM FDD GB-01–GB-09 and the existing Learning setup validation guidance.
+Source: the packaged Learning setup workflow and task validation guidance.
 These checks assess supplied request shape, not local authority for tenant data.
 Only provider evidence from ora_reference_lookups.md can validate actual identity,
 allowed values or current state. Missing business input prompts a focused question;
@@ -13,10 +13,10 @@ Learning inventory uses the documented candidate inventory rather than asking
 the user to enumerate every code. Provider-resolved definitions and baseline
 evidence are lookup outputs, not mandatory user inputs before the read.
 
-Release/build is optional for every task. Omitted or unknown release does not
-block intake, reads or proposals; validate feature support from authoritative
-capability evidence. Do not infer the application release from the core REST
-API version. Other identity, security and provider gates still apply.
+User-supplied release/build is optional intake context. Resolve pod release
+through the owning skill's Environment Information check and REST/release map.
+Unverified release support blocks dependent live work, while local intake may
+continue. Never infer pod release from a REST path; all provider gates apply.
 
 ## Required Groups
 

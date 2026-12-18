@@ -39,7 +39,7 @@ their suggested activities are pending, in progress, or complete.
   rule.
 - Do not infer Sales Motion record statuses, field names, REST payloads, setup
   validations, or activation transitions from this business overview. Use the
-  target-release BOSS contract or return `SOURCE_GAP`.
+  documented BOSS read contract or return `SOURCE_GAP`.
 
 ## Source
 

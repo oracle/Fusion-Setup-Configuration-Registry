@@ -5,25 +5,107 @@
     {
       "task_code": "ORA_HWM_MANAGE_RULES",
       "task_name": "Time Rules",
-      "start_node": "TIMERULE.VALIDATE_REQUIREMENTS",
+      "start_node": "TIMERULE.SEARCH_CANDIDATES",
       "nodes": [
+        {
+          "id": "TIMERULE.SEARCH_CANDIDATES",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "searched": "TIMERULE.CHOOSE_REUSE_OR_CREATE",
+            "not_applicable": "TIMERULE.CHOOSE_REUSE_OR_CREATE",
+            "needs_details": "TIMERULE.SEARCH_INPUT_REQUIRED",
+            "failed": "TIMERULE.SEARCH_ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "A new-rule request authorizes the required read-only search and setup exports; preserve unchanged recorded choices and bypass search only for explicit updates, deletes or the same approved continuation",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 100
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TIMERULE.CHOOSE_REUSE_OR_CREATE",
+          "node_type": "decision",
+          "sequence": 2,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "reuse": "TIMERULE.VERIFY_REUSE",
+            "create_new": "TIMERULE.VALIDATE_REQUIREMENTS",
+            "awaiting_choice": "TIMERULE.CHOICE_REQUIRED",
+            "not_applicable": "TIMERULE.VALIDATE_REQUIREMENTS"
+          },
+          "prerequisites": [
+            "TIMERULE.SEARCH_CANDIDATES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Search results are available, or an unchanged choice, explicit update, delete or approved continuation is recorded",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 162
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TIMERULE.VERIFY_REUSE",
+          "node_type": "step",
+          "sequence": 3,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "verified": "TIMERULE.REUSE_READY",
+            "needs_details": "TIMERULE.SEARCH_INPUT_REQUIRED",
+            "incompatible": "TIMERULE.CHOICE_REQUIRED",
+            "failed": "TIMERULE.SEARCH_ERROR"
+          },
+          "prerequisites": [
+            "TIMERULE.CHOOSE_REUSE_OR_CREATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "User selected a specific existing Time Rule for read-only reuse",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 101
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
         {
           "id": "TIMERULE.VALIDATE_REQUIREMENTS",
           "node_type": "decision",
-          "sequence": 1,
+          "sequence": 4,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
             "valid": "TIMERULE.FIND_MATCH",
+            "delete_named": "TIMERULE.DELETE_ROUTE_REQUIRED",
             "invalid": "TIMERULE.INPUT_ERROR"
           },
-          "prerequisites": [],
+          "prerequisites": [
+            "TIMERULE.CHOOSE_REUSE_OR_CREATE"
+          ],
           "on_failure": "stop",
-          "applies_when": "Always",
+          "applies_when": "User chose creation, or an explicit update, delete or approved continuation requires inputs; reject a missing or blank user-provided name before any mutation preparation. A named delete returns delete_named and never enters creation matching",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 70
+            "line": 145
           },
           "readiness": {
             "status": "ready",
@@ -33,12 +115,12 @@
         {
           "id": "TIMERULE.FIND_MATCH",
           "node_type": "decision",
-          "sequence": 2,
+          "sequence": 5,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
-            "exact_match": "TIMERULE.REUSE_READY",
-            "multiple_exact_matches": "TIMERULE.SELECTION_REQUIRED",
+            "exact_match": "TIMERULE.FIND_TEMPLATE",
+            "multiple_exact_matches": "TIMERULE.FIND_TEMPLATE",
             "derivable_family_match": "TIMERULE.PRESENT_DERIVABLE_RULE",
             "compatible_matches": "TIMERULE.FIND_TEMPLATE",
             "no_match": "TIMERULE.FIND_TEMPLATE",
@@ -52,7 +134,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 37
+            "line": 96
           },
           "readiness": {
             "status": "ready",
@@ -62,7 +144,7 @@
         {
           "id": "TIMERULE.PRESENT_DERIVABLE_RULE",
           "node_type": "step",
-          "sequence": 2,
+          "sequence": 6,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
@@ -77,7 +159,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 78
+            "line": 155
           },
           "readiness": {
             "status": "ready",
@@ -87,7 +169,7 @@
         {
           "id": "TIMERULE.FIND_TEMPLATE",
           "node_type": "decision",
-          "sequence": 3,
+          "sequence": 7,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -101,11 +183,11 @@
             "TIMERULE.FIND_MATCH"
           ],
           "on_failure": "stop",
-          "applies_when": "A non-exact create or update proposal needs a verified template",
+          "applies_when": "A user-chosen create or explicitly requested update proposal needs a verified template",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 38
+            "line": 97
           },
           "readiness": {
             "status": "ready",
@@ -115,22 +197,22 @@
         {
           "id": "TIMERULE.CHECK_TEMPLATE_REUSE",
           "node_type": "decision",
-          "sequence": 4,
+          "sequence": 8,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
-            "compliant": "TIMERULE.CREATE_DEPENDENCY",
+            "compliant": "TIMERULE.LOAD_FIELD_CONTRACT",
             "noncompliant": "TIMERULE.TEMPLATE_SELECTION_REQUIRED"
           },
           "prerequisites": [
             "TIMERULE.FIND_TEMPLATE"
           ],
           "on_failure": "stop",
-          "applies_when": "Exactly one fully compatible template candidate was found",
+          "applies_when": "Exactly one fully compatible template candidate was found and the implementor confirms it",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 74
+            "line": 154
           },
           "readiness": {
             "status": "ready",
@@ -140,7 +222,7 @@
         {
           "id": "TIMERULE.PREPARE_TEMPLATE_PROPOSAL",
           "node_type": "decision",
-          "sequence": 5,
+          "sequence": 9,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
@@ -155,7 +237,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 75
+            "line": 156
           },
           "readiness": {
             "status": "ready",
@@ -165,7 +247,7 @@
         {
           "id": "TIMERULE.TEMPLATE_COMPLETE_SUMMARY",
           "node_type": "step",
-          "sequence": 6,
+          "sequence": 10,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
@@ -180,7 +262,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 76
+            "line": 157
           },
           "readiness": {
             "status": "ready",
@@ -190,7 +272,7 @@
         {
           "id": "TIMERULE.TEMPLATE_APPROVAL_GATE",
           "node_type": "decision",
-          "sequence": 7,
+          "sequence": 11,
           "action_type": "execution_gate",
           "execution_route": "local",
           "transitions": {
@@ -207,57 +289,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 103
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "TIMERULE.CREATE_DEPENDENCY",
-          "node_type": "step",
-          "sequence": 8,
-          "action_type": "resolve_dependency",
-          "execution_route": "local",
-          "transitions": {
-            "ready": "TIMERULE.RULE_COMPLETE_SUMMARY",
-            "blocked": "TIMERULE.DEPENDENCY_ERROR"
-          },
-          "prerequisites": [
-            "TIMERULE.FIND_TEMPLATE"
-          ],
-          "on_failure": "stop",
-          "applies_when": "A non-exact Time Rule proposal has an explicit operation when needed and exactly one fully compatible template is verified",
-          "source": {
-            "file": "ora_dependency_readiness.md",
-            "anchor": "task-nodes",
-            "line": 52
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "TIMERULE.RULE_COMPLETE_SUMMARY",
-          "node_type": "step",
-          "sequence": 9,
-          "action_type": "design_enforcement",
-          "execution_route": "local",
-          "transitions": {
-            "summary_ready": "TIMERULE.CREATION_HANDOFF_READY",
-            "summary_incomplete": "TIMERULE.DEPENDENCY_ERROR"
-          },
-          "prerequisites": [
-            "TIMERULE.CREATE_DEPENDENCY"
-          ],
-          "on_failure": "stop",
-          "applies_when": "A verified template and validated immutable Time Rule archive are ready for the provider-owned approval process",
-          "source": {
-            "file": "ora_design_enforcement.md",
-            "anchor": "task-nodes",
-            "line": 77
+            "line": 126
           },
           "readiness": {
             "status": "ready",
@@ -267,7 +299,7 @@
         {
           "id": "TIMERULE.PRESENT_TEMPLATE_CANDIDATES",
           "node_type": "decision",
-          "sequence": 10,
+          "sequence": 12,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
@@ -282,7 +314,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 78
+            "line": 159
           },
           "readiness": {
             "status": "ready",
@@ -292,19 +324,19 @@
         {
           "id": "TIMERULE.REUSE_READY",
           "node_type": "terminal",
-          "sequence": 11,
+          "sequence": 13,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
           "prerequisites": [
-            "TIMERULE.FIND_MATCH"
+            "TIMERULE.VERIFY_REUSE"
           ],
           "on_failure": "stop",
-          "applies_when": "Exactly one verified exact Time Rule match exists",
+          "applies_when": "User chose a specific existing Time Rule and its suitability was verified; return its saved definition without modification or import",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 104
+            "line": 127
           },
           "readiness": {
             "status": "ready",
@@ -314,17 +346,17 @@
         {
           "id": "TIMERULE.SELECTION_REQUIRED",
           "node_type": "terminal",
-          "sequence": 12,
+          "sequence": 14,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Multiple exact or compatible Time Rule candidates exist",
+          "applies_when": "Multiple exact Time Rule candidates exist",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 105
+            "line": 128
           },
           "readiness": {
             "status": "ready",
@@ -334,7 +366,7 @@
         {
           "id": "TIMERULE.TEMPLATE_SELECTION_REQUIRED",
           "node_type": "terminal",
-          "sequence": 13,
+          "sequence": 15,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -344,7 +376,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 106
+            "line": 129
           },
           "readiness": {
             "status": "ready",
@@ -354,7 +386,7 @@
         {
           "id": "TIMERULE.TEMPLATE_CREATION_HANDOFF_READY",
           "node_type": "terminal",
-          "sequence": 14,
+          "sequence": 16,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -366,29 +398,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 107
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "TIMERULE.CREATION_HANDOFF_READY",
-          "node_type": "terminal",
-          "sequence": 15,
-          "action_type": "terminal",
-          "execution_route": "local",
-          "transitions": {},
-          "prerequisites": [
-            "TIMERULE.RULE_COMPLETE_SUMMARY"
-          ],
-          "on_failure": "stop",
-          "applies_when": "The Complete Summary is displayed and the verified template and validated immutable FSM CSV ZIP are ready for the provider-owned Data Loader approval preview and import",
-          "source": {
-            "file": "ora_error_handling.md",
-            "anchor": "task-nodes",
-            "line": 108
+            "line": 130
           },
           "readiness": {
             "status": "ready",
@@ -398,7 +408,7 @@
         {
           "id": "TIMERULE.INPUT_ERROR",
           "node_type": "terminal",
-          "sequence": 16,
+          "sequence": 17,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -410,7 +420,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 109
+            "line": 132
           },
           "readiness": {
             "status": "ready",
@@ -420,7 +430,7 @@
         {
           "id": "TIMERULE.LOOKUP_ERROR",
           "node_type": "terminal",
-          "sequence": 17,
+          "sequence": 18,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -432,7 +442,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 110
+            "line": 133
           },
           "readiness": {
             "status": "ready",
@@ -442,7 +452,7 @@
         {
           "id": "TIMERULE.TEMPLATE_LOOKUP_ERROR",
           "node_type": "terminal",
-          "sequence": 18,
+          "sequence": 19,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -454,7 +464,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 111
+            "line": 134
           },
           "readiness": {
             "status": "ready",
@@ -464,7 +474,7 @@
         {
           "id": "TIMERULE.TEMPLATE_PROPOSAL_ERROR",
           "node_type": "terminal",
-          "sequence": 19,
+          "sequence": 20,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -476,7 +486,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 112
+            "line": 135
           },
           "readiness": {
             "status": "ready",
@@ -486,7 +496,7 @@
         {
           "id": "TIMERULE.TEMPLATE_APPROVAL_REQUIRED",
           "node_type": "terminal",
-          "sequence": 20,
+          "sequence": 21,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -498,7 +508,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 114
+            "line": 137
           },
           "readiness": {
             "status": "ready",
@@ -508,7 +518,7 @@
         {
           "id": "TIMERULE.TEMPLATE_APPROVAL_DECLINED",
           "node_type": "terminal",
-          "sequence": 21,
+          "sequence": 22,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -520,7 +530,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 115
+            "line": 138
           },
           "readiness": {
             "status": "ready",
@@ -530,7 +540,7 @@
         {
           "id": "TIMERULE.TEMPLATE_APPROVAL_STALE",
           "node_type": "terminal",
-          "sequence": 22,
+          "sequence": 23,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -542,29 +552,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 116
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "TIMERULE.DEPENDENCY_ERROR",
-          "node_type": "terminal",
-          "sequence": 23,
-          "action_type": "terminal",
-          "execution_route": "local",
-          "transitions": {},
-          "prerequisites": [
-            "TIMERULE.CREATE_DEPENDENCY"
-          ],
-          "on_failure": "stop",
-          "applies_when": "Conditional Time Rule creation cannot proceed",
-          "source": {
-            "file": "ora_error_handling.md",
-            "anchor": "task-nodes",
-            "line": 117
+            "line": 139
           },
           "readiness": {
             "status": "ready",
@@ -586,7 +574,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 113
+            "line": 136
           },
           "readiness": {
             "status": "ready",
@@ -614,7 +602,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 39
+            "line": 98
           },
           "readiness": {
             "status": "ready",
@@ -636,7 +624,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 118
+            "line": 141
           },
           "readiness": {
             "status": "ready",
@@ -656,7 +644,211 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 119
+            "line": 142
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TIMERULE.LOAD_FIELD_CONTRACT",
+          "node_type": "decision",
+          "sequence": 28,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "TIMERULE.SUGGEST_FIELD_VALUES",
+            "metadata_missing": "TIMERULE.FIELD_METADATA_ERROR"
+          },
+          "prerequisites": [
+            "TIMERULE.CHECK_TEMPLATE_REUSE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "A compatible existing template has been confirmed for a non-exact proposal; consume current authorized evidence only",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 95
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TIMERULE.SUGGEST_FIELD_VALUES",
+          "node_type": "decision",
+          "sequence": 29,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "TIMERULE.VALIDATE_TEMPLATE_VALUES",
+            "ambiguous": "TIMERULE.RESOLVE_FIELD_CHOICES",
+            "unsupported": "TIMERULE.FIELD_VALIDATION_ERROR",
+            "metadata_missing": "TIMERULE.FIELD_METADATA_ERROR",
+            "stale": "TIMERULE.FIELD_RESOLUTION_STALE"
+          },
+          "prerequisites": [
+            "TIMERULE.LOAD_FIELD_CONTRACT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Selected-template fields and outputs support the policy; propose values with reasons and available default evidence; blank requiredness or default metadata alone is not a blocker",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 160
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TIMERULE.RESOLVE_FIELD_CHOICES",
+          "node_type": "decision",
+          "sequence": 30,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "confirmed": "TIMERULE.VALIDATE_TEMPLATE_VALUES",
+            "pending": "TIMERULE.FIELD_SELECTION_REQUIRED",
+            "invalid": "TIMERULE.FIELD_VALIDATION_ERROR",
+            "stale": "TIMERULE.FIELD_RESOLUTION_STALE"
+          },
+          "prerequisites": [
+            "TIMERULE.SUGGEST_FIELD_VALUES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Multiple compatible values remain; present differences, obtain confirmation and record the fingerprint-bound decision",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 161
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TIMERULE.VALIDATE_TEMPLATE_VALUES",
+          "node_type": "decision",
+          "sequence": 31,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "TIMERULE.CREATE_DEPENDENCY",
+            "invalid": "TIMERULE.FIELD_VALIDATION_ERROR",
+            "metadata_missing": "TIMERULE.FIELD_METADATA_ERROR",
+            "ambiguous": "TIMERULE.FIELD_SELECTION_REQUIRED",
+            "stale": "TIMERULE.FIELD_RESOLUTION_STALE"
+          },
+          "prerequisites": [
+            "TIMERULE.LOAD_FIELD_CONTRACT",
+            "TIMERULE.SUGGEST_FIELD_VALUES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Before generating any package rows for a user-chosen create or explicitly requested update",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 146
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TIMERULE.CREATE_DEPENDENCY",
+          "node_type": "step",
+          "sequence": 32,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "TIMERULE.RULE_COMPLETE_SUMMARY",
+            "blocked": "TIMERULE.DEPENDENCY_ERROR"
+          },
+          "prerequisites": [
+            "TIMERULE.FIND_TEMPLATE",
+            "TIMERULE.VALIDATE_TEMPLATE_VALUES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "A user-chosen create or explicitly requested update proposal has an explicit operation when needed, exactly one fully compatible template is verified, and template-derived inputs and outputs are validated before package generation",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 58
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TIMERULE.RULE_COMPLETE_SUMMARY",
+          "node_type": "step",
+          "sequence": 33,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "summary_ready": "TIMERULE.CREATION_HANDOFF_READY",
+            "summary_incomplete": "TIMERULE.DEPENDENCY_ERROR"
+          },
+          "prerequisites": [
+            "TIMERULE.CREATE_DEPENDENCY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "A verified template and validated immutable Time Rule archive are ready for the provider-owned approval process",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 158
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TIMERULE.CREATION_HANDOFF_READY",
+          "node_type": "terminal",
+          "sequence": 34,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TIMERULE.RULE_COMPLETE_SUMMARY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "The Complete Summary is displayed and the verified template and validated immutable FSM CSV ZIP are ready for the provider-owned Data Loader approval preview and import",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 131
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TIMERULE.DEPENDENCY_ERROR",
+          "node_type": "terminal",
+          "sequence": 35,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TIMERULE.CREATE_DEPENDENCY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Conditional Time Rule creation cannot proceed",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 140
           },
           "readiness": {
             "status": "ready",
@@ -666,7 +858,7 @@
         {
           "id": "TIMERULE.FINAL_COMPLETION",
           "node_type": "step",
-          "sequence": 28,
+          "sequence": 36,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -687,7 +879,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 40
+            "line": 99
           },
           "readiness": {
             "status": "ready",
@@ -697,7 +889,7 @@
         {
           "id": "TIMERULE.FINAL_COMPLETION_ERROR",
           "node_type": "terminal",
-          "sequence": 29,
+          "sequence": 37,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -707,7 +899,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 120
+            "line": 143
           },
           "readiness": {
             "status": "ready",
@@ -717,7 +909,7 @@
         {
           "id": "TIMERULE.FINAL_COMPLETION_SUCCESS",
           "node_type": "terminal",
-          "sequence": 30,
+          "sequence": 38,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -729,7 +921,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 121
+            "line": 144
           },
           "readiness": {
             "status": "ready",
@@ -739,7 +931,7 @@
         {
           "id": "TIMERULE.FINAL_COMPLETION_PARENT_RESUME",
           "node_type": "terminal",
-          "sequence": 31,
+          "sequence": 39,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -751,7 +943,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 122
+            "line": 145
           },
           "readiness": {
             "status": "ready",
@@ -761,7 +953,7 @@
         {
           "id": "TIMERULE.PARENT_CONTEXT_REQUIRED",
           "node_type": "terminal",
-          "sequence": 32,
+          "sequence": 40,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -773,7 +965,171 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
+            "line": 146
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TIMERULE.FIELD_METADATA_ERROR",
+          "node_type": "terminal",
+          "sequence": 41,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Field identity or evidence needed to establish supported behavior is unavailable; blank requiredness or default metadata alone does not select this error",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 122
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TIMERULE.FIELD_VALIDATION_ERROR",
+          "node_type": "terminal",
+          "sequence": 42,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Required values, references, field membership, type or allowed output values fail validation; no package generation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
             "line": 123
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TIMERULE.FIELD_SELECTION_REQUIRED",
+          "node_type": "terminal",
+          "sequence": 43,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Input or output ambiguity confirmation is pending; no package generation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 124
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TIMERULE.FIELD_RESOLUTION_STALE",
+          "node_type": "terminal",
+          "sequence": 44,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Template, metadata, policy or relevant candidate evidence changed; invalidate affected resolutions before restarting",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 125
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TIMERULE.CHOICE_REQUIRED",
+          "node_type": "terminal",
+          "sequence": 45,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TIMERULE.CHOOSE_REUSE_OR_CREATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "The reuse/create choice or candidate selection is pending, or selected reuse is incompatible; show reasons and offer another candidate or creation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 147
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TIMERULE.SEARCH_INPUT_REQUIRED",
+          "node_type": "terminal",
+          "sequence": 46,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Search lacks meaningful input or reuse suitability needs details; ask one focused question and preserve evidence",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 148
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TIMERULE.SEARCH_ERROR",
+          "node_type": "terminal",
+          "sequence": 47,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Candidate search or selected-rule verification failed; persist lookup diagnostics and stop without preparing an import",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 149
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TIMERULE.DELETE_ROUTE_REQUIRED",
+          "node_type": "terminal",
+          "sequence": 48,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TIMERULE.VALIDATE_REQUIREMENTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "A delete request has an explicit nonblank name. Name validation does not authorize deletion; stop before mutation because these resources declare no delete execution route. Report the approval/workflow blocker and request the supported delete contract; never reuse the create/update import route",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 150
           },
           "readiness": {
             "status": "ready",

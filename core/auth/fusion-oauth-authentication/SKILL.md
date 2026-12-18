@@ -82,12 +82,14 @@ separate reusable cache:
 ```bash
 python3 core/auth/fusion-oauth-authentication/scripts/fusion_login.py --service fusion-common
 python3 core/auth/fusion-oauth-authentication/scripts/fusion_login.py --service boss
+python3 core/auth/fusion-oauth-authentication/scripts/fusion_login.py --service erp
 ```
 
 | Service | Base URL property | Scope property | Default service file cache |
 | --- | --- | --- | --- |
 | `standard` | `restBaseUrl` | `scope` | Managed profile cache |
 | `boss` | `restBaseUrl` | `boss_scope` | Managed profile cache |
+| `erp` | `restBaseUrl` | `erp_scope` (for Fusion ERP services) | Managed profile cache |
 | `fusion-common` | `restBaseUrl` | `fusion_common_scope` | Managed profile cache |
 | `field-service` | `fs_restBaseUrl` | `fs_scope` | Managed profile cache |
 | `cdp` | `cdp_restBaseUrl` | `cdp_scope` | Managed profile cache |
@@ -124,6 +126,7 @@ This file provides:
 - `clientId`
 - `scope`
 - `boss_scope`
+- `erp_scope`
 - `redirectUrl`
 
 The additional service properties are read when the login CLI or a consuming
@@ -145,7 +148,7 @@ Do not print access tokens, client secrets, or `.fusionaim_token.json` contents.
 
 Script-level inputs:
 
-- `--service`: `standard` (default), `boss`, `fusion-common`, `field-service`, or
+- `--service`: `standard` (default), `boss`, `erp`, `fusion-common`, `field-service`, or
   `cdp`; selects the configured scope, base URL, and default cache
 
 - `--properties`: optional override path for the Fusion environment properties file;

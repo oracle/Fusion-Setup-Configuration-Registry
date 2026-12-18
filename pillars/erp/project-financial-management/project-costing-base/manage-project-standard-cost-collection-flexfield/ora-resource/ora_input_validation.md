@@ -317,6 +317,26 @@ Messages above are proposed FSCR wording. Oracle validation details must be reta
 
 Required below means the persisted value is required, not that every update must resupply the column. Ordinary non-key header omission preserves existing values; blank requests null and can fail validation. Reference-code limits describe the referenced definition and do not authorize creating it in this package. Fields outside the reviewed segment-change branch are retained for preservation and contract assessment.
 
+## Final archive flag validation
+
+At SCCF.DESIGN, read the actual Core-prepared ZIP against the bound exact-task
+baseline. Match the member and exact canonical application, flexfield, context
+and segment keys. Use the slot eligibility evidence to distinguish an existing
+placeholder from a verified new context-sensitive segment. Block unsupported
+new global or discriminator rows before evaluating flags.
+
+Require `EnabledFlag`, `RequiredFlag`, `ReadOnlyFlag` and `BIEnabledFlag`
+with literal `Y` or `N` on every new context-sensitive segment row. For an
+existing segment, omit unchanged flag columns. If another row requires the
+column, retain the exact baseline value on each row whose flag stays unchanged.
+An included flag on an existing row must be `Y` or `N` and agree with the
+intended change or verified baseline. Enabling an existing placeholder must
+explicitly include `EnabledFlag=Y`. For supported ordinary-context updates,
+apply the same omission and included-value rules to `EnabledFlag`. A blank
+cell is an explicit null and blocks. Stop if needed baseline or eligibility
+evidence is missing. On failure, report the member, row and flag through
+SCCF.DESIGN invalid. Bind a passing result to the exact ZIP SHA-256 before preview.
+
 ## Task Nodes
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |

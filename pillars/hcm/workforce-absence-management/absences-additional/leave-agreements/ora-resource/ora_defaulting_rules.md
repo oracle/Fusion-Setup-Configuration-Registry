@@ -1,5 +1,17 @@
 # Leave Agreements Defaulting Rules
 
+## Execution scope
+
+This resource describes Absence business-object data. Apply the
+[execution routing boundaries](../../../absence/references/execution-routing.md) before selecting an executor.
+Data Loader instructions here do not route profile-option, lookup/value-set
+definition, or flexfield-definition/deployment changes through an Absence
+business object; enter the selected Apps Common provider for those operations.
+Setting values in already-deployed business-record DFF/DDF segments remains
+part of the owning Absence object workflow.
+
+The omitted parent create Status defaults to Active by FSCR policy. This is a preparation default, not a claim about the Fusion UI or server default. Validate it through the current status lookup, preserve explicit values, and disclose it in the immutable preview. Maintenance and child association statuses retain their existing rules.
+
 Redwood defines View, Create, Edit, and Delete of the current leave agreement template, including supported child maintenance. The supplied Agreement and Conversion create evidence grounds the defaults below. Apply create defaults only to new records after their pattern and lookup values are resolved; retain the stored before state for Edit and Delete. Never override an explicit valid user value or treat a loader date control as a date-effective lifecycle.
 
 ## Standard Defaults
@@ -10,7 +22,7 @@ Redwood defines View, Create, Edit, and Delete of the current leave agreement te
 | AgreementPatternCode | ORA_ANC_CHP_AGRMT | Create explicitly selects Agreement and omits AgreementPatternCode | No | resolve_agreement_pattern_code |
 | AgreementPatternCode | ORA_ANC_CHP_CONV | Create explicitly selects Conversion and omits AgreementPatternCode | No | resolve_agreement_pattern_code |
 | ManagementTypeCode | UD | Create selects Agreement or Conversion, the value is omitted, and the ANC_SETUP_OBJ_MGMT lookup still confirms the observed read-only User-defined value | No | resolve_agreement_management_type |
-| StatusCode | P | Create selects Agreement or Conversion, the value is omitted, and the ANC_SETUP_OBJ_STATUS lookup still confirms Pending | No | resolve_agreement_status |
+| StatusCode | Active | Create selects Agreement or Conversion, the value is omitted, and the ANC_SETUP_OBJ_STATUS lookup still confirms Active | No | resolve_agreement_status |
 | PartnerRuleCode | ORA_ANC_NOT_APPL | Create selects Agreement or Conversion, the value is omitted, and the ORA_ANC_PARTNER_RULE lookup still confirms the code | No | resolve_agreement_partner_rule |
 | EligibilityRuleCode | ORA_ANC_NOT_APPL | Create selects Agreement or Conversion, the value is omitted, and the ORA_ANC_ELIGIBILITY lookup still confirms the code | No | resolve_agreement_eligibility_rule |
 | LegislationCode | US | Create business context explicitly selects United States or a confirmed project policy supplies United States, and the territory lookup confirms US | No | resolve_agreement_legislation |

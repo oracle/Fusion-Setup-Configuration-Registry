@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "workflowName": "FinXlaAccountingEntryApproval",
+  "files": [
+    {
+      "path": "enablement.md",
+      "sha256": "569cc4a6c619c83b957ec92572c1c88a877b48a6a864ba09b575b8186625265e",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "dependent-objects/src-accounting-entry-journal-ledger.md",
+      "sha256": "27eff723dbbe4ba5159049cee6e26a15e1d8680f88a2ff5b110ec0f69df87338",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "dependent-objects/src-aejournal-calendar.md",
+      "sha256": "15136171c11c698569dd3927dbd8c5ef6224e4ca55ae0358af404802a19fc9dc",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "dependent-objects/src-aejournal-category.md",
+      "sha256": "c091c94c0884de2fc2a4671698f695589cf050dfed145f2b51b700bef30ee02c",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "dependent-objects/src-aejournal-creator-hcmdetails.md",
+      "sha256": "a9bb6fd5fe29ea838510a231d090bce70ff7a7843d1ae2c344e67b3937702176",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "dependent-objects/src-aejournal-source.md",
+      "sha256": "e5c6cf181b54aa00607265fae3ebf40400137fdb13f6b80c5b59f2f03832c93a",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "dependent-objects/src-aejournal-submitter-hcmdetails.md",
+      "sha256": "c46e98c8e2d792f540c08cf481939df99b64183e1e95296520380b938045e2b5",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "dependent-objects/src-aeperiod.md",
+      "sha256": "c61228f42913911f9370a957fe98deae29f931c3dbed6e6ea014e8bc5a34c4db",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "dependent-objects/src-aesubmitted-period.md",
+      "sha256": "a7e58b4d8fca00852ecab8d2b87d9b15da09f752ce79a8a14357c87a22328805",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "dependent-objects/src-enterprise-context.md",
+      "sha256": "7f117a0219b8c80378de31855399d4c73cf5a456762fa4d00aedb1449915f599",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "flexfields/dff.md",
+      "sha256": "4782b861f826221689beb10235746f176b8ff9a7762cd16079a400d49e9a7d78",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "flexfields/kff.md",
+      "sha256": "4434e94717455ae6d64819dc03db683baa833c9416c8203ffe561b540933db93",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "object-attribute-metadata/associations.md",
+      "sha256": "810076f3afc59068a964fcf7f877fb2b3dff20a186d8ee532ef9985775059006",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "object-attribute-metadata/attributes/src-aejournal-header.md",
+      "sha256": "1af3ebc3af9c4c899fc0cf790abc01359db5920a3a56d9404114ada6924ba072",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "object-attribute-metadata/attributes/src-aejournal-line.md",
+      "sha256": "24435254f884d7104ecb954dbceb72a72dbef975d2cc8932ad82169cfdeceef8",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "object-attribute-metadata/attributes/src-max-aejournal-amount.md",
+      "sha256": "694cf5c4437529bd9927b1fe7d8367ae1894decdd36edf4d053f562b8008dea0",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "object-attribute-metadata/attributes/src-max-aejournal-line-amount.md",
+      "sha256": "2af9a094b5fbcce1bb705f7e2a6dc1120880cd029c1dd66f547c3832d102ae79",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "object-attribute-metadata/objects.md",
+      "sha256": "45746e012de316ef619ae74401467e35fc120b99fa4960118a6ec9dcc85594eb",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "template-contract.md",
+      "sha256": "cbf271eb570ab17441ea11c292249c4302d423ed2f445a4e92c38f9fdea1df65",
+      "authority": "Navigation and inspection evidence only; not runtime certification"
+    },
+    {
+      "path": "seeded-templates/AEJournalApprovalRulestemplate-Basic.xlsm",
+      "sha256": "e018d7161ef6ffe7e713860cf42984c0dcc0322fdbd648b50f245d5c9d12328d",
+      "authority": "Bundled derivative with unresolved printer-driver data removed. Pre-cleanup workbook SHA-256 adb9319034a590139c81a78bad690fc69112a43299eee8fcae70790c4de2289e. Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "test-cases/acceptance-cases.md",
+      "sha256": "8516519315305afdc10157cec4c0a1c5cc3f6355bedd98ff7ddea32ffe6b1b40",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "policy-interpretation.md",
+      "sha256": "c8bde1b7e2ec4ff7baeb42f06730e818d12a32ffb4169a046b5fe35df37591d3",
+      "authority": "Product-supplied reference; selected-template and target applicability require validation."
+    },
+    {
+      "path": "workflow-exceptions.md",
+      "sha256": "7ceee0a56ec6f59c00fc6c6654ee76072f4c06f698c09afc92ae489d527f592b",
+      "authority": "Navigation and inspection evidence only; not runtime certification"
+    }
+  ],
+  "pathBase": "workflow-directory"
+}

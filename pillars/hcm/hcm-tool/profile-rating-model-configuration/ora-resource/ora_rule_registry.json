@@ -5,12 +5,35 @@
     {
       "task_code": "HRT_MANAGE_PROFILE_RATING_MODELS",
       "task_name": "Profile Rating Models",
-      "start_node": "PRM.INTENT",
+      "start_node": "HRT_MANAGE_PROFILE_RATING_MODELS.SOURCE_MODE",
       "nodes": [
+        {
+          "id": "HRT_MANAGE_PROFILE_RATING_MODELS.SOURCE_MODE",
+          "node_type": "decision",
+          "sequence": 1,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "generated_configuration": "PRM.INTENT",
+            "native_source": "HRT_MANAGE_PROFILE_RATING_MODELS.NATIVE.VALIDATE"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Classify from trusted request and confirmed native FSM task ZIP format only; requirements/guided workbooks and pillar-generated packages follow generated_configuration",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "native-source-task-nodes",
+            "line": 53
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
         {
           "id": "PRM.INTENT",
           "node_type": "decision",
-          "sequence": 1,
+          "sequence": 2,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
@@ -34,7 +57,7 @@
         {
           "id": "PRM.DISCOVER",
           "node_type": "decision",
-          "sequence": 2,
+          "sequence": 3,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -51,7 +74,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 32
+            "line": 35
           },
           "readiness": {
             "status": "ready",
@@ -61,7 +84,7 @@
         {
           "id": "PRM.DEFAULTS",
           "node_type": "decision",
-          "sequence": 3,
+          "sequence": 4,
           "action_type": "apply_default",
           "execution_route": "local",
           "transitions": {
@@ -90,7 +113,7 @@
         {
           "id": "PRM.PROPOSAL",
           "node_type": "decision",
-          "sequence": 4,
+          "sequence": 5,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
@@ -116,7 +139,7 @@
         {
           "id": "PRM.INPUT",
           "node_type": "decision",
-          "sequence": 5,
+          "sequence": 6,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
@@ -141,7 +164,7 @@
         {
           "id": "PRM.EXISTING",
           "node_type": "decision",
-          "sequence": 6,
+          "sequence": 7,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -161,7 +184,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 33
+            "line": 36
           },
           "readiness": {
             "status": "ready",
@@ -171,7 +194,7 @@
         {
           "id": "PRM.DEPENDENCIES",
           "node_type": "decision",
-          "sequence": 7,
+          "sequence": 8,
           "action_type": "resolve_dependency",
           "execution_route": "local",
           "transitions": {
@@ -184,11 +207,11 @@
             "PRM.EXISTING"
           ],
           "on_failure": "stop",
-          "applies_when": "Prove read readiness and, for a confirmed create proposal, exactly one current FSM or HDL Data Loader contract",
+          "applies_when": "Prove read readiness and, for a confirmed create proposal, the native FSM task CSV/XML import contract",
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 28
+            "line": 32
           },
           "readiness": {
             "status": "ready",
@@ -198,7 +221,7 @@
         {
           "id": "PRM.DESIGN",
           "node_type": "decision",
-          "sequence": 8,
+          "sequence": 9,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
@@ -224,7 +247,7 @@
         {
           "id": "PRM.ROUTE",
           "node_type": "decision",
-          "sequence": 9,
+          "sequence": 10,
           "action_type": "execution_gate",
           "execution_route": "local",
           "transitions": {
@@ -250,7 +273,7 @@
         {
           "id": "PRM.ERROR",
           "node_type": "step",
-          "sequence": 10,
+          "sequence": 11,
           "action_type": "error_handler",
           "execution_route": "local",
           "transitions": {
@@ -272,7 +295,7 @@
         {
           "id": "PRM.DONE_REUSE",
           "node_type": "terminal",
-          "sequence": 11,
+          "sequence": 12,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -294,7 +317,7 @@
         {
           "id": "PRM.DONE_LOADER",
           "node_type": "terminal",
-          "sequence": 12,
+          "sequence": 13,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -316,7 +339,7 @@
         {
           "id": "PRM.BLOCKED",
           "node_type": "terminal",
-          "sequence": 13,
+          "sequence": 14,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -327,6 +350,98 @@
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
             "line": 51
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HRT_MANAGE_PROFILE_RATING_MODELS.NATIVE.VALIDATE",
+          "node_type": "step",
+          "sequence": 23,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "HRT_MANAGE_PROFILE_RATING_MODELS.NATIVE.GATE",
+            "invalid": "HRT_MANAGE_PROFILE_RATING_MODELS.NATIVE.BLOCKED"
+          },
+          "prerequisites": [
+            "HRT_MANAGE_PROFILE_RATING_MODELS.SOURCE_MODE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Supplied native FSM task ZIP only; validate current Core event with native_profile_source.py; retain all server-confirmed sections/columns and reject unauthorized DELETE or conflicting task metadata",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "native-source-task-nodes",
+            "line": 54
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HRT_MANAGE_PROFILE_RATING_MODELS.NATIVE.GATE",
+          "node_type": "step",
+          "sequence": 24,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "HRT_MANAGE_PROFILE_RATING_MODELS.NATIVE.READY",
+            "blocked": "HRT_MANAGE_PROFILE_RATING_MODELS.NATIVE.BLOCKED"
+          },
+          "prerequisites": [
+            "HRT_MANAGE_PROFILE_RATING_MODELS.NATIVE.VALIDATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Supplied native source only; resolve explicit user conditions/actual required dependencies, block known unsupported task capability, and use the same Core session approval without saved envelopes",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "native-source-task-nodes",
+            "line": 61
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HRT_MANAGE_PROFILE_RATING_MODELS.NATIVE.READY",
+          "node_type": "terminal",
+          "sequence": 25,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "HRT_MANAGE_PROFILE_RATING_MODELS.NATIVE.GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return passed native-rule findings to Core; no submission authority is granted by this terminal",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "native-source-task-nodes",
+            "line": 62
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HRT_MANAGE_PROFILE_RATING_MODELS.NATIVE.BLOCKED",
+          "node_type": "terminal",
+          "sequence": 26,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Report the actual native validation failure without upload, fallback or automatic retry",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "native-source-task-nodes",
+            "line": 63
           },
           "readiness": {
             "status": "ready",

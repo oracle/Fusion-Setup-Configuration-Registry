@@ -1,0 +1,41 @@
+{
+  "task_code": "PJR_SUBMIT_PROCESS_TO_MAINTAIN_PROJECT_ENTERPRISE_LABOR_RESOURCES",
+  "task_name": "Submit Process to Maintain Project Enterprise Labor Resources",
+  "job_definition_id": "JobDefinition://oracle/apps/ess/projects/resourceManagement/setup/MaintainEnterpriseLaborResource",
+  "application": "FscmEss",
+  "product": "PJR",
+  "parameters": [
+    {
+      "name": "submit.argument1",
+      "paramType": "STRING",
+      "values": [
+        "Y",
+        "N"
+      ]
+    },
+    {
+      "name": "submit.argument2",
+      "paramType": "STRING",
+      "values": [
+        "Y",
+        "N"
+      ]
+    },
+    {
+      "name": "submit.argument3",
+      "paramType": "STRING",
+      "values": [
+        "Y",
+        "N"
+      ]
+    },
+    {
+      "name": "submit.argument4",
+      "paramType": "STRING",
+      "values": [
+        "Y",
+        "N"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "card-mapping-ordinary-reverse-contract-v1",
+  "scopeKey": "ordinaryReverse",
+  "mode": "public-protocol-v1",
+  "proofSchema": "fscr-public-reverse-update-proof-v1",
+  "lineageSchema": "card-mapping-ordinary-reverse-lineage-v1",
+  "artifactRoles": ["before", "forwardBlueprint", "forwardRequirements", "forwardTemplate", "forwardCandidate", "currentLookupSnapshot", "reverseWorkbook"],
+  "sourceIds": ["SRC-FW-OA", "SRC-FW-CSV", "SRC-FW-IDENTITY", "SRC-CODE-07", "SRC-CODE-09", "SRC-CODE-11", "SRC-CODE-12", "SRC-CODE-21", "SRC-ORDINARY-WORKBOOK-REVERSE"]
+}

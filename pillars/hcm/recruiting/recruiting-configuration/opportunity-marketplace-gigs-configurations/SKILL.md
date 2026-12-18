@@ -32,6 +32,7 @@ outputs:
   - "skill_run_record"
   - "token_usage_record"
 depends_on:
+  - "hcm.recruiting.recruiting-foundation.geography-hierarchies"
   - "shared.setup-export.task-level-export"
   - "shared.validation.setup-data-validator"
   - "shared.validation.reference-data-validator"
@@ -140,7 +141,10 @@ Use this skill when planning, sequencing, exporting, importing, or validating se
 
 Create Gig Configurations only through the task's CSV export/import workflow.
 
-1. Export the current task CSV package with `shared.setup-export.task-level-export`.
+1. Export the current task CSV package with `shared.setup-export.task-level-export`. When locations are supplied, also use
+   [Geography Hierarchies](../../recruiting-foundation/geography-hierarchies/SKILL.md)
+   to export `ORA_IRC_GEO_HRCHY` from the same environment in data mode.
+   This second export is read-only reference evidence, not an import source.
 2. Add the new configuration to the exported CSV structure and validate the
    resulting package, including the create validations below.
 3. Before submission, present a confirmation summary with a two-column
@@ -194,6 +198,13 @@ candidate package. Do not select a profile automatically.
 
 ## Create Validation
 
+For every new Gig Configuration, including a copy, set `SiteType` to
+`GIG` in the generated configuration row and any related CSV columns that
+carry `SiteType`. Apply this fixed value even when the validated fresh export
+contains zero configuration rows; no existing row is required to establish it.
+Default an omitted value automatically and reject a supplied or copied
+`SiteType` other than `GIG` before package generation.
+
 Before creating an Opportunity Marketplace Gigs Configuration, require a
 nonblank `SiteCode`. If it is missing or blank, stop the create workflow and
 request a `SiteCode` before preparing an import or write.
@@ -232,11 +243,14 @@ business values, and validate every copied value using the same current LOV
 rules as explicitly supplied filters.
 
 For every create request, derive `SequenceOrder` from the fresh current-task
-export. Set it to one greater than the highest existing `SequenceOrder`.
-Ignore any `SequenceOrder` copied from an existing Gig Configuration or
-supplied by the requester; never reuse the source configuration's sequence.
-If the current maximum cannot be established from the fresh export, stop the
-create workflow before preparing a package.
+export after validating its package structure and root configuration member
+`ORA_IRC_MP_SITE_GIG_CONFIG_FILTER.csv`. If that member has valid headers and zero
+data rows, set `SequenceOrder` to `1`. Otherwise, set it to one greater than
+the highest existing numeric `SequenceOrder` for this configuration type.
+Ignore any copied or supplied sequence; never reuse the source configuration's
+sequence. A failed, missing, stale, incomplete, or malformed export is not an
+empty export. Stop before package generation if the export is invalid or the
+maximum cannot be established from populated configuration rows.
 
 For every new availability context created directly or by copying a Gig
 Configuration, generate new technical identifiers before preparing the FSM
@@ -258,6 +272,11 @@ from another configuration.
   never generate an unused child identifier.
 - Verify all generated values are unique within the candidate archive and that
   every child row references its new parent `ObjectCxtCode` before preview.
+
+For every `ORA_IRC_MP_SITE_GIG_CONFIG_AVAIL_CXT_JOB_FAM.csv` row, set
+`JobFamEffectiveStartDate` to the exact ISO `YYYY-MM-DD` `EffectiveStartDate`
+returned by the validated `jobFamiliesLov` record. Do not convert it to a
+slash date or infer its representation from a different FSM date column.
 
 ### Availability-context ObjectTypeCode bootstrap
 
@@ -310,24 +329,20 @@ perform a write for this reference read. Require exactly one geography match.
 If a supplied value has no match or is ambiguous, stop the create workflow and
 display `Location: <provided_location_value> is invalid. Enter a valid location value.`
 
-### Location CSV serialization
+### Location hierarchy CSV serialization
 
-`GeographyName` is a display value used to resolve the geography hierarchy; do
-not write its `CountryCode` directly to
-`GeographyElement1IdentifierValue`, and do not substitute a generic language
-such as `en` for a geography-element language code. Before package generation,
-derive each populated `GeographyElement<N>IdentifierValue` and its paired
-`GeographyElement<N>LanguageCode` from the resolved geography hierarchy and
-the current same-task FSM export contract. Preserve the hierarchy from country
-to its more specific elements.
+Accept country, state/province, city, and qualified leaf-to-country locations,
+including multiple separate locations. Resolve each through the same full
+hierarchy mapping contract used by Opportunity Marketplace Jobs Configurations,
+substituting Gig CSV member names and `ORA_OM_GIG_SITE` only where those differ.
+Preserve every exported geography element and its resolved or valid
+parent-inherited language preference; never shorten a location to its country.
+Apply the same rule to copied locations. A valid empty Gig location CSV does
+not block this lookup.
 
-For example, the exact display value `United States` serializes as
-`GeographyElement1IdentifierValue=United States` and
-`GeographyElement1LanguageCode=US`. The exact display value
-`FL, United States` serializes as `United States`/`US` in element 1 and
-`FL`/`US` in element 2. Do not emit a location child row if this hierarchy
-mapping cannot be proven from current task data; stop and report the mapping
-gap instead.
+Missing, ambiguous, inconsistent-path, or conflicting-language mapping evidence
+remains an actionable blocker. Apply the parent-language fallback only for a
+missing language at a non-country element; never replace a conflicting code.
 
 When an organization value is supplied for a new configuration, validate it
 before preparing the import. Use the public, read-only Recruiting Organization
@@ -338,6 +353,14 @@ organizations available to Recruiting; require exactly one matching result. Do
 not invoke an organization-management skill or perform a write for this
 reference read. If a supplied value has no eligible match or is ambiguous, stop
 the create workflow and display `Organization: <provided_organization_value> is invalid. Enter a valid organization value.`
+
+For each supplied or copied organization, resolve its exact Recruiting LOV
+identity and then run the [organization FSM key resolution](ora-resource/ora_reference_lookups.md#organization-fsm-key-resolution)
+within `GC.VALIDATE_REFERENCES`. Populate `OrgUnitOrganizationCode`,
+`OrgUnitEffectiveStartDate`, and `OrgUnitBusinessGroupId` only from evidence
+bound to that resolved organization. A valid LOV name alone does not establish
+these import keys. Use the shared REST client for the declared read-only
+lookups; no additional Python helper is required.
 
 When a job family value is supplied for a new configuration, validate it before
 preparing the import. Use the public, read-only Job Family LOV/REST endpoint

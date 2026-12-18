@@ -1,0 +1,380 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "ORA_GMS_MANAGE_PROJECT_FOUNDATION_DESCRIPTIVE_FLEXFIELDS",
+      "task_name": "Manage Grants Management Descriptive Flexfields",
+      "start_node": "GMS_DFF.INPUT",
+      "nodes": [
+        {
+          "id": "GMS_DFF.INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "GMS_DFF.LOOKUPS",
+            "failed": "GMS_DFF.RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Selected stage; require definition fields only for definition work",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 7
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GMS_DFF.LOOKUPS",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "GMS_DFF.DEPENDENCIES",
+            "failed": "GMS_DFF.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "GMS_DFF.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every selected definition design; obtain verified parent Name/Delimiter from the current baseline. For an already completed bound template whose helper alone reports unknown status, apply find_gms_dff_template_result; never treat confirmed failure/timeout as unknown or create another export to reconcile it",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 7
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GMS_DFF.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "GMS_DFF.DEFAULTS",
+            "failed": "GMS_DFF.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "GMS_DFF.LOOKUPS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Selected operation; skip unrelated definition dependencies for reads",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 17
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GMS_DFF.DEFAULTS",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "GMS_DFF.DESIGN",
+            "failed": "GMS_DFF.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "GMS_DFF.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Selected context/character-segment/label definition operation",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 7
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GMS_DFF.DESIGN",
+          "node_type": "decision",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "read_only": "GMS_DFF.READ_GATE",
+            "prepare": "GMS_DFF.PREPARE_GATE",
+            "controlled_test": "GMS_DFF.TEST_GATE",
+            "fsm_import": "GMS_DFF.IMPORT_GATE",
+            "api_deploy": "GMS_DFF.DEPLOY_GATE",
+            "unsupported": "GMS_DFF.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "GMS_DFF.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "For a native candidate enforce Finished-package ancestry and template order in ora_input_validation.md on the exact ZIP before preview; missing/invalid ancestor values, rows or template/key order return unsupported with input-validation issues. Select supported preparation, read, scope-verified FSM import, approved nonproduction exception or exact-target API deployment; advanced branches remain unsupported; package checks are Not Applicable to read-only/API-only branches",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 7
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GMS_DFF.READ_GATE",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "verified": "GMS_DFF.DONE_READ",
+            "incomplete": "GMS_DFF.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "GMS_DFF.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Complete only the selected read/export/inspection/status assertion; no write",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 7
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GMS_DFF.PREPARE_GATE",
+          "node_type": "step",
+          "sequence": 70,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "prepared": "GMS_DFF.DONE_PREPARED",
+            "incomplete": "GMS_DFF.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "GMS_DFF.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require passed finished-package ancestor/value/template-order checks on exact candidate, counts and three source hashes, references, preservation and limitation preview; do not upload or require execution approval",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 8
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GMS_DFF.TEST_GATE",
+          "node_type": "step",
+          "sequence": 80,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "approved": "GMS_DFF.VERIFY",
+            "incomplete": "GMS_DFF.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "GMS_DFF.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Recheck native-template/composite-key order on identical candidate at existing pre-import handoff, delegate exact nonproduction artifact and disclosed limitations to owning Data Loader approval; submit only under its current approval",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 9
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GMS_DFF.IMPORT_GATE",
+          "node_type": "step",
+          "sequence": 85,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "approved": "GMS_DFF.VERIFY",
+            "incomplete": "GMS_DFF.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "GMS_DFF.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Recheck native-template/composite-key order on identical candidate at existing pre-import handoff; require verified applicable current-state/protection and full affected-set evidence, confirmed target, active task-bound Run Book, positive sequence and owning Data Loader exact-artifact approval; no production uncertainty exception",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 10
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GMS_DFF.DEPLOY_GATE",
+          "node_type": "step",
+          "sequence": 90,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "approved": "GMS_DFF.VERIFY",
+            "incomplete": "GMS_DFF.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "GMS_DFF.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "User-confirmed exact application/code API deployment of independently verified configured state with effective privileges and its own action-time approval; no new import, full environment inventory or FSM uncertainty acceptance",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 11
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GMS_DFF.VERIFY",
+          "node_type": "step",
+          "sequence": 100,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "verified": "GMS_DFF.DONE_TEST",
+            "incomplete": "GMS_DFF.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "GMS_DFF.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "For FSM review native result/warning/process logs and fresh independently completed saved-state export comparing requested/preserved values; DataLoader SUCCESS alone is insufficient. For a selected deployment require actual exact-target terminal/status/error evidence; unselected branches are Not Applicable; retain impact/transaction limits",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 12
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GMS_DFF.DONE_READ",
+          "node_type": "terminal",
+          "sequence": 110,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "GMS_DFF.READ_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Selected read completed; configuration_submitted false; exported evidence only",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 13
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GMS_DFF.DONE_PREPARED",
+          "node_type": "terminal",
+          "sequence": 120,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "GMS_DFF.PREPARE_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Immutable local candidate prepared; configuration_submitted false; submission_ready false until owning approval",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 14
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GMS_DFF.DONE_TEST",
+          "node_type": "terminal",
+          "sequence": 130,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "GMS_DFF.VERIFY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Selected submitted stage verified only within its evidenced scope; no implied unverified FSM impact, transaction acceptance or overall production qualification",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 15
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GMS_DFF.RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 140,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Invalid/unsupported inputs, failed or unresolved stage, missing execution approval or partial/unknown result",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 16
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

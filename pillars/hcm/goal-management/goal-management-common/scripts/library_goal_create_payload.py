@@ -56,7 +56,14 @@ def has_default_value_expression(field: dict[str, Any]) -> bool:
     ) == "true"
 
 
-def uses_server_external_id_derivation(metadata: dict[str, Any]) -> bool:
+def uses_server_external_id_derivation(metadata: dict[str, Any], *, provider: str = "rest") -> bool:
+    """REST omission eligibility only, not proof of the default's value.
+
+    Native HDL does not execute the REST defaulting contract. The historical
+    helper name is retained for callers; equality remains a read-back invariant.
+    """
+    if provider not in {"rest", "fscr_hdl"}:
+        return False
     live_attributes = attributes(metadata)
     return has_default_value_expression(
         live_attributes.get("GoalId", {})
@@ -271,6 +278,9 @@ def validate_create(
         or not str(payload["BusinessUnitId"]).isdigit() or int(payload["BusinessUnitId"]) < 1):
         errors.append({"field": "BusinessUnitId", "code": "INVALID_ID", "message": "Resolve one positive Business Unit ID."})
     external_id = payload.get("GoalExternalId")
+    if "GoalExternalId" in payload and (not isinstance(external_id, str) or not external_id.strip()):
+        errors.append({"field": "GoalExternalId", "code": "INVALID_EXTERNAL_ID",
+                       "message": "A supplied External ID must be a nonblank string."})
     field = live_attributes.get("GoalExternalId", {})
     maximum = int(field.get("maxLength") or field.get("precision") or 0)
     if external_id and maximum and len(str(external_id)) > maximum:
@@ -358,7 +368,7 @@ def approval_preview(
         display.append(
             {
                 "field": "GoalExternalId default",
-                "value": "Fusion derives GoalExternalId from generated GoalId; post-create equality verification is required.",
+                "value": "REST metadata advertises defaults. GoalExternalId must equal generated GoalId on read-back; the flags alone do not prove this relationship.",
             }
         )
     fingerprint = hashlib.sha256(canonical_payload.encode("utf-8")).hexdigest()
@@ -428,6 +438,9 @@ def approval_is_current(
 def verify_created_goal(expected: dict[str, Any], actual: dict[str, Any], *, metadata: dict[str, Any] | None = None) -> list[dict[str, str]]:
     """Return blocking verification mismatches for one freshly created row."""
     errors: list[dict[str, str]] = []
+    if actual.get("GoalExternalId") is None or not str(actual.get("GoalExternalId", "")).strip():
+        errors.append({"field": "GoalExternalId", "code": "INVALID_CREATED_STATE",
+                       "message": "Created Library Goal requires a non-null external identity."})
     for name in KEY_CREATE_FIELDS:
         if actual.get(name) in (None, ""):
             errors.append(
@@ -461,10 +474,12 @@ def verify_created_goal(expected: dict[str, Any], actual: dict[str, Any], *, met
                 "message": "Returned Available To meaning does not match the approved Visible code.",
             }
         )
-    if metadata is not None and uses_server_external_id_derivation(metadata) and "GoalExternalId" not in expected:
+    # This is the owning workflow's generated-identity contract, independently
+    # of REST metadata flags. It also applies to loader post-load verification.
+    if "GoalExternalId" not in expected:
         if actual.get("GoalId") in (None, "") or str(actual.get("GoalId")) != str(actual.get("GoalExternalId")):
             errors.append({"field": "GoalExternalId", "code": "GENERATED_ID_MISMATCH",
-                           "message": "Verify the metadata-declared generated GoalId/GoalExternalId relationship."})
+                           "message": "The omitted-ID contract requires a non-null GoalExternalId equal to the generated GoalId; metadata flags do not prove it."})
     return errors
 
 
@@ -584,6 +599,19 @@ def build_update_execution_preview(
                 raise PayloadValidationError(f"current metadata does not allow {name} update")
             if name not in row:
                 raise PayloadValidationError(f"fresh current state must include {name} before preview")
+            if name == "GoalExternalId":
+                if (row[name] not in (None, "") or row.get("StatusCode") != "I"
+                        or not isinstance(value, str) or value != str(row.get("GoalId"))):
+                    raise PayloadValidationError(
+                        "External ID repair requires an inactive goal with a missing ID; "
+                        "set only the freshly read GoalId as GoalExternalId"
+                    )
+                maximum = int(field.get("maxLength") or field.get("precision") or 0)
+                if not maximum or len(value) > maximum:
+                    raise PayloadValidationError("External ID repair requires a current valid metadata length")
+                if changes.get("StatusCode", "I") != "I":
+                    raise PayloadValidationError("Verify identity repair before a separate activation")
+                precondition["StatusCode"] = row["StatusCode"]
             if name == "StatusCode":
                 if value not in VALID_STATUS_CODES:
                     raise PayloadValidationError("StatusCode must resolve to I or A")

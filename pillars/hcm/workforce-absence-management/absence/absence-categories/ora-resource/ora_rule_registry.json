@@ -5,8 +5,33 @@
     {
       "task_code": "ORA_ANC_MANAGE_ABSENCE_CATEGORIES",
       "task_name": "Absence Categories",
-      "start_node": "AC.VALIDATE_INPUT",
+      "start_node": "AC.CHECK_REDWOOD_PROFILE",
       "nodes": [
+        {
+          "id": "AC.CHECK_REDWOOD_PROFILE",
+          "node_type": "decision",
+          "sequence": 5,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "enabled": "AC.VALIDATE_INPUT",
+            "not_enabled": "AC.HANDLE_ISSUE",
+            "unresolved": "AC.HANDLE_ISSUE",
+            "lookup_failed": "AC.HANDLE_ISSUE"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every invocation uses resolve_absence_redwood_site_profile before business reads, source preparation, execution or DFF delegation; only the exact configured Site Y result permits the selected task to continue",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 48
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
         {
           "id": "AC.VALIDATE_INPUT",
           "node_type": "step",
@@ -17,13 +42,15 @@
             "valid": "AC.APPLY_SERVER_RULES",
             "invalid": "AC.HANDLE_ISSUE"
           },
-          "prerequisites": [],
+          "prerequisites": [
+            "AC.CHECK_REDWOOD_PROFILE"
+          ],
           "on_failure": "stop",
           "applies_when": "Every Absence Categories validation or Data Loader preparation request",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 69
+            "line": 78
           },
           "readiness": {
             "status": "ready",
@@ -48,7 +75,7 @@
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 82
+            "line": 86
           },
           "readiness": {
             "status": "ready",
@@ -76,7 +103,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 44
+            "line": 49
           },
           "readiness": {
             "status": "ready",
@@ -100,11 +127,11 @@
             "AC.RESOLVE_CATEGORY_IDENTITY"
           ],
           "on_failure": "stop",
-          "applies_when": "Every create request after a parent Status is supplied; for non-create requests return not_applicable, and reuse the same resolver for an associated-type Status when present",
+          "applies_when": "Every create request after a parent Status is supplied or defaulted to Active; for non-create requests return not_applicable, and reuse the same resolver for an associated-type Status when present",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 45
+            "line": 50
           },
           "readiness": {
             "status": "ready",
@@ -132,7 +159,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 46
+            "line": 51
           },
           "readiness": {
             "status": "ready",
@@ -156,11 +183,11 @@
             "AC.RESOLVE_LEGISLATION"
           ],
           "on_failure": "stop",
-          "applies_when": "An associated absence type is supplied; otherwise return not_applicable",
+          "applies_when": "An associated absence type is supplied for create or maintenance. Association-only ZAP returns not_applicable here and resolves the existing child through AC.RESOLVE_ASSOCIATION_ZAP; removal does not require today's active-type LOV.",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 47
+            "line": 52
           },
           "readiness": {
             "status": "ready",
@@ -174,6 +201,7 @@
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
+            "association_zap_normalized": "AC.RESOLVE_ASSOCIATION_ZAP",
             "create_normalized": "AC.REFRESH_DATALOADER_TEMPLATE",
             "non_create_normalized": "AC.REFRESH_DATALOADER_TEMPLATE",
             "invalid": "AC.HANDLE_ISSUE"
@@ -182,11 +210,108 @@
             "AC.RESOLVE_ASSOCIATED_TYPE"
           ],
           "on_failure": "stop",
-          "applies_when": "Every date-effective Absence Categories Data Loader preparation request",
+          "applies_when": "Every date-effective request. Only explicit full-history ZAP of an existing association takes association_zap_normalized; parent ZAP and other operations retain their Data Loader branch. Never switch DELETE_CHANGES to ZAP.",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 70
+            "line": 79
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AC.RESOLVE_ASSOCIATION_ZAP",
+          "node_type": "step",
+          "sequence": 75,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "AC.ENFORCE_ASSOCIATION_ZAP",
+            "lookup_failed": "AC.HANDLE_ISSUE"
+          },
+          "prerequisites": [
+            "AC.NORMALIZE_EFFECTIVE_OF"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Explicit association-only ZAP: use resolve_absence_category_association_zap to obtain complete history, returned dated keys and an offline immutable preview; no mutation",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 53
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AC.ENFORCE_ASSOCIATION_ZAP",
+          "node_type": "decision",
+          "sequence": 77,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "eligible": "AC.ASSOCIATION_ZAP_GATE",
+            "blocked": "AC.HANDLE_ISSUE"
+          },
+          "prerequisites": [
+            "AC.RESOLVE_ASSOCIATION_ZAP"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Association-only ZAP: enforce the scoped REST execution contract and immutable preview; prohibit parent, flex and underlying absence-type changes",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 75
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AC.ASSOCIATION_ZAP_GATE",
+          "node_type": "decision",
+          "sequence": 78,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "AC.DONE_ASSOCIATION_ZAP_READY",
+            "blocked": "AC.HANDLE_ISSUE"
+          },
+          "prerequisites": [
+            "AC.ENFORCE_ASSOCIATION_ZAP"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Confirm profile, identity, maintenance access, full-history evidence, scope and validated immutable request preview before the separate exact approval step; no execution here",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 93
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AC.DONE_ASSOCIATION_ZAP_READY",
+          "node_type": "terminal",
+          "sequence": 79,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "AC.ASSOCIATION_ZAP_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Association-only ZAP preview is ready for the separate references/association-delete-rest.md approval and execution contract; not submitted or successful",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 94
           },
           "readiness": {
             "status": "ready",
@@ -211,7 +336,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 48
+            "line": 54
           },
           "readiness": {
             "status": "ready",
@@ -237,7 +362,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 49
+            "line": 55
           },
           "readiness": {
             "status": "ready",
@@ -263,7 +388,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 50
+            "line": 56
           },
           "readiness": {
             "status": "ready",
@@ -288,7 +413,7 @@
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 37
+            "line": 43
           },
           "readiness": {
             "status": "ready",
@@ -313,7 +438,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 63
+            "line": 76
           },
           "readiness": {
             "status": "ready",
@@ -338,7 +463,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 80
+            "line": 95
           },
           "readiness": {
             "status": "ready",
@@ -360,7 +485,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 81
+            "line": 96
           },
           "readiness": {
             "status": "ready",
@@ -382,7 +507,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 82
+            "line": 97
           },
           "readiness": {
             "status": "ready",
@@ -404,7 +529,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 83
+            "line": 98
           },
           "readiness": {
             "status": "ready",

@@ -129,15 +129,35 @@ when the requirement explicitly says the profile is required, mandatory, or
 must be enforced. If the requirement merely describes the population, default
 `RequiredFlag` to `false`.
 
-## Worker and hierarchy evidence
+## Worker selector and assignment execution
 
-`workersLov` / `getall_workersLov` may select the worker and active assignment
-only. They never supply or derive CascadingLevel values.
+`workersLov` / `getall_workersLov` or current worker/assignment reads resolve
+only the selected worker and active assignment. They never derive CascadingLevel.
 
-When a current, verified worker read advertises direct-report or hierarchy
-evidence, use it to validate the requested scope: no direct reports permits
-only `"0"`; direct reports permit `"1"` and `"2"`; verified descendants are
-required for `"999999"` and `"1000000"`. Do not invent a worker hierarchy
-endpoint or call an unproven CascadingLevel LOV. If hierarchy evidence is not
-advertised, default `"0"` remains executable; a requested non-Self scope is
-blocked pending verified hierarchy evidence.
+All five supported CascadingLevel values configure one population-selector row.
+Report retrieval, report counts, current hierarchy availability and response shape
+are not prerequisites to saving that selector, even when no reports currently
+exist. Do not downgrade a requested scope to Self. Verify the saved person,
+assignment, parent and exact scope code after loading. ESS evaluates the configured
+selector and eligibility and creates assignments during execution; verify actual
+assignment outcomes after that process. No precomputed report list or count is
+required for ESS approval either. Preserve existing metadata, identity, date,
+parent, duplicate, capture and approval checks.
+
+## HR performance goal edit permission (create only)
+
+For a new HR performance goal added to a regular Goal Plan, including library
+copies, resolve `AllowKeyAttrUpdateFlag` to **false when omitted**. Preserve an
+explicit boolean true/false choice; reject null, blanks, strings, and integers
+at the semantic boundary. Do not inherit this permission from library records
+or generic target defaults. Show “Allow assignees to edit goal definition: No
+(default)” in the immutable preview when defaulted.
+
+Both REST create builders apply this rule. Native HDL uses the Goal component
+and verified `semanticFields` / `fieldMetadata` boolean value maps (normally N/Y).
+FSCR source preparation must resolve the same value through its registered
+schema before Core capture. A missing mapping blocks preparation. Header-only,
+association-only, library creation, and unspecified updates are unaffected.
+Fresh post-create reads must include the permission; call
+`verify_goal_edit_permission` with semantic stored and approved values. A
+missing or mismatched value blocks completion and assignment.

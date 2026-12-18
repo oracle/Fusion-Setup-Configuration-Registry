@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "fscr-complete-translation-state-recovery-v1",
+  "root": {"entity": "EXM_MAP_TYPE", "keyFields": ["FromLookupType", "MapTypeCode"], "field": "Description"},
+  "related": {
+    "entity": "EXM_MAP_TYPE_TRANSLATION",
+    "keyFields": ["EXM_MAP_TYPE.FromLookupType", "EXM_MAP_TYPE.MapTypeCode", "Language"],
+    "parentKeyMap": {"FromLookupType": "EXM_MAP_TYPE.FromLookupType", "MapTypeCode": "EXM_MAP_TYPE.MapTypeCode"},
+    "fields": ["Description", "SourceLang"]
+  },
+  "writeOrder": "root-before-related",
+  "relatedSetters": "literal-nontranslatable",
+  "sourceIds": ["SRC-FW-OA", "SRC-FW-CSV", "SRC-FW-IDENTITY"]
+}

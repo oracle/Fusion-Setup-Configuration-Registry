@@ -16,6 +16,7 @@
 
 | Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
 |---|---|---|---|---|---|
+| Minimum-release eligibility is checked by TD.CHECK_RELEASE | Blocker | find_target_environment_release | Current releaseVersion is missing, malformed, unverified for the exact target, or lower than 11.13.26.10.0 | Compare the five numeric components as an integer tuple against (11, 13, 26, 10, 0), inclusively; never compare version strings lexicographically. A lower release is unavailable; unknown or invalid evidence is blocked. Stop at TD.ERROR_HANDLE before task input validation, task-specific or reference reads, metadata, sample generation, export, preparation, preview, approval, or import. No waiver, alternate route, or registry-readiness override may bypass eligibility. | No |
 | Every supported mutation | Blocker | verify_authorization_ldg_scope | Route is not core.data-loader HDL with PayrollTimeDefinition, target or LDG access fails, or approval is not bound to exact preview | Complete all read-only preflights and request one approval for immutable DAT | No |
 | Every task-routed request | Blocker | bootstrap_task_context | Existing task context conflicts with active project, catalog task, nested skill, or sequence | Stop and disclose the field; bootstrap only a missing safe context | No |
 | Parent create | Blocker | resolve_payroll_time_definition | Required identity is missing, export evidence is unusable or explicitly relevant, parent key exists, a true reference fails, or TimeDefinitionId or GUID is supplied | Preserve supplied values and build MERGE only after zero-candidate and reference checks | No |
@@ -37,6 +38,7 @@
 
 | Resolver | When Required | Values Needed | Source File |
 |---|---|---|---|
+| find_target_environment_release | Every task operation before task-specific reads or artifacts | Verified current target releaseVersion and target identity | ora_reference_lookups.md |
 | bootstrap_task_context | Before task-routed validation | TaskContextPath, Sequence, TaskName, TaskCode, SkillPath, Offering, FunctionalArea | ora_reference_lookups.md |
 | resolve_legislative_data_group | Every request | LegislativeDataGroupId, LegislativeDataGroupName, LegislationCode | ora_reference_lookups.md |
 | resolve_payroll_time_definition | Every parent/child operation and base or period reference | ParentCandidateCount, ChildCandidateCount, GroupingKey, parent and child natural-key values, reference codes | ora_reference_lookups.md |
@@ -72,7 +74,12 @@ Parent create is ready for preview after basic inputs, safe DAT, LDG/reference r
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
+| TD.CHECK_RELEASE | decision | 2 | design_enforcement | supported->TD.VALIDATE_INPUT;unsupported->TD.ERROR_HANDLE;blocked->TD.ERROR_HANDLE | TD.LOOKUP_RELEASE | stop | Every task operation; evaluate only minimum-release eligibility, not later task design rules |
 | TD.BUILD_CREATE_DAT | step | 80 | design_enforcement | built->TD.VALIDATE_CREATE_SCHEMA;blocked->TD.ERROR_HANDLE | TD.CREATE_DEPENDENCY_READY | stop | Construct parent MERGE from preserved normalized supplied values and continue preflight |
 | TD.BUILD_DELETE_DAT | step | 85 | design_enforcement | built->TD.VALIDATE_DELETE_SCHEMA;blocked->TD.ERROR_HANDLE | TD.DELETE_IMPACT_READY | stop | Construct one parent natural-key DELETE without TimeDefinitionId or child DELETE rows and continue preflight |
 | TD.BUILD_USAGE_ASSIGN_DAT | step | 90 | design_enforcement | built->TD.VALIDATE_USAGE_ASSIGN_SCHEMA;blocked->TD.ERROR_HANDLE | TD.USAGE_ASSIGN_READY | stop | Construct TimeDefinitionUsage MERGE from parent code, LDG, and preserved UsageType meaning |
 | TD.BUILD_USAGE_REMOVE_DAT | step | 95 | design_enforcement | built->TD.VALIDATE_USAGE_REMOVE_SCHEMA;blocked->TD.ERROR_HANDLE | TD.USAGE_REMOVE_READY | stop | Construct TimeDefinitionUsage DELETE from parent code, LDG, and preserved UsageType meaning |
+
+## Minimum Release Enforcement Source
+
+- Developer instruction: Time Definitions, must be unavailable in environments below 11.13.26.10.0. Only release-discovery preflight may run before eligibility passes. Informational help may explain availability without executing the task.

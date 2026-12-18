@@ -1,0 +1,340 @@
+{
+  "task_code": "EXM_MANAGE_EXPENSE_AUDIT_LIST_RULES",
+  "first_data_row": 4,
+  "last_data_row": 503,
+  "sheets": [
+    {
+      "name": "Audit List Rules",
+      "entity": "EXM_AUDIT_LIST_RULE",
+      "fields": [
+        {
+          "key": "operation",
+          "label": "Action",
+          "workbook_label": "Action *",
+          "kind": "operation",
+          "required": true,
+          "section": "Rule Details",
+          "entry_guidance": "Create adds a new record. Edit changes an existing record.",
+          "legacy_workbook_labels": [
+            "Operation *"
+          ]
+        },
+        {
+          "key": "Name",
+          "label": "Name",
+          "workbook_label": "Name *",
+          "kind": "text",
+          "required": true,
+          "section": "Rule Details",
+          "entry_guidance": "Enter the name shown in Manage Expense Audit List Rules.",
+          "legacy_workbook_labels": [
+            "Rule Name *",
+            "Name *",
+            "Rule name *"
+          ]
+        },
+        {
+          "key": "Description",
+          "label": "Description",
+          "workbook_label": "Description",
+          "kind": "text",
+          "required": false,
+          "section": "Rule Details",
+          "entry_guidance": "Enter the rule description.",
+          "legacy_workbook_labels": [
+            "Description"
+          ]
+        },
+        {
+          "key": "ReceiptDelayFlag",
+          "label": "Maximum Number of Days to Wait for Original Receipt Package",
+          "workbook_label": "Selected",
+          "kind": "choice",
+          "required": false,
+          "section": "Original Receipt Package",
+          "entry_guidance": "Choose Yes to select this criterion, or No to leave it unselected.",
+          "legacy_workbook_labels": [
+            "Receipt Delay?",
+            "Select Receipt Package Criterion",
+            "Receipt package?"
+          ]
+        },
+        {
+          "key": "ReceiptDelayDays",
+          "label": "Maximum Number of Days to Wait for Original Receipt Package",
+          "workbook_label": "Maximum Number of Days to Wait for Original Receipt Package",
+          "kind": "positive",
+          "required": false,
+          "section": "Original Receipt Package",
+          "entry_guidance": "Enter a whole number greater than zero, as in the setup UI.",
+          "legacy_workbook_labels": [
+            "Threshold Days",
+            "Maximum Number of Days to Wait for Original Receipt Package",
+            "Receipt wait (days)"
+          ],
+          "workbook_integer": true
+        },
+        {
+          "key": "ReceiptDelayListDays",
+          "label": "Number of Days an Individual Remains on the Audit List",
+          "workbook_label": "Number of Days an Individual Remains on the Audit List",
+          "kind": "positive",
+          "required": false,
+          "section": "Original Receipt Package",
+          "entry_guidance": "Enter a whole number greater than zero, as in the setup UI.",
+          "legacy_workbook_labels": [
+            "Receipt Delay List Days",
+            "Number of Days an Individual Remains on the Audit List (Receipt Package)",
+            "Receipt: audit list days"
+          ],
+          "workbook_integer": true
+        },
+        {
+          "key": "MonthlyTotalFlag",
+          "label": "Allowable Total Monthly Amount of All Expense Reports",
+          "workbook_label": "Selected",
+          "kind": "choice",
+          "required": false,
+          "section": "Monthly Amount",
+          "entry_guidance": "Choose Yes to select this criterion, or No to leave it unselected.",
+          "legacy_workbook_labels": [
+            "Monthly Amount?",
+            "Select Monthly Amount Criterion",
+            "Monthly amount?"
+          ]
+        },
+        {
+          "key": "MonthlyTotalCurrencyCode",
+          "label": "Currency",
+          "workbook_label": "Currency",
+          "kind": "currency",
+          "required": false,
+          "section": "Monthly Amount",
+          "entry_guidance": "Choose the currency for the monthly amount from the list.",
+          "legacy_workbook_labels": [
+            "Currency"
+          ]
+        },
+        {
+          "key": "MonthlyTotalLimit",
+          "label": "Allowable Total Monthly Amount of All Expense Reports",
+          "workbook_label": "Amount",
+          "kind": "positive",
+          "required": false,
+          "section": "Monthly Amount",
+          "entry_guidance": "Enter the value for this criterion. It must be greater than zero.",
+          "legacy_workbook_labels": [
+            "Amount Threshold",
+            "Allowable Total Monthly Amount of All Expense Reports",
+            "Monthly limit"
+          ]
+        },
+        {
+          "key": "MonthlyTotalListDays",
+          "label": "Number of Days an Individual Remains on the Audit List",
+          "workbook_label": "Number of Days an Individual Remains on the Audit List",
+          "kind": "positive",
+          "required": false,
+          "section": "Monthly Amount",
+          "entry_guidance": "Enter a whole number greater than zero, as in the setup UI.",
+          "legacy_workbook_labels": [
+            "Monthly Amount List Days",
+            "Number of Days an Individual Remains on the Audit List (Monthly Amount)",
+            "Monthly: audit list days"
+          ],
+          "workbook_integer": true
+        },
+        {
+          "key": "MonthlyViolationsFlag",
+          "label": "Allowable Number of Policy Violations per Month",
+          "workbook_label": "Selected",
+          "kind": "choice",
+          "required": false,
+          "section": "Policy Violations",
+          "entry_guidance": "Choose Yes to select this criterion, or No to leave it unselected.",
+          "legacy_workbook_labels": [
+            "Policy Violations?",
+            "Select Policy Violations Criterion",
+            "Policy violations?"
+          ]
+        },
+        {
+          "key": "MonthlyViolationsLimit",
+          "label": "Allowable Number of Policy Violations per Month",
+          "workbook_label": "Allowable Number of Policy Violations per Month",
+          "kind": "positive",
+          "required": false,
+          "section": "Policy Violations",
+          "entry_guidance": "Enter a whole number greater than zero, as in the setup UI.",
+          "legacy_workbook_labels": [
+            "Violation Threshold",
+            "Allowable Number of Policy Violations per Month",
+            "Violations / month"
+          ],
+          "workbook_integer": true
+        },
+        {
+          "key": "MonthlyViolationsListDays",
+          "label": "Number of Days an Individual Remains on the Audit List",
+          "workbook_label": "Number of Days an Individual Remains on the Audit List",
+          "kind": "positive",
+          "required": false,
+          "section": "Policy Violations",
+          "entry_guidance": "Enter a whole number greater than zero, as in the setup UI.",
+          "legacy_workbook_labels": [
+            "Violations List Days",
+            "Number of Days an Individual Remains on the Audit List (Policy Violations)",
+            "Violations: audit list days"
+          ],
+          "workbook_integer": true
+        },
+        {
+          "key": "MonthlyReportsFlag",
+          "label": "Allowable Number of Expense Reports per Month",
+          "workbook_label": "Selected",
+          "kind": "choice",
+          "required": false,
+          "section": "Expense Reports",
+          "entry_guidance": "Choose Yes to select this criterion, or No to leave it unselected.",
+          "legacy_workbook_labels": [
+            "Expense Reports?",
+            "Select Expense Reports Criterion",
+            "Expense reports?"
+          ]
+        },
+        {
+          "key": "MonthlyReportsLimit",
+          "label": "Allowable Number of Expense Reports per Month",
+          "workbook_label": "Allowable Number of Expense Reports per Month",
+          "kind": "positive",
+          "required": false,
+          "section": "Expense Reports",
+          "entry_guidance": "Enter a whole number greater than zero, as in the setup UI.",
+          "legacy_workbook_labels": [
+            "Report Threshold",
+            "Allowable Number of Expense Reports per Month",
+            "Reports / month"
+          ],
+          "workbook_integer": true
+        },
+        {
+          "key": "MonthlyReportsListDays",
+          "label": "Number of Days an Individual Remains on the Audit List",
+          "workbook_label": "Number of Days an Individual Remains on the Audit List",
+          "kind": "positive",
+          "required": false,
+          "section": "Expense Reports",
+          "entry_guidance": "Enter a whole number greater than zero, as in the setup UI.",
+          "legacy_workbook_labels": [
+            "Reports List Days",
+            "Number of Days an Individual Remains on the Audit List (Expense Reports)",
+            "Reports: audit list days"
+          ],
+          "workbook_integer": true
+        }
+      ],
+      "legacy_field_order": [
+        "operation",
+        "Name",
+        "Description",
+        "ReceiptDelayFlag",
+        "ReceiptDelayDays",
+        "ReceiptDelayListDays",
+        "MonthlyTotalFlag",
+        "MonthlyTotalLimit",
+        "MonthlyTotalCurrencyCode",
+        "MonthlyTotalListDays",
+        "MonthlyViolationsFlag",
+        "MonthlyViolationsLimit",
+        "MonthlyViolationsListDays",
+        "MonthlyReportsFlag",
+        "MonthlyReportsLimit",
+        "MonthlyReportsListDays"
+      ],
+      "workbook_fields": [
+        "operation",
+        "Name",
+        "Description",
+        "ReceiptDelayDays",
+        "ReceiptDelayListDays",
+        "MonthlyTotalCurrencyCode",
+        "MonthlyTotalLimit",
+        "MonthlyTotalListDays",
+        "MonthlyViolationsLimit",
+        "MonthlyViolationsListDays",
+        "MonthlyReportsLimit",
+        "MonthlyReportsListDays"
+      ],
+      "header_groups": [
+        {
+          "label": "Allowable Total Monthly Amount of All Expense Reports",
+          "fields": [
+            "MonthlyTotalCurrencyCode",
+            "MonthlyTotalLimit"
+          ]
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "flag": "ReceiptDelayFlag",
+      "fields": [
+        "ReceiptDelayDays",
+        "ReceiptDelayListDays"
+      ],
+      "required_when_yes": [
+        "ReceiptDelayDays",
+        "ReceiptDelayListDays"
+      ]
+    },
+    {
+      "flag": "MonthlyTotalFlag",
+      "fields": [
+        "MonthlyTotalLimit",
+        "MonthlyTotalCurrencyCode",
+        "MonthlyTotalListDays"
+      ],
+      "required_when_yes": [
+        "MonthlyTotalLimit",
+        "MonthlyTotalCurrencyCode",
+        "MonthlyTotalListDays"
+      ]
+    },
+    {
+      "flag": "MonthlyViolationsFlag",
+      "fields": [
+        "MonthlyViolationsLimit",
+        "MonthlyViolationsListDays"
+      ],
+      "required_when_yes": [
+        "MonthlyViolationsLimit",
+        "MonthlyViolationsListDays"
+      ]
+    },
+    {
+      "flag": "MonthlyReportsFlag",
+      "fields": [
+        "MonthlyReportsLimit",
+        "MonthlyReportsListDays"
+      ],
+      "required_when_yes": [
+        "MonthlyReportsLimit",
+        "MonthlyReportsListDays"
+      ]
+    }
+  ],
+  "header_row": 3,
+  "legacy_layouts": [
+    {
+      "header_row": 2,
+      "first_data_row": 3,
+      "last_data_row": 502
+    },
+    {
+      "header_row": 4,
+      "first_data_row": 5,
+      "last_data_row": 504
+    }
+  ]
+}

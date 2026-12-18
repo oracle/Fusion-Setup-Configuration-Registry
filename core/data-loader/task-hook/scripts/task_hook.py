@@ -47,7 +47,8 @@ def _positive_int(value: str) -> int:
         raise argparse.ArgumentTypeError("must be a positive integer")
     return result
 
-def data_load(path: Path, task_name: str, sequence: int, override: bool) -> dict[str, Any]:
+def data_load(path: Path, task_name: str, sequence: int, override: bool,
+              *, scope: str | None = None) -> dict[str, Any]:
     runbook_from_task_context(path)
     plan = resolve_task_rules_from_context(
         repository_root=FSCR_ROOT,
@@ -55,6 +56,7 @@ def data_load(path: Path, task_name: str, sequence: int, override: bool) -> dict
         task_name=task_name,
         sequence=sequence,
         allow_readiness_override=override,
+        **({"scope": scope} if scope is not None else {}),
     )
     status = plan.get("taskValidationStatus")
     execute_rules = (
@@ -74,6 +76,24 @@ def data_load(path: Path, task_name: str, sequence: int, override: bool) -> dict
         "This is the supported assisted execution route; absence of a standalone "
         "rule-evaluator command is not an execution-route blocker."
     )
+    execute_rules += (" The LLM must read the selected task skill and resolve any declared localization "
+        "scope from the current request, task data or documented authorized lookup evidence at execution time. "
+        "Run Book creation does not supply scope. If scope_overlays is declared, do not evaluate country "
+        "rules or request a preview until one supported scope is resolved and verified against the "
+        "authoritative legislation. Reinvoke with that scope when needed; stop for ambiguity or conflict.")
+    if "scope" in plan:
+        execute_rules += (" For this localized task, the LLM must read the base skill, scopeSkillPath, "
+            "and every full file in resourceLayers[].sourcePaths in base-then-selected-country order. "
+            "First verify that the requested scope and overlay match the base skill's declared scope_overlays; "
+            "stop for missing, ambiguous or inconsistent scope metadata. "
+            "The LLM interprets tables and supporting prose, performs checks and authorized lookups, and applies "
+            "explicit Rule Key/Operation/Replaces relationships. Retain independent base checks, "
+            "replace only the targeted base rule, and never apply sibling-country rules. "
+            "Use the selected registry workflow graph; flag inconsistent source/graph guidance before execution. "
+            "Return the existing one result per planned logical resource; base and country files are read together. "
+            "Python selects paths only; it does not read or evaluate ora-resource Markdown. "
+            "Include the same scope in build-data-load-preview input and retain the existing preview, "
+            "approval and exact-archive verification steps.")
     if status == "ready":
         next_action = "The rule plan is ready to execute; checks have not yet run. " + execute_rules
     elif status == "overridden":
@@ -144,6 +164,9 @@ def _preview_input(value: dict[str, Any]) -> tuple[Path, str, int, Any, Any, boo
 def build_data_load_preview(value: dict[str, Any]) -> dict[str, Any]:
     """Build the Task Validator preview through the required Task Hook route."""
     context_path, task_name, sequence, final_data, rule_results, override = _preview_input(value)
+    if "scope" in value and not isinstance(value["scope"], str):
+        raise TaskHookError("Execution scope must be an exact non-empty label when supplied.")
+    scope = value.get("scope")
     binding = runbook_from_task_context(context_path)
     plan = resolve_task_rules_from_context(
         repository_root=FSCR_ROOT,
@@ -151,6 +174,7 @@ def build_data_load_preview(value: dict[str, Any]) -> dict[str, Any]:
         task_name=task_name,
         sequence=sequence,
         allow_readiness_override=override,
+        **({"scope": scope} if scope is not None else {}),
     )
     skill_path = plan.get("skillPath")
     if plan.get("taskValidationStatus") == "skipped":
@@ -182,6 +206,7 @@ def build_data_load_preview(value: dict[str, Any]) -> dict[str, Any]:
             rule_results=rule_results,
             allow_readiness_override=override,
             task_code=plan["taskCode"],
+            **({"scope": scope} if scope is not None else {}),
         )
     preview["runbookBinding"] = binding
     return {"route": "data-load", "taskValidation": plan, "preview": preview}
@@ -251,6 +276,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         command.add_argument("--task-name", required=True)
         command.add_argument("--sequence", required=True, type=_positive_int)
         if command_name == "data-load":
+            command.add_argument("--scope", help="Exact localization scope resolved by the LLM for this execution.")
             command.add_argument("--allow-readiness-override", action="store_true")
     return parser.parse_args(argv)
 
@@ -267,7 +293,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 _read_json_object(sys.stdin, "Approved Data Loader input"), args.archive
             )
         elif args.command == "data-load":
-            result = data_load(args.task_context, args.task_name, args.sequence, args.allow_readiness_override)
+            result = data_load(args.task_context, args.task_name, args.sequence, args.allow_readiness_override,
+                               **({"scope": args.scope} if args.scope is not None else {}))
         else:
             raise TaskHookError(f"Unsupported Task Hook command: {args.command}.")
         json.dump(result, sys.stdout, ensure_ascii=False)

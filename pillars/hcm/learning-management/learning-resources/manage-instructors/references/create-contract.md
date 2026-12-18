@@ -2,10 +2,9 @@
 
 ## Evidence and readiness
 
-FDD: [OLC-116674, page 21981495973](https://confluence.oraclecorp.com/confluence/pages/viewpage.action?pageId=21981495973),
-version 6 inspected 2026-09-23; sections Common scope, 3.0 Manage Instructors,
-dependencies, validation and IN-AT-01 through IN-AT-07. Jira OLC-120237 provides
-traceability, not an additional detailed contract. Examples are illustrative.
+Functional behavior is defined by this packaged contract.
+Examples are illustrative. Current deployed metadata and the supported adapter
+must establish execution readiness.
 
 The supplied authoring payload declares learningInstructors, ADF_REST,
 ORA_HCM_REST, MERGE_DELETE, MandatoryOnCreate=personId, surrogate instructorNumber,
@@ -38,100 +37,102 @@ Mandatory checks before a create preview:
    privileges assessed using shared policy. Successful GET alone is not write proof.
 5. Assess ORA_WLF_LEARN_ADMIN_RESOURCES_VBCS_ENABLED; conditional
    ORA_WLF_LEARN_FILTER_BY_SET_MAPPING and deployed WLF_RESOURCE_DFF mandatory
-   fields/value sets. For explicitly deferred Set scope, execute the root-only
-   validate-configuration contract in prerequisite-inspection.md. Require its
-   current configuration_validated result; it does not assert Set is disabled.
-   Required or supplied DFF inputs and Set-enabled creation remain unsupported.
+   fields/value sets. Execute the root-only checker with `setFiltering: "inspect"`
+   to resolve the exact definition HTTP 404 or current-session effective N as
+   disabled. Preserve its evidence and notice. Effective Y requires an accessible
+   Set and supported mapping; missing/denied/ambiguous values remain unresolved.
+   Legacy Set deferral is no longer accepted. Follow prerequisite-inspection.md
+   and require its current configuration_validated result.
+   Required or supplied DFF inputs still require their owning provider. Set-enabled creation is supported when the live registered root schema includes `setId` and the selected Set is accessible.
    Booking search
    profile/index/ESS prerequisites do not gate basic instructor creation.
 6. Exact deployed BO/template, explicit create mapping, personId input, generated
-   instructor number/ID, omitted supplier, status and availability defaults verified.
+   instructor number/ID, optional trainingSupplierId mapping, status and availability defaults verified.
    MERGE_DELETE is not sufficient proof. Missing target evidence is not approval.
 
 The first increment accepts the minimal root only. Additional required Set/DFF
 fields block it until their verified mapping is added; this limitation is not a
-waiver of FDD requirements. Supplier association, children and all other writes
-remain unavailable.
+waiver of required tenant configuration. Optional supplier association is supported after exact active resolution; child writes remain separate.
 
-## Preparation, validation and one approval
+## Preparation and live approval
 
-Read current `core/data-loader/SKILL.md`, `references/user-friendly-output.md`,
-`core/data-loader/task-hook/SKILL.md` and the returned execution guide in full.
-Use the unchanged public interfaces; do not import another pillar's helpers.
+Read current `core/data-loader/SKILL.md`, its task-rule execution guide and
+[Learning interactive import](../../../learning-management-common/references/interactive-import.md).
+Core owns captured source/schema, task validation, preview, approval and submission
+in one live process. Saved preflight/approval envelopes and a second submit command
+are not execution routes. Never generate a DAT/ZIP for approval or persist Core
+captures, hashes or previews.
 
-1. Resolve the live template and attributes through the shared Data Loader.
-   Default editable XLSX uses the supported spreadsheet runtime. When the user
-   explicitly selects DAT/ZIP, prepare a UTF-8 root-only DAT from verified inputs:
-   METADATA columns personId and RestAction; one MERGE row per selected person
-   with RestAction=POST. Omit generated identities, supplier and optional DFF
-   fields only after the current configuration check passes. This is source
-   preparation, not schema validation. Pass the DAT through unchanged shared
-   validate_data_load_file.py and the same task-routed preflight/Task Hook below.
-   Do not use generate_sample_dat.py --format dat for this route: it also creates
-   an attribute-details XLSX and therefore requires the spreadsheet runtime.
-   Do not replace that runtime, bypass validation, or treat a supplied template
-   as current without the shared live-schema check. Keep personnel DAT/ZIP files
-   in protected private runtime storage, outside project/.
-2. Create a draft with `build_proposal` after current person resolution. Its
-   fingerprint binds version, request, target and people; it is not a readiness
-   attestation or approval. Changing a person, input, row, target or version
-   invalidates the old proposal/preview. Resolve duplicates before preview.
-3. Shared preparation CLI (paths are private runtime paths; never secrets):
+1. Retain the validated person/supplier proposal and all creation answers. Prepare
+   one private technical XLSX with a learningInstructors root sheet containing
+   personId and RestAction=POST, plus trainingSupplierId only when selected and setId when filtering is enabled. Pass the current target-bound configuration result to build_proposal(configuration=...). Select each row Set from accessibleSets, preserve its exact digit-string ID in intake, capture and readback, and refresh configuration before every preview. Keep
+   child data out of this source. Generated identities, optional DFF and Set inputs
+   remain subject to the current configuration checks above. The customer-facing
+   intake workbook remains the separate business-friendly template.
+2. Start the declared Learning launcher from the repository root:
 
    ```text
-   python3.11 core/data-loader/scripts/upload_and_initiate.py <source>
-     --task-routed
+   python3 -B pillars/hcm/learning-management/learning-management-common/scripts/learning_import.py
+     --source <private-instructor-source.xlsx>
+     --business-object learningInstructors
+     --task-context <current-project-task-context.json>
+     --task-name "Manage Instructors" --sequence <current-sequence>
      --properties <selected-properties> --run-config <project-run-config>
-     --preflight-envelope-output <private-preflight.json>
+     --token-cache auto --no-open-browser
    ```
 
-   This invocation has no approve-upload flag. Shared code owns actual schema
-   validation, conversion, immutable ZIP and authoritative preflight output.
-   Do not reconstruct envelopes, refresh jobs, publish registration or replace
-   missing metadata. Handle the shared preparation result as documented, not
-   merely by assuming exit zero means approval readiness.
-   For DAT, the filename must be learningInstructors.dat; do not pass
-   --business-object, which the shared CLI allows only for CSV/XLSX.
-4. On the final ZIP, `instructor_workflow.py check-archive --input <proposal.json>
-   --archive <final.zip>` cross-checks exactly one root component, personId values,
-   order and explicit POST rows. It does not validate target schema or privileges.
-   The parser is a defensive cross-check, not a sample/template generation claim.
-5. Require valid shared preflight taskRouted=true, mappingComplete=true and the
-   same archive hash. Use Task Hook `data-load --task-context <context>
-   --task-name "Manage Instructors" --sequence <selected-sequence>`. Ready means
-   rules can run, not that they passed. Execute the returned graph and record
-   honest ordered ruleResults. No readiness overrides for this approved scope.
-6. Use `build-data-load-preview --input-stdin` with taskContextPath, taskName,
-   sequence, ruleResults and finalData containing the archiveSha256, proposal
-   fingerprint/version, target, operation and exact inputs. Include the source
-   proposal in finalData so its revision is bound by the shared preview hash.
-   Ensure only approved private runtime storage receives real identities.
-7. Present current people, supplier=None, known omissions/defaults, warnings,
-   target, operation, row count and exact artifact for the one shared approval.
-   A previous general "go ahead" or candidate selection is not that approval.
-8. After explicit approval, Task Hook approve-data-load-preview, then
-   verify-approved-data-load-archive produces the authoritative validation envelope.
-   Persist it unchanged. Any modified bytes/context/proposal require fresh preview
-   and approval; no hand-authored approved flags, waiver or readiness override.
+   Keep that process and its stdin/stdout connection live across chat turns. A
+   lost, expired or cancelled session requires fresh preparation and approval.
+3. At awaiting_task_rules, use only Core's returned records/nativeSources for
+   source content. For this structured XLSX route, pass the current event and
+   retained proposal directly in memory to instructor_workflow.inspect_captured,
+   or to `instructor_workflow.py check-captured --input-stdin` as
+   `{"event": <current-event>, "proposal": <retained-proposal>}`. Do not save the
+   event to a file or reread the XLSX. This domain check verifies exact root-only
+   POST rows, people, supplier values and order; it supplies no execution authority.
+   The old check-archive command is only a diagnostic for an existing archive,
+   not a prerequisite or approval route for a live session.
+4. Execute every rule resource in Core's returned order, including fresh identity,
+   duplicate, privilege, Set/DFF and configuration checks. Send one rules command
+   with the actual ordered ruleResults to the same session. Captured-row success
+   alone must never mark unrelated checks passed.
+5. Send preview and show Core's Markdown unchanged. A blocker receives its
+   corrective action, not an approval question. Retain the returned previewId only
+   with the live session handle. Candidate selection and root/VILT intent are not
+   load approval.
+6. After the user's exact load approval, send approve with that previewId to the
+   same process. Core generates DAT/ZIP only now, in memory, then uploads and
+   initiates once. Do not create or replay disk approval envelopes, refresh the
+   source, or start a separate submission command. On changes, cancel and prepare
+   a new session. Reconcile uncertain outcomes; never retry a write automatically.
 
-## Submission and separately requested verification
+## VILT during instructor creation
 
-Only after the above exact approval, invoke the unchanged shared uploader with
-`--approved-preflight-envelope`, `--task-validation-envelope`,
-`--approve-upload`, the same properties and run-config. Do not pass `--task-routed`
-on this submission: task routing is retained in the approved preflight, and the
-shared CLI rejects routing overrides with that envelope. No source revalidation,
-repackaging or refreshing lookups after approval. No private POST alternative.
-Shared upload_approved_preflight validates target, Run Book, artifact and Task Hook
-binding before transport. Preserve its documented response and retry semantics;
-add no instructor retry loop. Stop uncertain outcomes and reconcile before retry.
+Retain the explicit optional VILT decision independently of supplier, materials
+and custom-field decisions. For Yes, follow [Instructor VILT](instructor-vilt.md):
+select an enabled configured provider and an active dependent account, retain the
+provider username and status, and run the current target/loader preflight before
+root creation. Missing mappings block the accepted combined journey; proceed with
+the root alone only if the user explicitly defers VILT.
 
-Return initiation output immediately, preserving shared Markdown. On a separate
-user request for status/results, use shared get_data_load_info.py for terminal
+After root loading reaches verified success, use the actual returned instructor
+number and matching person/resource identity for the separate VILT child request.
+Refresh expired provider/account proofs, complete request-bound foundations, and
+start the VILT adapter's own live Core session. Root approval does not authorize
+the child load. Verify the association and preservation of the root/DFF/other
+associations. If the child is blocked or fails, retain the successful root and
+pending VILT details; resume the child operation without recreating the instructor.
+The packaged route currently uses these two separately approved operations and
+does not claim atomic instructor-plus-VILT creation or external scheduling readiness.
+
+## Submission and verification
+
+Return initiation output immediately, preserving shared Markdown. Follow the parent
+runbook contract using shared get_data_load_info.py for terminal
 status, loaded/failed counts and row-level errors, then declared shared GET readback
 by each personId. Do not equate submission, completed job and verified business
 state. Require exactly one accessible instructor, linked person, generated number,
-instructorStatus and absent supplier; missing response fields stay unknown.
+instructorStatus and the expected supplier association or omission; missing response fields stay unknown.
 Readback names instructorStatus (UI layout.json:83), not CAP's status attribute.
 Scheduling availability and child state remain separately unverified.
 

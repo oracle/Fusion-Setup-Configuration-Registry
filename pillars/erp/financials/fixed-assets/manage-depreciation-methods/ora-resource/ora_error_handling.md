@@ -14,6 +14,7 @@
 | Exact identity exists with different or missing requested parent/child values | Show the business differences. Existing-definition changes and detail additions are out of scope; request a different identity for creation without silently renaming the request. |
 | Existing-definition mutation is requested | Return the Creation Scope restriction before live calls or packaging; do not perform an eligibility investigation or infer permission from asset data. |
 | Formula representation or import validation fails | Stop the affected creation; preserve the supplied formula and report the exact issue. Do not rewrite the formula or run depreciation automatically. |
+| Business formula has no maintained import-conversion profile | Classify catalog_or_metadata_mismatch and report a framework capability gap owned by the skill maintainer. Preserve complete business inputs and any local calculation results; stop affected packaging. Do not request customer-authored JSON, parsed expressions or a donor as a mandatory input. |
 | A separately requested formula calculation test fails or is unavailable | Report that test result separately. Do not claim calculation correctness from import success or readback. |
 | Local Formula Calculation Checks return missing input, an error, mismatch or unsupported | Follow the outcome handling in Formula Calculation Checks. Ask for missing business test inputs; retain failing samples and unsupported context/functions without rewriting the expression or claiming a pass. Local success is not Fusion execution evidence. |
 | Export/import API or job fails | Classify Fusion API, process failed, timeout, or transport/environment as appropriate; use the owning shared/core workflow for status/log retrieval. No blind resubmission. |
@@ -50,7 +51,7 @@ The parent's design approval remains required before ZIP creation.
 | Input and reference preview | Confirm target, action, code, description, life, type, basis, reference set, applicable options, and exact business differences. Technical keys remain internal. |
 | Design and artifact review | Parent shows all resolved defaults, intended parent/child changes and counts, final immutable artifact/hash, and unresolved issues through its established previews. |
 | Submission receipt | Accepted initiation is pending parent verification; capture the receipt through Data Loader. Never equate upload success with method creation. |
-| Verification criteria for parent | Require terminal process success and ProcessLog review, then fresh exact code/life/set parent comparison and all applicable child rate/formula values, including every approved DFF context/value through its per-owner field map. Confirm enabled state and intended flags; incomplete reads cannot establish success. |
+| Verification criteria for parent | Require terminal process success and ProcessLog review, then fresh exact code/life/set parent comparison and all applicable child rate/formula values, including every approved DFF context/value through its per-owner field map. Verify intended flags using Disabled State Verification in ora_defaulting_rules.md: an omitted Enabled/Disabled choice with blank/null read-back is not a finding; explicitly disabled values and conflicting or unresolved requested states still require disclosure. Incomplete reads cannot establish success. |
 
 ## Refusal Rules
 

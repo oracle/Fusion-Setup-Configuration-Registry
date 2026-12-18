@@ -36,9 +36,9 @@ mandatory questions.
 | Life in Months | Yes | For month-based life derive 12 times explicit years plus residual months; preserve explicit period counts unchanged; otherwise no default | Method definitions and applicable table-rate rows | No |  |
 | Reference Data Set | No | Enterprise Set | Omitted during create preparation; preserve an explicit selection | No | resolve_method_reference_set |
 | Depreciate in Year Retired | No | Propose Yes on create after applicability and target serialization are verified | Applicable new method definitions | No | resolve_method_export_metadata |
-| Straight-Line Method | No | Calculated: fixed Yes (checked, disabled). Flat-rate, Formula and Production: fixed No (unchecked, disabled). Table: default No (unchecked, editable); preserve explicit Yes or No | New method definitions; Production remains subject to its unresolved import mapping | Reject a value conflicting with a fixed setting; do not silently replace it. Table: preserve explicit choice | resolve_method_export_metadata |
+| Straight-Line Method | No | Calculated: fixed Yes (checked, disabled). Flat-rate and Formula: fixed No (unchecked, disabled). Table: default No (unchecked, editable); preserve explicit Yes or No | New supported method definitions | Reject a value conflicting with a fixed setting; do not silently replace it. Table: preserve explicit choice | resolve_method_export_metadata |
 | Method Type | No | Map explicit Method Type; no type default | Method definitions and applicable table-rate rows | No | resolve_method_export_metadata |
-| Calculation Basis | No | Calculated requires Cost; other types require an applicable explicit basis. Do not apply Cost as a universal default | Applicable method definitions | No | resolve_method_export_metadata |
+| Calculation Basis | No | Calculated requires Cost; other supported types require an applicable explicit basis; no universal default | Applicable method definitions | No | resolve_method_export_metadata |
 | Prorate Periods per Year | No | No default; use explicit applicable prorate-period count | Method definitions and applicable table-rate rows | No |  |
 | Description | No | Use exact validated Method Code only when Description is omitted on create | Applicable method definitions | No |  |
 | Unspecified DFF context and values | No | Blank only when Method DFF Resolution confirms no applicable requirement or returns NO_CONFIGURED_DFF; never invent required values or copy another owner's fields | After shared DFF resolution for a new header or Flat-rate row; never repair an immutable ZIP | No | resolve_method_flexfield_design |
@@ -55,13 +55,13 @@ mandatory questions.
 | Disabled | No | Apply Create Blank Defaults when omitted on create | Applicable method definitions | No |  |
 | Guarantee Rate Method | No | Apply Create Blank Defaults when omitted on create | Applicable method definitions | No |  |
 | Japan Impairment Calculation Basis | No | Apply Create Blank Defaults when omitted on create | Applicable method definitions | No |  |
-| Annuity Method | No | No default for Formula; column absent and not emitted for other headers | Formula method only | No | resolve_method_export_metadata |
+| Annuity Method | No | Preserve the supplied choice; serialize Yes as `Y`, No as `N`, and leave blank when omitted. Do not emit the column in other method headers | Formula method only | No | resolve_method_export_metadata |
 | Formula Parent Method Code | Yes | Copy exact Method Code from the verified owning parent; never independently default child identity | Formula details | No | resolve_method_child_configuration |
 | Formula Parent Life in Months | Yes | Copy exact Life in Months from the verified owning parent; never independently default child identity | Formula details | No | resolve_method_child_configuration |
 | Formula Parent Reference Data Set | Yes | Copy exact Reference Data Set from the verified owning parent; never independently default child identity | Formula details | No | resolve_method_child_configuration |
-| Formula Actual Expression | Yes | No default; use only proven supported generation or exact eligible existing value | Formula details | No | resolve_method_child_configuration |
+| Formula Actual Expression | Yes | Prepare from the business formula through the maintained conversion profile, or preserve an eligible exact bundle; not a customer-required input | Formula details | No | resolve_method_formula_design |
 | Formula Displayed Expression | No | No default; require approved user-facing expression | Formula details | No | resolve_method_child_configuration |
-| Formula Parsed Expression | Yes | No default; never manufacture engine-parsed expression | Formula details | No | resolve_method_child_configuration |
+| Formula Parsed Expression | Yes | Prepare only through the maintained conversion profile, or preserve an eligible exact bundle; unsupported conversion is a framework gap | Formula details | No | resolve_method_formula_design |
 | Original Rate | No | No default for original formula rate | Formula details | No | resolve_method_child_configuration |
 | Revised Rate | No | No default for revised formula rate | Formula details | No | resolve_method_child_configuration |
 | Guarantee Rate | No | No default for guarantee formula rate | Formula details | No | resolve_method_child_configuration |
@@ -97,9 +97,24 @@ technical mapping gap.
 
 Preserve explicit client choices and validate their nonblank encoding. Reject
 deletion requests through the existing design rule. Do not interpret a blank
-as proven enabled, disabled, Yes, or No;
-the parent must verify the requested target state after import. All design,
-artifact-review, and submission approval gates remain in effect.
+as proven enabled, disabled, Yes, or No. Apply Disabled State Verification below
+to the Disabled field; verify other explicitly requested target states after
+import. All design, artifact-review, and submission approval gates remain in effect.
+
+### Disabled State Verification
+
+When the client did not explicitly request an Enabled or Disabled state, retain
+the blank create default. A blank or null Disabled value in a complete successful
+read-back means unspecified for this workflow: it is not a verification issue,
+warning, limitation, or blocker and must not downgrade an otherwise passing result.
+Do not claim that it proves Enabled = Yes or Disabled = No, and do not populate
+or repair the flag merely to make verification pass.
+
+Disclose an explicitly disabled method and preserve the existing no-silent-reuse
+rule. When the client explicitly requested an Enabled or Disabled state, compare
+it using proven target semantics; a conflicting or unresolved value remains a
+verification finding. This exception applies only to the omitted Disabled choice,
+not to failed/incomplete reads or other requested fields.
 
 ## Definition Proposal Preview
 
@@ -123,7 +138,7 @@ Proposed <Method Code or new depreciation method> definition:
 | Reference Data Set | Explicit selection, or Enterprise Set for an omitted create value |
 | Life | Supplied applicable life in business units, or Required; keep normalized month counts internal |
 | Prorate periods and rate rows | Requested applicable scope, or None for definition-only |
-| Formula and annuity | Approved displayed formula and applicable business selections; keep actual/parsed expressions internal |
+| Formula | Approved displayed formula and applicable business selections, including Annuity Method when requested; keep actual/parsed expressions internal |
 | Other method options | Supplied applicable selections and applicable create proposals |
 | Technical validation | Passed or Unresolved; follow Customer-Facing Preview Rules in ora_design_enforcement.md |
 
@@ -146,7 +161,7 @@ When selections change, apply the selected FSM Definition Field Matrix again.
 |---|---|---|
 | TESTSL5; 5 years 0 months; selected verified set | Exact TESTSL5 plus 60 months plus resolved set | Normalize life only; preserve code/set and do not manufacture MethodId. |
 | TESTSL5; 3 years 0 months; same set | Exact TESTSL5 plus 36 months plus resolved set | Different life is a different identity, not a reuse of the 60-month row. |
-| Flat/Production with no month-based life | Exact code/set plus target-proven blank/null life representation | Do not invent zero months or a calendar life to fill an optional field. |
+| Flat with no month-based life | Exact code/set plus verified blank life representation | Do not invent zero months or a calendar life. |
 
 ## Default Safety Rules
 

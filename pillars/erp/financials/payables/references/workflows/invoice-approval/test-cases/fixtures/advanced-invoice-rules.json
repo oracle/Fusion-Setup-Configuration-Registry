@@ -1,0 +1,47 @@
+{
+  "workflowName": "FinApInvoiceApproval",
+  "templateVersion": "11.13.25.10.0",
+  "excelVersion": "16",
+  "workflowType": "Approval",
+  "stageBlock": [{"stages": [
+    {
+      "stageKey": "SoaOLabel.InvoiceRequestApprovalStage",
+      "sheetName": "Invoice Request Approval Rules",
+      "blockParticipant": "",
+      "ruleBlock": [{"blockName": "Requester", "approvalRules": [
+        {"ruleDescription": "Requesterstep", "rulePriority": "medium", "ruleEnable": "True",
+         "conditions": [], "action": {"routing": "User", "assignee": "Invoice Header.Requester Name"}}
+      ]}]
+    },
+    {
+      "stageKey": "SoaOLabel.InvoiceApprovalStage",
+      "sheetName": "Invoice Approval Rules",
+      "blockParticipant": "(Purchasing,Compliance)",
+      "ruleBlock": [
+        {"blockName": "Purchasing", "approvalRules": [
+          {"ruleDescription": "Regionalpurchases", "rulePriority": "medium", "ruleEnable": "True",
+           "conditions": [{"label": "Invoice Line.Country of Supply", "value": "Lists.Regions"}],
+           "action": {"routing": "Supervisory Hierarchy", "levels": "$AmountLevels",
+                      "startApprover": "Manager of Invoice Submitter", "topApprover": "SYNTHETIC_TOP"},
+           "aggregateFunctionBlock": [{"aggregateFunction": "sum",
+             "mainCondition": {"label": "Invoice Line.Amount", "value": ">=10000"},
+             "conditions": [{"label": "Invoice Line.Line Type", "value": "Item", "connectiveOperator": "AND"}]}]},
+          {"ruleDescription": "Syntheticdescriptions", "rulePriority": "medium", "ruleEnable": "True",
+           "conditions": [{"label": "Invoice Line.Description", "value": "synthetic",
+                           "complexExpression": {"method": "Transform To Lower Case"}}],
+           "action": {"routing": "Auto Approve"}}
+        ]},
+        {"blockName": "Compliance", "approvalRules": [
+          {"ruleDescription": "RequesterFYI", "rulePriority": "medium", "ruleEnable": "True",
+           "conditions": [], "action": {"routing": "FYI", "assignee": "Invoice Header.Requester Name"}}
+        ]}
+      ]
+    }
+  ]}],
+  "datasets": [{"datasetName": "AmountLevels", "attributeOperatorMap": {"Invoice Header.Invoice Amount": "Between"},
+    "datasetRows": [
+      {"Invoice Header.Invoice Amount": "0 to 10000", "approver": {"levels": "1"}},
+      {"Invoice Header.Invoice Amount": "10001 to 50000", "approver": {"levels": "2"}}
+    ]}],
+  "lists": [{"name": "Regions", "value": ["India", "Japan"]}]
+}

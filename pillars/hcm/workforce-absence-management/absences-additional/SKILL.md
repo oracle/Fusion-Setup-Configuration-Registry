@@ -10,7 +10,7 @@ functional_area_code: "ORA_ABSENCES_ADDITIONAL"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "HCM workforce absence management pillar team"
-version: "1.0.1"
+version: "1.1.0"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -23,6 +23,7 @@ outputs:
   - "skill_run_record"
   - "token_usage_record"
 depends_on:
+  - "hcm.benefits-configuration.benefits-eligibility.eligibility-profiles"
   - "shared.implementation-planning.offering-task-map-builder"
   - "shared.implementation-planning.task-dependency-resolver"
   - "shared.setup-export.functional-area-export"
@@ -151,3 +152,11 @@ for Absence Certifications and Leave Agreements. Both tasks reuse the existing
 [portable source preparation](../absence/references/portable-source-preparation.md)
 helpers in the Absence functional-area skill. Keep task-specific helpers in
 the owning nested task's `scripts/` folder.
+
+## Eligibility Profile Dependencies
+
+Route profile-only creation requests to the Benefits owner before requiring
+Absence task inputs. For creation plus association, select the consuming Plans,
+Types, Certifications, or Leave Agreements task and follow the
+[shared eligibility handoff](../absence/references/eligibility-profile-handoff.md). The owner creates the profile;
+the consuming task validates and associates its verified identity.

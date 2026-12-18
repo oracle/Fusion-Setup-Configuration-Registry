@@ -1,5 +1,7 @@
 """Oracle Fusion Run Book API operations."""
 
+import math
+import time
 from typing import Any, Callable, Optional, Sequence
 from urllib.parse import quote, urlsplit
 from urllib.request import urlopen
@@ -39,6 +41,11 @@ ASSIGNED_RUNBOOKS_PATH = (
 CREATE_RUNBOOK_PATH = (
     f"{ASSIGNED_RUNBOOKS_PATH}/action/assignRunbook"
 )
+JOURNEY_ALLOCATION_DETAILS_PATH = (
+    f"{REST_RESOURCES_PATH}/workerJourneys/action/getJourneyAllocationDetails"
+)
+ALLOCATION_POLL_TIMEOUT_SECONDS = 600
+ALLOCATION_POLL_INTERVAL_SECONDS = 2
 ADD_TASK_PATH = f"{ASSIGNED_RUNBOOKS_PATH}/"
 DATA_LOADER_RUNBOOK_SUMMARY_PATH = (
     f"{REST_RESOURCES_PATH}/dataLoaderDataSets/action/generateRunbookSummary"
@@ -135,6 +142,14 @@ def _server_url(value: str) -> str:
     return f"{parsed.scheme}://{host}{port}"
 
 
+class AllocationResolutionError(SuccessResponseError):
+    """Creation was accepted, but the assigned journey is not yet resolved."""
+
+    def __init__(self, message: str, result: dict[str, Any]) -> None:
+        super().__init__(message)
+        self.result = result
+
+
 class RunbookClient:
     """Call the Oracle Fusion journey resources used by the run-book workflow."""
 
@@ -146,10 +161,19 @@ class RunbookClient:
         refresh_authorization: Optional[Callable[[], str]] = None,
         timeout: int = TIMEOUT_SECONDS,
         opener: Callable[..., Any] = urlopen,
+        allocation_poll_timeout: float = ALLOCATION_POLL_TIMEOUT_SECONDS,
+        allocation_poll_interval: float = ALLOCATION_POLL_INTERVAL_SECONDS,
         total_record_fetch_limit: int = DEFAULT_TOTAL_RECORD_FETCH_LIMIT,
         pagination_record_limit: int = DEFAULT_PAGINATION_RECORD_LIMIT,
         pagination_limit: int = DEFAULT_PAGINATION_LIMIT,
     ) -> None:
+        for value in (allocation_poll_timeout, allocation_poll_interval):
+            if (isinstance(value, bool) or not isinstance(value, (int, float))
+                    or not math.isfinite(value) or value <= 0):
+                raise ValueError("Allocation polling timeout and interval must be positive finite numbers.")
+        self._allocation_poll_timeout = allocation_poll_timeout
+        self._allocation_poll_interval = allocation_poll_interval
+
         for name, value in (("total_record_fetch_limit", total_record_fetch_limit),
                             ("pagination_record_limit", pagination_record_limit),
                             ("pagination_limit", pagination_limit)):
@@ -528,17 +552,97 @@ class RunbookClient:
             raise SuccessResponseError(
                 "Expected assignRunbook to return a JSON object containing result."
             )
+        result = response.get("result")
+        if isinstance(result, dict):
+            has_runbook = "RunBookId" in result
+            has_assignment = "RunBookAssignmentId" in result
+            field = "RunBookId" if has_runbook else "RunBookAssignmentId"
+            value = result.get(field)
+        else:
+            field, value = "result", result
         try:
-            worker_journey_id = positive_int64(
-                response.get("result"),
-                "assignRunbook result",
-            )
+            identity = positive_int64(value, f"assignRunbook {field}")
         except ValueError as error:
             raise SuccessResponseError(str(error)) from error
-        return {
-            "WorkerJourneyId": worker_journey_id,
-            "ServerUrl": self.server_url,
+        if field != "RunBookAssignmentId":
+            return {"WorkerJourneyId": identity, "ServerUrl": self.server_url}
+        unresolved = {
+            "assignRunbookResult": str(identity),
+            "serverUrl": self.server_url,
+            "stage": "allocation-resolution",
+            "recommendedAction": (
+                "Check the existing allocation and reconcile its WorkerJourneyId; "
+                "do not repeat assignRunbook or create another Run Book."
+            ),
         }
+        return self._poll_runbook_allocation(identity, unresolved)
+
+    def _poll_runbook_allocation(
+        self, occurrence_id: int, unresolved: dict[str, Any],
+    ) -> dict[str, int | str]:
+        started = time.monotonic()
+        deadline = started + self._allocation_poll_timeout
+        details = {**unresolved, "checklistActionOccurrenceId": str(occurrence_id),
+                   "allocationStatus": "not-retrieved"}
+
+        def failure(message: str, failure_class: str = "Fusion API") -> AllocationResolutionError:
+            return AllocationResolutionError(message, {
+                **details, "failureClass": failure_class,
+                "elapsedSeconds": round(time.monotonic() - started, 3),
+            })
+
+        while True:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise failure("Run Book allocation polling timed out; allocation may still be running.", "process timeout")
+            try:
+                response = self._transport.request_json(
+                    "POST", JOURNEY_ALLOCATION_DETAILS_PATH,
+                    payload={"ChecklistActionOccurrenceId": occurrence_id},
+                    payload_content_type="application/vnd.oracle.adf.action+json",
+                    read_semantic_post=True, request_timeout=remaining,
+                )
+            except (ApiError, OSError, ValueError) as error:
+                raise failure("Run Book creation was accepted, but allocation details could not be retrieved.") from error
+            result = response.get("result") if isinstance(response, dict) else None
+            status = result.get("AllocationStatus") if isinstance(result, dict) else None
+            if not isinstance(status, str) or not status.strip():
+                raise failure("Allocation details did not contain a valid AllocationStatus.")
+            details["allocationStatus"] = status
+            processing = result.get("ProcessingStatus")
+            if isinstance(processing, str):
+                details["processingStatus"] = processing
+            if status != "ORA_CHK_PENDING":
+                if status != "ORA_CHK_SUCCESS":
+                    try:
+                        candidate = positive_int64(result.get("WorkerJourneyId"), "WorkerJourneyId")
+                    except ValueError:
+                        raise failure(f"Allocation ended with status {status} without a valid WorkerJourneyId.")
+                    details.update({
+                        "candidateWorkerJourneyId": str(candidate),
+                        "confirmationRequired": True,
+                        "confirmationQuestion": (
+                            f"Allocation returned {status} with WorkerJourneyId {candidate}. "
+                            "Do you want to inspect and use this existing Run Book?"
+                        ),
+                        "recommendedAction": (
+                            "Show the allocation status and candidate WorkerJourneyId, and obtain "
+                            "explicit confirmation before selecting it. Do not repeat assignRunbook."
+                        ),
+                    })
+                    raise failure(f"Allocation ended with status {status}; user confirmation is required before using its WorkerJourneyId.")
+                try:
+                    journey_id = positive_int64(result.get("WorkerJourneyId"), "WorkerJourneyId")
+                except ValueError as error:
+                    raise failure(
+                        f"Allocation ended with status {status} without a valid WorkerJourneyId."
+                    ) from error
+                return {"WorkerJourneyId": journey_id, "ServerUrl": self.server_url,
+                        "ChecklistActionOccurrenceId": occurrence_id, "AllocationStatus": status}
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise failure("Run Book allocation polling timed out; allocation may still be running.", "process timeout")
+            time.sleep(min(self._allocation_poll_interval, remaining))
 
     def merge_runbook(self, journey_id: str, payload: dict[str, Any]) -> None:
         """Merge planned task details into one assigned run book without retrying."""

@@ -164,4 +164,4 @@
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| LEC.VALIDATE | decision | 2 | validate_input | valid->LEC.DEPENDENCY;invalid->LEC.DONE_BLOCKED | LEC.COLLECT | stop | After request collection |
+| LEC.VALIDATE | decision | 4 | validate_input | valid->LEC.DEPENDENCY;invalid->LEC.DONE_BLOCKED | LEC.COLLECT | stop | After request collection |

@@ -10,6 +10,7 @@
 
 | Field | Default Value | Applies When | Override User Value? | Resolver |
 |---|---|---|---|---|
+| Explicit field-clear intent | No default | Input validation has accepted an explicit clear under its Field Validation contract; preserve #NULL in the provider-bound input. Treat this state separately from omission, incomplete input and current-value preservation, including when another default row would otherwise apply | No; never overwrite accepted clear intent | |
 | ApprovalWorkflowForWorkersFlag | false | A new UI-backed create request is initialized and no value is supplied | No; preserve an explicitly supplied supported Boolean |  |
 | EntryLevelApprovalFlag | false | A selected consumer configuration is initialized and no value is supplied | No; preserve an explicitly supplied Boolean |  |
 | AbsenceApprovalRoutingCode | ORA_TL_APPRVL_RULES | Server-side Describe default only; the UI still requires an explicit routing selection | Do not override a user selection |  |

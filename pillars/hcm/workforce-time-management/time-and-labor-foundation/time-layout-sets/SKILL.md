@@ -19,7 +19,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "HCM workforce time management pillar team"
-version: "0.1.0"
+version: "0.1.1"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -33,6 +33,7 @@ outputs:
   - "skill_run_record"
   - "token_usage_record"
 depends_on:
+  - "hcm.workforce-time-management.time-and-labor-common.manage-profile-options"
   - "shared.baseline-assessment.topology-manager.environment-info"
   - "shared.setup-export.task-level-export"
   - "shared.validation.setup-data-validator"
@@ -92,6 +93,10 @@ required_privileges: []
 
 # Time Layout Sets Setup Task Guidance
 
+## Mandatory Restriction Gate
+
+Before task processing, read [Mandatory Restrictions](ora-resource/ora_design_enforcement.md) and its Restriction Sources. Apply that pre-execution gate to every requested update, field clear and deletion, including direct invocation, prepared-artifact handoff and resumed work. Recheck before preparation and execution when intent, target or evidence changes. Keep the existing graph, release-first order, declared evidence reads and provider approval ownership; passing this gate grants no additional operation or route. Follow its blocked-request disclosure without silently omitting any requested change.
+
 ## Purpose
 
 Provides task-specific setup planning, routing, export, import, and validation guidance for `Time Layout Sets` under `Time and Labor`.
@@ -114,7 +119,7 @@ Provides task-specific setup planning, routing, export, import, and validation g
 
 ## Download Fusion Data Loader Sample
 
-Use this workflow only after the environment release gate confirms release 27A or later and the live REST-capability gate confirms a usable current `timeLayoutSetsV2` registration. Do not generate a sample for a release before 27A.
+Use this workflow only after the environment release gate confirms release 27A or later, the profile-option availability gate passes, and the live REST-capability gate confirms a usable current `timeLayoutSetsV2` registration. Do not generate a sample for a release before 27A.
 
 1. Confirm that `timeLayoutSetsV2` is the exact registered Data Loader business object.
 2. Generate the default editable XLSX sample through `core.data-loader`:
@@ -134,7 +139,32 @@ Use this workflow only after the environment release gate confirms release 27A o
 
 ## Usage
 
-Use this skill when planning, sequencing, exporting, importing, or validating setup data for `Time Layout Sets` under `Time and Labor`. Retrieve `environment_version_details` through `shared.baseline-assessment.topology-manager.environment-info` before any task validation, lookup, REST sample generation, provider approval, or execution. For a release before `27A`, inform the user that Time Layout Sets is not available through this skill and stop. For `27A` and later, or when release details are unavailable, confirm one exact usable current `timeLayoutSetsV2` Data Loader registration and metadata set before continuing. This skill has no FSM fallback.
+Use this skill when planning, sequencing, exporting, importing, or validating setup data for `Time Layout Sets` under `Time and Labor`. Retrieve `environment_version_details` through `shared.baseline-assessment.topology-manager.environment-info` before any task validation, lookup, REST sample generation, provider approval, or execution. For a release before `27A`, display the exact Unsupported release message from ora_error_handling.md Disclosure Rules and stop. For `27A` and later, or when release details are unavailable, pass the Profile Option Availability gate below, then confirm one exact usable current `timeLayoutSetsV2` Data Loader registration and metadata set before continuing. This skill has no FSM fallback.
+
+## Profile Option Availability
+
+After the environment release gate permits continuation and before REST sample
+generation, capability metadata, layout searches, reuse comparison, validation,
+preview, approval, or execution, verify the exact ProfileOptionName
+`ORA_HWM_ADMIN_LAYOUTSET_UI_ENABLED` through
+`hcm.workforce-time-management.time-and-labor-common.manage-profile-options`.
+That task delegates to the existing Apps Common profile-options foundation.
+Use `verify_time_layout_sets_feature_enabled` in `ora_reference_lookups.md`:
+require an effective current-user value of Enabled, or accept the same option's
+exact site-level ProfileOptionValue of Y only when the effective value is
+unavailable. An explicitly disabled effective value blocks even if the site
+value is Y. This task checks profile options; it does not change them.
+
+## Reuse Comparison Scope
+
+Compare only explicitly user-supplied inputs, captured before defaulting. Require
+all supplied criteria to match the same candidate. Generated fields, totals,
+defaults, and omitted settings are not comparison criteria. Read child details
+only for an explicitly supplied child criterion. Present input-scoped matches
+without claiming full configuration equivalence; follow Create Reuse Comparison
+in `ora-resource/ora_reference_lookups.md` for the existing choice and approval gates.
+
+The phrase "current Release" in the user-facing unsupported-release message is display wording only. Keep the release-support threshold fixed at 27A; do not compare against a moving latest release. The application UI instruction is manual guidance for the user, not an FSCR execution route.
 
 ## Setup Task Metadata
 
@@ -155,8 +185,8 @@ Use this skill when planning, sequencing, exporting, importing, or validating se
 2. Validate setup task data with `shared.validation.setup-data-validator`.
 3. Validate reference data with `shared.validation.reference-data-validator`.
 4. Retrieve the target environment release through `shared.baseline-assessment.topology-manager.environment-info` before further task processing.
-   - Before `27A`, inform the user that Time Layout Sets is not available through this skill and stop.
-   - For `27A` and later, or when release details are unavailable, use `core.data-loader` to confirm one exact usable current `timeLayoutSetsV2` registration and metadata set. Stop when the capability is unavailable; do not select FSM.
+   - Before `27A`, display the exact Unsupported release message from ora_error_handling.md Disclosure Rules and stop.
+   - For `27A` and later, or when release details are unavailable, verify Profile Option Availability, then use `core.data-loader` to confirm one exact usable current `timeLayoutSetsV2` registration and metadata set. Stop when the capability is unavailable; do not select FSM.
 5. Import setup task data with `core.data-loader` using `timeLayoutSetsV2` as the Business Object only after the release and REST-capability gates pass.
 
 Use this task metadata when invoking those skills:

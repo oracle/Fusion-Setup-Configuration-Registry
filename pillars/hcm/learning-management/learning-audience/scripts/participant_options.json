@@ -1,0 +1,36 @@
+{
+  "lookup_type": "ORA_WLF_ORG_PER_CRITERIA_TYPE",
+  "captured_on": "2026-10-05",
+  "options": [
+    {
+      "code": "ORA_PERSON",
+      "label": "Person",
+      "description": "Person Number"
+    },
+    {
+      "code": "ORA_PERSON_LIST",
+      "label": "Person number list",
+      "description": "This option will be chosen when a user group is targeted for the learners from the person number list."
+    },
+    {
+      "code": "ORA_PERSON_EMAIL_LIST",
+      "label": "Person work email list",
+      "description": "This option will be chosen when a user group is targeted for the learners from the person work email list."
+    },
+    {
+      "code": "ORA_HCM_LIST",
+      "label": "Worker assignments filtered list",
+      "description": "This option will be chosen when a user group is targeted for the learners from worker assignments filtered list."
+    },
+    {
+      "code": "ORA_LEARNING_RECORD_LIST",
+      "label": "Learning assignments filtered list",
+      "description": "This option will be chosen when a user group is targeted for the learners from learning assignments filtered list."
+    },
+    {
+      "code": "ORA_ANALYSIS",
+      "label": "Analysis report criteria",
+      "description": "This option will be chosen when a user group is assigned to group of people based on Analysis report"
+    }
+  ]
+}

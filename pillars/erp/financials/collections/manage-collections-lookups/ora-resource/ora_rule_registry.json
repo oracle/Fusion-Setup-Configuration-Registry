@@ -1,0 +1,207 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "IEX_MANAGE_COLLECTIONS_LOOKUPS",
+      "task_name": "Manage Collections Lookups",
+      "start_node": "CLOOK_INPUT",
+      "nodes": [
+        {
+          "id": "CLOOK_INPUT",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "success": "CLOOK_REFS",
+            "failure": "CLOOK_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every exact task request",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 160
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CLOOK_REFS",
+          "node_type": "step",
+          "sequence": 2,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "success": "CLOOK_DEPENDENCIES",
+            "failure": "CLOOK_ISSUES"
+          },
+          "prerequisites": [
+            "CLOOK_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Review fresh applicable target-bound evidence; no network operation in this node",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 50
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CLOOK_DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 3,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "success": "CLOOK_DEFAULTS",
+            "failure": "CLOOK_ISSUES"
+          },
+          "prerequisites": [
+            "CLOOK_REFS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "After applicable evidence review",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 26
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CLOOK_DEFAULTS",
+          "node_type": "step",
+          "sequence": 4,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "success": "CLOOK_DESIGN",
+            "failure": "CLOOK_ISSUES"
+          },
+          "prerequisites": [
+            "CLOOK_DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Create enabled and fixed-N refresh defaults; preserve omitted updates",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 21
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CLOOK_DESIGN",
+          "node_type": "step",
+          "sequence": 5,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "success": "CLOOK_GATE",
+            "failure": "CLOOK_ISSUES"
+          },
+          "prerequisites": [
+            "CLOOK_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every design before Core immutable preview",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 31
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CLOOK_GATE",
+          "node_type": "step",
+          "sequence": 6,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "success": "CLOOK_READY",
+            "failure": "CLOOK_ISSUES"
+          },
+          "prerequisites": [
+            "CLOOK_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Applicable checks passed; handoff only, never mutation here",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 36
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CLOOK_READY",
+          "node_type": "terminal",
+          "sequence": 7,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "CLOOK_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Task validation passed; no write authorization or execution claim",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 37
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CLOOK_ISSUES",
+          "node_type": "terminal",
+          "sequence": 8,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return exact missing/unsupported/failed finding and safe next action",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 38
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

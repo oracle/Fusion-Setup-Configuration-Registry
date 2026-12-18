@@ -65,8 +65,57 @@ function is offline: it does not fetch or refresh the schema. The local
 
 Preserve native field names and metadata; do not replace them with business
 labels or hand-authored key rules. The helper parses this capture but does not
-prove when or from which target it was obtained. Missing key metadata or a
-template mismatch is a blocker, not permission to infer relationships.
+prove when or from which target it was obtained. Missing required relationship
+or maintenance-key metadata and template mismatches remain blockers. A native
+root attribute collection explicitly returned as empty has the limited create
+handling below; an omitted or incomplete capture does not qualify.
+
+### Parent-only create with an empty root attribute collection
+
+Core can return the current registered UCM template while its detailed root
+attribute collection is empty. The helper can prepare **one parent-only create**
+for the following tasks without inventing a `LOCAL` attribute:
+
+| Task | Required behavior with empty root attributes |
+|---|---|
+| Absence Plans | Validate all existing plan inputs, including the resolved LDG and conditional calendar fields; omit `AbsencePlanId` and physical date fields. |
+| Absence Reasons | Validate all existing reason inputs; derive the required physical start date and matching create range; omit `AbsenceReasonId`. |
+| Absence Certifications | Retain the current UI context, resolved meanings, classification, trigger, visibility and conditional-input checks; omit `AbsenceCertificationId`. |
+| Absence Categories | Require an explicitly resolved physical `EffectiveStartDate` matching the semantic create date and a registered header for it; do not infer that the date is optional from absent mandatory metadata. Omit `AbsenceCategoryId`. |
+| Absence Types | No exception: supported new Types require the pattern hierarchy and `native-user-keys` strategy with current child `LOCAL`/`PARENT` metadata. Never omit the strategy or hierarchy to continue. |
+| Leave Agreements | No exception: create requires linked target-plan children, whose relationships need current key metadata. |
+
+This path requires the complete native capture: `schemaSource: UCM_TEMPLATE`,
+nonblank `businessObjectId` and `ucmContentId`, a matching native root component,
+the registered root-ID and `RestAction`/`effectiveOf` headers, and an explicit
+empty entry in `attributes` for the root. All populated business fields must
+remain registered and pass the task's existing validations. Nonempty attributes
+without `LOCAL`, missing capture fields, supplied IDs (including blank ID
+columns), multiple parents, child or carrier sections, maintenance and
+hierarchy-key strategies remain blocked. Unused sections in the full native
+template do not require source rows.
+
+The helper derives `metadataLimitations` in the prepared model and verification
+receipt, disclosing that detailed attribute constraints are unavailable and
+that the Fusion-generated root identity must be verified after load. Verification
+recomputes this limitation from the captured contract; removing or replacing the
+limitation or its requirements invalidates the model. A local pass does not prove
+metadata freshness, complete UI setup, live acceptance, or approval. Keep the
+current task lookups, Task Hook, core immutable preview/approval, and post-load
+readback gates.
+
+An empty attribute response does not establish a damaged Fusion registration
+or select an administrator refresh workflow. First retain the matched native
+root/component identity and response evidence, then classify which metadata the
+requested operation actually needs. Do not prescribe HDL Update Attributes as
+an FSCR REST-registration repair without a supported workflow.
+
+Contract fingerprints now bind the schema source, registered business-object
+identity and UCM template identity as well as headers, attributes and components.
+Re-prepare old local models with the current capture; do not hand-edit their
+fingerprints. A changed model or archive must pass the existing validation and
+immutable approval gates again. Never rebuild or replay an already approved or
+submitted load merely to refresh local preparation evidence.
 
 ## Resolved Input
 
@@ -87,8 +136,9 @@ section names to arrays of the same record shape.
   Keep lookup as-of dates separate from ZAP range controls. Resolve any task
   default or date confirmation before invoking the helper; it does not choose
   a business date. Do not silently discard supplied end-date intent.
-- `values` contains resolved technical fields with string, integer, or Boolean
-  values. Omit unset fields. Never supply caller-authored `RestAction` or
+- `values` contains resolved technical fields with string, integer, Boolean,
+  or JSON `null` only for a field also named in an explicit `clearFields`
+  request. Omit unchanged or unset fields. Never supply caller-authored `RestAction` or
   `effectiveOf`; the helper derives controls from the semantic operation.
   Physical date-field requirements remain task-specific, not universal.
 - For Leave Agreements, an existing parent `edit` may carry `storedStartDate`
@@ -105,7 +155,8 @@ section names to arrays of the same record shape.
   model. For other differing field sets, resolve the intended values or use
   separately reviewed archives only where the task permits independent
   operations. Never split a new type hierarchy to bypass this check.
-  An explicitly supplied blank remains distinct from an unresolved omission.
+  An explicitly supplied blank remains distinct from an unresolved omission;
+  neither is an instruction to nullify a field.
 - The helper maps the resolved create start to the physical parent field for
   Reasons and for Categories when current metadata requires it. Other physical
   dates remain task-specific. New type hierarchy rows inherit their parent
@@ -135,7 +186,8 @@ evidence and must not be submitted as a ready-made tenant fixture:
 }
 ```
 
-For a supported child-only Types, Plans, Categories, or Leave Agreements operation,
+For a supported child-only Types, Plans, Categories, or Leave Agreements operation
+(other than adding a plan, reason or certification to an existing type, which requires an identity-only CORRECTION carrier),
 a root record can use
 `contextOnly: true`, identity-only `values`, and explicit child operations.
 Do not give that root an operation or business changes. It emits a metadata-only
@@ -169,6 +221,51 @@ lists the existing task/operation/section-specific Fusion evidence requirement
 in both the model and receipt. Block preview until that evidence proves dual
 population writable; an offline pass or a template column is not that proof.
 
+## Explicit Optional-Field Nullification
+
+This rule applies to all six Absence tasks and their supported child/flex
+sections. Only when the user explicitly requests clearing a non-required
+field, list that resolved field in the record's `clearFields` array. Never
+derive this list from missing input, a blank cell, JSON `null`, saved null
+values, or optional-field metadata. For example:
+
+```json
+{
+  "operation": "correction",
+  "effectiveStartDate": "2030-01-01",
+  "values": {"AbsenceTypeId": "123456"},
+  "clearFields": ["Description"]
+}
+```
+
+The helper emits `#NULL` only for those named fields. A listed field may be
+absent from `values` or explicitly contain JSON `null`, an empty string, or
+`#NULL`; a conflicting supplied value is rejected. Unmarked JSON `null` or
+`#NULL` is rejected rather than interpreted as customer authorization. Omit
+unset fields instead. The resulting DAT is:
+
+```text
+METADATA|absenceTypes|AbsenceTypeId|Description|effectiveOf|RestAction
+MERGE|absenceTypes|123456|#NULL|RangeMode=CORRECTION;RangeStartDate=2030-01-01|PATCH
+```
+
+Do not emit `||`, omit the field, or send the text `null` for a requested
+clear. Do not convert every blank or omitted field to `#NULL`: omitted values
+stay unchanged, and template-required empty cells keep their existing meaning.
+The helper accepts nullification only with current metadata establishing that
+the field is optional for the selected operation. Required fields, identity
+keys, operation controls, and task-specific read-only, hidden, fixed or
+conditionally required fields retain their existing restrictions. Missing
+optionality metadata blocks the clear; do not infer it from an empty value.
+
+The prepared model retains section/row/field `nullificationIntents`; exact
+verification rejects any missing, extra, or moved null token. Carry that
+explicit intent into the preview, disclosing the old value and requested null. Verify that
+the exact final archive contains `#NULL` for every requested clear. After the
+load, verify the saved field is null and unrelated values remain unchanged;
+a Succeeded job alone is not completion. Preserve a mismatched result and
+obtain fresh approval for a corrected archive rather than replaying it.
+
 ## Absence Type Relationships
 
 Root maintenance rows use the exact returned `AbsenceTypeId` and must omit
@@ -197,9 +294,24 @@ unless a business validation requires a user decision.
 
 For a new type, set resolved-intent `hierarchyKeyStrategy` to `native-user-keys`. Omit root and child surrogate IDs. Bind direct children with `LegislationCode` plus `Name`; use unique `AbsenceRegionCode` for regions and unique `AbsenceUsageCode` for usages, with each usage carrying its owning `AbsenceRegionCode`. Verify these LOCAL/PARENT user-key alternatives against fresh registered metadata. Fusion allocates the IDs, so no client-generated-ID collision check or global collision endpoint is required. Include exactly one new type per archive. Retain all region and usage persona lookup/display/default fields from the fresh pattern. Omit standard rule rows and verify Fusion-generated rules after load; explicit rule creation is not supported by this key strategy. Existing-record operations continue to use exact returned IDs. Never automatically replay a create.
 
-Bind direct type children consistently through the canonical parent user keys
-`LegislationCode` plus `Name`, including `absenceTypeRegions`, `plans`, and
-`reasons`. Use verified plan/reason handoffs for association targets. A reason
+Bind new-type direct children and existing Display Features through
+the canonical parent user keys `LegislationCode` plus `Name`. Adding a plan,
+reason or certification to an existing type requires a key-only type CORRECTION
+carrier at the association date and the child POST bound by its verified
+AbsenceTypeId. Omit
+Status and all business changes from this carrier. A metadata-only type root
+left the plans POST held without a logical parent in live testing. This
+carrier and parent-ID binding committed the requested association in a
+separately approved live test. Loader counts were still inconsistent, so
+require exact association and unchanged type/hierarchy readback; never infer
+acceptance from offline validation or replay a committed association. For reasons,
+the metadata-only parent/business-key route failed in the server's parent-ID
+resolver with ORA-00942. The same registered PARENT identity contract supports
+the explicit parent-ID preparation. A separately approved reason load produced
+the requested association, default and effective date with unchanged parent
+business fields, but Data Loader reported failure with a parent response as an
+object error. Preserve both the failed status and successful child readback;
+reconcile the exact dated collection before considering another submission. Use verified plan/reason handoffs for association targets. A reason
 association requires an explicitly selected Boolean `DefaultFlag`; being the
 only reason does not imply that it is the default. Retain the separate
 association-status and priority decisions for plans. The helper does not
@@ -242,7 +354,34 @@ with that list. Keep all regions, usages, and requested associations in the
 single flattened create archive. The strict source-field and exact-byte checks
 remain active after resolution.
 
+## Plan Create Status Intent
+
+Each new `absencePlans` parent in resolved intent must include `requestedStatus` outside `values`. At intake, resolve the original user-supplied Status, or Active when omitted, through the plan's declared live lookup and bind its returned code here before constructing staged values. Never copy a temporary staged Status into this binding. No new user input is needed when the status was already supplied or the documented default applies.
+
+The source helper populates an omitted `values.AbsencePlanStatusCode` from that binding and rejects explicit blanks or conflicting values. This applies to every plan type, with or without entitlement-band/payment children. It never defaults or changes maintenance or child association status. A parent Create without this binding fails closed; older resolved intents and prepared models must be regenerated.
+
+The prepared model retains one `planStatusIntents` entry per new parent, indexed to its actual parent source row. Final verification requires the same code in the exact serialized DAT, even when a modified model and DAT agree with each other. Retain the model unchanged; editing both the intent evidence and source is not validation. This local integrity check does not authenticate the intake or replace live lookup evidence and immutable approval.
+
+Never stage a requested Active plan as Pending to create entitlement bands or payments. If the requested full configuration cannot be prepared in that status, stop before submission and report the missing input or unsupported sequence. After a load, verify the exact saved status plus requested entitlement/payment configuration before reporting functional completion.
+
 ## Prepare, Then Verify the Exact Artifact
+
+For Absence Type Display Features, preparation and exact-source verification
+reject missing or unequal Employee, Manager, and Administrator `UsageCode`
+or `LookupType` values on the five known shared controls:
+`SUPPL_PRIMARY_CERT_AUTH`, `SUPPL_PRIMARY_CERT_DATE`,
+`SUPPL_BLOCKED_LEAVE_CANDIDATE`, `SCHED_II_START_DATE`, and `SUPPL_NOTIF_DATE`.
+Resolve these through the task's single-persona action or guarded US fallback
+before preparation, then apply an explicitly requested shared edit. The helper
+does not choose a value or overwrite differing defaults. Ordinary role-specific
+controls such as Comments retain independently selected values. This check
+also runs against the prepared model when verifying the final DAT or ZIP;
+matching invalid model and DAT values do not bypass it. Every usage create
+requires its resolved `AbsenceUsageCode`. For ID-based maintenance, the local
+shared-control check applies when that code is supplied; a bare returned ID
+does not identify its UI control offline. Keep the task's exact-record and
+single-persona checks before maintenance preview. Offline validation does not
+replace live target/pattern resolution or lookup membership checks.
 
 Run from the repository root with task-run-local input and output paths:
 

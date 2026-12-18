@@ -19,7 +19,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "import"
 execution_mode: "hybrid"
 owner_team: "HCM benefits configuration pillar team"
-version: "0.1.0"
+version: "0.1.6"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -57,8 +57,6 @@ oracle_supplied_guidance_files:
     location: "ora-resource/ora_reference_lookups.md"
   - purpose: "Failure handling"
     location: "ora-resource/ora_error_handling.md"
-  - purpose: "Task contract"
-    location: "references/organization-hdl.md"
 persists_project_state: true
 token_usage_tracking:
   enabled: true
@@ -112,6 +110,16 @@ required_privileges:
 ---
 
 # Manage Third-Party Administrators Setup Task Guidance
+
+## Shared Benefits Knowledge
+
+For requirements, design or validation guidance, read the applicable checks in
+[Benefits base practices](../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/benefits-base-practices.md) and use the
+[Benefits reference index](../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/reference.md) for Oracle sources.
+Select practices relevant to this task; record findings with their IDs and
+supporting evidence in the task's existing output when applicable. Shared
+knowledge is advisory: retain this skill's implemented scope, validation,
+execution route and approval gates. Placeholder capabilities remain unsupported.
 
 ## Purpose
 
@@ -172,15 +180,25 @@ Do not route CSV export work to `shared.setup-export.task-level-export` or CSV i
 - `skill_run_record`
 - `token_usage_record`
 
+## Loader Boolean Values
+
+For an included attribute declared by current loader metadata as Boolean or Flag,
+write true or Yes as `Y` and false or No as `N`; preserve `Y` or `N`; do not add an
+omitted attribute or change REST read values. Apply this rule within the task's
+declared Data Loader route, retaining task-specific input restrictions and
+required defaults.
+
 ## Implementation Notes
 
 Use the parent functional-area skill `hcm.benefits-configuration.benefits-general-configuration` for functional-area sequencing and scope decisions. Track token usage for any generated project artifact or skill-run record using the manifest policy.
+
+For update/inactivate operations, use the supplied HDL keys and effective-date intent. Do not perform an existing-record lookup or require application row-existence evidence before preview or handoff. Validate required keys against current loader metadata; Fusion HDL resolves the target during load.
 
 ## HDL workflow and validation
 
 Read [the task contract](references/organization-hdl.md) before intake,
 validation, preview, or submission. It owns the field checks, conditional
-requirements, identity rules, defaulting, failure classes, and recovery policy.
+requirements, supplied HDL key requirements, defaulting, failure classes, and recovery policy.
 Read its standards in this order: [input validation](ora-resource/ora_input_validation.md),
 [reference resolution](ora-resource/ora_reference_lookups.md),
 [dependency readiness](ora-resource/ora_dependency_readiness.md),
@@ -190,17 +208,19 @@ Read its standards in this order: [input validation](ora-resource/ora_input_vali
 
 1. Establish the operation, target environment, and task context. Collect the
    organization name, effective start date, and either `LocationCode` plus
-   `LocationSetCode`, or Task Location Name plus Location Set Name. Do not
-   solicit `ClassificationCode` or `ClassificationName`.
+   `LocationSetCode`, or Task Location Name plus Location Set Name. Always apply `ClassificationName=Third Party Administrator` to both applicable rows
+   before required-field validation. Do not ask for `ClassificationCode`.
 2. Use [core.data-loader](../../../../../core/data-loader/SKILL.md) for live
    schema validation and file preparation. Resolve references through [the
    shared REST client](../../../../../core/fusion-api/rest-api-client/SKILL.md).
-   Resolve `ClassificationName` through `organizationClassificationsLOV` using
-   `ClassificationCode='BEN TPA'`; resolve name-based locations through
-   `locationsLov` effective on the organization start date. Include
-   `REST-Framework-Version: 9` on both LOV requests.
+   Validate the fixed classification name through core.data-loader. Resolve
+   name-based locations through `locationsLov` effective on the organization
+   start date with `REST-Framework-Version: 9`.
+   For the location LOV HTTP 403, record non-error `unverified_forbidden`
+   and continue independent checks under reference resolution without retry or
+   invented values. Missing required HDL values remain a separate readiness gap.
 3. Apply every contract preflight check to all rows. Block preview for missing
-   or invalid fields, uncertain identity, unsupported operations, or unresolved
+   or invalid fields, missing or invalid HDL keys, unsupported operations, or unresolved
    dependencies. Do not report Task Hook automation as passed when task rules
    are not available.
 4. Follow core's immutable-artifact and Task Hook approval workflow. A prior

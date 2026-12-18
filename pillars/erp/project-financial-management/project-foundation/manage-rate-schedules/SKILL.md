@@ -17,7 +17,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "ERP project financial management pillar team"
-version: "0.2.7"
+version: "0.2.8"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -89,7 +89,7 @@ side_effects:
   - "Delegates approved imports to core.data-loader and its selected adapter; this pillar does not submit writes itself."
 required_privileges:
   - "Rate Schedules and requested subtype/reference REST read access for the selected workflow"
-  - "Public Workers REST read access when resolving a Person display name to PersonNumber and WorkEmail"
+  - "Public Workers REST read access when resolving a Person email or display name"
   - "Standard Lookups PJF_UNIT and Units of Measure REST read access when resolving rate-unit names to codes"
   - "FSM setup-task export access when the selected workflow requires a baseline or template export"
   - "Task-specific create/update/import privileges for the selected Data Loader adapter before approved execution"
@@ -132,7 +132,7 @@ Use this skill when planning, sequencing, exporting, importing, or validating se
 
 Create, update, copy, end-date, validate, or explicitly delete project rate schedules for Person, Job, Project Role, Nonlabor, and Resource Class types. Validate immutable header attributes, subtype-specific line keys, effective-date overlap, reference effectiveness, rate/markup/UOM rules, specificity precedence, and active use. Omitted lines preserve current rows.
 
-Accept a Person display name as business input. Before building a Person CSV line, resolve that name to `PersonNumber` and `WorkEmail` using the read-only `publicWorkers` contract in [ora-resource/ora_reference_lookups.md](ora-resource/ora_reference_lookups.md#person-name-to-person-number-and-email). Do not require the user to supply either value when this lookup resolves one person with both values and the email resolves back to that one person. Serialize both on the Person line: this target's observed FSM import rejects a missing `EmailAddress` with `JBO-27035` and rejects a shared email with `PJF_FSM_DUPL_PERSON_EMAIL`. This directory lookup establishes identity only; retain separate eligibility findings and the existing Data Loader approval workflow.
+Accept Person Email ID as the sole user-supplied person identifier. Resolve it through the read-only [person identity lookup](ora-resource/ora_reference_lookups.md#person-email-or-name-to-person-number-and-email) and derive the CSV fields from the unique match. A display name can initiate lookup when email is omitted. A shared email blocks the affected package before preview, even when a supplied name or person number identifies one of the matches. Apply the separate eligibility checks and the Data Loader approval workflow.
 
 Accept unit-of-measure names or codes and resolve supplied UOM intent through [Rate Unit Name to Code](ora-resource/ora_reference_lookups.md#rate-unit-name-to-code) before serializing `RateUnit`. That contract combines project `PJF_UNIT` lookup meanings/codes with inventory UOM names/codes. Do not ask the user for a code when the lookup resolves it uniquely.
 

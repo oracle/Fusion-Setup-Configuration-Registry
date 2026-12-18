@@ -1,5 +1,7 @@
 # Performance Library Goal Design Enforcement
 
+For default create/update, use the owning skill's `../../goal-management-common/mutation-routing.md` contract. Native DAT filenames, components and enrichment rules in this resource apply only to native HDL. FSCR uses its exact registered schema with the same business checks. Resolve capability evidence through the declared Core Data Loader metadata and owner REST read routes before selecting a provider.
+
 ## Enforcement Order
 
 | Sequence | Step | What Must Happen |
@@ -22,7 +24,7 @@
 | GL.EXISTING.INVALID | Create duplicate control | Blocker | library_goal_lookup | An exact existing name+variant row has null StatusCode or Visible | Return INVALID_EXISTING_LIBRARY_GOAL_STATE and require an explicit repair or replacement decision | Yes |
 | GL.MEASURE.CONTRACT | Create or update with a measurement | Blocker | goal_variant_contract_lookup | Quantitative fields are invalid, or `ORA_NONE` does not map to qualitative measurement without target values | Correct the measurement according to the resolved variant metadata | Yes |
 | GL.TASK.OUTCOME.INTEGRITY | Create or update with tasks/outcomes | Blocker | library_goal_lookup | Task dates are outside the parent envelope, the child is not owned by this goal, or a target outcome duplicates `TypeItemId` | Correct the child collection before preview | Yes |
-| GL.EXTERNAL_ID | Create or update | Blocker | library_goal_lookup | A supplied External ID exceeds current metadata length, an update changes an existing ID, or an omitted ID lacks either the verified server-derived contract or exact duplicate controls | Preserve a supplied compliant ID; otherwise omit both defaulted IDs and use the verified server-derived contract with exact duplicate controls | Yes |
+| GL.EXTERNAL_ID | Create or update | Blocker | library_goal_lookup | A supplied External ID exceeds current metadata length, an update changes a nonblank existing ID, or an omitted ID lacks either the verified server-derived contract or exact duplicate controls | Preserve a supplied compliant ID; otherwise omit both defaulted IDs and use the verified server-derived contract with exact duplicate controls | Yes |
 | GL.CHILD.PRESERVE | Update | Blocker | library_goal_lookup | Omitted collections would be dropped | Merge with fresh complete state | Yes |
 | GL.DELETE.USAGE | Delete | Blocker | library_goal_usage_lookup | References are nonzero or unknown | Inactivate instead | Yes |
 | GL.ACTIVATION.SEPARATE | Create or update | Blocker |  | Activation is chained | Finish inactive and request activation separately | Yes |
@@ -43,7 +45,7 @@
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| GOAL_LIBRARY.DESIGN | decision | 60 | design_enforcement | passed->GOAL_LIBRARY.REST_DESCRIBE;blocked->GOAL_LIBRARY.BLOCKED | GOAL_LIBRARY.DEFAULTS | stop | A mutation is ready for design checks |
+| GOAL_LIBRARY.DESIGN | decision | 60 | design_enforcement | passed->GOAL_LIBRARY.REST_DESCRIBE;hdl->GOAL_LIBRARY.HDL_VALIDATE;blocked->GOAL_LIBRARY.BLOCKED | GOAL_LIBRARY.DEFAULTS | stop | A mutation is ready for design checks |
 
 
 ---
@@ -73,3 +75,13 @@
 |---|---|
 | Current metadata omits or contradicts performance behavior | Return metadata-mismatch plan, missing evidence, and resume context |
 | Current metadata verifies performance behavior | Use `libraryGoals` with the explicit performance contract and a fresh preview |
+
+## HDL design outcome
+
+For policy-selected HDL create/update/delete, apply every applicable business
+policy above, including identity, duplicates, usage, dependencies, current
+metadata and lifecycle restrictions. Return `hdl` only after these checks pass.
+Keep the existing REST and assignment outcomes unchanged. HDL validation is
+additional transport validation; it does not replace shared policy checks.
+
+Missing-ID repair follows [Library Goal identity](../../../goal-management-common/library-goal-identity.md): a verified inactive target may receive its own GoalId as External ID through the governed update route; verify before activation.

@@ -1,0 +1,232 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "ORA_RCL_AUTO_PROCESSING_RULES_FOR_CHARGES",
+      "task_name": "Auto Processing Rules for Charges",
+      "start_node": "APRC.INPUT",
+      "nodes": [
+        {
+          "id": "APRC.INPUT",
+          "node_type": "decision",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "APRC.LOOKUPS",
+            "missing": "APRC.ERROR",
+            "invalid": "APRC.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Validate the selected new-rule create, targeted Customer update or child-addition profile and captured loader fields; reject any other operation",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 38
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "APRC.LOOKUPS",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "APRC.DEPENDENCIES",
+            "missing": "APRC.ERROR",
+            "ambiguous": "APRC.ERROR",
+            "failed": "APRC.ERROR"
+          },
+          "prerequisites": [
+            "APRC.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Execute only applicable declared lookups and retain sanitized match and mapping evidence",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 42
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "APRC.DEPENDENCIES",
+          "node_type": "decision",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "satisfied": "APRC.DEFAULTS",
+            "blocked": "APRC.ERROR"
+          },
+          "prerequisites": [
+            "APRC.LOOKUPS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require successful applicable lookups in the selected environment; do not create related setup",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 43
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "APRC.DEFAULTS",
+          "node_type": "decision",
+          "sequence": 40,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "preserved": "APRC.DESIGN",
+            "blocked": "APRC.ERROR"
+          },
+          "prerequisites": [
+            "APRC.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Preserve server-owned create fields and supplied business values without invented defaults",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 21
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "APRC.DESIGN",
+          "node_type": "decision",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "APRC.HANDOFF_GATE",
+            "blocked": "APRC.ERROR"
+          },
+          "prerequisites": [
+            "APRC.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply unique-name, source-backed value, native-bound and duplicate checks without changing requested business values",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 44
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "APRC.HANDOFF_GATE",
+          "node_type": "decision",
+          "sequence": 60,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "validated": "APRC.VALIDATED",
+            "blocked": "APRC.ERROR"
+          },
+          "prerequisites": [
+            "APRC.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require complete validated parent/child source and the owning persistent Data Loader handoff; this graph performs no mutation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 59
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "APRC.VALIDATED",
+          "node_type": "terminal",
+          "sequence": 70,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "APRC.HANDOFF_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return validated facts to the invoking session; no claim of a Fusion write",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 60
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "APRC.ERROR",
+          "node_type": "step",
+          "sequence": 80,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "reported": "RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Classify and disclose the failure without retry or alternate execution",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 61
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return actionable blockers and a safe next action",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 62
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

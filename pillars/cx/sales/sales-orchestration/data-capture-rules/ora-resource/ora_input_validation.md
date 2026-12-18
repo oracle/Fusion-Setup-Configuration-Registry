@@ -30,13 +30,13 @@
 | data_capture_rule_id is blank or ambiguous | Block and request the exact ID. | GET |  |
 | $limit or $offset is not a nonnegative integer | Block and identify the invalid query parameter. | LIST |  |
 | $includeTotalItems is present but is not boolean | Block and identify the invalid query parameter. | LIST |  |
-| Query parameter is not documented by the target-release contract | Block and request a supported query. | LIST or GET |  |
+| The BOSS read contract omits the query parameter | Block and request a supported query. | LIST or GET |  |
 | LIST or QUERY equality filter is supplied | Require the raw BOSS form ((field = 'value')). Reject OData eq, double-quoted string literals, and pre-encoded filter text before the API call. | LIST or QUERY |  |
 | QUERY body is supplied | Require one top-level JSON object. collection must be an object; filter and positive limit belong inside collection. fields, accessors, subTypes, and parameters remain at their documented top-level positions. Reject query, payload, or data wrapper objects. | QUERY |  |
 | QUERY collection.limit is not a positive integer or collection.offset is not a nonnegative integer | Block and identify the invalid collection field. | QUERY |  |
 | LIST or QUERY statusCode is supplied | Normalize only DRAFT, ACTIVE, or ARCHIVE; reject another value. For ACTIVE equality use ((statusCode = 'ACTIVE')). | LIST or QUERY |  |
-| QUERY filter or sortBy uses a field that is not respectively searchable or sortable in the target-release contract | Block and identify the unsupported field. | QUERY |  |
-| QUERY accessors are supplied | Allow only accessors documented by the target-release contract, including dataCaptureRuleAttributes and $translations. | QUERY |  |
+| QUERY filter or sortBy uses a field that is not respectively searchable or sortable in the documented BOSS read contract | Block and identify the unsupported field. | QUERY |  |
+| QUERY accessors are supplied | Allow only accessors listed in the BOSS read contract, including dataCaptureRuleAttributes and $translations. | QUERY |  |
 | QUERY has no explicit sort criterion | Preserve service order and disclose that top or first N refers to service order. | QUERY |  |
 | Request asks about Create, Update, or Delete permission prerequisites without asking to change a rule | Treat it as security guidance, not mutation authorization, and return the complete documented security contract. | Security guidance |  |
 | Input includes a password, Basic credential, bearer token, refresh token, client secret, Authorization header, or token-cache content | Ignore and redact the secret; rebuild authentication through the shared OAuth client. | Always |  |

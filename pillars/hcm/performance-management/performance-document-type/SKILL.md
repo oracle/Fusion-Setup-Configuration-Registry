@@ -98,6 +98,8 @@ Provides HCM Performance Management implementation guidance for the Performance 
 
 Use this functional-area skill after Performance Management scope is confirmed and the project needs performance document type setup planning, baseline export, import sequencing, or validation checkpoints.
 
+For every performance document type response that mentions an attribute, read and use the exact [Performance Document Type UI labels](performance-document-types/references/ui-labels.md). This also applies to informational questions and plain-language prompts. Preserve the displayed field names and distinguish labels from their values.
+
 ## Catalog Metadata
 
 - Pillar: `HCM`
@@ -107,6 +109,16 @@ Use this functional-area skill after Performance Management scope is confirmed a
 ## Setup Tasks
 
 1. [Performance Document Types](performance-document-types/SKILL.md) (`HRA_MANAGE_DOCUMENT_TYPES`)
+
+## Related skills — reference only
+
+This reference identifies the lookup owner; it does not invoke that skill or
+authorize lookup creation or changes. Task-local readiness, execution routes,
+and approval gates remain authoritative.
+
+| Skill ID (reference only) | Repository-local skill |
+| --- | --- |
+| `core.fusion-api.apps-common.lookups` | [core.fusion-api.apps-common.lookups](../../../../core/fusion-api/apps-common/lookups/SKILL.md) |
 
 ## Inputs
 

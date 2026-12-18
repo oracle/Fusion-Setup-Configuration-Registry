@@ -11,9 +11,9 @@ It does not own questionnaire lifecycle or invent product endpoints.
 |---|---|---|---|---|---|---|---|
 | resolve_questionnaire_readiness | A template is created or its questionnaire changes | Requested questionnaire name or portable key | `GET /hcmRestApi/resources/11.13.18.05/questionnairesLOV` through `hcm.hcm-tool.questionnaire.questionnaires` and `core.fusion-api.rest-api-client`; conditional provider identity read below | Exact identity, context, status, latest/effective state, and eligibility evidence | One exact eligible LOV match supplying the required reference, or one eligible provider identity match resolving missing evidence | Sanitized questionnaire identity and readiness result | Exhaust the declared alternatives below; do not ask the consultant to collect ordinary evidence first. |
 | resolve_specific_manager_type | A template create or manager-type change is proposed | Specific Manager Types display label or code | `core.fusion-api.apps-common.lookups` against `/fscmRestApi/resources/11.13.18.05` with `LookupType=PER_SUPERVISOR_TYPE` | LookupCode, Meaning, and available enabled/effective fields | One exact match plus one eligibility alternative below | Sanitized canonical code and eligibility basis | Do not guess codes; exhaust supported reads before classifying an unresolved technical dependency. |
-| resolve_feedback_templates_route_supportability | A task-declared REST write is proposed | Configured target, declared route and method, capability evidence | Inspect retained evidence, then fresh GET through `core.fusion-api.rest-api-client` | Target base-URL identity, version, method, path, capability source and compatible GET | Same target and method with one capability alternative below; governance confirmation only when explicitly required | Sanitized capability and governance results | Stop the dependent action only when alternatives are exhausted or contrary evidence exists; never reuse another environment's route UUID. |
+| resolve_feedback_templates_route_supportability | Read-only REST resource validation is needed | Configured target, declared route and method, capability evidence | Inspect retained evidence, then fresh GET through `core.fusion-api.rest-api-client` | Target base-URL identity, version, method, path, capability source and compatible GET | Same target and method with one capability alternative below; governance confirmation only when explicitly required | Sanitized capability and governance results | Stop the dependent action only when alternatives are exhausted or contrary evidence exists; use the declared standard resource path; never copy a runtime UUID route. |
 | resolve_tenant_runtime_readiness | Redwood, goals, notifications, TDS, VBS, or security behavior is in scope | Requested runtime scenario and tenant | TBD | UI mode, relevant configuration, authorization evidence | Exact scenario and target tenant | Readiness evidence and gaps | Stop with dependency blocker; do not infer a value from release number. |
-| resolve_goal_activation_impact | Performance Goal Feedback activation is proposed | Exact target template and tenant | TBD | Current active template state and activation impact | Exact target identity | Impact summary for preview and approval | Stop with dependency blocker; do not activate or assume singular state. |
+| resolve_goal_activation_impact | Performance Goal Feedback activation is proposed | Exact target template and tenant | Declared feedbackTemplates collection GET through Core; scripts/feedback_activation.py | Current active template state and activation impact | Exact target identity | Impact summary for preview and approval | Stop with dependency blocker; do not activate or assume singular state. |
 
 ## Lookup Execution Rules
 
@@ -22,9 +22,15 @@ It does not own questionnaire lifecycle or invent product endpoints.
 | A caller asks to resolve and validate a source-supplied dependency | Use the declared REST/provider route as an agent-owned read-only validation step without consultant approval; do not defer the read to the consultant. |
 | The provider reports a documented discovery-contract gap | First apply the evidence alternatives below using declared reads. If unresolved, record the exact missing capability as a skill limitation; do not ask the consultant to collect ordinary tenant evidence or invent an endpoint. Block only the dependent action. |
 | An identifier is partial, missing, or ambiguous | Resolve source-supplied names through declared lookups first. Ask for the intended business identity only if the source is insufficient or several valid candidates remain; never choose a likely match or ask for an agent-resolvable ID. |
-| A tenant-specific Feedback Templates REST write is proposed | Resolve and persist `resolve_feedback_templates_route_supportability` before showing a preview or seeking write approval. Route evidence does not authorize the write. |
+| Feedback Templates resource validation is requested | Resolve and persist `resolve_feedback_templates_route_supportability` before relying on the resource. GET evidence does not authorize a write; Core owns all mutations. |
 
 ## Resolution procedure
+
+Feedback Templates collection reads use
+`/hcmRestApi/resources/11.13.18.05/feedbackTemplates`. Resolve the configured
+host through Core, send framework version 9 as a header, and encode query
+parameters through the shared client. The same collection serves HDL preflight
+reads only; HDL submission remains Core-owned.
 
 Read configured environment properties through the selected core workflow;
 do not print credentials. Inspect the exact provider contract and supported
@@ -188,8 +194,9 @@ providers remain unchanged. Never fabricate attestations to pass.
 new General Feedback questionnaires require a provider-validated design.
 The Performance Goal Feedback policy requires the seeded `PERF_GOAL_QSTNR_V1`;
 it resolves the tenant ID through the declared LOV, never an example ID. The
-[QuestionnaireSD.xml seed record](https://codesearch.oraclecorp.com/source/xref/FUSIONAPPS_PT.V2MIBHCMBRONZE_LINUX.X64/fusionapps/hcm/hrt/db/data/HcmProfileTop/HcmProfileQstnrTop/HcmProfileQstnrLibrary/QuestionnaireSD.xml#2850)
-establishes its seeded identity. The captured goal-selection rule and recorded
+captured `QuestionnaireSD.xml` seed record identifies `PERF_GOAL_QSTNR_V1`
+as the seeded Performance Goal Feedback questionnaire under subscriber HRA.
+The captured goal-selection rule and recorded
 Fusion validation establish the association restriction; seeded status alone
 does not imply that every seeded object has the same restriction. Apply this
 known rule during intake without requiring a live rejection first. Current
@@ -260,3 +267,19 @@ When `policy_evidence` is absent for ORA_GENERAL, the resolver consumes a fresh 
 ## Provider design option discovery
 
 For agent-selected questionnaire settings, use live Questionnaire attribute metadata LookupName values with the core commonLookupsLOV LookupTypeFinder read to retrieve supported privacy, layout, section presentation/order, question order/type and lifecycle choices. This read-only delegation validates exact target options; it does not introduce a mutation route. Direct-question category discovery uses the provider questionnaireFoldersLOV read, same subscriber, ContainQuestions=Y; root category uses ContainQuestionnaires=Y. Select supported values under the user's delegated design authority, then validate the complete specification through the unchanged provider.
+
+## Goal activation inventory
+
+Use `feedback_activation.active_goal_templates(CoreClient)` to read the declared
+standard feedbackTemplates collection, fields FeedbackReqTmplId, Name,
+StatusCode, TemplateType, onlyData=true, limit=100 and offset pagination. Filter
+locally for active ORA_PERF_GOAL records; require every page and unique identities.
+Bind the result in preflight.goal_activation_impact using the normal target/freshness
+provenance envelope, target_id, complete=true, active_templates, and policy_source
+from feedback_activation.POLICY. A boolean review flag alone is insufficient.
+The wrapper repeats the inventory during live preview and before the Core handoff
+or HDL captured-source validation; a changed inventory requires fresh approval.
+Show templates_to_be_inactivated before presenting Core's final load preview.
+Oracle's 26A activation policy makes other goal templates inactive:
+https://docs.oracle.com/en/cloud/saas/readiness/hcm/26a/tama-26a/26A-talent-mgmt-wn-f41981.htm
+Never issue separate inactivation writes or infer that no other active templates exist.

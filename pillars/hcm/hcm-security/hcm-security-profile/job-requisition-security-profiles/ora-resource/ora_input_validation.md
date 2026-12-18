@@ -49,7 +49,7 @@
 | Parent-child join | Every child ORA_IRC_REQ_SEC_PROFILES.Name must exactly match a Name in the parent CSV. Reject the entire import when a child is orphaned. | CSV import |  |
 | Requested-row subset | Every parent and child row in the import ZIP must belong to one requested profile Name. Omit all other profiles from the import ZIP. | CSV import |  |
 | Duplicate child row | Reject the entire import when the same Name, MemberTypeCode, and CollaboratorRestTypeCode tuple appears more than once in the child CSV. | CSV import |  |
-| Import approval | Require an approval bound to the exact ZIP checksum, target environment, and create/update/merge summary. | Before CSV import |  |
+| Import approval | Require an approval bound to the exact ZIP checksum, target environment, and create/update/merge summary. | Immediately before upload/submission, after pre-import task validation and preview; not during package preparation |  |
 
 ## Task Nodes
 

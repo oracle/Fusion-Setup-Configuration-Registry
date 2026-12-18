@@ -16,6 +16,13 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 
 # Manage Search Indexes
 
+## FA pod release support
+
+User-supplied release/build remains optional intake context. Before pod-specific
+guidance or live work, apply the owning skill's automatic Environment Information
+lookup and canonical REST/release map. Optional release/build wording below refers to business intake; the technical
+support check still precedes pod-specific guidance and live operations.
+
 ## Setup Task Metadata
 
 - Task name: `Manage Search Indexes`
@@ -54,8 +61,8 @@ Do not infer one from the task label, change CSV flags, or substitute direct RES
 
 Use this metadata file when planning, sequencing, exporting, importing, or validating setup data for `Manage Search Indexes` under `Learning Management Common`.
 
-Guidance migrated from the offering setup workflow and PM FDD version 7;
-source review dates and limits are retained in [taxonomy and sources](references/taxonomy-and-sources.md).
+Use the packaged decision guidance and [public Oracle sources](references/taxonomy-and-sources.md).
+Implementation recommendations are distinct from product defaults and tenant evidence.
 Use [Common workflow](references/workflow.md) for intake, proposal, approval and
 reconciliation. This is task-specific guidance within the Common skill, not a
 new nested skill or a new executor.
@@ -65,7 +72,9 @@ new nested skill or a new executor.
 Use Oracle's [Overview of Search Indexes (26C)](https://docs.oracle.com/en/cloud/saas/applications-common/26c/facia/overview-of-search-indexes.html),
 [Add Extensible Attributes to Search Indexes (26C)](https://docs.oracle.com/en/cloud/saas/applications-common/26c/facia/add-extensible-attributes-to-search-indexes.html)
 and [Remove Extensible Attributes from Search Indexes (26C)](https://docs.oracle.com/en/cloud/saas/applications-common/26c/facia/remove-extensible-attributes-from-search-indexes.html),
-reviewed 2026-09-22. The task adds or removes extensible attributes for products
+reviewed 2026-09-25. The same procedures are available in
+[Implementing Applications (26C), printed pages 275–276](https://docs.oracle.com/en/cloud/saas/applications-common/26c/facia/implementing-applications.pdf#page=285).
+The task adds or removes extensible attributes for products
 using the search extension framework; only non-predefined attributes are
 selectable. This is not a general index creation/deletion or database-index
 administration contract. Confirm applicability to the target Learning feature

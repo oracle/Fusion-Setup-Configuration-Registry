@@ -17,8 +17,9 @@ KINDS = {"person_number", "person_id", "full_name", "partial_name", "email"}
 
 class InstructorError(ValueError):
     """Safe diagnostic: never embed a person value, response body, or token."""
-    def __init__(self, code, message):
+    def __init__(self, code, message, *, existing_instructors=None):
         self.code = code
+        self.existing_instructors = existing_instructors
         super().__init__(message)
 
 
@@ -57,8 +58,9 @@ def normalize_request(value):
         fail("input_validation", "Supply between one and twenty instructor rows.")
     result, seen = [], set()
     for row in rows:
-        if not isinstance(row, dict) or set(row) != {"row_id", "person", "provenance"}:
-            fail("unsupported", "Rows accept row_id, person, provenance only; supplier and child data require a separate scope.")
+        if (not isinstance(row, dict) or not {"row_id", "person", "provenance"} <= set(row)
+                or set(row) - {"row_id", "person", "provenance", "trainingSupplier", "setId", "set"}):
+            fail("unsupported", "Rows accept person, optional supplier and one Set selector.")
         label = row["row_id"]
         if not isinstance(label, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,40}", label) or label in seen:
             fail("input_validation", "Each row needs a unique stable row_id.")
@@ -73,7 +75,71 @@ def normalize_request(value):
             fail("unverified_contract", "Email resolution is unverified; ask for name, person number, or person ID.")
         text = identifier(person["value"]) if kind == "person_id" else search_text(person["value"])
         result.append({"row_id": label, "provenance": "user_supplied", "person": {"kind": kind, "value": text}})
+        if 'setId' in row:
+            result[-1]['setId'] = identifier(row['setId'])
+        if 'set' in row:
+            if 'setId' in row:
+                fail('input_validation', 'Supply either set or setId, not both.')
+            selector = row['set']
+            if (not isinstance(selector, dict) or set(selector) != {'kind', 'value'}
+                    or selector['kind'] not in {'set_id', 'set_code', 'set_name', 'name_or_code'}
+                    or not isinstance(selector['value'], str) or not selector['value'].strip()
+                    or any(ord(c) < 32 for c in selector['value'])):
+                fail('input_validation', 'Set requires a supported kind and nonblank string value.')
+            text = selector['value'].strip()
+            if selector['kind'] == 'set_id':
+                identifier(text)
+            result[-1]['set'] = {'kind': selector['kind'], 'value': text}
+        if "trainingSupplier" in row:
+            supplier = row["trainingSupplier"]
+            if (not isinstance(supplier, dict) or set(supplier) != {"kind", "value"}
+                    or supplier["kind"] not in {"supplier_id", "supplier_number", "full_name"}):
+                fail("input_validation", "Supplier requires an exact supplier_id, supplier_number or full_name.")
+            result[-1]["trainingSupplier"] = {"kind": supplier["kind"], "value":
+                identifier(supplier["value"]) if supplier["kind"] == "supplier_id" else search_text(supplier["value"])}
     return {"operation": "create", "rows": result}
+
+
+def resolve_supplier(supplied, items, *, complete):
+    """Resolve an exact accessible supplier; never choose between duplicate titles."""
+    if complete is not True:
+        fail("partial", "Incomplete supplier lookup cannot establish uniqueness.")
+    field = {"supplier_id": "trainingSupplierId", "supplier_number": "trainingSupplierNumber",
+             "full_name": "trainingSupplierTitle"}.get(supplied.get("kind"))
+    if field is None:
+        fail("input_validation", "Unsupported supplier identifier.")
+    matches = [item for item in items if str(item.get(field, "")) == supplied["value"]]
+    if len(matches) != 1:
+        fail("no_match" if not matches else "ambiguous", "Supplier must resolve to one accessible exact match; refine or skip.")
+    item = matches[0]
+    if item.get("trainingSupplierStatus") != "ORA_ACTIVE":
+        fail("unverified_contract", "Supplier must have verified active status; refine or skip.")
+    return {"trainingSupplierId": identifier(str(item.get("trainingSupplierId", ""))),
+            **{key: item.get(key) for key in ("trainingSupplierNumber", "trainingSupplierTitle", "trainingSupplierStatus")}}
+
+
+def discover_supplier(supplied, items, *, complete):
+    """Offer partial name/number matches; creation still requires an exact selection."""
+    if complete is not True:
+        fail("partial", "Incomplete supplier lookup cannot establish matching candidates.")
+    if supplied.get("kind") != "full_name":
+        return {"status": "resolved", "supplier": resolve_supplier(supplied, items, complete=True)}
+    query = search_text(supplied['value'])
+    exact = [item for item in items if str(item.get('trainingSupplierTitle', '')) == query]
+    if len(exact) == 1:
+        return {"status": "resolved", "supplier": resolve_supplier(supplied, items, complete=True)}
+    candidates = []
+    for item in items:
+        if any(query.casefold() in str(item.get(key) or '').casefold()
+               for key in ('trainingSupplierTitle', 'trainingSupplierNumber')):
+            candidates.append({key: item.get(key) for key in (
+                'trainingSupplierId', 'trainingSupplierTitle', 'trainingSupplierNumber', 'trainingSupplierStatus')})
+    candidates.sort(key=lambda item: (str(item.get('trainingSupplierTitle') or '').casefold(),
+                                      str(item.get('trainingSupplierId') or '')))
+    return {'status': 'selection_required' if candidates else 'no_match',
+            'query': query, 'candidates': candidates, 'complete': True,
+            'message': 'Select an active supplier by ID or number; partial matches never authorize association.'
+                       if candidates else 'No matching accessible suppliers; refine the search or Skip.'}
 
 
 def person_view(item):
@@ -152,10 +218,16 @@ def ensure_no_existing(person_id, items, *, complete):
         if not isinstance(item, dict) or str(item.get("personId", "")) != person_id:
             fail("fusion_api", "Instructor lookup returned an unexpected person identity.")
     if items:
-        fail("duplicate", "An accessible instructor already exists for this person; no create is allowed.")
+        # Whitelist resource identity/status; never return full person records.
+        existing = [{key: item.get(key) if isinstance(item.get(key), (str, int))
+                     and not isinstance(item.get(key), bool) else None
+                     for key in ("instructorId", "instructorNumber", "instructorStatus")}
+                    for item in items]
+        raise InstructorError("duplicate", "An accessible instructor already exists for this person; use the existing resource or change the person. No create is allowed.",
+                              existing_instructors=existing)
 
 
-def build_proposal(request, resolved_rows, *, environment, version):
+def build_proposal(request, resolved_rows, *, environment, version, configuration=None):
     request = normalize_request(request)
     if type(version) is not int or version < 1 or not isinstance(environment, dict) or not environment:
         fail("input_validation", "Require a positive proposal version and verified target context.")
@@ -183,6 +255,46 @@ def build_proposal(request, resolved_rows, *, environment, version):
         people.add(person["PersonId"])
         rows.append({"row_id": original["row_id"], "person": person, "action": "create",
                      "inputs": {"personId": person["PersonId"]}, "trainingSupplier": None})
+        if configuration is not None:
+            if (configuration.get('status') != 'configuration_validated'
+                    or configuration.get('origin') != environment.get('origin')
+                    or configuration.get('environment') != environment.get('environment')):
+                fail('configuration', 'Set configuration must match the proposal target.')
+            if configuration.get('setFiltering') == 'enabled':
+                if configuration.get('setLoaderAttribute') != 'setId':
+                    fail('configuration', 'Registered Set loader mapping is required.')
+                from instructor_endpoints import resource_sets
+                try:
+                    choices = configuration['accessibleSets']
+                    resource_sets.require_accessible_sets(choices)
+                    selected_id = original.get('setId')
+                    if 'set' in original:
+                        selector = original['set']
+                        fields = {'set_id': ('SetId',), 'set_code': ('SetCode',),
+                                  'set_name': ('SetName',), 'name_or_code': ('SetName', 'SetCode')}[selector['kind']]
+                        matches = [item for item in choices['items']
+                                   if any(str(item.get(field, '')) == selector['value'] for field in fields)]
+                        if len(matches) != 1:
+                            fail('selection_required', 'Set must resolve to one accessible exact match; select its ID.')
+                        selected_id = str(matches[0]['SetId'])
+                    chosen = resource_sets.selected_set(choices, selected_id)
+                except (KeyError, ValueError):
+                    fail('selection_required', 'Select an accessible Set for every instructor row.')
+                rows[-1]['inputs']['setId'] = str(chosen['SetId'])
+            elif configuration.get('setFiltering') != 'disabled' or {'setId', 'set'} & original.keys():
+                fail('configuration', 'Set input conflicts with the current filtering decision.')
+        elif {'setId', 'set'} & original.keys():
+            fail('configuration', 'Resolve Set access and loader mapping before preparing the proposal.')
+        if "trainingSupplier" in original:
+            evidence = resolved.get("supplierLookup", {})
+            if evidence.get("environment") != environment:
+                fail("target_mismatch", "Supplier resolution must match the proposal target.")
+            supplier = resolve_supplier(original["trainingSupplier"], evidence.get("items", []),
+                                        complete=evidence.get("complete"))
+            rows[-1]["trainingSupplier"] = supplier
+            rows[-1]["inputs"]["trainingSupplierId"] = supplier["trainingSupplierId"]
+        elif resolved.get("supplierLookup"):
+            fail("input_validation", "Do not add a supplier that was not requested.")
     body = {"taskCode": TASK_CODE, "businessObject": BUSINESS_OBJECT, "operation": "create",
             "version": version, "environment": copy.deepcopy(environment),
             "requestFingerprint": fingerprint(request), "rows": rows,
@@ -199,7 +311,7 @@ def verify_proposal(proposal):
     return body
 
 
-def verify_readback(person_id, items, *, complete):
+def verify_readback(person_id, items, *, complete, expected_supplier_id=None, expected_set_id=None):
     identifier(person_id)
     if complete is not True:
         return {"status": "partial", "verified": False, "count": len(items)}
@@ -209,9 +321,25 @@ def verify_readback(person_id, items, *, complete):
     if str(item.get("personId", "")) != person_id:
         fail("fusion_api", "Readback person identity does not match the attempted row.")
     missing = [k for k in ("instructorId", "instructorNumber", "trainingSupplierId", "instructorStatus") if k not in item or (item[k] is None and k != "trainingSupplierId")]
+    invalid = []
+    if not (isinstance(item.get("instructorNumber"), str) and item["instructorNumber"].strip()):
+        invalid.append("instructorNumber")
+    resource_id = item.get("instructorId")
+    if not ((type(resource_id) is int and resource_id > 0) or
+            (isinstance(resource_id, str) and re.fullmatch(r"[0-9]{1,30}", resource_id) and int(resource_id) > 0)):
+        invalid.append("instructorId")
+    if item.get("instructorStatus") not in ("ORA_ACTIVE", "ORA_INACTIVE"):
+        invalid.append("instructorStatus")
     supplier_absent = "trainingSupplierId" in item and item["trainingSupplierId"] is None
-    return {"status": "verified_root" if not missing and supplier_absent and item.get("instructorNumber") and item.get("instructorId") else "verification_pending",
-            "verified": not missing and supplier_absent and bool(item.get("instructorNumber")) and bool(item.get("instructorId")),
-            "count": 1, "missingFields": missing, "supplierAbsent": supplier_absent,
+    if expected_supplier_id is not None:
+        identifier(expected_supplier_id)
+    supplier_matches = supplier_absent if expected_supplier_id is None else str(item.get("trainingSupplierId")) == expected_supplier_id
+    set_matches = expected_set_id is None or str(item.get('setId')) == identifier(expected_set_id)
+    verified = not missing and not invalid and supplier_matches and set_matches
+    return {"status": "verified_root" if verified else "verification_pending",
+            "verified": verified,
+            "count": 1, "missingFields": missing, "invalidFields": invalid, "supplierAbsent": supplier_absent,
+            "supplierMatches": supplier_matches,
+            "setMatches": set_matches,
             "profile": {k: item.get(k) for k in ("instructorId", "instructorNumber", "instructorStatus")},
             "schedulingAvailability": "not_verified"}

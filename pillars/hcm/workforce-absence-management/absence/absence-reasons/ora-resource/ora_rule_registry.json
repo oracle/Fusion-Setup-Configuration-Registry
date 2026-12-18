@@ -5,8 +5,33 @@
     {
       "task_code": "ORA_ANC_MANAGE_ABSENCE_REASONS",
       "task_name": "Absence Reasons",
-      "start_node": "AR.VALIDATE_INPUT",
+      "start_node": "AR.CHECK_REDWOOD_PROFILE",
       "nodes": [
+        {
+          "id": "AR.CHECK_REDWOOD_PROFILE",
+          "node_type": "decision",
+          "sequence": 5,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "enabled": "AR.VALIDATE_INPUT",
+            "not_enabled": "AR.HANDLE_ISSUE",
+            "unresolved": "AR.HANDLE_ISSUE",
+            "lookup_failed": "AR.HANDLE_ISSUE"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every invocation uses resolve_absence_redwood_site_profile before business reads, source preparation, execution or DFF delegation; only the exact configured Site Y result permits the selected task to continue",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 62
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
         {
           "id": "AR.VALIDATE_INPUT",
           "node_type": "step",
@@ -18,7 +43,9 @@
             "valid": "AR.LOOKUP_REASON",
             "invalid": "AR.HANDLE_ISSUE"
           },
-          "prerequisites": [],
+          "prerequisites": [
+            "AR.CHECK_REDWOOD_PROFILE"
+          ],
           "on_failure": "stop",
           "applies_when": "Every Absence Reasons request; a valid view/list/search/details request returns view_valid without requiring mutation fields; valid preserves the existing mutation and find-or-create route",
           "source": {
@@ -50,7 +77,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 60
+            "line": 63
           },
           "readiness": {
             "status": "ready",
@@ -76,7 +103,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 61
+            "line": 64
           },
           "readiness": {
             "status": "ready",
@@ -104,7 +131,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 62
+            "line": 65
           },
           "readiness": {
             "status": "ready",
@@ -181,7 +208,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 63
+            "line": 66
           },
           "readiness": {
             "status": "ready",
@@ -208,7 +235,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 64
+            "line": 67
           },
           "readiness": {
             "status": "ready",
@@ -235,7 +262,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 65
+            "line": 68
           },
           "readiness": {
             "status": "ready",
@@ -261,7 +288,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 66
+            "line": 69
           },
           "readiness": {
             "status": "ready",
@@ -289,7 +316,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 67
+            "line": 70
           },
           "readiness": {
             "status": "ready",
@@ -314,7 +341,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 53
+            "line": 63
           },
           "readiness": {
             "status": "ready",
@@ -339,7 +366,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 72
+            "line": 84
           },
           "readiness": {
             "status": "ready",
@@ -361,7 +388,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 73
+            "line": 85
           },
           "readiness": {
             "status": "ready",
@@ -383,7 +410,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 74
+            "line": 86
           },
           "readiness": {
             "status": "ready",
@@ -405,7 +432,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 75
+            "line": 87
           },
           "readiness": {
             "status": "ready",
@@ -427,7 +454,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 76
+            "line": 88
           },
           "readiness": {
             "status": "ready",
@@ -449,7 +476,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 77
+            "line": 89
           },
           "readiness": {
             "status": "ready",

@@ -126,6 +126,18 @@ Use this functional-area skill after Recruiting scope is confirmed and the proje
 9. [Opportunity Marketplace Eligibility Profiles](opportunity-marketplace-eligibility-profiles/SKILL.md) (`ORA_IRC_MP_ELIGIBILITY_PROFILE`)
 10. [Job Offers Descriptive Flexfields](job-offers-descriptive-flexfields/SKILL.md) (`ORA_IRC_MANAGE_JOB_OFFERS_DESCRIPTIVE_FLEXFIELD`)
 
+## Dependency Ownership and Audit Names
+
+Resolve the audit names below to their current owners only when the selected
+task requires that capability. Legacy names are not additional executable
+skills. Retain each task's scope, preflight, approval, and verification gates;
+an owner reference does not authorize an external operation.
+
+| Audit dependency name | Current owner | Use and boundary |
+| --- | --- | --- |
+| `core/fusion-api/apps-common/references/search-config` | [hcm.recruiting.recruiting-common.manage-applications-core-global-search-configurations](../recruiting-common/manage-applications-core-global-search-configurations/SKILL.md) | The legacy Core reference path is absent. Use this conditional planning handoff and its catalog restrictions. No live Core search executor is established; missing execution prerequisites remain blocking, and CSV support must not be inferred. |
+| `core.fusion-api.apps-common.profile-options.descriptive-flex` | [core.fusion-api.apps-common.descriptive-flexfields](../../../../core/fusion-api/apps-common/descriptive-flexfields/SKILL.md) | Legacy audit name for the DFF owner. Enter through the selected Recruiting DFF task and preserve its exact flexfield identity, design validation, and Core export, import, and deployment gates. |
+
 ## Inputs
 
 - `implementation_objective`

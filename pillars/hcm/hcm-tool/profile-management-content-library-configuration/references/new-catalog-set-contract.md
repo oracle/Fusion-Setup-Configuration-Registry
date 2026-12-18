@@ -21,7 +21,7 @@ Use the [optional-export policy](../item-catalogs/references/optional-export-pol
 to skip pre-import export without attempting it, reuse validated package templates and
 perform post-import REST fallback. Current-state absence and indirect Profile V2 checks
 remain explicitly unverified without evidence. Preserve supported Content Type
-checks, synthetic/approved-seed-only storage and provider-row approval.
+checks, synthetic/approved-seed-only storage and provider-row integrity checks.
 The existing narrow registry supplies portable field constraints,
 not new-set certification. Its provider_use must be controlled-certification.
 
@@ -118,12 +118,11 @@ pre-import export. It validates the full request, skipped-export receipt and
 reviewed baseline, displays every provider row plus provenance and 14-group counts, and
 writes no ZIP or readiness file. Safe unused output paths are still required.
 
-After review, the exact statement PREPARE CATALOG SET <catalog_set_fingerprint>
-authorizes local preparation only. Run the same inputs with
---prepare-new-catalog-set --new-catalog-set-approval followed by that statement
-as one quoted argument. Do not combine either mode with --validate-new-catalog-set.
-The latter retains its non-executable candidate report and accepts its original
-input contract only.
+Prepare under the implementation request with the same inputs and
+`--prepare-new-catalog-set`. No separate preparation approval is required;
+retain the complete-set fingerprint. Optional legacy approval arguments are
+accepted only if they match the current fingerprint. Do not combine this mode
+with `--validate-new-catalog-set`, which remains a non-executable candidate report.
 
 The builder writes one deterministic ZIP and a sanitized readiness receipt,
 reopens the ZIP, checks every row and preserves metadata/header/member shape.
@@ -206,7 +205,8 @@ symlinks, unsupported extensions, oversized and recognizable sensitive content
 are rejected. Nothing is written by this command; persist its sanitized stdout
 through project artifact registration. No network access is used.
 
-The lifecycle JSON has exactly five root fields:
+The lifecycle JSON has five required root fields and one optional retained
+pre-import exception reference:
 
 | Field | Contract |
 |---|---|
@@ -215,6 +215,7 @@ The lifecycle JSON has exactly five root fields:
 | process | Latest retained normalized process state described below |
 | readback | Complete export record, null when unavailable, or same-operation fsm-export record with status skipped/failed; failed requires a diagnostic evidence reference |
 | child_evidence | Registered child JSON paths; used as a REST fallback when export is unavailable, or to supplement complete export |
+| preimport_freshness_waiver | Optional path/sha256 reference to the original, sanitized Core-approved pre-import receipt-expiry waiver; omit for an ordinary unwaived lifecycle |
 
 Every submission, process and populated readback record contains task_code,
 target_environment, package_sha256, catalog_set_fingerprint, request_id and
@@ -267,24 +268,66 @@ bound failed process. Invalid partial readback likewise appends an error to the
 failed result. Even matching readback cannot convert a failed process into a
 success. Every result has submission_authorized false and retry_performed false;
 no upload, correction, cleanup or replay is authorized. A verified result means
-the retained evidence agrees; synthetic fixture results are local test proof,
-not live evidence. This command neither promotes the certification-only registry
+the retained evidence agrees; offline checks alone are not live evidence. This command neither promotes the certification-only registry
 nor verifies unrelated tasks in a mixed-task canonical request.
 
-## Strict-verifier limitations
+## Provider null-reference serialization
 
-The comparison currently treats an omitted optional foreign-ID column and an
-exported literal `#null` as different values. Do not ignore CountryId,
-RatingModelId or StateProvinceId wholesale: that would also hide an unapproved
-reference. Retain the mismatch until authoritative provider null semantics and
-a narrowly scoped comparison rule have been reviewed. Matching business fields
-and a successful import remain separate evidence, not a strict verification pass.
+For complete Item Catalog readback only, the exact exported marker `#null` may
+match an approved blank CountryId, RatingModelId or StateProvinceId when all
+of that ID's logical reference-code fields are present and blank in both rows.
+These are CountryCountryCode/CountryGeographyCode, RatingModelCode and
+StateCountryCode/StateGeographyCode respectively. Return the observed fields in
+null_reference_observations; keep source bytes and approval unchanged.
 
-For a package that used supplied current-state evidence, the lifecycle helper
-revalidates that receipt at submitted_at. Skipped-export receipts have no
-freshness claim. It does not consume a Core-approved freshness waiver. If Core
-accepted such a waiver, preserve its exact approved evidence and the helper's
-blocked result; do not backdate submission, extend the receipt, or describe the
-load as unapproved solely because this stricter local verifier cannot accept it.
-Supporting that case requires a reviewed waiver-aware verification contract,
-not a generic bypass. Neither limitation authorizes a retry or provider promotion.
+Do not ignore foreign-ID columns wholesale. Real IDs, changed reference codes,
+other null-like strings and markers in unrelated fields remain differences.
+Do not normalize input packages or expand field applicability using this rule.
+
+Source anchors (read-only jkaribee_v2 inspection, label
+FUSIONAPPS_PT.V2MIBHCMBRONZE_LINUX.X64_260914.1700.S):
+
+- fusionapps/hcm/components/hcmCoreSetup/common/core/publicModel/src/oracle/apps/hcm/common/core/logicalrow/HcmPhysicalRow.java:
+  HCM_FSM_NULL_STR at line 147; export helper attributes at 1543-1549 emits
+  `#null` only when the underlying value is null; import at 2023-2034
+  interprets the marker as null for a key helper.
+- fusionapps/hcm/components/hcmCoreSetup/profiles/contentLibrary/itemCatalogService/src/oracle/apps/hcm/profiles/contentLibrary/itemCatalogMigrationService/view/ContentItemVO.xml:
+  CountryId, RatingModelId and StateProvinceId declare their KeyHelpers at
+  199-214, 719-734 and 750-766 respectively.
+
+This source explains the marker observed in the retained complete export. It
+does not establish deployed release, current target state, provider promotion
+or acceptance for untested fields or relationships.
+
+### Retained Core freshness exception
+
+For a package that used supplied current-state evidence, the helper revalidates
+that receipt at submitted_at. Skipped-export receipts have no freshness claim.
+For an already accepted load with both original pre-import receipts, it can also consume the
+original Core-approved receipt-expiry waiver through
+preimport_freshness_waiver. This is not a new waiver, preparation option or
+submission route. The owning workflow must establish the source's authenticity.
+
+The referenced JSON must retain schema_version 1.0, recorded_at, the actual
+user_statement and waived_failure, exact task_code, target_environment,
+package_sha256 and catalog_set_fingerprint, and freshness_timestamp_changed
+false. Preserve additional original context such as the reason and risk.
+The original Core preview must contain overridden input/dependency/reference/
+design rule results referencing that exact source path and user statement.
+The waiver must follow package preparation and precede the approved Core
+preview. A later assertion, differently bound archive, missing original
+override or unrelated overridden rule cannot pass.
+
+With this exception, replay complete package validation at its actual recorded
+preparation time, when both receipts must have been valid. Independently check
+their submission-time windows and retain each expired receipt, its unchanged
+expiry and elapsed expiry in preimport_freshness. No timestamps are extended or
+backdated. Report status overridden, not a normal freshness pass. All original
+duplicate, dependency, archive, source, mapping, row and approval checks remain;
+post-import status and complete readback must still satisfy their own chronology
+and freshness checks. No package-builder or Core validation is weakened.
+
+A verified result with this exception proves the retained successful operation
+and complete readback agree, subject to the explicitly waived pre-import
+snapshot freshness. It does not prove an ordinary unwaived execution, erase the
+historical blocked result, authorize a retry, or promote a provider.

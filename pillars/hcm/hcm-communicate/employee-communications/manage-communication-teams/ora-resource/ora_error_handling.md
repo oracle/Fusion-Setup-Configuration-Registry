@@ -1,5 +1,18 @@
 # Manage Communication Teams Error Handling
 
+## REST child session boundary
+
+For REST child associations, use `scripts/build_child_association_archive.py` under the task's declared child session route.
+Use one current XLSX, one verified persisted TeamId, and the selected active Run Book task context.
+The core validates captured source bytes, current registered UCM schema, and task binding once.
+The adapter retains root METADATA with zero parent records and preserves every validated child tuple.
+Require direct registered child relationships, exact TeamId references, and POST child operations.
+Evaluate task rules using captured records, then obtain approval through the same retained core session.
+Generate DAT and ZIP only after approval in memory; do not persist payloads, hashes, previews, approvals, or validation reports.
+For this child route, these rules replace disk-archive, file-path, immutable-file, and persisted-SHA requirements below.
+Do not use the legacy offline archive builder or another endpoint for live submission.
+Parent creation, FSM, lifecycle, identity, business-default, and readback rules retain their existing boundaries.
+
 ## Error Situations
 
 | Situation | What Should Happen |
@@ -10,6 +23,8 @@
 | A requested value is not represented by the current generated `communicateUICommTeams` metadata | Stop before preview; do not omit the value silently or claim it will be imported |
 | A REST parent create omits the `include_persisted_creator` request intent | Stop before the parent archive preview. Capture that intent first; do not treat initial intent or parent approval as approval of the future resolved child archive. |
 | A REST parent create's recorded creator is absent, unreadable, zero-match, or multiple-match in workersLov | Stop the separate child archive. Keep the verified parent unchanged, disclose that its creator could not be safely added, and require corrected identity evidence before a new child preview and approval. |
+| Team Member role or administrator input conflicts with the classification policy | Stop before preview and require correction. Creator uses ORA_TEAM_MEMBER; manager ORA_TEAM_MANAGER; other members ORA_TEAM_MEMBER. When MemberTypeCode is mandatory, creator administrator Y and others N; when optional, every administrator flag is blank. Never silently replace or clear supplied values. Clarify creator-versus-manager or conflicting duplicate classifications. |
+| Team Member mandatory status is unreadable, required fields or template headers are missing, or operation metadata contradicts the policy | Report catalog mismatch and stop before preview. Reuse current core metadata checks, regardless of release label. A DAT header and workersLov cannot prove mandatory status. If administrator metadata requires a value while this policy requires blank, resolve that conflict instead of guessing. |
 | A Contact Preferences child association is requested and the exact effective ORA_IRC_COMMUNICATE_CONTACT_PREFERENCE profileValues item does not return ProfileOptionValue `Y` | Stop only the Contact Preferences section; do not use a UI observation, CSV value, or recruitingUISettings as proof. This gate does not apply to lifecycle activation |
 | An FSM fallback request lacks ASM_SETUP_CSV_METADATA.xml, has a malformed task-CSV package, or contains a child association | Stop before preview; rebuild the current FSM task-export archive and keep the request top-level only |
 | A Data Loader archive differs from current generated metadata, the reviewed top-level row, or the approved archive | Stop before upload and rebuild the immutable preview from the current generated metadata |
@@ -30,7 +45,7 @@
 | Input validation | Required top-level fields are missing or invalid | Correct only the identified input and rerun validation |
 | Catalog mismatch | The task does not resolve exactly once, the selected route's FSM task package or REST Business Object is invalid, its metadata does not match, or REST lacks one exact usable current registration | Stop and correct the task selection, route-specific source, metadata, or archive; use FSM fallback for unavailable or unusable REST capability |
 | Scope blocker | An FSM fallback request contains child associations, a REST child row lacks current generated metadata, exact parent TeamId, exact persisted creator identity, or exact dependency lookup, or Contact Preferences lacks the required effective profile value `Y` | Keep FSM imports top-level only, or rebuild the REST child row from current metadata and resolve the missing value before preview |
-| Approval blocker | The exact environment, operation, archive, SHA-256, or explicit approval is missing or stale | Regenerate the immutable preview and obtain explicit approval |
+| Approval blocker | The exact environment, operation, session candidate, pending preview, or contextual approval is missing or stale | Regenerate the immutable preview and obtain explicit approval |
 | Fusion API | Fusion rejects the Data Loader upload or import initiation | Preserve the returned diagnostic and correct the documented cause before a new approved attempt |
 | Process failed | The Data Loader import process reports failure when status is explicitly requested | Retrieve the ProcessLog, disclose the failure, and require a new preview before retry |
 | Verification blocker | A fresh task-level CSV export is unavailable or does not match the approved top-level row | Report the unverified boundary and do not retry automatically |
@@ -42,7 +57,7 @@ Use Oracle's public documentation to confirm user-interface setup, roles, and fe
 
 | Situation | Public Oracle Documentation | Required Response |
 |---|---|---|
-| Unknown Manage Communication Teams or final lifecycle failure | [Create a Communication Team](https://docs.oracle.com/en/cloud/saas/human-resources/fauat/create-a-communication-team.html) | Confirm the documented UI setup and prerequisites. Preserve the target environment, task code, team identity, current status, REST metadata and action evidence, immutable archive SHA-256, request ID, and exact diagnostic before escalation. |
+| Unknown Manage Communication Teams or final lifecycle failure | [Create a Communication Team](https://docs.oracle.com/en/cloud/saas/human-resources/fauat/create-a-communication-team.html) | Confirm the documented UI setup and prerequisites. Preserve the target environment, task code, team identity, current status, REST metadata and action evidence, session-bound candidate integrity, request ID, and exact diagnostic before escalation. |
 | Authorization or unavailable task | [HCM Communicate Roles](https://docs.oracle.com/en/cloud/saas/human-resources/fauat/hcm-communicate-roles.html) | Verify the documented Campaign Administrator and implementation role prerequisites; do not infer a missing REST privilege from a successful UI role check. |
 | Contact Order Preference is absent or fails validation | [Add Alternative Contact Details](https://docs.oracle.com/en/cloud/saas/human-resources/fauat/create-alternative-contact-details.html) | Verify `ORA_IRC_COMMUNICATE_CONTACT_PREFERENCE` is enabled at site level and re-run the exact profile-option check. |
 | HCM Communicate or Employee Communications is unavailable | [Enable HCM Communicate](https://docs.oracle.com/en/cloud/saas/human-resources/fauat/enable-hcm-communicate.html) | Verify the offering and Employee Communications opt-in before a new attempt. |
@@ -53,11 +68,11 @@ When the documented prerequisites are satisfied but the REST lifecycle result re
 
 | Gate | What Must Be Shown |
 |---|---|
-| Before upload and import initiation | Exact target environment, registered capability result, selected FSM or REST create route, FSM fallback reason when applicable, task code, route-specific source and row scope, immutable archive path, SHA-256, and the requirement for explicit approval. For a REST parent create, also show the recorded `include_persisted_creator` intent and state that the resolved Team Members child archive requires a later exact-artifact approval; for a lifecycle action show REST, communicateUICommTeams_updateTeamDetails, POST, the requested action=activate or action=inactivate, and exact TeamId in attributes and exposed top-level field, with no FSM fallback |
+| Before upload and import initiation | Display Core's returned validation Markdown unchanged. Retain the exact target, operation, business scope, identity, metadata, and verification method internally. Require a later contextual affirmative for the same session. |
 | After accepted initiation | Data Set Name, Content ID, and Request ID returned by Fusion; do not poll automatically |
 | During requested verification | The exact top-level row and TeamId from a fresh task-level CSV export, followed by the exact parent-and-child response from read_communication_team_with_children |
-| Before Activate | Exact environment, confirmed REST capability and communicateUICommTeams_updateTeamDetails POST metadata, team identity, current ORA_DRAFT status, action=activate with exact TeamId, expected ORA_ACTIVE status, immutable archive, verification method, and fresh explicit approval |
-| Before Inactivate | Exact environment, confirmed REST capability and communicateUICommTeams_updateTeamDetails POST metadata, team identity, current ORA_ACTIVE status, action=inactivate with exact TeamId, expected ORA_INACTIVE status, immutable archive, verification method, and fresh explicit approval |
+| Before Activate | Retain expected ORA_ACTIVE status internally. Display Core's returned validation Markdown unchanged. Retain the exact target, operation, business scope, identity, metadata, and verification method internally. Require a later contextual affirmative for the same session. |
+| Before Inactivate | Retain expected ORA_INACTIVE status internally. Display Core's returned validation Markdown unchanged. Retain the exact target, operation, business scope, identity, metadata, and verification method internally. Require a later contextual affirmative for the same session. |
 | When continuation is blocked | Failure class, affected field or action, verified evidence boundary, and one safe next action |
 
 ## Refusal Rules
@@ -80,7 +95,7 @@ When the documented prerequisites are satisfied but the REST lifecycle result re
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| MCT.EXECUTION_GATE | decision | 6 | execution_gate | evidence_available->MCT.EVALUATE_RESULT;blocked->MCT.HANDLE_ERROR | MCT.ENFORCE_DESIGN | stop | An exact immutable selected-route FSM or REST Data Loader archive and current approval or verification evidence, or a fully gated lifecycle preview, is evaluated |
-| MCT.HANDLE_ERROR | step | 8 | error_handler | disclosed->MCT.RETURN_ISSUES | none | stop | Any input, lookup, dependency, design, lifecycle, approval, execution, or verification condition is blocked |
+| MCT.EXECUTION_GATE | decision | 6 | execution_gate | evidence_available->MCT.EVALUATE_RESULT;blocked->MCT.HANDLE_ERROR | MCT.ENFORCE_DESIGN | stop | An exact immutable selected-route FSM or REST Data Loader archive and current approval or verification evidence, or a fully gated lifecycle preview, is evaluated. For REST child associations, use build_child_association_archive.py with current captured XLSX and registered UCM schema, zero parent records, one verified TeamId, direct child relationships, and POST operations. Use same-session core preview and later approval; generate payloads only in memory after approval. Never require disk payloads, saved previews, or persisted hashes for this route. |
+| MCT.HANDLE_ERROR | step | 8 | error_handler | disclosed->MCT.RETURN_ISSUES | none | stop | Any input, lookup, dependency, design, lifecycle, approval, execution, or verification condition is blocked For Team Member policy failures, distinguish input conflicts from catalog or metadata mismatches. Require correction before preview and do not silently replace or clear supplied role or administrator values. For REST child associations, use build_child_association_archive.py with current captured XLSX and registered UCM schema, zero parent records, one verified TeamId, direct child relationships, and POST operations. Use same-session core preview and later approval; generate payloads only in memory after approval. Never require disk payloads, saved previews, or persisted hashes for this route. |
 | MCT.RETURN_SUCCESS | terminal | 9 | terminal | none | MCT.EVALUATE_RESULT | stop | The routed FSM or REST Data Loader action, requested top-level readback, or approved lifecycle action completed with the required evidence |
 | MCT.RETURN_ISSUES | terminal | 10 | terminal | none | MCT.HANDLE_ERROR | stop | One or more blockers prevent safe completion |

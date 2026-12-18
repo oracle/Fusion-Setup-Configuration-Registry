@@ -1,5 +1,11 @@
 # Department Costing Error Handling
 
+## Minimum Release Error Situations
+
+| Situation | What Should Happen |
+|---|---|
+| Verified target release is below 11.13.26.10.0, or release verification is missing, invalid, or failed | Return DCP.RELEASE_BLOCKED. For a verified lower release, classify as input_validation and report status unavailable with detected and required versions. Unknown or invalid evidence returns status blocked with input_validation; classify retrieval failures under their actual auth/authz, transport/environment, Fusion API, or timeout failure class. Stop before task-specific reads, metadata, sample generation, export, validation, preparation, preview, approval, or import; no waiver or alternate route may bypass eligibility. |
+
 ## Error Situations
 
 | Situation | What Should Happen |
@@ -47,6 +53,7 @@
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
+| DCP.RELEASE_BLOCKED | terminal | 180 | terminal | none | none | stop | Release eligibility failed; disclose unavailable with detected and required versions for a lower release, or blocked with the actual failure class for missing, invalid, or failed verification; no task-specific operation is authorized |
 | DCP.HDL_GATE_CREATE | decision | 80 | execution_gate | submitted->DCP.RESULT_CREATE;blocked->DCP.HANDLE_ERROR;failed->DCP.HANDLE_ERROR | DCP.ENFORCE_DESIGN | stop | The immutable Create archive passed source/schema and Task Hook validation, has fresh approval, and is handed once to core.data-loader. |
 | DCP.DONE_QUERY | terminal | 70 | terminal | none | DCP.VERIFY_QUERY | continue | The read-only query result is persisted with redacted facts. |
 | DCP.DONE_CREATE | terminal | 110 | terminal | none | DCP.VERIFY_CREATE | continue | The verified Create effect is persisted with redacted facts. |

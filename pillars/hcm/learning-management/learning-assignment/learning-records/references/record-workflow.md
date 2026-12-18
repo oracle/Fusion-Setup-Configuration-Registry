@@ -1,0 +1,89 @@
+# Managing learning records
+
+## Start with the requested outcome
+
+“Record Lee’s Safety course completion from 30 June” supplies a learner, an item and a date. Resolve Lee and the course. If it is unclear whether Lee needs just a course history entry or credit for the underlying activities, ask that one question. If the user already named a completed child activity, use it. For self-paced learning or an event, the item structure and supplied attempts determine the route automatically.
+
+| Request | Prepare and verify |
+| --- | --- |
+| Past course or path history only | Submit Completed. Check for the saved Bypass Completed history. |
+| Self-paced learning or event | One activity with no attempt data uses direct completion. Check the activity and enrollment. Supplied attempts or multiple activities need an Active enrollment, V3 attempts and a completed enrollment. Activity Sequencing must be enabled for V3. |
+| Course completion earned through activities | Select the matching self-paced child or event. Resolve or create its Active enrollment in the course context. Load the attempts and verify both the child and the related course. Product processing creates or reuses the parent. |
+| Learning path completion | Resolve the required children in section order, including any choice between eligible activities. Enroll the path and follow each child's procedure. Verify sections, children and the parent path. |
+| Active assignment | Use Required or Voluntary and the supplied valid start and due dates. Verify Active and the intended initiative link if one was requested. |
+| Legacy or external history | Reuse the unique item or prepare one prerequisite shared by its learners. Verify its number, owner where required, and coverage of historical dates before assigning history. |
+| Change an existing record | Select its exact record number and current status. Show the old and new values. Preserve identity, origin and omitted fields. A manager-origin course or path can reopen where eligible. Withdrawal and logical deletion need applicable dates, reason and comments. |
+| Continue course renewals | Verify every agreed history first. Honor the requested completion method in each cycle. Create or reuse the profile for the real audience, monitor processing and check each generated assignment. |
+
+For a missing legacy or noncatalog item, collect its title, effective start and any required owner. Supply the prerequisite details once. Learner rows can refer to the same item by title, source reference or item number. Resolve conflicting definitions and duplicate learner histories before submitting the affected rows. Carry a supplied end date into `prerequisite.effectiveEnd` and verify that the item covers the learner’s completion date. When the user supplies a description, map it to `ShortDescription` for legacy items and `Description` for noncatalog items.
+
+Keep optional scores, effort and notes empty unless supplied. Validate supplied values and show any unsupported field or requested optional extension. Ask for a correction or explicit omission for the affected row. Preserve explicit attempt dates. For missing ones, show the activities and proposed date taken from the supplied completion date. Use that date only when the user's instruction covers those activities. Present supplied and confirmed-derived dates distinctly.
+
+## Prepare the business inputs
+
+The host translates natural language or pasted tables into the fields below. Users can supply business labels and files in their own layout. In memory, map labels through `fieldMap` and sheet titles through `sheetRoles`. Only ask about mappings that remain ambiguous. Use the guarded CSV/XLSX reader for reviewed input. The file is a planning source. Core captures an approved load's native source separately.
+
+| Input | Contents |
+| --- | --- |
+| `request.rows` and `request.defaults` | One row per learner and outcome. Use `LearnerNumber` for the provided number, email or unique name, and `LearningReference` for the provided number or unique title. `CycleState` selects PastCompleted, Active, Correct, Complete, Reopen, Withdraw or Delete. Row values override shared defaults. |
+| Assignment facts | Retain the assignment type, resolved subtype and assigned-by/attribution values, supplied dates and an optional initiative. For maintenance, include the existing record number. Explain the basis of recommended values before accepting them. |
+| Attempts | An Attempts sheet joins to its enrollment using `EnrollmentSourceRowKey`. A row may instead have an `attempts` list. Retain the activity number or attempt number, task owner where needed, date, score, effort and note. `confirmAttemptDates` records a previously confirmed mapping. |
+| Linked records | Use `InitiativeNumber` or `InitiativeName`. Set `createInitiative` only when creation is in the requested plan. Preserve the verified profile number. A standalone record gets a stable technical assignment number. |
+| Recurring history | Group the agreed history with `RenewalGroup`. Use `renewals[group]` for the initiative name, future roster, conditions, policy and any supplied profile settings or dynamic audience reference. An explicitly confirmed `patterns` entry contains first/through dates, an interval, learner eligibility intervals and row defaults. When multiple supplied completion and expiry pairs support an interval, the planner can show it as a possible policy with an example. Confirm the renewal basis and opening rule before preparing the initiative. |
+| `context` | Host-resolved target, principal, business date, Activity Sequencing setting, people, items, profiles and records. Item structure includes exact native type, effective dates, activities and ordered children. Where sections offer alternatives, supply the resolved required child order. Keep this context separate from customer source columns. |
+
+For renewal schedules, retain each learner's own latest eligible prior completion. Show the calculated start and due dates in the proposal. For a past opening or a learner with no eligible history, obtain the deployed fallback or initial-assignment rule before promising dates. Capture the expected status and any fallback dates under `context.renewalExpectations[group][learner]` from that rule. Compare them against independently saved assignment values. Explain any separate enrollment-fulfillment issue.
+
+### Run the planner
+
+Use Python 3.12 from the skill directory. Pass the request and context as JSON on standard input. The host keeps real input and results in protected session memory. These commands show the supported forms.
+
+```sh
+python3.12 -B scripts/record_workflow.py plan
+python3.12 -B scripts/record_workflow.py plan --source history.xlsx
+python3.12 -B scripts/record_workflow.py lookups
+python3.12 -B scripts/record_workflow.py next
+python3.12 -B scripts/record_workflow.py report
+python3.12 -B scripts/record_workflow.py sample --scenario attempts
+```
+
+For file intake, the host sets `FSCR_LEARNING_RECORDS_INPUT_ROOT` to the absolute physical path of the session’s authorized attachment folder. Pass the attachment name or a path inside that folder to `--source`. The host selects the folder independently of the request. An embedded host can instead pass its original immutable Core `SourceSnapshot` to `record_input.add_source(request, snapshot)`. Both routes process the captured bytes once.
+
+`plan` accepts `{"request": {"rows": [...]}, "context": {...}}`. It returns a revision, row-to-stage crosswalk, ordered steps, expected saved values and row-specific issues. For example, `{"LearnerNumber":"Example learner","LearningReference":"Safety","CycleState":"PastCompleted","CompletionMode":"Parent history","CompletionDate":"2025-06-30"}` selects parent history when the host resolves the course. The planner identifies any required assignment facts still missing.
+
+`next` accepts `{"plan": {...}, "observations": {...}}`. A host uses each returned binding when collecting the next baseline, receipt or readback. Preserve the original source key on corrections. Pass the earlier keys in `request.retryOf` and reuse verified observations only where the target, principal, date and resolved stage still match. On a changed row, reconcile the original submission and identity before sending any correction to Core. Treat partial failure as a row-level outcome. Keep the remaining approved population intact.
+
+`sample` returns labeled fictional source tables for history, Active assignments, maintenance, attempts or renewals. Present only the requested scenario. For an editable workbook, pass those named tables to the Learning workbook writer. Replace example facts and resolve the selected target's required dates and attribution during intake.
+
+`report` accepts the same plan and observations as `next`. It returns each source row's outcome and each stage's expected and observed values, relevant request ID, mismatch and next action. The renewal section shows initiative setup, processing and each generated assignment separately. Present only the affected business rows and product-approved references to the authorized user. Store sanitized checkpoints in the project.
+
+## Execute a reached stage
+
+1. Obtain the selected object's current Core native template, applicable lookups, permissions and task rules. Resolve existing identities and prerequisites before generating the executable workbook.
+2. Run `lookups` with the plan and current observations. It groups the outstanding checks by object and returns the stage IDs and distinct lookup values. Use an authorized administrator result that covers those values and compare it once with `record_bulk.batch_observations`. A qualified Redwood Learning Assignments Excel export can serve several hundred learners in one read. Show the specific missing facts for any affected rows. The optional BI reader also accepts an installed report's qualified CSV or native LearningRecord output. Neither path requests an example of a past HDL job. [Bulk lookup inputs and example](coverage-qualification.md#bulk-administrator-results) · [Batch comparator](../scripts/record_bulk.py)
+3. Use `record_native.staged_workbook(plan, stage_id, observations, schema)` for an eligible native stage. Pass the yielded private XLSX to the existing Core load session during capture. The helper removes the temporary file when the context ends. A child requiring parent context also needs a qualified mapping identifying the specific parent and native field values. At `awaiting_task_rules`, call `record_capture.review_capture` with the event from that persistent session, its actual target, principal and business date, the sole selected loose source name, stage IDs, native schema, original in-memory observations, current time, the earliest acceptable observation time and the operator’s ordered rule outcomes. It checks every captured row, field and MERGE action. For a DAT with escaped delimiters, use the reviewed workbook. A changed source requires a fresh Core session. Present Core's immutable preview and use its existing approval. [Core handoff](../scripts/record_native.py) · [Core execution contract](../SKILL.md#load-workflow-and-approval)
+4. For a profile stage, use `record_profiles.review_profile` to hand the agreed name, item, settings and audience to Learning Assignment Profiles. For a renewal it calls the owning preparation function with the secured population check, approved policy, derived expiry and prior-completion rule. Resolve one supported dynamic audience covering **all** approved conditions when requested. For example, a learner must appear on the roster, belong to the department and work in India. Compare actual membership, including an excluded control, before processing. Separate profile criteria can produce a union. Hold that initiative when the available definition cannot express the intersection. [Profile handoff](../scripts/record_profiles.py) · [Profile workflow](../../learning-assignment-profiles/SKILL.md) · [Audience rules](../../references/mixed-audience-contract.md)
+5. Follow the existing creation or processing request. Use the owning profile workflow to decide whether an explicit Process action is necessary. Apply its receipt, privilege, monitoring and approved ESS follow-up rules. Return the request outcome before verifying generated records. [Processing and readback](../../references/processing-and-ingestion.md)
+6. A terminal successful receipt plus matching independent readback verifies a write. A pre-existing exact business match can be reused with its actual identifier. If a job is running, follow its request ID. If an expected result is absent, late, duplicated or different, hold the dependent step. Report the successful rows, affected rows and the next check separately. Store only sanitized checkpoints in the project.
+
+After processing a renewal, check both individual assignments and the full set of learners who received the requested cycle. The renewal row identifies its population check. A complete export can reveal an extra assignment outside the roster even when every expected learner has a correct row. Report missing learners, unexpected learners, and learners who received multiple assignments. Keep verified histories and investigate the original processing request when the population differs. [Report requirements](coverage-qualification.md)
+
+## Native key and relationship evidence
+
+The Learning Record loader resolves HDL `AssignmentNumber` as the assignment **profile/request number**. Before it reuses the request, the loader compares the learning item, assignment type, subtype and resolved attribution identity. An update separately finds the learner's `LearningRecordNumber` and compares the request number and learner. Keep both numbers. For a course initiative, passing the course's request number to its child's enrollment would fail the item check.
+
+For eligible offering/eLearning enrollments the loader derives the related course from the selected catalog item. The host may select `derived-course` after independently verifying that relationship on the target. Pass its target, child number, parent number, related course number and mapping reference to the native adapter. This route needs no additional HDL parent column. Verify the actual saved child/course relationship and any requested parent initiative after processing. A learning path requires its own qualified relationship.
+
+The loader's own lookup projects both numbers, joins the request and assignment, and filters several joined rows to the current date. Do not treat a missing row in this view as historical or Deleted-record coverage. The deployed revision and the administrator source used for independent readback still need target qualification.
+
+For an administrator report with native status codes, map its saved status column as `record-status` when a display outcome is expected. The native logical deletion status is `ORA_ASSN_REC_DELETED`. The bypass history outcome is `ORA_ASSN_REC_BYPASSCOMPLETE`. The noncatalog item type is `ORA_NON_CATALOG`. Qualify the deployed values before a write.
+
+For bulk processing, select independently eligible rows from the same reviewed population and use `record_native.staged_batch` with their stage IDs. It checks each baseline, rejects duplicate native targets and requires identical supplied columns, preserving omitted values. Send the single workbook to Core for the batch preview and bind each row result to its original stage. Keep the next dependent stage pending until those rows are verified.
+
+For an embedded host, pass the connected Core `LoadSession` to `record_capture.preview_session`, together with the authenticated principal, business date, verification window, original observations and evaluated task rules. It uses the session's actual source and schema, compares the rows and returns Core's standard approval preview. Present that preview through the same live session.
+
+After the user approves that preview and Core confirms initiation, `record_receipts.accepted_batch(session)` returns the original request, UCM content ID and the association between source rows and reviewed stages. Use Core's status reader on that request under Learning's monitoring policy. Pass its result to `batch_status(batch, raw, origin=host, principal=principal, observed_at=timestamp, observations=current)`. Take the endpoint and principal from the active connection and the timestamp from the host clock. Carry the returned observations into the next step. A repeat status check preserves verified rows and previously identified failures. [Status adapter](../scripts/record_receipts.py) · [Learning monitoring policy](../../../learning-management-common/references/data-loader-monitoring.md)
+
+For a successful load, keep the first confirmed terminal observation and its per-row `jobs`. Each job's `finishedAt` records when the host saw completion. Obtain an independent export after that time and pass it with the corresponding job to `export_observation(..., state="loaded")`. A finished HDL job by itself leaves the row awaiting verification.
+
+For a batch with errors, the adapter can identify failed rows when Core returns their complete HDL lines and they match the approved rows and failure count. A repeated message for one row counts once. If the lines are abbreviated, escaped or given as line numbers, use independently verified row details from the same dataset. Pass the original request, dataset ID, evidence reference and a complete stage-binding-to-outcome map in `row_details`. The adapter checks the loaded and failed totals and rejects a mapping that contradicts an identified failed line. A verified saved row can proceed while failed rows keep their original request for recovery. If the diagnostics cannot distinguish the rows, keep the batch pending reconciliation.

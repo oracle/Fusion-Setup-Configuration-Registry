@@ -85,6 +85,7 @@ required_setup_tasks:
   - "ORA_CJM_MANAGE_CLAIM_SOURCES"
   - "ORA_CJM_MANAGE_CHANNEL_DESCRIPTIVE_FLEXFIELDS"
   - "ORA_CJM_MANAGE_CHANNEL_VALUE_SETS"
+  - "ORA_CJM_MANAGE_CHANNEL_MESSAGES"
 applicability:
   industries:
     - "All"
@@ -123,6 +124,7 @@ Use this functional-area skill after Order Management scope is confirmed and the
 7. [Manage Channel Claim Sources](manage-channel-claim-sources/SKILL.md) (`ORA_CJM_MANAGE_CLAIM_SOURCES`)
 8. [Manage Channel Descriptive Flexfields](manage-channel-descriptive-flexfields.md) (`ORA_CJM_MANAGE_CHANNEL_DESCRIPTIVE_FLEXFIELDS`)
 9. [Manage Channel Value Sets](manage-channel-value-sets.md) (`ORA_CJM_MANAGE_CHANNEL_VALUE_SETS`)
+10. [Manage Channel Messages](manage-channel-messages/SKILL.md) (`ORA_CJM_MANAGE_CHANNEL_MESSAGES`)
 
 ## Inputs
 

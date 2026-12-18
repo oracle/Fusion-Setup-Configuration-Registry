@@ -15,7 +15,6 @@
 
 | Dependency ID | Dependency | Mandatory | Applies When | Status | Value Source | Resolver | Why | User Guidance | Values to Fill |
 |---|---|---|---|---|---|---|---|---|---|
-| bank_execution_access | Approved executor and effective task access | Yes | Before export or import candidate handoff | Verify | Current authorized effective role/privilege report or security-administrator attestation | role-access-check | Prevents preparing an external operation unless the approved executor effectively holds `ORA_ASM_FUNCTIONAL_SETUPS_USER_ABSTRACT` and `CE_MANAGE_BANK_PRIV`, directly or through inheritance | Supply evidence bound to the exact executor, environment, and observation time; a direct assignment list without inherited expansion is insufficient unless it proves the effective entitlements, and service success proves only the action attempted | Executor, environment, evidence time, effective Functional Setups entitlement, effective task privilege, direct or inherited path |
 | bank_template | Empty task template | Yes | Create | Verify | Fresh same-target `CE_MANAGE_BANKS` template export |  | Provides exact package structure without current rows | Obtain a template-only export | Task identity, members, header, metadata, release |
 | bank_country | Active Country | Yes | Create | Verify | Target `territoriesLOV` through `core.fusion-api.rest-api-client` | resolve_bank_country_lov | Supplies one enabled, non-obsolete two-character `HomeCountry` from an exact code or display-name match | Choose one active Country; resolver failure stops preparation | Display name, territory code, active-state result, pagination completion, environment identity, and observation time |
 | bank_duplicate | Exact duplicate result | Yes | Create | Verify | Filtered current-data export using requested Bank Name | find_bank_exact_filtered_export | Prevents an existing portable identity from being submitted as create | Continue only with zero exact matches | HomeCountry and BankName |
@@ -30,7 +29,7 @@
 | Satisfied | All operation-specific evidence is exact and current | Continue to design gate |
 | Verify | A fresh template, filtered export, Country lookup, or targeted export is required | Read-only resolution only |
 | Business decision | The requested values or intended bank are unclear | No |
-| Technical gap | Executor privilege evidence is missing, stale, mismatched, denied, zero-match, or ambiguous; a fresh filtered package is unavailable or mismatched; sparse metadata is unqualified; or requested mutation behavior lacks evidence | Stop that live path |
+| Technical gap | A fresh filtered package is unavailable or mismatched; sparse metadata is unqualified; or requested mutation behavior lacks evidence | Stop that live path |
 | Controlled warning | Bank Name rename is requested | Continue only after warning and with original selector retained separately |
 
 ## Task Nodes

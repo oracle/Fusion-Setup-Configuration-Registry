@@ -1,0 +1,350 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "XLE_MANAGE_LEGAL_AUTHORITIES",
+      "task_name": "Manage Legal Authorities",
+      "start_node": "MLA.INPUT",
+      "nodes": [
+        {
+          "id": "MLA.INPUT",
+          "node_type": "decision",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "preflight": "MLA.LOOKUPS",
+            "verify": "MLA.READBACK",
+            "invalid": "MLA.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Normalize and validate applicable request fields; classify preparation versus verification",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 42
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MLA.LOOKUPS",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "MLA.DEPENDENCIES",
+            "blocked": "MLA.ERROR"
+          },
+          "prerequisites": [
+            "MLA.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "phase=preflight; execute applicable preflight lookup rows for every intended request",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 37
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MLA.DEPENDENCIES",
+          "node_type": "decision",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "satisfied": "MLA.DEFAULTS",
+            "blocked": "MLA.ERROR"
+          },
+          "prerequisites": [
+            "MLA.LOOKUPS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate all applicable dependency states using completed named lookup evidence",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 35
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MLA.DEFAULTS",
+          "node_type": "decision",
+          "sequence": 40,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "MLA.DESIGN",
+            "blocked": "MLA.ERROR"
+          },
+          "prerequisites": [
+            "MLA.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply applicable new-row defaults and existing-row preservation rules; retain original input presence and visible default provenance",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 35
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MLA.DESIGN",
+          "node_type": "decision",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "changed": "MLA.GATE",
+            "unchanged": "MLA.READY_VERIFY",
+            "blocked": "MLA.ERROR"
+          },
+          "prerequisites": [
+            "MLA.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply all design rules; unchanged means verified current requested state or action=verify; changed means a valid intended change set ready for runbook preparation",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 50
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MLA.GATE",
+          "node_type": "decision",
+          "sequence": 60,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "MLA.READY_LOADER",
+            "blocked": "MLA.ERROR"
+          },
+          "prerequisites": [
+            "MLA.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Changed preflight: validate preparation gate and handoff facts; Data Loader retains mutation/approval ownership",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 64
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MLA.READY_LOADER",
+          "node_type": "terminal",
+          "sequence": 70,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "MLA.GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return READY_FOR_LOADER; owning workflow prepares and revalidates captured package, previews, approves and imports via core.data-loader; then invokes phase=verify",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 65
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MLA.READY_VERIFY",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "MLA.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return READY_FOR_VERIFICATION with no import; owning workflow invokes phase=verify",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 66
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MLA.READBACK",
+          "node_type": "decision",
+          "sequence": 100,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "MLA.RESULT",
+            "blocked": "MLA.ERROR"
+          },
+          "prerequisites": [
+            "MLA.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "phase=verify; execute applicable read-only verification rows against final values and captured pre-change facts",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 38
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MLA.RESULT",
+          "node_type": "decision",
+          "sequence": 110,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "verified_noop": "MLA.DONE_NOOP",
+            "verified_change": "MLA.DONE_VERIFIED",
+            "failed": "MLA.ERROR"
+          },
+          "prerequisites": [
+            "MLA.READBACK"
+          ],
+          "on_failure": "stop",
+          "applies_when": "phase=verify; compare observed and expected values and preservation evidence using result-contract rules",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 43
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MLA.DONE_NOOP",
+          "node_type": "terminal",
+          "sequence": 120,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "MLA.RESULT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "ALL_GOOD only for independently verified unchanged requested state and no submitted mutation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 67
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MLA.DONE_VERIFIED",
+          "node_type": "terminal",
+          "sequence": 130,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "MLA.RESULT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "ALL_GOOD only after completed result/log reconciliation and independent per-record readback of the submitted change",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 68
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MLA.ERROR",
+          "node_type": "step",
+          "sequence": 140,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "disclosed": "MLA.ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Any declared failure transition; classify and preserve sanitized diagnosis without retry or mutation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 69
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MLA.ISSUES",
+          "node_type": "terminal",
+          "sequence": 150,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "MLA.ERROR"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return MISSING, UNSUPPORTED or FAILED according to the disclosed issue; preserve partial results and safe resume stage",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 70
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

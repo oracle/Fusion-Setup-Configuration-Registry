@@ -1,0 +1,32 @@
+# Manage Tax Regimes dependency readiness
+
+## CSV value precedence
+
+Apply the task's [Explicit CSV values and validation prompts](../SKILL.md#explicit-csv-values-and-validation-prompts) rule. Preserve populated CSV business fields; use lookups to validate or derive only task-controlled identity/mapping fields, and apply defaults only to blank cells. Ask only about a specific failed validation or missing required value, with its row, field, supplied value, and evidence. Do not ask to reconfirm valid CSV data.
+
+
+| Dependency | Readiness rule | Evidence state |
+|---|---|---|
+| Geography foundation | Current skill scope is Country-level only. Set `CountryOrGroupCode=COUNTRY`; resolve exact country name/code through territories LOV and use the enabled/non-obsolete territory as the CountryCode identity check. Do not require a geographiesLOV record for country-only FSM candidate preparation. Lookup data validates identity/effectivity only; leave all `Geography*` CSV fields blank. Zone-level is recognized as product-supported but is outside this iteration and blocks before candidate creation. | Prior IN master-geography lookup is historical evidence, not a universal country-level FSM prerequisite. |
+| Parent regime | When supplied, resolve an exact existing parent through the approved regime REST read; leave blank otherwise. | No data export. |
+| Regime translations | Use confirmed language/source-language codes, new root code, and new name. | No cloned rows. |
+| Regime usage and BU profile | Build from selected owner/configuration mapping. Resolve BU ID through exact-name subscription REST, falling back to active `finBusinessUnitsLOV` only when needed. An exact, unambiguous user-identified target query-result mapping may supply BU ID if both REST lookups miss; resolve the matching OU PTP ID from `partyTaxProfiles`. EnterpriseId must be REST-derived, supplied by the identified target query-result BusinessGroupId mapping, or explicitly user-provided with provenance when neither REST nor mapping evidence provides it. | Unmapped profile blocks only that branch. |
+| GCO/default regime subscription | Every new Country-level regime has exactly one GCO row; `FirstPtyOrgId=-99` and `ParentFirstPtyOrgId=-99` are mandatory. Other row fields follow confirmed user inputs or the selected mapped profile. | No reference export. Builder rejects any other GCO owner/parent ID. |
+| Regime usage | Include only requested/mapped owners. Do not copy unrelated legal-entity usage. | New root binding plus fresh identity. |
+| Other child entities | Use the documented option mapping for requested subscription/detail rows; unsupported service/profile/exclusion shapes remain blocked. | No existing-row fallback. |
+| Coordinated parent regime and BU subscription | For a missing regime required by a BU-scoped tax request, include the root, mandatory `-99` GCO row, and the exact BU's usage, subscription, and required detail rows in one package/load. Honor the user's supplied option/flags/views/dates; do not recommend or silently substitute a different profile. Resolve instance-specific identity through approved REST. Verify regime, GCO, and every BU after import. | Block if a required user value is missing/contradictory, identity is unresolved, or supplied detail rows cannot be mapped/bound. |
+| Data Loader validation | Confirm active Run Book task is bound to `ZX_MANAGE_TAX_REGIMES`, and route through `core.data-loader`. | Required before external execution |
+
+## Dependency Rules
+
+| Dependency ID | Dependency | Mandatory | Applies When | Status When Input Present | Status When Alternate Key Present | Status When Missing | Resolver | Value Source | Values to Fill | User Guidance |
+|---|---|---|---|---|---|---|---|---|---|---|
+| regime_geography_mapping | Country/geography identity | Yes | Every regime create | Validate exact enabled/non-obsolete territory and map country-only FSM scope | Do not serialize lookup attributes into `Geography*` fields; finer levels require an independently reviewed field map | Block missing/ambiguous territory or an unmapped non-country scope | geography_resolution | Approved territory/geography LOV and confirmed choice | `CountryCode` and `CountryOrGroupCode=COUNTRY` | Ask only for missing business choice or block an unmapped finer scope |
+| regime_name_translation | Name and translation | Yes | Every create | Map confirmed name and language pair to root/translation rows | Exact-code name fallback | Block missing language mapping | create_translation_mapping | Confirmed language pair and same-task template | Root name and translation fields | Do not clone existing translations |
+| regime_subscription_scope | GCO and requested BU/LE subscriptions | Yes | Every create; BU rows conditional | Build mapped GCO and selected BU row set | None | Block unmapped option or missing owner identity | create_subscription_mapping | Documented GCO/BU/LE create mapping and the respective BU or LE REST identity chain | Owner, option, views, bindings, dates | Never ask for BU/PTP IDs; ask for EnterpriseId only when the declared REST sources cannot derive it |
+
+## Task Nodes
+
+| Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
+|---|---|---:|---|---|---|---|---|
+| MTR.DEPENDENCIES | decision | 3 | resolve_dependency | ready->MTR.DEFAULTS;blocked->MTR.ERROR | MTR.PACKAGE | stop | Include exactly one mandatory GCO row using `-99` for both first-party IDs. For requested BU/LE subscriptions, preserve user-supplied design values; derive BU/PTP through exact-name REST lookups, using active `finBusinessUnitsLOV` and then unambiguous target query-result mapping as BU-ID fallbacks. Resolve EnterpriseId through REST, then the query-result BusinessGroupId mapping, and ask the user only if both sources fail. Resolve FIRST_PARTY LE subscribers and parents through legalEntitiesLOV and their matching partyTaxProfiles; serialize LegalEntityIdentifier independently from BU names. Require complete, uniquely bound usage/subscription/detail rows for GCO, BU and LE; untested cases are not rejected for lack of test history. For a missing regime in a BU-scoped request, include regime, GCO, and BU rows in one package/load. For an explicitly requested country-geography diagnostic, follow the ordered geographiesLOV then addressGeographies no-match fallback in ora_reference_lookups.md; complete pagination and target Describe, preserve errors/ambiguity, and do not make this optional diagnostic a country-only FSM prerequisite. |

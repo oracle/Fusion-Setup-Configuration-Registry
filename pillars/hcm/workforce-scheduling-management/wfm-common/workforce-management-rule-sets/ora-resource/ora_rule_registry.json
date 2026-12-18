@@ -1,0 +1,827 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "ORA_HWM_MANAGE_WFM_RULE_SETS",
+      "task_name": "Workforce Management Rule Sets",
+      "start_node": "WMR.VALIDATE",
+      "nodes": [
+        {
+          "id": "WMR.VALIDATE",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "WMR.DEPENDENCIES",
+            "invalid": "WMR.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Always",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 94
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "WMR.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 2,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "WMR.LOOKUP.RULE_TYPE",
+            "blocked": "WMR.ERROR"
+          },
+          "prerequisites": [
+            "WMR.VALIDATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Always",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 44
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "WMR.LOOKUP.RULE_TYPE",
+          "node_type": "step",
+          "sequence": 3,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "WMR.LOOKUP.TEMPLATE",
+            "not_applicable": "WMR.LOOKUP.TEMPLATE",
+            "unresolved": "WMR.ERROR"
+          },
+          "prerequisites": [
+            "WMR.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "A RuleType display value requires resolution",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 108
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "WMR.LOOKUP.TEMPLATE",
+          "node_type": "step",
+          "sequence": 4,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "WMR.LOOKUP.RULE_SET",
+            "not_applicable": "WMR.LOOKUP.RULE_SET",
+            "unresolved": "WMR.ERROR"
+          },
+          "prerequisites": [
+            "WMR.LOOKUP.RULE_TYPE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "A workforce rule is added, its template changes, or a Time rule mutation requires supported-scope verification",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 109
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "WMR.LOOKUP.RULE_SET",
+          "node_type": "step",
+          "sequence": 5,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "WMR.LOOKUP.RULES",
+            "not_applicable": "WMR.LOOKUP.RULES",
+            "unresolved": "WMR.ERROR"
+          },
+          "prerequisites": [
+            "WMR.LOOKUP.TEMPLATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Existing Rule Set state is required",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 110
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "WMR.LOOKUP.RULES",
+          "node_type": "step",
+          "sequence": 6,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "WMR.LOOKUP.EVALUATION_LEVEL",
+            "not_applicable": "WMR.LOOKUP.EVALUATION_LEVEL",
+            "unresolved": "WMR.ERROR"
+          },
+          "prerequisites": [
+            "WMR.LOOKUP.RULE_SET"
+          ],
+          "on_failure": "stop",
+          "applies_when": "An existing workforce rule is updated or deleted, or Scheduling rules are added to an existing Rule Set",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 111
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "WMR.LOOKUP.EVALUATION_LEVEL",
+          "node_type": "step",
+          "sequence": 7,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "WMR.LOOKUP.RULE_SEVERITY",
+            "not_applicable": "WMR.LOOKUP.RULE_SEVERITY",
+            "unresolved": "WMR.ERROR"
+          },
+          "prerequisites": [
+            "WMR.LOOKUP.RULES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "A template renders Level",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 112
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "WMR.LOOKUP.RULE_SEVERITY",
+          "node_type": "step",
+          "sequence": 8,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "WMR.LOOKUP.ATTENDANCE_PERIOD",
+            "not_applicable": "WMR.LOOKUP.ATTENDANCE_PERIOD",
+            "unresolved": "WMR.ERROR"
+          },
+          "prerequisites": [
+            "WMR.LOOKUP.EVALUATION_LEVEL"
+          ],
+          "on_failure": "stop",
+          "applies_when": "An applicable new scheduling rule requires fixed violation-type verification; not applicable to updates",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 113
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "WMR.LOOKUP.ATTENDANCE_PERIOD",
+          "node_type": "step",
+          "sequence": 9,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "WMR.LOOKUP.ATTENDANCE_GRACE_PERIOD",
+            "not_applicable": "WMR.LOOKUP.ATTENDANCE_GRACE_PERIOD",
+            "unresolved": "WMR.ERROR"
+          },
+          "prerequisites": [
+            "WMR.LOOKUP.RULE_SEVERITY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "An attendance template selects Period",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 114
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "WMR.LOOKUP.ATTENDANCE_GRACE_PERIOD",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "WMR.LOOKUP.FTE_PERIOD",
+            "not_applicable": "WMR.LOOKUP.FTE_PERIOD",
+            "unresolved": "WMR.ERROR"
+          },
+          "prerequisites": [
+            "WMR.LOOKUP.ATTENDANCE_PERIOD"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Leave Early or Tardy selects Grace Period",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 115
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "WMR.LOOKUP.FTE_PERIOD",
+          "node_type": "step",
+          "sequence": 11,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "WMR.LOOKUP.SCHEDULING_PERIOD",
+            "not_applicable": "WMR.LOOKUP.SCHEDULING_PERIOD",
+            "unresolved": "WMR.ERROR"
+          },
+          "prerequisites": [
+            "WMR.LOOKUP.ATTENDANCE_GRACE_PERIOD"
+          ],
+          "on_failure": "stop",
+          "applies_when": "FTE Validation selects Period",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 116
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "WMR.LOOKUP.SCHEDULING_PERIOD",
+          "node_type": "step",
+          "sequence": 12,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "WMR.LOOKUP.SHIFT_CLASSIFICATION",
+            "not_applicable": "WMR.LOOKUP.SHIFT_CLASSIFICATION",
+            "unresolved": "WMR.ERROR"
+          },
+          "prerequisites": [
+            "WMR.LOOKUP.FTE_PERIOD"
+          ],
+          "on_failure": "stop",
+          "applies_when": "FAIRNESS or Number of Shifts selects Period, or a new FAIRNESS rule defaults Period",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 117
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "WMR.LOOKUP.SHIFT_CLASSIFICATION",
+          "node_type": "step",
+          "sequence": 13,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "WMR.LOOKUP.WORK_PATTERN_SHIFT_CLASSIFICATION",
+            "not_applicable": "WMR.LOOKUP.WORK_PATTERN_SHIFT_CLASSIFICATION",
+            "unresolved": "WMR.ERROR"
+          },
+          "prerequisites": [
+            "WMR.LOOKUP.SCHEDULING_PERIOD"
+          ],
+          "on_failure": "stop",
+          "applies_when": "FAIRNESS or Number of Shifts selects Shift Classification",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 118
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "WMR.LOOKUP.WORK_PATTERN_SHIFT_CLASSIFICATION",
+          "node_type": "step",
+          "sequence": 14,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "WMR.LOOKUP.SHIFT_TYPE_FAMILY",
+            "not_applicable": "WMR.LOOKUP.SHIFT_TYPE_FAMILY",
+            "unresolved": "WMR.ERROR"
+          },
+          "prerequisites": [
+            "WMR.LOOKUP.SHIFT_CLASSIFICATION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "WORK_PATTERN_VALIDATION_OVERRIDE selects Shift Classification",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 119
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "WMR.LOOKUP.SHIFT_TYPE_FAMILY",
+          "node_type": "step",
+          "sequence": 15,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "WMR.LOOKUP.SHIFT_CATEGORY",
+            "not_applicable": "WMR.LOOKUP.SHIFT_CATEGORY",
+            "unresolved": "WMR.ERROR"
+          },
+          "prerequisites": [
+            "WMR.LOOKUP.WORK_PATTERN_SHIFT_CLASSIFICATION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Shift Classification selects Shift Type Family",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 120
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "WMR.LOOKUP.SHIFT_CATEGORY",
+          "node_type": "step",
+          "sequence": 16,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "WMR.LOOKUP.SHIFT_TYPE",
+            "not_applicable": "WMR.LOOKUP.SHIFT_TYPE",
+            "unresolved": "WMR.ERROR"
+          },
+          "prerequisites": [
+            "WMR.LOOKUP.SHIFT_TYPE_FAMILY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Shift Classification selects Shift Category",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 121
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "WMR.LOOKUP.SHIFT_TYPE",
+          "node_type": "step",
+          "sequence": 17,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "WMR.LOOKUP.FIXED_DURATION",
+            "not_applicable": "WMR.LOOKUP.FIXED_DURATION",
+            "unresolved": "WMR.ERROR"
+          },
+          "prerequisites": [
+            "WMR.LOOKUP.SHIFT_CATEGORY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Shift Classification selects Shift Type",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 122
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "WMR.LOOKUP.FIXED_DURATION",
+          "node_type": "step",
+          "sequence": 18,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "WMR.LOOKUP.ABSENCE_PERSON",
+            "not_applicable": "WMR.LOOKUP.ABSENCE_PERSON",
+            "unresolved": "WMR.ERROR"
+          },
+          "prerequisites": [
+            "WMR.LOOKUP.SHIFT_TYPE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "A Fixed attendance period is selected",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 123
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "WMR.LOOKUP.ABSENCE_PERSON",
+          "node_type": "step",
+          "sequence": 19,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "WMR.LOOKUP.ABSENCE_TYPE",
+            "not_applicable": "WMR.LOOKUP.ABSENCE_TYPE",
+            "unresolved": "WMR.ERROR"
+          },
+          "prerequisites": [
+            "WMR.LOOKUP.FIXED_DURATION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Type of Absence lookup needs PersonId",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 129
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "WMR.LOOKUP.ABSENCE_TYPE",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "WMR.LOOKUP.WEEKEND_UNIT_OF_MEASURE",
+            "not_applicable": "WMR.LOOKUP.WEEKEND_UNIT_OF_MEASURE",
+            "unresolved": "WMR.ERROR"
+          },
+          "prerequisites": [
+            "WMR.LOOKUP.ABSENCE_PERSON"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Type of Absence is selected",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 124
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "WMR.LOOKUP.WEEKEND_UNIT_OF_MEASURE",
+          "node_type": "step",
+          "sequence": 21,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "WMR.LOOKUP.BREAK_PAYROLL_TIME_TYPE",
+            "not_applicable": "WMR.LOOKUP.BREAK_PAYROLL_TIME_TYPE",
+            "unresolved": "WMR.ERROR"
+          },
+          "prerequisites": [
+            "WMR.LOOKUP.ABSENCE_TYPE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Weekends in a Schedule Period selects Unit of Measure",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 125
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "WMR.LOOKUP.BREAK_PAYROLL_TIME_TYPE",
+          "node_type": "step",
+          "sequence": 22,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "WMR.LOOKUP.BREAK_ALTERNATE_MESSAGE",
+            "not_applicable": "WMR.LOOKUP.BREAK_ALTERNATE_MESSAGE",
+            "unresolved": "WMR.ERROR"
+          },
+          "prerequisites": [
+            "WMR.LOOKUP.WEEKEND_UNIT_OF_MEASURE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Break Validation supplies or changes How to Identify Break Entry",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 126
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "WMR.LOOKUP.BREAK_ALTERNATE_MESSAGE",
+          "node_type": "step",
+          "sequence": 23,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "WMR.LOOKUP.BREAK_ENTRIES_TIME_CATEGORY",
+            "not_applicable": "WMR.LOOKUP.BREAK_ENTRIES_TIME_CATEGORY",
+            "unresolved": "WMR.ERROR"
+          },
+          "prerequisites": [
+            "WMR.LOOKUP.BREAK_PAYROLL_TIME_TYPE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Break Validation selects or changes Message to Use Instead of Default",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 127
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "WMR.LOOKUP.BREAK_ENTRIES_TIME_CATEGORY",
+          "node_type": "step",
+          "sequence": 24,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "WMR.DEFAULTS",
+            "not_applicable": "WMR.DEFAULTS",
+            "unresolved": "WMR.ERROR"
+          },
+          "prerequisites": [
+            "WMR.LOOKUP.BREAK_ALTERNATE_MESSAGE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Break Validation selects or changes Entries to Check if Break Needed",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 128
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "WMR.DEFAULTS",
+          "node_type": "step",
+          "sequence": 25,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "WMR.DESIGN",
+            "not_applicable": "WMR.DESIGN"
+          },
+          "prerequisites": [
+            "WMR.LOOKUP.BREAK_ENTRIES_TIME_CATEGORY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "After applicable lookup resolution",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 71
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "WMR.DESIGN",
+          "node_type": "step",
+          "sequence": 26,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "WMR.COMPLETE_SUMMARY",
+            "blocked": "WMR.ERROR"
+          },
+          "prerequisites": [
+            "WMR.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Always; enforce Mandatory Restrictions, including Execution Approval Is Not a Restriction Waiver, against requested changes and provider-captured records; failed, skipped, unevaluated, or overridden mandatory checks are blocked",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 161
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "WMR.COMPLETE_SUMMARY",
+          "node_type": "step",
+          "sequence": 27,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "generated": "WMR.EXECUTION_GATE",
+            "blocked": "WMR.ERROR"
+          },
+          "prerequisites": [
+            "WMR.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Generate the Complete Summary from verified structured user values and actually applied defaults before provider-owned approval",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 162
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "WMR.EXECUTION_GATE",
+          "node_type": "step",
+          "sequence": 28,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "WMR.DONE",
+            "blocked": "WMR.ERROR"
+          },
+          "prerequisites": [
+            "WMR.COMPLETE_SUMMARY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Enforce Mandatory Restrictions (including Execution Approval Is Not a Restriction Waiver) and Protected Fields and Approval Precedence in ora_design_enforcement.md; block failed, skipped, unevaluated, or overridden mandatory checks; hand off the Complete Summary to the unchanged provider-owned approval process, requiring its subsequent explicit approval before any write",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 117
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "WMR.ERROR",
+          "node_type": "step",
+          "sequence": 29,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "handled": "WMR.FETCH_LOAD_DIAGNOSTICS"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "A preceding node or requested status check reports an error or blocker; retain the exact submission context before diagnostics",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 118
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "WMR.DONE",
+          "node_type": "terminal",
+          "sequence": 31,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "WMR.EXECUTION_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Complete Summary generated and handed to the unchanged provider-owned approval process",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 120
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "WMR.FETCH_LOAD_DIAGNOSTICS",
+          "node_type": "step",
+          "sequence": 32,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "complete": "WMR.RETURN_ERROR",
+            "unavailable": "WMR.RETURN_ERROR",
+            "not_applicable": "WMR.RETURN_ERROR"
+          },
+          "prerequisites": [
+            "WMR.ERROR"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Retrieve matched diagnostics before failed-load disclosure; skip external calls for non-load failures and retain partial evidence on retrieval gaps",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 130
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "WMR.RETURN_ERROR",
+          "node_type": "terminal",
+          "sequence": 33,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "An error or blocker was handled; disclose matched actionable errors, available log links, diagnostic gaps, and the next action",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 119
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

@@ -1,17 +1,18 @@
 ---
 skill_id: "hcm.hcm-tool.talent-profile-notifications-and-alerts-configuration"
 name: "Talent Profile Notifications and Alerts Configuration Implementation Guidance"
-description: "Provides no-Fusion guidance, the checked-in blank template, or an unvalidated draft questionnaire, and implements explicitly requested FSM-supported Profile Management notification changes with export readback."
+description: "Explain, inspect, and configure FSM-supported Profile Management notifications with a complete current-settings review, chat or CSV selection, and verified changes."
 layer: "pillar"
 pillar: "HCM"
 offering: "HCM Tool"
 functional_area: "Talent Profile Notifications and Alerts Configuration"
 functional_area_code: "CUSTOM_TALENT_PROFILE_NOTIFICATIONS_AND_ALERTS"
 type: "planning"
-execution_mode: "assisted"
+execution_mode: "hybrid"
 owner_team: "HCM hcm tool pillar team"
-version: "0.4.1"
+version: "0.5.3"
 inputs:
+  - "native_source_file"
   - "request_intent"
   - "implementation_objective"
   - "project_context"
@@ -21,6 +22,11 @@ outputs:
   - "request_mode_result"
   - "blank_template_reference"
   - "draft_questionnaire"
+  - "notification_inventory"
+  - "notification_selection_csv"
+  - "normalized_notification_selection"
+  - "requirements_mapping_report"
+  - "prepared_fsm_package"
   - "functional_area_setup_plan"
   - "configuration_guidance"
   - "validation_checkpoints"
@@ -65,6 +71,9 @@ state_updates:
   - "validation_results"
   - "token_usage_records"
 workspace_outputs:
+  - artifact_type: "other"
+    default_location: "project/{project_id}/artifacts/pillars/hcm/hcm-tool/talent-profile-notifications-and-alerts-configuration/runs/{run_id}/reviews/"
+    versioning_policy: "append-only"
   - artifact_type: "setup_task_sequence"
     default_location: "project/{project_id}/artifacts/pillars/hcm/hcm-tool/talent-profile-notifications-and-alerts-configuration/current/"
     versioning_policy: "major-new-version-minor-confirm-update"
@@ -93,572 +102,292 @@ applicability:
   fusion_releases:
     - "Current Oracle Fusion Cloud release"
 side_effects:
-  - "For an explicit implementation request only, performs one bounded read-only Talent Notifications REST capability check before FSM processing."
+  - "May perform audited pillar-local Run Book recovery to bind a verified existing Run Book as active, or restore pending after not-sent evidence or explicit single-retry consent; the helper makes no Fusion calls."
+  - "For inspect_current_settings or implementation, delegates approved required FSM export jobs and, only when explicitly requested for diagnostics, a bounded advisory REST capability check to core and shared services."
+  - "Writes business review files and internal provenance in the active project run."
+  - "Only for implementation, prepares an immutable package and delegates explicitly approved submission to core.data-loader; automatically monitors the accepted request under the status-continuation policy and verifies through separately authorized readback."
 required_privileges:
-  - "For implementation only, Manage Talent Notifications (HRT_MANAGE_TALENT_NOTIFICATIONS_PRIV)"
+  - "Manage Talent Notifications (HRT_MANAGE_TALENT_NOTIFICATIONS_PRIV) for optional REST diagnostics; diagnostic failure is advisory for FSM."
+  - "FSM export privileges; Data Loader upload/import privileges only for implementation."
 ---
 
-# Talent Profile Notifications and Alerts Configuration Implementation Guidance
+# Talent Profile Notifications
 
 ## Purpose
 
-Answer guidance questions, return the checked-in blank intake template, prepare
-an unvalidated questionnaire from user-supplied values, or enable and disable
-existing delivered Profile Management notifications when implementation is
-explicitly requested.
+Help users understand current notifications and choose changes through:
+**clarify → inspect → select → review and submit → verify**.
 
-For implementation, a fresh validated FSM export identifies eligible
-notifications. A user may provide an exact notification identity or describe
-the business event and recipient. Business intent can discover eligible
-candidates, but it never selects a notification or authorizes persistence
-without user confirmation.
+## Scope and request modes
 
-The skill uses a fresh target-environment `Talent Notifications` FSM export as
-the candidate, identity, current-state, package, and readback authority. It
-changes only `NotifEnabled`, submits one minimal upsert package through
-`core.data-loader`, and withholds success until fresh-export readback matches.
+Use this skill for existing delivered Profile Management notifications supported
+by the current FSM export. It does not configure Goal Management, Performance
+Management, Talent Review, Touchpoints, profile-update nudges, or Alerts Composer.
+Use the existing project context; do not assume that a broad manager/employee
+request means feedback. Ask a short product/event clarification only when the
+answer materially changes scope. Broad requests can legitimately mean all
+supported notifications. Do not recommend an enablement policy.
 
-## When to Use
+Classify intent before any project, authentication, or live operation:
 
-Use this skill for Talent Notifications guidance, requirements intake, or
-delivered Profile Management notification enablement. Examples include:
-
-```text
-How does Talent Notifications configuration work?
-
-Give me the blank Talent Profile Notifications requirements template.
-
-Help me draft a questionnaire for worker feedback notifications.
-
-Notification Identifier, Label, or Business Intent: Stop notifying workers when they receive feedback
-Notification Enabled: No
-Implement this change.
-```
-
-Direct conversation, XLSX, CSV, DOCX, PDF, and plain-text files are accepted.
-The checked-in [requirements workbook](assets/talent-profile-notifications-requirements.xlsx)
-is the default reusable blank intake template, not a generated output and not
-an FSM prerequisite. Preserve every uploaded file unchanged and do not convert
-non-XLSX input into XLSX.
-
-Do not use this skill for Goal Management, Performance Management, or Talent
-Review notifications; Profile Management notifications absent from the current
-FSM provider; profile-update nudges; Touchpoints-specific notifications;
-notification-policy recommendations; or direct Alerts Composer administration.
-
-## Request Modes
-
-Classify the user's requested outcome before resolving a project, checking
-authentication, calling REST, requesting an FSM export, or invoking Data
-Loader. Retain the selected `request_mode` in the response.
-
-### `guidance_only`
-
-Use when the user asks for explanations, examples, supported scope, input
-formats, or process guidance without asking to inspect or change a target
-environment. Answer from the checked-in skill, task metadata, and cited
-guidance. Do not require `project_id`, authentication, notification rows, or a
-complete enabled-state decision. Do not call Fusion or request persistence
-approval. Return `guidance_provided`.
-
-### `blank_template`
-
-Use when the user asks for the blank or fillable requirements template. Return
-the existing checked-in
-[requirements workbook](assets/talent-profile-notifications-requirements.xlsx)
-unchanged. Do not copy, regenerate, populate, rename, or validate it against
-Fusion at runtime. Do not require `project_id`, authentication, configuration
-rows, complete requirements, or persistence approval. Return
-`blank_template_provided`.
-
-### `draft_questionnaire`
-
-Use when the user asks to collect, organize, or draft requirements without an
-explicit request to implement them, including when they supply notification
-values without a change instruction. Preserve only the values and context the
-user supplied. Missing target or enabled-state values become open questions,
-not validation failures. Do not infer delivered identities, enabled states,
-scope, current values, technical fields, or recommendations. Clearly label the
-result `UNVALIDATED DRAFT - no Fusion lookup or implementation has been
-performed`. Return the draft in the conversation unless the user separately
-requests an authored artifact. Do not convert conversation, CSV, DOCX, PDF, or
-text into XLSX automatically. Do not call Fusion or request persistence
-approval. Return `draft_questionnaire_provided`.
-
-### `implementation`
-
-Enter this mode only when the user explicitly asks to configure, enable,
-disable, turn on, turn off, stop or start a notification, apply a change, or
-otherwise implement the supplied requirements. Then follow the authenticated
-preflight, FSM resolution, validation, packaging, approval, and readback
-workflow below. A question, blank-template request, draft request, uploaded
-file, or supplied row without change intent is not implementation authority.
-An informational question such as "How can I disable a notification?" remains
-guidance; a direct request such as "Can you disable this notification?" is
-explicit implementation intent.
-When intent remains ambiguous, remain side-effect-free, treat supplied values
-as a draft, and ask whether the user wants implementation.
-
-## Catalog Metadata
-
-- Pillar: `HCM`
-- Offering: `HCM Tool` (`CUSTOM_HCM_TOOL`)
-- Functional area / Setup Object: `Talent Profile Notifications and Alerts Configuration` (`CUSTOM_TALENT_PROFILE_NOTIFICATIONS_AND_ALERTS`)
-
-## Setup Tasks
-
-1. [Talent Notifications](talent-notifications.md) (`HRT_MANAGE_TALENT_NOTIFICATIONS`)
-
-## Inputs
-
-- `request_intent`: required only to classify the request mode; never default
-  an ambiguous request to implementation.
-- `guidance_only` and `blank_template` require no project, environment, release,
-  authentication, or notification row.
-- `draft_questionnaire` accepts partial direct conversation or an XLSX, CSV,
-  DOCX, PDF, or plain-text source. Preserve uploaded files unchanged.
-- `implementation` requires:
-  - `project_id`: initialized durable FDOS project workspace;
-  - `authenticated_fusion_environment`: `environment` and `restBaseUrl`
-    resolved from the active FDOS Fusion authentication context, never
-    requested as quarterly-release input;
-  - `configuration_source`: direct conversation or one XLSX, CSV, DOCX, PDF,
-    or plain-text file;
-  - one or more complete rows containing `Notification Identifier, Label, or
-    Business Intent` and `Notification Enabled`;
-  - `run_id` to resume a clarification, approval, or readback state;
-  - optional `alerts_composer_requirements`, retained only when explicitly
-    supplied.
-
-Accept `Notification Identifier or Label` as a backward-compatible header.
-Also recognize `Business Intent` and `Desired Workforce Outcome` as source
-aliases for the first logical field.
-
-`Notification Enabled` accepts `Yes`, `No`, `Y`, `N`, `true`, `false`,
-`Enabled`, `Disabled`, `On`, or `Off`, case-insensitively. Normalize the
-explicit value to `Y` or `N`; never derive enablement solely from business
-intent. Legacy files with separate Worklist and Email values fail with
-migration guidance because they cannot safely map to one `NotifEnabled` value.
-
-## Authenticated Preflight
-
-Run this section only after `request_mode=implementation`. Guidance, blank
-template, and draft-questionnaire requests must never reach this section.
-
-Resolve the target only from the active
-`core.auth.fusion-oauth-authentication` context. Use its `environment` and
-`restBaseUrl` values together; do not select a host from user content, an
-uploaded file, documentation, prior conversation, or a project artifact. If
-the authenticated context is missing, malformed, or conflicts with the
-selected project, stop with login or environment-configuration guidance.
-
-Before requesting any FSM export, route exactly one capability check through
-`core.fusion-api.rest-api-client`:
-
-```text
-GET /hcmRestApi/resources/11.13.18.05/talentNotifications
-    ?onlyData=true
-    &limit=1
-timeout: 60 seconds
-```
-
-Use the authenticated context's `restBaseUrl`; never hard-code or accept a
-different host. HTTP 200 with a JSON collection whose `items` value is an
-array proves read capability, including when that array is empty. The bounded
-response may contain zero or one item. It must not supply candidates, provider
-identities, current state, package rows, or readback evidence.
-
-The owning REST client may refresh rejected cached authentication once. A
-blocked preflight retains one distinct reason code:
-
-- final HTTP 401: `rest_capability_unauthenticated`;
-- final HTTP 403: `rest_capability_forbidden`;
-- HTTP 404: `rest_capability_unavailable`;
-- request timeout: `rest_capability_timeout`;
-- transport failure: `rest_capability_transport_failure`;
-- any other non-200 response: `rest_capability_http_failure`;
-- invalid JSON or collection shape: `rest_capability_malformed_response`.
-
-Do not substitute a browser, direct HTTP client, another endpoint, or a
-different environment.
-
-`11.13.18.05` is an Oracle REST API resource version, not a Fusion quarterly
-release. Never derive a quarterly release such as `26C` from that version, a
-hostname, documentation, the current date, a catalog path, or prior
-conversation. Quarterly release is optional audit metadata. Record it only
-when an explicit quarterly-release field is already supplied by the
-authenticated FDOS context or validated same-environment FSM metadata; retain
-its source and timestamp. Omit both the value and its source when unavailable.
-Conflicting trusted values are an evidence mismatch and must not be resolved
-by asking the user for a release.
-
-## Normalized Request Row
-
-Persist for every accepted row:
-
-- source file or direct-conversation reference and row/page location;
-- original supplied identity or business-intent text;
-- source kind: `identifier`, `label`, or `business_intent`;
-- explicit requested `NotifEnabled` as `Y` or `N`;
-- resolved provider identifier, identifier field, and `NotifLabel`;
-- provider key status;
-- mapping or candidate-confirmation evidence;
-- FSM scope disposition and exact exported product-scope evidence;
-- current value, changed/no-change disposition, and export fingerprint.
-
-Identical duplicates consolidate with all source locations. Conflicting
-duplicates block the complete set. A corrected row resumes the same run and
-does not discard unrelated confirmed rows.
-
-## Profile Management FSM Scope
-
-Before identity or semantic resolution, partition every row in the fresh
-validated current export by the row's exact `ProductCode` value:
-
-- `ProductCode=HRT`: eligible Profile Management FSM row;
-- any other nonblank product code: exported but out of scope;
-- missing or ambiguous product scope for a selected row: invalid evidence.
-
-Apply matching, candidate discovery, comparison, packaging, and readback only
-to the eligible partition. This is a dynamic provider rule: do not embed the
-currently observed names or count, and automatically admit a future exported
-row when its exact `ProductCode` is `HRT`.
-
-Never infer scope from a notification-code prefix, label, description,
-business intent, or user-supplied tab name. The unfiltered export may be used
-only after eligible resolution fails to diagnose an exact identity that exists
-solely under another product code; it must never supply a candidate or package
-row.
-
-Return `validation_failed` with:
-
-- `reason=out_of_scope_notification` when an exact identity matches only an
-  exported non-HRT row, including HRA or HRR rows;
-- `reason=unsupported_by_current_fsm_provider` when no row in the current FSM
-  export establishes the requested identity;
-- an evidence error when a selected row has blank, conflicting, or ambiguous
-  product scope.
-
-If any requested row is unsupported, out of scope, or has invalid scope
-evidence, fail the complete configuration set before preview or package
-preparation. Do not partially process otherwise eligible rows.
-
-## Target Resolution
-
-Use only the eligible `ProductCode=HRT` partition from the fresh current
-export.
-
-1. Resolve one unique exact case-sensitive `NotifId`, `NotifName`, or
-   `NotifLabel` automatically.
-2. A unique case/whitespace-only correction requires explicit mapping
-   confirmation and returns `mapping_confirmation_required` until confirmed.
-3. When the supplied value is business intent or has no direct match, discover
-   candidates using only eligible rows and their exported `NotifLabel`,
-   `NotifName`, `Description`, `GroupingKey`, `ViewInstanceName`, and
-   `ProductCode`.
-4. Every semantic result, including one strong result, requires confirmation.
-   Present up to five meaningful candidates with the delivered label, provider
-   identifier, current state, plain-language event/recipient context, and a
-   short match rationale. Return `candidate_selection_required` without side
-   effects.
-5. Allow selection of one or more eligible candidates, rejection of all
-   candidates, or
-   refinement of the original intent. If no meaningful candidate exists,
-   request more event or recipient context instead of guessing.
-6. If no eligible target is established, apply the scope diagnostics above.
-   Never expose an out-of-scope row as a semantic candidate.
-
-Mapping and candidate confirmation clarify the target; neither is persistence
-approval. A materially changed export invalidates every prior mapping and
-selection and requires resolution again.
-
-## Provider Identity Contract
-
-For each confirmed row, use a nonblank unique `NotifId` as the execution and
-readback identifier when the provider supplies it. When `NotifId` is blank,
-use the same row's nonblank unique `NotifName` provisionally and record
-`provider_key_status=provisional_notifname`. Disclose that `NotifId` is
-unavailable.
-
-Fail closed if the selected provider identifier is blank, duplicated, missing
-from a later export, changes before preview or readback, or no longer resolves
-to an exact `ProductCode=HRT` row. `NotifLabel` remains the business-facing
-delivered name and is not substituted for an ambiguous provider key.
-
-## Authoritative FSM Evidence
-
-For `HRT_MANAGE_TALENT_NOTIFICATIONS`, obtain template, current-state, and
-post-import exports through `shared.setup-export.task-level-export` and validate
-them with `shared.validation.setup-data-validator`.
-
-The current export must contain this exact ordered schema:
-
-```text
-NotifName, ViewInstanceName, GroupingKey, Description, NotifEnabled,
-NotifLabel, ProductCode, NotifId
-```
-
-Validate the authenticated target, task identity, catalog flags, ZIP
-integrity, every required member, FSM metadata, header order, encoding, BOM
-state, quoting, native line endings, export time, and fingerprint. If trusted
-FSM metadata explicitly supplies a quarterly release, record it with its
-source and require any other trusted release value in the run to agree. Its
-absence is valid and never blocks processing.
-
-Do not substitute direct REST, HDL, browser automation, a provider API, or a
-task-local adapter. The declared bounded REST GET is preflight capability
-evidence only; it is never a runtime discovery, persistence, or readback
-source for this skill.
-
-## Minimal FSM Upsert Contract
-
-Oracle FSM setup import is additive/updating: a package record absent from the
-target can be created when that setup business object supports creation;
-identical records are ignored; differing records are updated; target records
-omitted from the package remain unchanged and are not deleted.
-
-This skill remains update-only for existing delivered notifications. Every
-selected notification must resolve in the fresh target export; it must never
-invent or create a new notification definition.
-
-For every approved selected `ProductCode=HRT` row:
-
-1. Preserve the complete raw eight-column export row.
-2. Compare only `NotifEnabled` with the requested `Y` or `N`.
-3. Keep an already-matching row in the business preview but omit it from the
-   import CSV.
-4. For a changed row, preserve the serialized value of the other seven fields,
-   including blanks and quoting, and replace only `NotifEnabled`.
-
-Build one minimal package from the fresh export contract:
-
-- retain `ASM_SETUP_CSV_METADATA.xml` unchanged;
-- retain every required CSV member and its exact header and column order;
-- include only approved changed rows in the applicable CSV;
-- keep any required unused CSV member header-only rather than deleting it;
-- preserve member names, row order among included rows, encoding, BOM state,
-  quoting rules, and native line endings;
-- do not include unrelated export rows as transport context;
-- document omitted target rows as unchanged, never disabled or deleted.
-
-When all selected rows already match, return `exact_match_no_change` without a
-package, approval request, or import. For a package, record baseline export,
-member inventory, header-only members, changed identities, omitted exact-match
-rows, package row counts, and the final SHA-256.
-
-## Deterministic Workflow
-
-1. Classify the request before any project, authentication, REST, FSM, or Data
-   Loader work. Return immediately for guidance, blank-template, or
-   draft-questionnaire mode.
-2. For explicit implementation mode, create an append-only `run_id`; preserve
-   the source and normalize all rows.
-3. Validate implementation input using
-   [ora_input_validation.md](ora-resource/ora_input_validation.md), resolving
-   the authenticated FDOS environment without requesting quarterly-release
-   information.
-4. Run the declared bounded Talent Notifications GET through the shared REST
-   client and persist a sanitized capability receipt.
-5. Obtain and validate fresh template and current-data exports, then partition
-   the current rows by exact exported product scope.
-6. Resolve exact or semantic targets only within the eligible partition. Pause
-   in the applicable durable
-   clarification state until the user confirms.
-7. Select and validate the provider key for every confirmed row.
-8. Compare current and requested values. Stop on an all-match request.
-9. Construct and freeze the minimal FSM upsert ZIP. Any input, mapping,
-   selection, export, key, member, row, or archive change invalidates preview.
-10. Hand the same immutable ZIP and task context to `core.data-loader`. Its Task
-   Hook preview and approval are the only persistence gate. Ask exactly:
-
-   `Do you want to proceed with submitting the reviewed archive?`
-
-11. After affirmative approval of the latest unchanged preview, let
-   `core.data-loader` revalidate and submit once. Do not invoke another import
-   route or retry an uncertain result.
-12. Persist `pending_readback` after accepted initiation and end that invocation
-    without polling or claiming success.
-
-## Approval Preview
-
-The preview includes:
-
-- source and original supplied identity or business intent;
-- exact resolved `NotifLabel`, provider identifier, identifier field, and key
-  status;
-- mapping and candidate confirmations;
-- current and requested enabled states and changed/no-change disposition;
-- validation result, Profile Management FSM eligibility, excluded scope, and
-  channel-model boundary;
-- changed package rows, omitted exact-match rows, required header-only members,
-  archive fingerprint, and mandatory Data Loader task evidence;
-- delivery-testing exclusion and Alert Foundation handoff status.
-
-File upload, mapping confirmation, candidate selection, validation, silence,
-or alert-handoff approval never constitutes persistence approval.
-
-## Resumable Readback
-
-Continue with the same `project_id` and `run_id`; do not re-enter requirements.
-
-1. Verify continuation and approved archive fingerprints.
-2. Ask `core.data-loader` for the existing load status. If active, retain
-   `pending_readback`; if failed, timed out, or uncertain, return
-   `readback_failed` without replay.
-3. After successful completion, obtain and validate a fresh current export and
-   partition it again by exact exported product scope.
-4. Resolve the same provider identifiers to exactly one `ProductCode=HRT` row
-   and compare saved `NotifEnabled` with the approved values.
-5. Return `verified` only when every requested row matches. Otherwise return
-   `readback_failed` with discrepancies and do not auto-correct.
-
-## Execution States
-
-| State | Meaning | Permitted next action |
+| Mode | User intent | Result / boundary |
 |---|---|---|
-| `guidance_provided` | Local guidance was returned without target-environment access | Ask another guidance question, request the blank template, prepare a draft, or explicitly request implementation |
-| `blank_template_provided` | The existing checked-in blank workbook was returned unchanged | Fill it locally or explicitly request implementation later |
-| `draft_questionnaire_provided` | Only user-supplied values were organized as an unvalidated draft | Add or correct values, or explicitly request implementation later |
-| `validation_failed` | Input, FSM scope, evidence, key, package, or dependency validation failed | Correct the reported issue and resume validation |
-| `mapping_confirmation_required` | One unique case/whitespace correction awaits confirmation | Confirm or replace the corrected delivered identity |
-| `candidate_selection_required` | Semantic candidates await selection, rejection, or refinement | Confirm candidates or refine the business intent |
-| `exact_match_no_change` | Every selected notification already matches | Stop without persistence |
-| `approval_required` | The immutable preview is ready and no mutation occurred | Answer the one Data Loader submission question |
-| `pending_readback` | Import is accepted or active; saved values are unproven | Continue the same run |
-| `verified` | Completion and fresh-export readback match | Return the verified summary |
-| `readback_failed` | Completion or readback is unsuccessful or uncertain | Stop without replay |
+| `guidance_only` | Explain behavior, including “How can I disable…?” | `guidance_provided`; local guidance, no Fusion calls |
+| `blank_template` | Request a blank requirements template | `blank_template_provided`; return the [existing workbook](assets/talent-profile-notifications-requirements.xlsx) unchanged |
+| `draft_questionnaire` | Organize supplied requirements without inspection/change intent | `draft_questionnaire_provided`; user-supplied values only, missing values remain open questions |
+| `inspect_current_settings` | “Show available notifications” or “Which are enabled in this environment?” | Approved exports and complete review; `inventory_ready`; no desired state required, package, or submission |
+| `implementation` | Explicitly enable/disable/configure/apply supplied requirements | Inspect, resolve targets, obtain the Data Loader approval, submit once, verify on continuation |
 
-## Outputs
+Label drafts `UNVALIDATED DRAFT - no Fusion lookup or implementation has been
+performed`. Do not call Fusion for the first three modes. Do not generate an
+XLSX from conversational or non-XLSX input. Preserve uploaded files unchanged;
+conversation, XLSX, CSV, DOCX, PDF, and plain text remain accepted.
 
-Return, as applicable:
+Creating a runbook is not executing its configuration. Leave runbook creation
+to the router and `core.runbook`; stop at that requested outcome. A later
+explicit continuation can enter implementation using the recorded objective.
+Inspection plus a filled selection file is also not implicit change authority:
+require an explicit implementation request before switching from inspection.
 
-- selected request mode and its side-effect disposition;
-- local guidance with no claim about target-environment state;
-- the unchanged checked-in workbook reference for blank-template mode;
-- the explicitly labeled unvalidated draft and its open questions, containing
-  user-supplied values only;
+## Proxy and Run Book recovery
 
-For implementation mode, persist:
+For proxy/TLS failures or a failed initial Run Book creation, apply
+[the pillar recovery route](../profile-types-and-content-section-configuration/references/proxy-and-runbook-recovery.md). Use bounded process-scoped proxy exclusions
+with TLS verification enabled. Retrieve known Run Book IDs directly and reconcile
+Core search, task-plan and FA UI evidence before another POST. Empty search results
+do not prove absence; positive candidate evidence prevents creation. Bind a fully
+verified existing Run Book as active through the audited helper. A confirmed
+request-not-sent case or one explicitly authorized uncertain retry can permit
+pending-state repair. Core owns login, creation and execution gates.
 
-- authenticated environment identity and sanitized REST capability receipt;
-- optional trusted quarterly-release value, source, and timestamp when present;
-- source references, original intent, and normalized notification rows;
-- exact mappings, semantic candidates, rationale, and confirmation evidence;
-- eligible and out-of-scope partition evidence, row counts, scope reason codes,
-  and whole-set validation disposition;
-- template, current-state, and readback export references and fingerprints;
-- provider identifiers, key status, preserved source rows, and comparisons;
-- validation results, minimal immutable FSM package inventory and SHA-256;
-- business preview, one approval record, and execution reference;
-- pending continuation state, row-level readback comparison, discrepancies,
-  and final summary;
-- Alert Foundation handoff, append-only run traceability, and token usage.
+## Preparation and advisory evidence
 
-## Business-Facing Output Contract
+Apply [preparation and advisory policy](../profile-types-and-content-section-configuration/references/preparation-and-advisory-policy.md) for optional
+evidence, template reuse, local package construction, ordering fallback and
+explicit selection of independent supported tasks. Only the normal executor
+preview authorizes submission; local preparation needs no extra approval prompt.
 
-Guidance and template responses state that no Fusion lookup or implementation
-occurred. Draft questionnaires display the unvalidated-draft label, supplied
-values, and open questions without delivered-notification or current-state
-claims.
+## One approval for the complete workflow
 
-Implementation clarifications, previews, and summaries show original intent,
-delivered notification name, provider identifier, current state, requested
-state, and result. An unsupported or out-of-scope request receives a
-plain-language scope reason. Keep raw FSM columns, product codes, task codes,
-skill IDs, and archive mechanics in the durable audit record except for
-mandatory Data Loader evidence in the approval preview.
+Apply the [Profile workflow approval policy](../profile-types-and-content-section-configuration/references/workflow-approval.md).
+One approval of the validated creation/import workflow and its declared
+conditional ESS steps covers the complete execution. This skill-level exception
+supersedes the repository's additional per-ESS approval prompt for this scoped
+workflow. Carry the same approval into each Core ESS handoff without asking
+again. Preserve Core validation, exact target/payload binding and retry rules.
 
-## Alerts Composer Boundary
+## Automatic monitoring after submission
 
-Enablement does not imply alert customization. Record recipients, channels,
-conditions, message or template content, schedules, and timing only when the
-user explicitly supplies them; never infer them from notification intent.
+After an accepted configuration import or data-load submission, automatically
+check the same request every 30 seconds for up to 1800 seconds through the
+existing Core status helper. Announce the interval, limit and that the user can
+say “stop”; do not ask them to trigger the first poll. Honor explicit
+submission-only or stop instructions. Read [status continuation](../profile-types-and-content-section-configuration/references/status-continuation.md)
+for timing, terminal results, diagnostics and timeout handling. This pillar
+orchestrates separate status calls; Core submission remains unchanged. This
+policy grants no retry, new submission, export or additional readback permission.
 
-Use these handoff states:
+## FSM existing-record policy
 
-- `not_requested`: no Alerts Composer requirement was supplied;
-- `ready_for_handoff`: `hcm.hcm-tool.alert` exists and the structured handoff
-  can be routed;
-- `deferred`: the requirement is retained because Alert Foundation is absent
-  or unavailable.
+For FSM setup imports, apply [existing records and import results](../profile-types-and-content-section-configuration/references/fsm-existing-record-policy.md)
+before pre-import checks and when reporting the result. Do not export solely for
+duplicate detection. Efficient REST duplicate checks are advisory; failures or
+existing records do not block the ZIP. Offer continuing with the ZIP or optional
+removal in the normal preview, explaining possible unchanged or updated records.
+This supersedes older duplicate-only stop/zero-match/export requirements below
+and in task resources. Preserve required payload identities and provider checks;
+HDL and direct REST writes retain their own semantics.
 
-The handoff contains Jira/source references, original intent, resolved
-notification context, explicitly supplied alert requirements, notification
-execution status, open questions, and evidence references. This skill never
-executes Alerts Composer or reports it configured. A deferred handoff does not
-block supported Talent Notifications enablement.
+## 1. Clarify the business request
 
-## Durable Project Record
+Reuse known project, recipients, event scope, and explicit desired enabled state.
+Ask only for missing or conflicting information. Do not ask for a quarterly
+release, technical identifiers, or information available in the workflow.
 
-Require this record only for implementation mode. Guidance-only,
-blank-template, and conversational draft-questionnaire responses do not require
-a project or create an implementation run.
+Distinguish uncertainty about the user's intent from uncertainty about delivered
+notification names. Clarify the former conversationally; resolve the latter from
+a fresh export. Do not ask users to guess identifiers before inspection.
 
-Persist each implementation run below:
+For implementation, retain original intent and an explicit enabled value. Accept
+Yes/No, Y/N, true/false, Enabled/Disabled, and On/Off, case-insensitively. Keep
+legacy intake aliases `Notification Identifier or Label`, `Business Intent`, and
+`Desired Workforce Outcome`. Reject separate worklist/email enabled columns
+with guidance to supply one `Notification Enabled` value; do not merge them.
 
-```text
-project/{project_id}/artifacts/pillars/hcm/hcm-tool/
-  talent-profile-notifications-and-alerts-configuration/runs/{run_id}/
-```
+## 2. Inspect current settings
 
-Use immutable or append-only artifacts for run state, sources, normalized rows,
-candidate and mapping evidence, provider identities, exports, validations,
-comparisons, preserved rows, package manifest, preview, approval, execution,
-readback, alert handoff, final summary, and token usage. Never persist secrets,
-tokens, authorization headers, or unnecessary sensitive customer data.
+For either live mode, use the initialized project and active authenticated
+environment. Before validation, load the [execution contract](references/execution-contract.md),
+all six [Ora Resource sources](ora-resource/ora_input_validation.md), and their
+compiled registry through the existing rule planner. Follow only reached nodes;
+guidance, template, and draft requests do not load live execution procedures.
 
-## Error and Retry Discipline
+The execution contract owns the optional diagnostic capability GET, environment
+checks, validated native template reuse, fresh current exports, dynamic eligibility,
+provider identities, and CSV validation. Skip the auxiliary REST probe on normal
+inspection and implementation paths; diagnostic failures are advisory. A successful
+REST response proves read capability only. Current settings and
+identities come exclusively from validated FSM exports through
+`shared.setup-export.task-level-export` and
+`shared.validation.setup-data-validator`.
 
-Classify failures as `input_validation`, `catalog_or_metadata_mismatch`,
-`auth_expired_or_invalid`, `authorization_or_privilege`,
-`transport_or_environment`, `fusion_api_error`, `process_timeout`,
-`process_failed`, `artifact_persistence`, or `approval_blocker`.
+### Business-facing export consent
 
-The owning REST client may refresh rejected cached authentication once; do not
-otherwise retry the preflight automatically. Never retry an import without an
-idempotency guarantee and new explicit approval, and never retry an uncertain
-result. Preserve sanitized evidence and one safe next step.
+Preserve repository-required approval immediately before creating export jobs.
+Keep `export-intent.json` and approval evidence internal. Show the exact target,
+operation, and request values inline, without requiring the user to open JSON:
 
-## XLSX Boundary
+| Item | What the user reviews |
+|---|---|
+| Environment | Actual configured environment and host |
+| Purpose | Retrieve current settings and, only when no valid native template is available, the Talent Notifications template |
+| Template request, only if needed | `TaskCode=HRT_MANAGE_TALENT_NOTIFICATIONS`; `SetupTaskCSVTemplateExportProcess=[{TaskCode=HRT_MANAGE_TALENT_NOTIFICATIONS}]` |
+| Current-settings request | `TaskCode=HRT_MANAGE_TALENT_NOTIFICATIONS`; `SetupTaskCSVExportProcess=[{TaskCode=HRT_MANAGE_TALENT_NOTIFICATIONS}]`; no filters |
+| Effect | Creates one current-settings export job, plus one template export job only if needed, and downloads their results; notification settings stay unchanged |
 
-For blank-template mode, return the existing checked-in XLSX unchanged. Do not
-create a runtime copy or invoke spreadsheet generation. For draft mode, do not
-convert conversational or non-XLSX input into a workbook automatically.
+Reuse a validated same-environment native template; age alone does not require
+refresh. Show and approve only requests actually needed. Ask one concrete question
+for those requests, such as “May I retrieve the current notification settings from
+this environment?” Include the template in that question only when required. Bind
+approval to those exact requests. Honor an existing approval of the same unchanged requests; do not ask
+again. On readback, describe and approve only the required fresh current export.
+If scope or payload differs, show its actual values, not this example.
 
-The reusable XLSX influences FSM only through:
+## 3. Show the inventory and accept a selection
 
-- `Notification Identifier, Label, or Business Intent` to target resolution;
-- `Notification Enabled` to `NotifEnabled` as `Y` or `N`.
+Show **every eligible notification relevant to the clarified scope**, numbered
+in source order, with name, recipient, event, and exported enabled state. There
+is no candidate-count cap. Group long lists if helpful without omitting rows.
+Always state the total and the supported Profile Management boundary. Never
+show an out-of-scope row as a candidate or offer “all” against an undisclosed set.
 
-The workbook never supplies technical fields. Spreadsheet-authoring
-unavailability affects only template maintenance and does not block valid
-conversation, CSV, DOCX, PDF, text, or existing-XLSX input.
+Use exported labels/descriptions to explain events and recipients, preserving
+qualifiers such as “shared with manager.” Mark unclear context as not specified
+instead of guessing. Keep provider identifiers, fingerprints, task codes, and
+raw field names internal except where governing approval or a user request
+requires them.
 
-Maintain instructions that explain that only currently FSM-supported Profile
-Management notifications are eligible, without listing tab names, product
-codes, or a fixed notification inventory.
+Provide both the complete table in chat and a linked
+`notification-selection.csv`; either chat or CSV is sufficient. The
+[offline review helper](references/selection-review.md) creates and validates
+these artifacts. For broad requests, include all eligible rows. A narrower
+review requires a recorded include/exclude decision for every eligible row,
+with reasons grounded in the user's scope and exported evidence. Do not use
+keyword-only matching or rank away matches.
 
-## Source Boundary
+The CSV columns are:
 
-The effective task catalog, Jira `GROW-8169`, approved HCM foundation baseline,
-fresh target exports, and current Oracle FSM documentation define the source
-boundary. Oracle documents upsert and non-deletion behavior for omitted setup
-records. The baseline still describes separate worklist/email enablement, but
-the live export and revised Jira clarification establish one `NotifEnabled`
-field; record this mismatch without editing the baseline.
+`Selection ID, Notification, Recipient, Event, Current Enabled, Selected, Requested Enabled`
 
-The fresh target export is the sole runtime scope authority. The source-backed
-Talent Notifications GET is authorized only as a bounded preflight capability
-check. Its records, including REST-only Profile Management observations,
-remain audit evidence and cannot drive discovery, execution, or readback.
-Other Talent Notifications product scopes are outside V1 even when the same
-setup page displays them.
+- Leave `Selected` blank. Prefill `Requested Enabled` only from an explicit
+  instruction. Inspection always leaves it blank.
+- Accept Yes/No in `Selected`; blank or No leaves the notification unchanged.
+  Selected rows require an explicit requested state.
+- The first five columns are reference-only. Reordering and omission are valid;
+  unknown IDs, edited references, duplicate/conflicting choices, or stale
+  environment/export bindings require correction.
+- Never upload the review CSV. Original exported rows supply import data.
 
-## Implementation Notes
+### Conversational selection
 
-Use [talent-notifications.md](talent-notifications.md) for internal task routing.
-Load all six `ora-resource` files and the compiled registry before validation.
-The registry must route the three side-effect-free request modes before the
-implementation path. It authorizes one read-only Fusion REST preflight on that
-implementation path and no REST write; `core.data-loader` remains the sole
-executor and owner of the import approval.
+Accept row numbers, unique exact names, explicitly identified event groups, or
+“all listed notifications.” Resolve event groups against the displayed evidence
+and normalize them to row IDs. Unique exact provider identities or labels from
+the original request resolve automatically; a case/whitespace correction needs
+confirmation. Semantic matches remain unselected until the user chooses.
+An explicit selection is the confirmation: do not ask the same question again.
+
+Use one focused question, for example: “Which rows should be disabled? Reply
+with row numbers, ‘all listed’, or return the CSV with Selected set to Yes.”
+A “Yes” confirms only one recorded concrete yes/no proposal. Following a
+multiple-choice or open selection question, ask one brief clarification.
+Never interpret it as the first option, all rows, or submission approval.
+
+Chat and CSV normalize to the same selections. If both conflict, clarify; do
+not silently merge or prefer the latest channel. A user-explicit replacement
+may revise prior choices without losing unrelated confirmed rows. Keep
+`candidate_selection_required` or `mapping_confirmation_required` resumable.
+Inspection ends at `inventory_ready` even if a selection file is returned;
+implementation authority must be established separately.
+
+### Completed requirements workbook or CSV
+
+For an implementation request with a completed requirements workbook, use
+[`notification_intake.py build`](references/requirements-to-fsm.md) to map every
+supplied row against the verified same-environment current export. It reads this
+skill's own XLSX or two-column CSV, resolves unique exact notification identifiers
+or labels, and delegates minimal native FSM package construction to the existing
+review helper. Do not pass the requirements workbook directly to Data Loader.
+
+Business-intent phrases, ambiguous labels and case/whitespace corrections remain
+`mapping_confirmation_required`; use the full inventory and conversational
+selection above to resolve them. Do not drop unresolved rows or prepare a partial
+package. The helper records all input row mappings, preserves the original files,
+and creates no ZIP when all selected settings already match. Local preparation
+does not grant implementation authority, tenant validation or import approval.
+Standalone blank-template and questionnaire requests retain their earlier modes.
+
+## 4. Review changes and submit
+
+For implementation only, compare every confirmed row with the desired state.
+Show the business change list (notification, current → requested, changed or
+already matching). If all match, return `exact_match_no_change`; create no
+package and request no import approval. A deliberately empty selection means
+`no_selection`, not a completed configuration.
+
+Preserve the [minimal FSM package contract](references/execution-contract.md#minimal-fsm-upsert-contract).
+The helper can prepare it offline from the original immutable export and the
+validated selection; it cannot upload or import. Keep unselected rows unchanged,
+include only changed rows, preserve other serialized values and required members.
+
+Delegate final validation, Task Hook, immutable preview, and submission to
+`core.data-loader`. Return its mandatory reports **unchanged**. Include required
+provider-key fallback, archive, task, scope, and notification-delivery verification evidence in
+the internal preview inputs; never suppress required Data Loader output.
+Use Core's current approval question and live-session behavior unchanged; its
+approval is the only notification-persistence gate. Do not copy, reword or persist
+the Core preview or approval state as a resumable approval artifact.
+
+Export consent, candidate selection, a filled CSV, and runbook creation are not
+this approval. An ambiguous or stale approval never submits. Respect the
+selected core workflow's explicit auto-approval contract when applicable; this
+skill does not create additional approval gates or grant auto-approval itself.
+
+## 5. Monitor and verify
+
+Route a saved pending_readback continuation directly through the resume node;
+do not repeat intake, capability preflight, template/current exports, or selection.
+Validate the saved target, runbook binding, approved archive, and execution
+reference before checking status.
+
+After accepted initiation, save `pending_readback` and preserve the exact Data
+Loader initiation report. Core submission ends at its receipt; the pillar then
+automatically monitors that same request every 30 seconds for up to 1800 seconds
+under the linked status-continuation policy. Announce the limit and stop option;
+honor submission-only or stop instructions. Monitoring never replays submission.
+Keep `pending_readback` after import success until the separately authorized
+fresh saved-settings export matches. A monitoring-window timeout retains pending
+state and offers the policy's next-check choices; it does not establish load failure.
+An explicit continuation reuses the same run and existing execution reference.
+Return `verified` only when every requested row matches the same provider key,
+scope, and approved state. A failed or uncertain load/readback returns
+`readback_failed`; do not resubmit or auto-correct.
+
+## Internal records and failure handling
+
+Live inspection and implementation persist source intent, environment, export
+receipts, scope decisions, local review provenance, selections, permitted
+execution references, and run state under the existing project/run location in
+the execution contract. Core submission previews and approval state remain only
+in their live session. Resume monitoring through the persisted execution
+reference; never reconstruct or replay approval from saved local review files.
+Register durable artifacts and record estimated token usage as required. Keep
+audit JSON, raw CSV fields, hashes, process IDs, and internal state labels out
+of routine business conversation. Show concise status, useful review files, and
+the next business action; reveal diagnostics only when needed or requested.
+
+Keep the existing failure classes, timeouts, redaction, and no-replay rules.
+Translate blockers into their business consequence and one actionable next step.
+Do not bypass shared export, validation, authentication, or Data Loader routes.
+Optional Alerts Composer requirements remain `not_requested`,
+`ready_for_handoff`, or `deferred`; this skill never configures alerts.

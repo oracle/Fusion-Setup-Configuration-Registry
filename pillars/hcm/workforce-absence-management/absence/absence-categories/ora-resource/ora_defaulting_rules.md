@@ -1,9 +1,12 @@
 # Absence Categories Defaulting Rules
 
+The omitted parent create Status defaults to Active by FSCR policy. This is a preparation default, not a claim about the Fusion UI or server default. Validate it through the current status lookup, preserve explicit values, and disclose it in the immutable preview. Maintenance and child association statuses retain their existing rules.
+
 ## Standard Defaults
 
 | Field | Default Value | Applies When | Override User Value? | Resolver |
 |---|---|---|---|---|
+| absenceCategories.Status | Active | Create only: parent Status is omitted; resolve Active uniquely through the current lookup before preparing source | No; preserve an explicit value and do not default child association status | resolve_absence_category_status |
 | absenceCategories.EffectiveStartDate / RangeStartDate | Current system date in YYYY-MM-DD format only after consultant confirmation | Create only: the parent omits both fields, current live parent metadata marks EffectiveStartDate mandatory for new records, and the consultant confirms the displayed system date | No; retain a user-supplied parent effective start date |  |
 | absenceCategoryTypes.EffectiveStartDate | Resolved absenceCategories.EffectiveStartDate | An associated-type child row omits EffectiveStartDate | No; retain a user-supplied child effective start date |  |
 | Language | No client default; Fusion derives the value from the authenticated login context | Every create request | Not applicable; omit Language from prepared input |  |
@@ -60,7 +63,8 @@ operation.
 | Correction | PATCH | `RangeMode=CORRECTION;RangeStartDate=<EffectiveStartDate>` | Selected effective-dated identity and explicit EffectiveStartDate |
 | End date | PATCH | `RangeMode=END_DATE;RangeEndDate=<EffectiveEndDate>` | Resolved AbsenceCategoryId, EffectiveStartDate, Name, LegislationCode, Status; explicit EffectiveEndDate; preserve parent fields under ora_input_validation.md |
 | Delete changes | DELETE | `RangeMode=DELETE_CHANGES;RangeStartDate=<EffectiveStartDate>` | Selected effective-dated identity, explicit EffectiveStartDate, and explicit DELETE_CHANGES scope |
-| ZAP | DELETE | `RangeMode=ZAP` | Selected category identity, explicit destructive intent, and immutable Data Loader approval |
+| Parent-category ZAP | DELETE | `RangeMode=ZAP` | Selected category identity, explicit destructive intent, and immutable Data Loader approval |
+| Existing association ZAP | DELETE | `RangeMode=ZAP` | Explicit full-history destructive intent; complete history and returned dated keys; immutable REST request approval under references/association-delete-rest.md, not a DAT row |
 
 An existing category can receive a new association without creating a new
 category. The association row uses the Create mapping (POST and

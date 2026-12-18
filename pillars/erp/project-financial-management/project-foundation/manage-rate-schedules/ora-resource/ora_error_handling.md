@@ -6,7 +6,9 @@
 |---|---|
 | Identity/immutable header invalid | Stop with set/name/type/ID and exact conflicting field |
 | Reference/subtype dependency invalid | Stop with line key, field, supplied value, match/effective/dependency result |
-| REFERENCE_UNRESOLVED | Warning, blocking=false: preserve proven representation; show skipped check and next evidence; continue all supported checks and preview without waiver |
+| Person email resolves to multiple distinct people | Return a blocking FSCR validation error from RATE.RESOLVE_LINES before package preview. Report “Person Email ID {email} resolves to {count} distinct people. Supply an email that resolves to exactly one person.” Apply the same error with or without a supplied name or number. Preserve PJF_FSM_DUPL_PERSON_EMAIL when FSM returns it |
+| Person identity has zero visible matches | Report the queried identifier and the lookup scope. Ask for the effective work email or, for a name-only query, corrected directory spelling |
+| REFERENCE_UNRESOLVED | Apply the [reference resolution policy](ora_reference_lookups.md#resolution-policy). Identify the field and distinguish missing representation from unverified eligibility. |
 | UI-only control lacks CSV mapping | Record unresolved/nonblocking and explicitly not applied; never invent a field |
 | Supported REST lookup fails | Classify auth/authz, transport/environment, API or pagination failure as error; do not mislabel missing authority or claim validation complete |
 | Duplicate/overlapping/invalid line | Stop with canonical key, intervals, value/UOM, and precedence impact |
@@ -42,7 +44,8 @@ These are messages actually observed in the 2026-10-14 UI tests, not a promise t
 |---|---|---|
 | Input validation | Identity/date/value failure | Correct input |
 | Dependency | Required mutation baseline/capability/use/package missing | Complete affected mutation dependency; continue independent supported checks |
-| REFERENCE_UNRESOLVED | Unsupported LOV authority or unverified eligibility parity | Warning, blocking=false; preserve supported representation and continue without waiver |
+| FSM template export unverified or failed | RATE.CHECK_TEMPLATE_RESULT fails, or the selected export workflow reports a malformed response, failed process, or other unresolved export error | Stop before load preparation. Record the target, project, task code, mode, ProcessId if known, last status, failure class, and diagnostic or artifact reference. For explicit process errors, retain the ProcessLog when available through the selected export workflow. An empty result list permits only the declared same-process REST lookup; never use the UI or submit a replacement export to resolve status. |
+| REFERENCE_UNRESOLVED | Unverified eligibility with proven representation | Retain the specific limitation under the [reference resolution policy](ora_reference_lookups.md#resolution-policy) |
 | Conflict | Immutable/overlap/dependency/use conflict | Correct or preserve |
 | Unsupported | No complete route or forbidden fallback | Stop |
 | Approval blocker | Preview absent/changed/declined | Stop |
@@ -82,14 +85,14 @@ After a failed POST, independently check exact set/name/type identity and any re
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| RATE.EXECUTION_GATE | decision | 9 | execution_gate | ready->RATE.RETURN_SUCCESS;warning->RATE.RETURN_SUCCESS;not_ready->RATE.RETURN_ISSUES;declined->RATE.RETURN_REFUSAL | RATE.ENFORCE_DESIGN | stop | Return supported validation with warnings; writes still require route-specific approval and other mutation gates |
-| RATE.RETURN_SUCCESS | terminal | 10 | terminal | none | RATE.EXECUTION_GATE | continue | Supported validation complete, with explicit warnings if any; do not claim skipped checks passed or a Fusion write occurred |
-| RATE.RETURN_ISSUES | terminal | 11 | terminal | none | none | continue | Correctable issue |
-| RATE.RETURN_REFUSAL | terminal | 12 | terminal | none | none | continue | Unsupported/unsafe/declined action |
+| RATE.EXECUTION_GATE | decision | 10 | execution_gate | ready->RATE.RETURN_SUCCESS;warning->RATE.RETURN_SUCCESS;not_ready->RATE.RETURN_ISSUES;declined->RATE.RETURN_REFUSAL | RATE.ENFORCE_DESIGN | stop | Return supported validation with warnings; writes still require route-specific approval and other mutation gates |
+| RATE.RETURN_SUCCESS | terminal | 11 | terminal | none | RATE.EXECUTION_GATE | continue | Supported validation complete, with explicit warnings if any; do not claim skipped checks passed or a Fusion write occurred |
+| RATE.RETURN_ISSUES | terminal | 12 | terminal | none | none | continue | Correctable issue |
+| RATE.RETURN_REFUSAL | terminal | 13 | terminal | none | none | continue | Unsupported/unsafe/declined action |
 
 For warning outcomes, retain resolver, CSV field, proven representation, skipped membership/eligibility check and next evidence required. Natural-language input is not itself an error; ask only for actual ambiguity or a missing canonical representation needed for supported payload construction. Terminal success means the supported validation path completed, not that all memberships were verified.
 
-For independent verification, read the complete selected set/name/type scope with all child pages and compare canonical identities, dates, optional qualifiers, UOM and amounts to the immutable candidate. In the UI, reopen and search via QBE before declaring a fixture absent; the initial visible page is not a complete baseline. QBE returned all five test headers; independent detailed read-back was captured for Job and Resource Class. Person, Nonlabor and Project Role header persistence was observed, but complete child re-verification must still be performed for a future execution claim.
+For independent verification, use the selected read-only REST or same-task export route to read the complete set/name/type scope and all child pages. Compare canonical identities, dates, optional qualifiers, UOM and amounts to the immutable candidate. An incomplete read-back prevents a verified completion claim.
 
 ## Evidence Limits
 

@@ -17,7 +17,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "ERP project financial management pillar team"
-version: "0.1.2"
+version: "0.1.3"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -35,6 +35,7 @@ depends_on:
   - "shared.validation.reference-data-validator"
   - "core.data-loader"
 uses_core:
+  - "core.runbook"
   - "core.fusion-api.rest-api-client"
   - "core.project-mgmt.artifact-version-manager"
   - "core.project-mgmt.artifact-registry-manager"
@@ -84,6 +85,7 @@ applicability:
   fusion_releases:
     - "Current Oracle Fusion Cloud release"
 side_effects:
+  - "Delegates approved status updates for verified routed variation rows to the Run Book skill."
   - "Writes declared task planning/validation artifacts and the task-owned immutable create package through the documented serializer and core project services."
   - "Delegates scoped exports and approved imports to the declared shared/core workflows under their existing gates."
 required_privileges: []
@@ -94,6 +96,18 @@ required_privileges: []
 ## Purpose
 
 Provides task-specific setup planning, routing, export, import, and validation guidance for `Manage Planning and Billing Resource Breakdown Structures` under `Project Foundation`.
+
+## Run Book completion for routed variations
+
+Check the current request and task handoff for the originating variation before preparing the execution preview. A direct parent request follows the regular parent workflow and preview. A variation row already in a Run Book is eligible only if the current request and handoff include its catalog task code.
+
+- `PJF_INTERCOMPANY_INDICATOR_BILLING_RESOURCE_BREAKDOWN_STRUCT`
+
+1. Keep the parent and each requested variation in the plan. Before presenting the parent execution for approval, use the selected Fusion profile and Run Book to resolve their assigned rows by catalog task code. Record the Run Book ID, the parent and variation `ParentWorkerJourneyId` and `WorkerJourneyTaskId` values, and the exact requested change for each variation in the project execution context. If a row is missing or ambiguous, report its unresolved tracking and leave it pending.
+2. Add the exact variation row and proposed **Completed at 100% after successful readback** update to the same preview as the parent execution. Present the setup and Run Book updates for approval together. An explicit end-to-end auto-approval for the current request covers the exact conditional Run Book updates disclosed in this preview. An approval scoped to import covers that import alone.
+3. After the approved parent execution reaches terminal success, independently verify the saved setup for each requested variation through this skill's supported readback. Resume this step from the saved execution context when verification happens in a later turn. Reread the recorded parent and variation rows in the same Run Book.
+4. When the parent is Completed and the exact approved variation is verified and still Not Started, call the [existing Run Book task update](../../../../../core/runbook/SKILL.md#update-the-current-task) with that variation's allocation and task IDs and the payload `{"status":"completed","taskPercentage":100}`. Skip a row already Completed. Leave rows with missing evidence, unexpected status, or a missing approval pending and explain the reason. For an uncertain write, read the row and follow the Run Book recovery procedure before any further action.
+5. Refresh the live Run Book after reconciliation and show its actual statuses. Keep the preview, readback, update result and final Run Book read with the execution evidence.
 
 ## REST Request Preflight
 
@@ -213,9 +227,13 @@ loader records or replay a submission.
 
 ## Offline Batch Serializer Contract
 
-`scripts/build_prbs_create_package.py` is the task-owned CSV serializer, not a lookup client or an import route. It takes a fresh, complete export from the same environment and a JSON create batch containing `target_environment`, the export's SHA-256, one observed minimal planning-RBS template name, a source-attributed format-label-to-ID map, and `structures`. Each structure requires `name`, `from_date`, and Project Unit CSV context; it may add the observed optional description, resolved Job Set, formats, and resource rows. Project Unit and Organization objects carry the supplied names, target-environment context provenance, classification and effective dates (plus Organization enterprise context) required by the tested CSV shape. The serializer copies their classification values without applying its own business-eligibility rule. Other resolved references carry the names/codes required by the CSV. See `--help` and the task-local serializer tests for the exact JSON contract.
+`scripts/build_prbs_create_package.py` is the task-owned offline serializer. It takes a fresh, complete same-environment task export and a JSON create batch containing `target_environment`, `source_export_sha256`, a source-attributed `format_map`, and `structures`. Each structure requires `name`, `from_date`, and Project Unit CSV context. It may include a description, resolved Job Set, formats, and resource rows. Project Unit and Organization objects carry their target-environment provenance, classification and effective dates, plus enterprise context for Organization. Fusion evaluates business eligibility. See `--help` and the task-local serializer tests for the JSON contract.
 
-The serializer verifies package shape, the target/export binding, tested format and resource-type IDs, an unchanged minimal template, duplicate names, supported combinations, and one explicit Resource Class tree per structure. It requires a same-target, existing minimal planning RBS with version 1, only Resource Class, and the five observed default elements as that template; if the target has no such baseline, stop rather than fabricating one. It writes one new immutable ZIP plus a checksum/row-count preview under this task's `project/{project_id}/artifacts/.../current/` directory; `--dry-run` writes nothing. It never copies existing RBS rows into the new package. Run its dry-run before writing, then register the ZIP and preview through the declared core project services and pass the immutable ZIP to `core.data-loader` only at the declared handoff.
+The serializer builds a new header, initial version, translations, Resource Class format, and the five default elements directly from the observed create contract. The export supplies task metadata, duplicate-name evidence, and evidence for requested additional formats and resource types. The required target format map also validates Resource Class when the target export has no Resource Class rows. Existing Planning RBS records are optional. Earlier JSON batches may still include `template_rbs_name`, which has no effect on package generation.
+
+Use the language codes from both translation members. If the export has no translations or shows multiple source languages, supply `translation_context` with `languages`, `source_language`, and same-environment `evidence`. Independently verify installed languages and the source language for this create request from target evidence available to the workflow. The populated export and supplied language list must agree. Stop if the evidence is unavailable or inconsistent.
+
+Run `--dry-run` before writing the immutable ZIP and checksum/row-count preview under this task's `project/{project_id}/artifacts/.../current/` directory. Register both through the declared project services, then hand the immutable ZIP to `core.data-loader` at the declared workflow step.
 
 The JSON evidence fields are caller-supplied assertions, **not** independent Fusion lookup results. The workflow must retain the actual target-environment context reads for Project Unit and Organization, and independently validate the exact conversion matches for Job Set, Job and Person before using the serializer. A Project Unit or Organization context read is not an FSCR eligibility verdict; missing context still blocks the proven CSV shape. The source export must also be independently certified complete and unfiltered by the shared export workflow; the ZIP parser alone cannot prove name absence from a filtered export. Project Unit, Job, Named Person and Organization mappings are confirmed in `ora-resource/ora_reference_lookups.md`; Named Person requires one consistent date/enterprise context for its resolved PersonNumber in that complete export and blocks at runtime when absent. A plausible JSON object, an unrelated export value, or a successful offline ZIP build cannot override that gate or authorize upload.
 

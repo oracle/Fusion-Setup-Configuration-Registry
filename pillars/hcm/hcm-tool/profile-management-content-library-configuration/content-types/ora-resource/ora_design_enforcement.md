@@ -1,5 +1,8 @@
 # Content Types Design Enforcement
 
+> For FSM imports, [existing-record policy](../../../profile-types-and-content-section-configuration/references/fsm-existing-record-policy.md) governs duplicate-only checks and reporting: no duplicate-check exports, REST failures are advisory, and users may continue with existing records or optionally remove them. Older duplicate-only blocking rules in this resource are superseded; required payload/provider checks and non-FSM contracts still apply.
+
+
 ## Enforcement Order
 
 | Sequence | Step | What Must Happen |
@@ -21,7 +24,7 @@
 | Existing configuration is considered | Blocker | find_complete_content_type_evidence | The customer export is filtered or target-mismatched, the source-backed seed catalog is invalid, or any exact candidate exists | Resolve both evidence layers; every exact match blocks create and retains its matched identifier | No automatic fix |
 | A configuration-ready proposal is prepared | Blocker | | A required value or source mapping is unresolved | Preserve the supplied values and alternatives in preliminary review; require a decision before configuration readiness | Yes, before configuration readiness |
 | Every proposal | Blocker | | The proposal includes a rating model, profile type, profile section, person profile, or downstream configuration | Remove and route the out-of-scope work | Yes, by splitting scope |
-| Create-only FSM package or import | Blocker | verify_content_type_fsm_import_contract | The package changes metadata/member/header shape, carries a key present in fresh or seeded evidence or a generated ID, lacks the customer-export or seed-manifest fingerprint, lacks exact provider/dependency evidence or its approved provider-row fingerprint, is not bound to the approved proposal and target, or bypasses core.data-loader | Rebuild from the reviewed baseline and start a new Core Data Loader preview | Yes, before preview; never by runtime repair |
+| Create-only FSM package or import | Blocker | verify_content_type_fsm_import_contract | The package changes metadata/member/header shape, carries a key present in fresh or seeded evidence or a generated ID, lacks the customer-export or seed-manifest fingerprint, lacks exact provider/dependency evidence or its captured provider-row fingerprint, is not bound to the approved proposal and target, or bypasses core.data-loader | Rebuild from the reviewed baseline and start a new Core Data Loader preview | Yes, before preview; never by runtime repair |
 
 ## Design Lookup Requirements
 
@@ -34,12 +37,10 @@
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| CT.ENFORCE_DESIGN | decision | 4 | design_enforcement | compliant->CT.BUILD_REVIEW_PROPOSAL;blocked->CT.RETURN_BLOCKED | CT.CHECK_DEPENDENCIES | stop | A complete supplied-configuration review proposal is being prepared |
-| CT.ENFORCE_FSM_IMPORT | decision | 12 | design_enforcement | compliant->CT.RETURN_IMPORT_READY;blocked->CT.RETURN_IMPORT_BLOCKED | CT.VALIDATE_FSM_IMPORT | stop | The exact create-only Content Types FSM package is being validated immediately before the Core Data Loader preview |
+| CT.ENFORCE_DESIGN | decision | 5 | design_enforcement | compliant->CT.BUILD_REVIEW_PROPOSAL;blocked->CT.RETURN_BLOCKED | CT.CHECK_DEPENDENCIES | stop | A complete supplied-configuration review proposal is being prepared |
+| CT.ENFORCE_FSM_IMPORT | decision | 13 | design_enforcement | compliant->CT.RETURN_IMPORT_READY;blocked->CT.RETURN_IMPORT_BLOCKED | CT.VALIDATE_FSM_IMPORT | stop | The exact create-only Content Types FSM package is being validated immediately before the Core Data Loader preview |
 
 ## Sources
 
-- [GROW-8154 FDD v3 AC1-AC7](https://confluence.oraclecorp.com/confluence/pages/viewpage.action?pageId=21882990113)
 
 - [Content Type Relationships](https://docs.oracle.com/en/cloud/saas/human-resources/faucf/examples-of-content-type-relationships.html)
-- [GROW-8154](https://jira.oraclecorp.com/jira/browse/GROW-8154)

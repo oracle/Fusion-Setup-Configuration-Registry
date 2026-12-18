@@ -1,31 +1,32 @@
 # Common decision and provider workflow
 
-Source: [OLC-115246 FDD](https://confluence.oraclecorp.com/confluence/pages/viewpage.action?pageId=21511838840),
-version 7 (2026-09-14), reread on 2026-09-22 with the version-1 profile and
-lookup attachments. Exact attachment provenance is in [taxonomy and sources](taxonomy-and-sources.md).
-This preserves the offering's guided setup behavior under Common. It adds no
-REST client, import adapter or permission to execute an undeclared route.
+This packaged workflow defines Common's intake, proposal and provider handoffs.
+Use [public sources](taxonomy-and-sources.md) for product behavior and the
+selected task for implementation decisions. It adds no REST client, import
+adapter or permission to execute an undeclared route. For an explanatory
+question, start with [setup guidance](setup-guidance.md) without tenant reads.
 
 For broad setup requests first use
 [offering-wide intake and response](setup-capability-handoffs.md#offering-wide-intake-and-response),
-then the applicable capability handoffs. Present functional-area scope before
-delivery-mode questions; an answer about delivery does not select or exclude
-the rest of Learning. Distinguish assessment coverage from supported execution.
-For a specific request, read only the corresponding task file and provider.
+present its concise delivery-filtered Learning journey and recommend Learning
+Resources for the first guided review. Then select the current stage's capability handoffs;
+introduce Common foundations when that stage needs them. Reuse prior scope and
+progress. Delivery questions belong in the relevant stage, and a delivery
+preference alone does not exclude other available Learning capabilities. Distinguish assessment
+coverage from supported execution. For a specific task or explicit complete
+assessment, follow that scope directly; a taxonomy request gets the full map.
 
 ## Intake and focused questions
 
-The Fusion application release/build is optional context, not a mandatory
-functional input for Common. If unavailable, record it as unknown (`null` in
-JSON); do not request it or stop a fresh baseline read solely because it is
-missing. Use current provider metadata and supported-operation evidence to
-validate availability and editability. A documented feature-specific support
-gap affects only that feature; it does not create a general release-input gate.
-Environment, identity, privileges, complete execution contracts and approval
-requirements remain unchanged. Core owns REST service versions independently
-of the application's quarterly release.
+User-supplied release/build is optional business input. For pod-specific guidance
+and reads, resolve `releaseVersion` and `releaseName` automatically through
+[pod release support](pod-release-support.md), then use the canonical REST/release
+map. Missing or conflicting version evidence leaves support unverified and blocks
+only dependent live operations; local planning may continue. Never ask the user
+to guess a version or use a REST path version as the FA application release.
+Environment, identity, privilege, operation-contract and approval checks remain.
 
-Apply GB-01–GB-09 to all selected capabilities:
+Apply these intake rules to all selected capabilities:
 
 1. Reuse project scope, environment and previous decisions. Resolve ambiguous
    intent with a focused question. Distinguish explain, draft/revise, inspect
@@ -104,14 +105,16 @@ Independent proposal/design work and tasks with complete contracts may continue.
 
 ## Proposal JSON contract
 
-For broad setup/review and configured/missing-list requests, first deliver the
+For tenant-specific setup/review assessments and configured/missing-list requests, first deliver the
 [setup inventory](setup-inventory.md). Keep its item keys and evidence in the
 proposal. Inventory delivery is not a new approval or an execution route, and
 unverified independent areas do not block proposing ready, in-scope changes.
+General setup explanations do not require an inventory or proposal artifact.
 
 The JSON proposal must identify the project, environment reference, scope,
-source versions, and proposal version. Release is optional context; use `null`
-when unknown, never a guessed release or REST API version. Each row must include:
+source versions, and proposal version. Include observed pod version/name and
+release eligibility; use `null` when unverified, never a guessed release or REST
+API version. Each row must include:
 
 - Foundation type and exact object code; level/target or context as applicable.
 - PM capability, exact display name when resolved, applicability condition,
@@ -125,7 +128,7 @@ when unknown, never a guessed release or REST API version. Each row must include
 
 ## Proposal and result contract
 
-Apply GB-10–GB-16. Use stable row identities and retain prior versions. Use
+Use stable row identities and retain prior versions. Use
 the JSON row contract above and the following decision semantics:
 
 | State | Meaning and treatment |
@@ -144,7 +147,7 @@ that value in the executable delta.
 After delivering the inventory when applicable, present a concise change/input-needed table, and aggregate unchanged, deferred
 and excluded rows with reasons. Retain full row detail in the sanitized
 proposal. Derive all counts from the actual rows and provider-resolved
-operations (create/update), not FDD sample counts or generic "17 options" text.
+operations (create/update), not sample counts or generic "17 options" text.
 Do not choose POST versus PATCH from the existence of a profile definition;
 the provider must resolve the relevant value child.
 
@@ -161,7 +164,7 @@ ready rows only when the approved preview explicitly identifies that subset
 and the excluded work. Proposal approval, PM examples and file intake do not
 authorize mutations. Local file intake is nonmutating to Fusion; a remote
 export, import/upload, deployment or ESS job has its own side effects and
-workflow gates despite GB-11's broad "file upload as read-only" wording.
+workflow gates; reading a local file does not authorize a remote upload.
 
 Submit once through the selected provider. Then independently read every
 attempted key/level/value and compare to the approved proposal. Report:
@@ -187,12 +190,12 @@ deployment or ESS submission retains its own operation boundary.
 
 ## Implementer-facing validation and confirmation
 
-Make GB-04, GB-10 and GB-16 visible in each relevant response without exposing
-internal routing logic:
+Make validation, the proposed delta and the next action visible in each relevant
+response without exposing lengthy routing detail:
 
 - After intake, summarize accepted records, warnings, errors, conflicting keys,
   missing decisions and exclusions. Use the parsed selected scope as the
-  denominator, not a fixed FDD sample total. Warnings can overlap accepted rows;
+  denominator, not a fixed sample total. Warnings can overlap accepted rows;
   do not add diagnostic counts together as though they were disjoint records.
 - Show code and resolved name, business decision/condition, current value and
   level, recommendation, supplied value, proposed value, action, source and
@@ -280,5 +283,3 @@ lookup business-action behavior, deployed DFF values and any requested search
 behavior, or clearly identify what remains unresolved. Report each attempted
 change separately; an accepted request or submitted job is not completion.
 The corresponding task files own these acceptance criteria.
-Use [preserved PM scenarios](../tests/learning-setup-acceptance.md) and
-[Common contract checks](../tests/acceptance.md) for offline review.

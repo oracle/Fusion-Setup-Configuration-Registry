@@ -1,5 +1,12 @@
 # Learning DFF verification
 
+## FA pod release support
+
+User-supplied release/build remains optional intake context. Before pod-specific
+guidance or live work, apply the owning skill's automatic Environment Information
+lookup and canonical REST/release map. Optional release/build wording below refers to business intake; the technical
+support check still precedes pod-specific guidance and live operations.
+
 Use this contract with [Manage Descriptive Flexfields](../manage-descriptive-flexfields.md),
 [Common workflow](workflow.md) and the
 [core DFF provider](../../../../../core/fusion-api/apps-common/descriptive-flexfields/SKILL.md).
@@ -13,7 +20,7 @@ metadata REST endpoint or root-DFF creation capability. Release is optional.
    value-set design. Keep existence, customization and deployment separate.
    For "verify and create if needed", perform this verification phase first;
    conditional change intent does not require segment design before inspection.
-2. Run `../scripts/rule_plan.py` for this task; incomplete readiness blocks execution. With no current
+2. Run the Learning rule reader without a readiness override. With no current
    provider baseline, `COMMON.DFF.LOOKUP` returns `export_required`, then
    `COMMON.DFF.EXPORT_GATE` validates the export handoff. `EXPORT_READY` means
    **prepared for approval**, not exported, configured, missing or verified.

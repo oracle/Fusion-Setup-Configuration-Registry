@@ -162,12 +162,32 @@ or unconfirmed overwrite. Do not prepare an artifact when any preflight fails.
 Use `scripts/build_sales_assignment_package.py` to create the assignment-only
 FSM package. It retains only the required metadata, one FunctionalAreaId `38`
 assignment row with the requested Catalog Code, and header-only unrelated CSV
-members. Validate the staged package's member set and row shape, persist its
+members. For a first assignment, a validated export may have only the assignment
+header or rows for other functional areas. Create one row using the exported
+column order, set FunctionalAreaId to 38 and CatalogCode to the verified target,
+and leave other fields blank. For an existing Sales row, preserve its other
+fields. Reject duplicate or malformed Sales rows.
+
+Validate the staged package's member set and row shape, persist its
 immutable preview under the project workspace, then hand that artifact to
 Manage Functional Area Catalogs for its normal package validation, target
 binding, approval, import, and verification. The builder never imports to
 Fusion and cannot replace an existing output unless the user explicitly
 confirms replacement with `--replace-after-confirmation`.
+
+The local builder rejects baselines over 64 MiB compressed, more than 256 ZIP
+entries, any member over 16 MiB expanded, or a declared total over 48 MiB
+expanded. Actual reads also enforce member and cumulative expanded-byte budgets,
+including XML metadata. Required member names must be unique. Encrypted members
+and compression methods other than stored or deflated are unsupported.
+
+The assignment CSV is limited to 100,000 records (including its header and blank records),
+256 columns per record, 1,000,000 cells, and 65,536 raw characters per field
+(including quoting and escaping). These dimensions are checked before CSV row
+allocation; quoted delimiters and embedded newlines are recognized. For the three header-only members, read and shape-check only their first logical
+CSV record. Their data rows are neither parsed nor copied. The archive-wide
+safety checks still apply to the validated baseline. Oversized inputs fail without
+truncation or output replacement; these fixed limits cannot be disabled by CLI.
 
 Do not retry a failed local build automatically. Preserve the baseline and any
 existing output, report the `artifact_persistence` or `input_validation`

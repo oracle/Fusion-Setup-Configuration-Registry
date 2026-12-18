@@ -12,7 +12,7 @@ Oracle's REST field definition gives `false` as the default. Apply it only as a 
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| EPPSEL.APPLY_DEFAULTS | step | 40 | apply_default | applied->EPPSEL.ENFORCE_DESIGN;not_applicable->EPPSEL.ENFORCE_DESIGN;blocked->EPPSEL.HANDLE_ERROR | EPPSEL.CHECK_DEPENDENCIES | stop | Reviewing a planned or resolved criterion; apply false only when LowestPriceFlag is omitted |
+| EPPSEL.APPLY_DEFAULTS | step | 40 | apply_default | applied->EPPSEL.ENFORCE_DESIGN;not_applicable->EPPSEL.ENFORCE_DESIGN;blocked->EPPSEL.HANDLE_ERROR | EPPSEL.RESOLVE_CRITERIA | stop | Reviewing a planned or resolved criterion; apply false only when LowestPriceFlag is omitted |
 
 ## Oracle Source
 

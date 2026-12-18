@@ -1,8 +1,17 @@
 # Absence Categories Input Validation
 
-Source guidance: [Absence Categories - REST API Details](https://confluence.oraclecorp.com/confluence/display/FUSIONANC/Absence+Categories+-+REST+API+Details?src=contextnavpagetreemode) and [Absence Categories - Fields REST Mapping - 310826](https://confluence.oraclecorp.com/confluence/display/FUSIONANC/Absence+Categories+-+Fields+REST+Mapping+-+310826?src=contextnavpagetreemode).
+Validation uses the task-local field mappings and lookup rules. Resolve operation-relevant fields against the current target contract before preparing data.
 
 ## Required Groups
+
+For association-only ZAP, validate explicit full-history removal intent and
+the selected category/association identity, then use
+`resolve_absence_category_association_zap`. Existing snapshot fields are read
+evidence, not writable source rows. The association creation/maintenance LOV,
+status-input, date-default and DAT-template rules below apply to the Data
+Loader branch; do not use them to reject an inactive historical removal target
+or to require a DAT for the separate ZAP REST route. The latter requires all
+observed dates and never applies create defaults.
 
 | Requirement Group | Accepted Fields | If Missing | How to Resolve | Applies When | Resolver |
 |---|---|---|---|---|---|
@@ -13,7 +22,7 @@ Source guidance: [Absence Categories - REST API Details](https://confluence.orac
 | Removal intent | End date, Delete changes, or ZAP | Stop and request the exact operation | Recommend End date to stop future use while retaining history; never infer Delete changes or ZAP from “delete” | End-date or delete request |  |
 | Category effective start | EffectiveStartDate or RangeStartDate | Stop and request an explicit date or confirmation of the displayed system date | Use the user-supplied ISO date in YYYY-MM-DD format; otherwise, only for a create with the live mandatory flag and explicit consultant confirmation, apply the current system date in the same format for the parent effective-of RangeStartDate contract | Every create request |  |
 | Date-effective control | EffectiveStartDate, EffectiveEndDate, and derived effectiveOf | Stop if the selected operation has no applicable explicit date or its effectiveOf value cannot be derived exactly | Create may default EffectiveStartDate; update, correction, delete-changes, and end-date require the applicable explicit date; ZAP requires explicit destructive intent | Every date-effective request | normalize_absence_category_effective_of |
-| Category status | Status code or status display meaning | Stop and request a category status | Supply one ANC_SETUP_OBJ_STATUS code or meaning and resolve it to LookupCode | Every create request | resolve_absence_category_status |
+| Category status | Status code or status display meaning, or the Active create default | Apply the documented Active create default | Resolve the supplied value or Active through ANC_SETUP_OBJ_STATUS to exactly one LookupCode | Every create request | resolve_absence_category_status |
 | Legislation | LegislationCode or legislation display name | Stop when an associated type is supplied; otherwise legislation may remain omitted | Supply a territory code or display name and resolve it to TerritoryCode | An associated absence type is supplied, or legislation is explicitly supplied | resolve_absence_category_legislation |
 | Associated absence type | AbsenceTypeId or absence type Name | Stop and request one associated absence type identity | Supply an existing type ID or exact type name that is effective on the resolved association start date and matches LegislationCode | An absenceCategoryTypes item is supplied | resolve_associated_absence_type |
 | Associated type status | absenceCategoryTypes.Status code or display meaning | Stop and request the association status | Supply one ANC_SETUP_OBJ_STATUS code or meaning and resolve it to LookupCode | An absenceCategoryTypes item is supplied | resolve_absence_category_status |
@@ -24,7 +33,7 @@ Source guidance: [Absence Categories - REST API Details](https://confluence.orac
 
 | Applies When | Result | Next Action | Resolver |
 |---|---|---|---|
-| A category or associated-type status code or meaning is supplied | Require exactly one ANC_SETUP_OBJ_STATUS row and populate the applicable Status from LookupCode | Continue only with the resolved code | resolve_absence_category_status |
+| A category status is supplied or defaulted, or an associated-type status code or meaning is supplied | Require exactly one ANC_SETUP_OBJ_STATUS row and populate the applicable Status from LookupCode | Continue only with the resolved code | resolve_absence_category_status |
 | A date-effective create, update, correction, end-date, delete-changes, or ZAP operation is requested | Require one exact operation-to-effectiveOf mapping and, for non-create operations, one resolved selected effective-dated category | Continue only with the derived effectiveOf on every included row | normalize_absence_category_effective_of |
 | A legislation code or display name is supplied | Require exactly one territory row and populate LegislationCode from TerritoryCode | Continue only with the resolved code | resolve_absence_category_legislation |
 | An associated absence type is supplied | Require exactly one matching absence type that has the resolved legislation and is effective on the resolved absenceCategoryTypes.EffectiveStartDate | Populate absenceCategoryTypes.AbsenceTypeId and continue only after the dependency is ready | resolve_associated_absence_type |
@@ -66,5 +75,5 @@ Source guidance: [Absence Categories - REST API Details](https://confluence.orac
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| AC.VALIDATE_INPUT | step | 10 | validate_input | valid->AC.APPLY_SERVER_RULES;invalid->AC.HANDLE_ISSUE | none | stop | Every Absence Categories validation or Data Loader preparation request |
-| AC.NORMALIZE_EFFECTIVE_OF | step | 70 | validate_input | create_normalized->AC.REFRESH_DATALOADER_TEMPLATE;non_create_normalized->AC.REFRESH_DATALOADER_TEMPLATE;invalid->AC.HANDLE_ISSUE | AC.RESOLVE_ASSOCIATED_TYPE | stop | Every date-effective Absence Categories Data Loader preparation request |
+| AC.VALIDATE_INPUT | step | 10 | validate_input | valid->AC.APPLY_SERVER_RULES;invalid->AC.HANDLE_ISSUE | AC.CHECK_REDWOOD_PROFILE | stop | Every Absence Categories validation or Data Loader preparation request |
+| AC.NORMALIZE_EFFECTIVE_OF | step | 70 | validate_input | association_zap_normalized->AC.RESOLVE_ASSOCIATION_ZAP;create_normalized->AC.REFRESH_DATALOADER_TEMPLATE;non_create_normalized->AC.REFRESH_DATALOADER_TEMPLATE;invalid->AC.HANDLE_ISSUE | AC.RESOLVE_ASSOCIATED_TYPE | stop | Every date-effective request. Only explicit full-history ZAP of an existing association takes association_zap_normalized; parent ZAP and other operations retain their Data Loader branch. Never switch DELETE_CHANGES to ZAP. |

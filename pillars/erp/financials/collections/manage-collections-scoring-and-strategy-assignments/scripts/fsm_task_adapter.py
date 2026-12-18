@@ -976,6 +976,27 @@ def _normalized_blueprint(
                 )
             operation["values"] = values
         normalized_ops.append(operation)
+    # The UI BU LOV derives this value; the FSM service has no proven default.
+    # Consume only an explicit, operation-bound resolver result. Full reference
+    # identity/environment/baseline/context checks still run below.
+    for operation in normalized_ops:
+        values = operation.get("values", {})
+        if (operation.get("action") == "create" and values.get("PredelinqFlag") == "Y"
+                and values.get("PredelinqAmount") not in (None, "")
+                and "PredelinqCurrencyCode" not in values):
+            records = design.get("prerequisites", [])
+            proofs = [item for item in (records if isinstance(records, list) else [])
+                      if isinstance(item, dict) and item.get("operationId") == operation["id"]
+                      and item.get("field") == "PredelinqCurrencyCode"
+                      and item.get("resolver") == "RESOLVER-ASSIGNMENTS-BU-CURRENCY"
+                      and item.get("status") == "satisfied"]
+            if len(proofs) == 1 and isinstance(proofs[0].get("evidence"), dict):
+                value = proofs[0]["evidence"].get("referenceValue")
+                if isinstance(value, str) and value.strip():
+                    values["PredelinqCurrencyCode"] = value
+                    applied_defaults.append({"operationId":operation["id"], "entity":operation["entity"],
+                                             "field":"PredelinqCurrencyCode", "value":value,
+                                             "sourceIds":["SRC-UI-PREDELINQ-CURRENCY-LOV"]})
     raw_evidence_overrides = design.get("evidenceUnresolvedUpdateOverrides", [])
     if not isinstance(raw_evidence_overrides, list):
         raise AdapterError("evidenceUnresolvedUpdateOverrides must be an array.")
@@ -1340,6 +1361,8 @@ def _validate_blueprint(
                     "before generating a candidate."
                 )
         _assignment_dependency_prerequisites(blueprint, entity, operation, baseline)
+    if baseline is not None:
+        _validate_assignment_set(contract, baseline, blueprint)
 
 
 def _requirements(
@@ -1475,6 +1498,72 @@ def normalize_design(
         "requirementCount": len(requirements),
     }
     return blueprint, preview, requirements
+
+
+def _validate_assignment_set(contract, baseline, blueprint, actual_rows=None):
+    """UI predicates on the effective baseline plus complete proposed batch.
+
+    Literal finite-end OR is intentional (ManageSegmentMatrixBean:855/1122).
+    Predelinquent scope omits ProfileClassId in that source. No sentinel/ID
+    mapping is inferred from blank exported display values.
+    """
+    for entity in contract["package"]["entities"]:
+        name = entity["name"]
+        original = _row_index(baseline, entity)
+        effective = {key:dict(row) for key,row in original.items()}
+        touched = set()
+        for op in blueprint["operations"]:
+            if op["entity"] != name:
+                continue
+            key = _target_tuple(entity, op["targetKey"])
+            before = original.get(key, {})
+            row = {**before, **op["targetKey"], **op["values"]}
+            if actual_rows is not None:
+                row = next((r for r in actual_rows[name] if _row_key(entity,r)==key), row)
+            effective[key] = row
+            end = row.get("EndDate", "")
+            old_end = before.get("EndDate", "")
+            if end and (not old_end or _strict_assignment_date(end) != _strict_assignment_date(old_end)):
+                raw_today = blueprint.get("resolvedScope", {}).get("validationDate")
+                try:
+                    today = date.fromisoformat(raw_today)
+                    if raw_today != today.isoformat():
+                        raise ValueError()
+                except (TypeError, ValueError):
+                    raise AdapterError("ASSIGN_VALIDATION_DATE_REQUIRED: supply explicit target UI calendar day as resolvedScope.validationDate (YYYY-MM-DD); no workstation-date default.")
+                if _strict_assignment_date(end) < today:
+                    raise AdapterError("ASSIGN_END_BEFORE_TODAY: changed EndDate must not precede the target UI calendar day.")
+            if op["action"] == "create" or any(
+                    field in op["values"] and str(row.get(field,"")) != str(before.get(field,""))
+                    for field in ("EnabledFlag","BusinessLevelCode","Name","Name1","PredelinqFlag","StartDate","EndDate")):
+                touched.add(key)
+        def scope(row):
+            if row.get("PredelinqFlag", "") not in ("", "N", "Y", None):
+                return None
+            pre = row.get("PredelinqFlag") == "Y"
+            fields = ("BusinessLevelCode","Name") if pre else ("BusinessLevelCode","Name","Name1")
+            return (pre, *(row.get(f,"") for f in fields))
+        def conflict(left, right):
+            start, other_start = left.get("StartDate"), right.get("StartDate")
+            if not start or not other_start:
+                raise AdapterError("ASSIGN_SCOPE_DATE_UNRESOLVED: enabled matching scope requires both start dates.")
+            start, other_start = _strict_assignment_date(start), _strict_assignment_date(other_start)
+            end, other_end = left.get("EndDate"), right.get("EndDate")
+            end = _strict_assignment_date(end) if end else None
+            other_end = _strict_assignment_date(other_end) if other_end else None
+            return ((end is None and other_end is None)
+                    or (end is None and other_end is not None and other_end >= start)
+                    or (other_end is None and end is not None and other_start <= end)
+                    or (end is not None and other_end is not None and (other_end >= start or other_start <= end)))
+        for key in touched:
+            row = effective[key]
+            if row.get("EnabledFlag") != "Y":
+                continue
+            if scope(row) is None:
+                raise AdapterError("ASSIGN_BRANCH_UNRESOLVED: selected enabled row has an unqualified PredelinqFlag.")
+            for other_key, other in effective.items():
+                if other_key != key and other.get("EnabledFlag") == "Y" and scope(row) == scope(other) and conflict(row,other):
+                    raise AdapterError("ASSIGN_DUPLICATE_SCOPE: enabled assignments violate the inspected UI scope/date predicate; names alone do not establish uniqueness.")
 
 
 def assignment_rule_issues(row: dict[str, str]) -> list[dict[str, str]]:
@@ -1614,6 +1703,10 @@ def _semantic_issues(
 ) -> list[dict[str, str]]:
     issues: list[dict[str, str]] = []
     entities = _entity_map(contract)
+    try:
+        _validate_assignment_set(contract, baseline, blueprint, actual_rows=candidate.rows)
+    except (AdapterError, ValueError) as error:
+        issues.append({"code":"ASSIGN_SET_INVALID", "message":str(error)})
     expected_targets: set[tuple[str, tuple[str, ...]]] = set()
     for operation in blueprint["operations"]:
         entity = entities[operation["entity"]]
@@ -2121,6 +2214,18 @@ def make_rollback(
         current_row = _row_index(current, entity).get(key)
         if original_row is None or current_row is None:
             raise AdapterError(f"Rollback target {entity['name']} {key!r} is missing.")
+        # An unknown/failed forward result is not authority to overwrite state.
+        # Preserve the original attempt and require an exact fresh readback.
+        expected = {**original_row, **{field:_transport_requested_value(entity, field, value)
+                                      for field,value in operation["values"].items()}}
+        for field in entity["headers"]:
+            if field in entity["auditFields"]:
+                continue
+            if current_row[field] != expected[field] and not (
+                    entity.get("types", {}).get(field) == "date"
+                    and current_row[field] and expected[field]
+                    and _strict_assignment_date(current_row[field]) == _strict_assignment_date(expected[field])):
+                raise AdapterError("ASSIGN_ROLLBACK_STATE_UNVERIFIED: current selected row differs from the confirmed forward result; do not overwrite or retry.")
         values = {
             field: _rollback_field_value(entity, field, original_row[field])
             for field in operation["values"]

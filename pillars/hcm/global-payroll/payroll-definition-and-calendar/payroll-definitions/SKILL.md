@@ -19,7 +19,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "HCM global payroll pillar team"
-version: "0.1.0"
+version: "0.1.1"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -36,6 +36,7 @@ depends_on:
   - "shared.validation.setup-data-validator"
   - "shared.validation.reference-data-validator"
   - "core.data-loader"
+  - "core.fusion-api.rest-api-client"
 uses_core:
   - "core.project-mgmt.artifact-version-manager"
   - "core.project-mgmt.artifact-registry-manager"
@@ -154,5 +155,7 @@ Use this task metadata when invoking those skills:
 - `token_usage_record`
 
 ## Implementation Notes
+
+When a ledger is supplied, resolve its exact name or ID through `resolve_payroll_ledger_by_ldg` in [Reference Lookups](ora-resource/ora_reference_lookups.md#ledger-lookup). That procedure uses the configured pod's live ledger LOV contract and maps a confirmed ID to the supported HDL field. Ledger omission remains supported; a supplied display name must not be assumed to be LedgerCode. Resolve payroll eligibility separately when required by target configuration.
 
 Use the parent functional-area skill `hcm.global-payroll.payroll-definition-and-calendar` for functional-area sequencing and scope decisions. Track token usage for any generated project artifact or skill-run record using the manifest policy.

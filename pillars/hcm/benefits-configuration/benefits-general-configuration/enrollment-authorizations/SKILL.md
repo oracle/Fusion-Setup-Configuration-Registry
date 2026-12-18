@@ -19,7 +19,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "HCM benefits configuration pillar team"
-version: "0.1.0"
+version: "0.1.2"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -95,6 +95,16 @@ required_privileges:
 
 # Enrollment Authorizations Setup Task Guidance
 
+## Shared Benefits Knowledge
+
+For requirements, design or validation guidance, read the applicable checks in
+[Benefits base practices](../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/benefits-base-practices.md) and use the
+[Benefits reference index](../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/reference.md) for Oracle sources.
+Select practices relevant to this task; record findings with their IDs and
+supporting evidence in the task's existing output when applicable. Shared
+knowledge is advisory: retain this skill's implemented scope, validation,
+execution route and approval gates. Placeholder capabilities remain unsupported.
+
 ## Purpose
 
 Provides task-specific setup planning, routing, export, import, and validation guidance for `Enrollment Authorizations` under `Benefits General Configuration`.
@@ -134,7 +144,24 @@ Use this skill when planning, sequencing, exporting, importing, or validating se
 
 Use `core.data-loader` for all Enrollment Authorizations imports. The supported HDL business object is `benefitLegalDisclaimers`; do not substitute the setup-task label, a guessed REST resource, FSM CSV, browser entry, or another import route.
 
-Generate or retrieve the current Data Loader sample before preparing a DAT. The live sample is authoritative for the case-sensitive filename stem, METADATA header, section hierarchy, user keys, required attributes, permitted RestAction values, and delete support. Do not infer legal-disclaimer attributes, identity fields, or action syntax from this task name.
+Generate or retrieve the current Data Loader sample before preparing a DAT. The live sample is authoritative for the case-sensitive filename stem, METADATA header, section hierarchy, required attributes, permitted RestAction values, and delete support, subject to the task-specific user-key contract below. Do not infer legal-disclaimer attributes, identity fields, or action syntax from this task name.
+
+### Accepted User Keys
+
+Accept either complete user-key combination for `benefitLegalDisclaimers`:
+
+- `ProgramName, StartDate`
+- `PlanName, StartDate`
+
+Each combination requires nonblank values for both fields and a valid date-only
+`StartDate`. Either combination satisfies record identity; do not require both
+names or an additional identifier when one combination is complete. Continue
+with the requested operation through `core.data-loader` when the input satisfies
+either key and the other validation and approval gates pass. Live metadata may
+omit either or both user-key declarations; this omission is not a blocker and
+must not cause an additional identifier requirement. Apply this task-specific
+identity contract during preparation, preflight, and revalidation; retain the
+current sample's other schema and operation checks and reject ambiguous identity.
 
 When `StartDate` or `EndDate` is present in the current sample and supplied for a record, normalize its date-only value to `YYYY-MM-DD` before creating the immutable artifact. Preserve a blank optional `EndDate`; reject a malformed, time-bearing, or timezone-bearing value rather than silently changing its meaning.
 
@@ -147,19 +174,33 @@ project workflow selects the lookup step. A 403 records
 the value. Resolve access or use another workflow-approved authoritative
 check before a live load. Keep DAT validation and loading on `core.data-loader`.
 
+## Delete Intent Gate
+
+Before preparing a delete artifact or previewing a supplied one, require explicit
+destructive intent for the exact target record, selected environment, and deletion
+scope. A clear user request covering those facts satisfies this intent gate;
+otherwise stop and ask the user to confirm the missing target or destructive
+scope. Do not infer intent from a supplied DAT, action code, or resolved identity.
+
+Retain the intent evidence with the task validation record and recheck it when
+the target, environment, or deletion scope changes. This gate adds no deletion
+capability beyond current metadata and does not authorize execution. Preserve
+`core.data-loader`'s approval for the exact immutable artifact immediately before
+submission; do not add a duplicate execution-approval prompt.
+
 ## HDL Operations and Gates
 
 | Requested operation | HDL route | Control point |
 | --- | --- | --- |
 | Create or merge | Prepare a benefitLegalDisclaimers DAT only from the current sample. | Preflight the immutable artifact and obtain Data Loader approval before upload. |
-| Update | Prepare an update DAT only when the current sample supports the required identity and action. | Do not guess user keys or PATCH semantics; revalidate and obtain new approval. |
+| Update | Prepare an update DAT using an accepted task user key or current-sample identifier and a supported action. | Apply the task-specific user-key contract even if live metadata omits it; revalidate and obtain new approval. |
 | Delete | Prepare a delete DAT only when current metadata supports deletion and the user explicitly requests it. | Treat as destructive and require explicit approval immediately before upload. |
 | Read or verify | Inspect workflow-selected metadata or data-load status. | A read does not authorize a subsequent load. |
 
 ## Preflight and Approval Gates
 
 1. Confirm task `BEN_MANAGE_AUTHORIZATION`, object `benefitLegalDisclaimers`, intended environment, and active project Run Book.
-2. Generate or retrieve the current sample; validate source filename, headers, action syntax, user keys, required values, record relationships, and date values. Normalize supplied `StartDate` and `EndDate` values to `YYYY-MM-DD` before artifact immutability is established.
+2. Generate or retrieve the current sample; validate source filename, headers, action syntax, required values, record relationships, and date values. Validate identity using the accepted task user keys or a current-sample identifier; missing live user-key declarations do not block either accepted combination. Normalize supplied `StartDate` and `EndDate` values to `YYYY-MM-DD` before artifact immutability is established.
 3. Validate each supplied ProgramName and PlanName independently through its
    selected read-only LOV. Record `valid`, `invalid`, `ambiguous`, or
    `unverified_forbidden` per row and field. Stop on an ambiguous identity,
@@ -199,6 +240,14 @@ Do not route CSV export work to `shared.setup-export.task-level-export` or CSV i
 - `validation_checkpoints`
 - `skill_run_record`
 - `token_usage_record`
+
+## Loader Boolean Values
+
+For an included attribute declared by current loader metadata as Boolean or Flag,
+write true or Yes as `Y` and false or No as `N`; preserve `Y` or `N`; do not add an
+omitted attribute or change REST read values. Apply this rule within the task's
+declared Data Loader route, retaining task-specific input restrictions and
+required defaults.
 
 ## Implementation Notes
 

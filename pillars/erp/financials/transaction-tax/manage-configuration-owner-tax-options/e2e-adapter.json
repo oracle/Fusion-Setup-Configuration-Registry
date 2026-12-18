@@ -1,0 +1,1709 @@
+{
+  "schemaVersion": "fscr-fsm-task-adapter-v1",
+  "task": {
+    "name": "Manage Configuration Owner Tax Options",
+    "code": "ZX_MANAGE_CONFIGURATION_OWNER_TAX_OPTIONS",
+    "offering": "Financials",
+    "functionalArea": "Transaction Tax",
+    "csvSupported": true,
+    "importMode": "FSM"
+  },
+  "package": {
+    "metadataMember": "ASM_SETUP_CSV_METADATA.xml",
+    "objectShortName": "ZX_MANAGE_CONFIGURATION_OWNER_TAX_OPTIONS",
+    "evidenceRelease": "11.13.27.01.0",
+    "schemaFingerprint": "98b475cd886c4f4d7c5c074f8ba473dce9baee2849229a44f0c9694c3969b673",
+    "entities": [
+      {
+        "name": "ZX_CONFIGURATION_OWNER_TAX_OPTIONS",
+        "member": "ZX_CONFIGURATION_OWNER_TAX_OPTIONS.csv",
+        "nodePath": "/ApplicationEventClassTaxOptionsVO/ApplicationEventClassTaxOptionsVORow",
+        "nodeSequence": "1",
+        "headers": [
+          "ApplicationId",
+          "EntityCode",
+          "EventClassCode",
+          "EffectiveFrom",
+          "EnabledFlag",
+          "IndirectTaxOrWhtFlag",
+          "PartyTypeCode",
+          "PartyName",
+          "AllowExemptionsFlag",
+          "AllowManualLinRecalcFlag",
+          "AllowManualLinesFlag",
+          "AllowOffsetTaxCalcFlag",
+          "AllowOverrideFlag",
+          "CreatedBy",
+          "CreationDate",
+          "CtrlEffOvrdCalcLinesFlag",
+          "DefIntrcmpTrxBizCategory",
+          "DefaultRoundingLevelCode",
+          "DetFactorTemplCode",
+          "EffectiveTo",
+          "EnforceTaxFromAcctFlag",
+          "EnforceTaxFromRefDocFlag",
+          "EnterOvrdInclTaxLinesFlag",
+          "ExmptnPtyBasisHier1Code",
+          "ExmptnPtyBasisHier2Code",
+          "LastUpdateDate",
+          "LastUpdateLogin",
+          "LastUpdatedBy",
+          "OffsetTaxBasisCode",
+          "PerfAddnlApplForImprtFlag",
+          "ProcessForApplicabilityFlag",
+          "RecordTypeCode",
+          "RoundingLevelHier1Code",
+          "RoundingLevelHier2Code",
+          "RoundingLevelHier3Code",
+          "RoundingLevelHier4Code",
+          "TaxTolAmtRange",
+          "TaxTolerance",
+          "ApplicationShortName",
+          "ApplicationId1",
+          "AllowTaxParamExtnFlag",
+          "AllowUserApiExtnFlag",
+          "DefTaxPointBasis",
+          "TaxVarianceCalcFlag",
+          "AllowRecCnsgnRcptFlag",
+          "WhtCalcPointFlag",
+          "TaxAuthInvCreationPoint",
+          "WhtCashDiscountApplFlag",
+          "TrxTaxWhtApplicabilityFlag",
+          "AcctRepTreatmentCode",
+          "InclusiveTreatmentCode",
+          "CalcVarianceFlag",
+          "EnableInclTaxCalcFlag",
+          "SrvcPrvdrName",
+          "ServiceProviderName",
+          "UseRoundedAmtForConvFlag"
+        ],
+        "types": {
+          "ApplicationId": "int",
+          "EntityCode": "string",
+          "EventClassCode": "string",
+          "EffectiveFrom": "date",
+          "EnabledFlag": "string",
+          "IndirectTaxOrWhtFlag": "string",
+          "PartyTypeCode": "string",
+          "PartyName": "string",
+          "AllowExemptionsFlag": "string",
+          "AllowManualLinRecalcFlag": "string",
+          "AllowManualLinesFlag": "string",
+          "AllowOffsetTaxCalcFlag": "string",
+          "AllowOverrideFlag": "string",
+          "CreatedBy": "string",
+          "CreationDate": "dateTime",
+          "CtrlEffOvrdCalcLinesFlag": "string",
+          "DefIntrcmpTrxBizCategory": "string",
+          "DefaultRoundingLevelCode": "string",
+          "DetFactorTemplCode": "string",
+          "EffectiveTo": "date",
+          "EnforceTaxFromAcctFlag": "string",
+          "EnforceTaxFromRefDocFlag": "string",
+          "EnterOvrdInclTaxLinesFlag": "string",
+          "ExmptnPtyBasisHier1Code": "string",
+          "ExmptnPtyBasisHier2Code": "string",
+          "LastUpdateDate": "dateTime",
+          "LastUpdateLogin": "string",
+          "LastUpdatedBy": "string",
+          "OffsetTaxBasisCode": "string",
+          "PerfAddnlApplForImprtFlag": "string",
+          "ProcessForApplicabilityFlag": "string",
+          "RecordTypeCode": "string",
+          "RoundingLevelHier1Code": "string",
+          "RoundingLevelHier2Code": "string",
+          "RoundingLevelHier3Code": "string",
+          "RoundingLevelHier4Code": "string",
+          "TaxTolAmtRange": "decimal",
+          "TaxTolerance": "int",
+          "ApplicationShortName": "string",
+          "ApplicationId1": "long",
+          "AllowTaxParamExtnFlag": "string",
+          "AllowUserApiExtnFlag": "string",
+          "DefTaxPointBasis": "string",
+          "TaxVarianceCalcFlag": "string",
+          "AllowRecCnsgnRcptFlag": "string",
+          "WhtCalcPointFlag": "string",
+          "TaxAuthInvCreationPoint": "string",
+          "WhtCashDiscountApplFlag": "string",
+          "TrxTaxWhtApplicabilityFlag": "string",
+          "AcctRepTreatmentCode": "string",
+          "InclusiveTreatmentCode": "string",
+          "CalcVarianceFlag": "string",
+          "EnableInclTaxCalcFlag": "string",
+          "SrvcPrvdrName": "string",
+          "ServiceProviderName": "string",
+          "UseRoundedAmtForConvFlag": "string"
+        },
+        "keyFields": [
+          "ApplicationId",
+          "EntityCode",
+          "EventClassCode",
+          "EffectiveFrom",
+          "EnabledFlag",
+          "IndirectTaxOrWhtFlag",
+          "PartyTypeCode",
+          "PartyName"
+        ],
+        "auditFields": [
+          "CreatedBy",
+          "CreationDate",
+          "LastUpdateDate",
+          "LastUpdateLogin",
+          "LastUpdatedBy"
+        ],
+        "createFields": {
+          "AllowExemptionsFlag": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "AllowManualLinRecalcFlag": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "AllowManualLinesFlag": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "AllowOffsetTaxCalcFlag": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "AllowOverrideFlag": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "ApplicationId": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "CtrlEffOvrdCalcLinesFlag": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "DefIntrcmpTrxBizCategory": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "DefaultRoundingLevelCode": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "DetFactorTemplCode": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "EffectiveFrom": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "EffectiveTo": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "EnabledFlag": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "EnforceTaxFromAcctFlag": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "EnforceTaxFromRefDocFlag": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "EnterOvrdInclTaxLinesFlag": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "EntityCode": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "EventClassCode": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "ExmptnPtyBasisHier1Code": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "ExmptnPtyBasisHier2Code": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "OffsetTaxBasisCode": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "PerfAddnlApplForImprtFlag": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "ProcessForApplicabilityFlag": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "RecordTypeCode": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "RoundingLevelHier1Code": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "RoundingLevelHier2Code": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "RoundingLevelHier3Code": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "RoundingLevelHier4Code": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "TaxTolAmtRange": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "TaxTolerance": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "ApplicationShortName": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "ApplicationId1": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "PartyName": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "PartyTypeCode": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "AllowTaxParamExtnFlag": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "AllowUserApiExtnFlag": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "DefTaxPointBasis": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "TaxVarianceCalcFlag": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "AllowRecCnsgnRcptFlag": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "WhtCalcPointFlag": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "TaxAuthInvCreationPoint": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "WhtCashDiscountApplFlag": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "TrxTaxWhtApplicabilityFlag": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "IndirectTaxOrWhtFlag": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "AcctRepTreatmentCode": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "InclusiveTreatmentCode": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "CalcVarianceFlag": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "EnableInclTaxCalcFlag": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "SrvcPrvdrName": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "ServiceProviderName": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "UseRoundedAmtForConvFlag": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          }
+        },
+        "updateFields": {
+          "AllowExemptionsFlag": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "AllowManualLinRecalcFlag": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "AllowManualLinesFlag": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "AllowOffsetTaxCalcFlag": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "AllowOverrideFlag": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "CtrlEffOvrdCalcLinesFlag": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "DefIntrcmpTrxBizCategory": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "DefaultRoundingLevelCode": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "DetFactorTemplCode": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "EffectiveTo": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "EnforceTaxFromAcctFlag": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "EnforceTaxFromRefDocFlag": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "EnterOvrdInclTaxLinesFlag": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "ExmptnPtyBasisHier1Code": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "ExmptnPtyBasisHier2Code": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "OffsetTaxBasisCode": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "PerfAddnlApplForImprtFlag": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "ProcessForApplicabilityFlag": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "RecordTypeCode": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "RoundingLevelHier1Code": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "RoundingLevelHier2Code": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "RoundingLevelHier3Code": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "RoundingLevelHier4Code": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "TaxTolAmtRange": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "TaxTolerance": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "AllowTaxParamExtnFlag": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "AllowUserApiExtnFlag": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "DefTaxPointBasis": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "TaxVarianceCalcFlag": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "AllowRecCnsgnRcptFlag": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "WhtCalcPointFlag": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "TaxAuthInvCreationPoint": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "WhtCashDiscountApplFlag": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "TrxTaxWhtApplicabilityFlag": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "AcctRepTreatmentCode": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "InclusiveTreatmentCode": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "CalcVarianceFlag": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "EnableInclTaxCalcFlag": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "UseRoundedAmtForConvFlag": {
+            "sourceIds": [
+              "SRC-COTO-FPH-SERVICE-VO",
+              "SRC-COTO-FPH-IMPORT",
+              "SRC-COTO-FPH-EO"
+            ]
+          }
+        },
+        "unresolvedUpdateFields": {},
+        "requiredFields": [
+          "ApplicationId",
+          "EntityCode",
+          "EventClassCode",
+          "EffectiveFrom",
+          "EnabledFlag",
+          "PartyTypeCode",
+          "PartyName",
+          "AllowManualLinRecalcFlag",
+          "AllowManualLinesFlag",
+          "AllowOffsetTaxCalcFlag",
+          "AllowOverrideFlag",
+          "CtrlEffOvrdCalcLinesFlag",
+          "DefaultRoundingLevelCode",
+          "DetFactorTemplCode",
+          "EnforceTaxFromAcctFlag",
+          "EnforceTaxFromRefDocFlag",
+          "EnterOvrdInclTaxLinesFlag",
+          "PerfAddnlApplForImprtFlag",
+          "ProcessForApplicabilityFlag",
+          "RecordTypeCode"
+        ],
+        "createDefaults": {
+          "CtrlEffOvrdCalcLinesFlag": {
+            "value": "Y",
+            "sourceIds": [
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "AllowTaxParamExtnFlag": {
+            "value": "N",
+            "sourceIds": [
+              "SRC-COTO-FPH-EO"
+            ]
+          },
+          "AllowUserApiExtnFlag": {
+            "value": "N",
+            "sourceIds": [
+              "SRC-COTO-FPH-EO"
+            ]
+          }
+        },
+        "nonPersistedFields": {},
+        "valueContracts": {
+          "AllowManualLinRecalcFlag": {
+            "allowedValues": [
+              {
+                "code": "Y",
+                "label": "Yes",
+                "synonyms": []
+              },
+              {
+                "code": "N",
+                "label": "No",
+                "synonyms": []
+              }
+            ],
+            "constraintKind": "fixed-enumeration",
+            "sourceKind": "fixed_enumeration",
+            "normalization": "trim-case-insensitive-label-or-exact-code",
+            "sourceIds": [
+              "SRC-COTO-FPH-EO",
+              "SRC-COTO-FPH-UI-VO"
+            ],
+            "valuePopulation": "fixed_enumeration",
+            "extensible": false,
+            "environmentVerificationRequired": false,
+            "publicPreflightPolicy": "not_applicable",
+            "authoritativeFallback": "none"
+          },
+          "AllowManualLinesFlag": {
+            "allowedValues": [
+              {
+                "code": "Y",
+                "label": "Yes",
+                "synonyms": []
+              },
+              {
+                "code": "N",
+                "label": "No",
+                "synonyms": []
+              }
+            ],
+            "constraintKind": "fixed-enumeration",
+            "sourceKind": "fixed_enumeration",
+            "normalization": "trim-case-insensitive-label-or-exact-code",
+            "sourceIds": [
+              "SRC-COTO-FPH-EO",
+              "SRC-COTO-FPH-UI-VO"
+            ],
+            "valuePopulation": "fixed_enumeration",
+            "extensible": false,
+            "environmentVerificationRequired": false,
+            "publicPreflightPolicy": "not_applicable",
+            "authoritativeFallback": "none"
+          },
+          "AllowOffsetTaxCalcFlag": {
+            "allowedValues": [
+              {
+                "code": "Y",
+                "label": "Yes",
+                "synonyms": []
+              },
+              {
+                "code": "N",
+                "label": "No",
+                "synonyms": []
+              }
+            ],
+            "constraintKind": "fixed-enumeration",
+            "sourceKind": "fixed_enumeration",
+            "normalization": "trim-case-insensitive-label-or-exact-code",
+            "sourceIds": [
+              "SRC-COTO-FPH-EO",
+              "SRC-COTO-FPH-UI-VO"
+            ],
+            "valuePopulation": "fixed_enumeration",
+            "extensible": false,
+            "environmentVerificationRequired": false,
+            "publicPreflightPolicy": "not_applicable",
+            "authoritativeFallback": "none"
+          },
+          "AllowOverrideFlag": {
+            "allowedValues": [
+              {
+                "code": "Y",
+                "label": "Yes",
+                "synonyms": []
+              },
+              {
+                "code": "N",
+                "label": "No",
+                "synonyms": []
+              }
+            ],
+            "constraintKind": "fixed-enumeration",
+            "sourceKind": "fixed_enumeration",
+            "normalization": "trim-case-insensitive-label-or-exact-code",
+            "sourceIds": [
+              "SRC-COTO-FPH-EO",
+              "SRC-COTO-FPH-UI-VO"
+            ],
+            "valuePopulation": "fixed_enumeration",
+            "extensible": false,
+            "environmentVerificationRequired": false,
+            "publicPreflightPolicy": "not_applicable",
+            "authoritativeFallback": "none"
+          },
+          "EnabledFlag": {
+            "allowedValues": [
+              {
+                "code": "Y",
+                "label": "Yes",
+                "synonyms": []
+              },
+              {
+                "code": "N",
+                "label": "No",
+                "synonyms": []
+              }
+            ],
+            "constraintKind": "fixed-enumeration",
+            "sourceKind": "fixed_enumeration",
+            "normalization": "trim-case-insensitive-label-or-exact-code",
+            "sourceIds": [
+              "SRC-COTO-FPH-EO",
+              "SRC-COTO-FPH-UI-VO"
+            ],
+            "valuePopulation": "fixed_enumeration",
+            "extensible": false,
+            "environmentVerificationRequired": false,
+            "publicPreflightPolicy": "not_applicable",
+            "authoritativeFallback": "none"
+          },
+          "EnforceTaxFromAcctFlag": {
+            "allowedValues": [
+              {
+                "code": "Y",
+                "label": "Yes",
+                "synonyms": []
+              },
+              {
+                "code": "N",
+                "label": "No",
+                "synonyms": []
+              }
+            ],
+            "constraintKind": "fixed-enumeration",
+            "sourceKind": "fixed_enumeration",
+            "normalization": "trim-case-insensitive-label-or-exact-code",
+            "sourceIds": [
+              "SRC-COTO-FPH-EO",
+              "SRC-COTO-FPH-UI-VO"
+            ],
+            "valuePopulation": "fixed_enumeration",
+            "extensible": false,
+            "environmentVerificationRequired": false,
+            "publicPreflightPolicy": "not_applicable",
+            "authoritativeFallback": "none"
+          },
+          "EnforceTaxFromRefDocFlag": {
+            "allowedValues": [
+              {
+                "code": "Y",
+                "label": "Yes",
+                "synonyms": []
+              },
+              {
+                "code": "N",
+                "label": "No",
+                "synonyms": []
+              }
+            ],
+            "constraintKind": "fixed-enumeration",
+            "sourceKind": "fixed_enumeration",
+            "normalization": "trim-case-insensitive-label-or-exact-code",
+            "sourceIds": [
+              "SRC-COTO-FPH-EO",
+              "SRC-COTO-FPH-UI-VO"
+            ],
+            "valuePopulation": "fixed_enumeration",
+            "extensible": false,
+            "environmentVerificationRequired": false,
+            "publicPreflightPolicy": "not_applicable",
+            "authoritativeFallback": "none"
+          },
+          "EnterOvrdInclTaxLinesFlag": {
+            "allowedValues": [
+              {
+                "code": "Y",
+                "label": "Yes",
+                "synonyms": []
+              },
+              {
+                "code": "N",
+                "label": "No",
+                "synonyms": []
+              }
+            ],
+            "constraintKind": "fixed-enumeration",
+            "sourceKind": "fixed_enumeration",
+            "normalization": "trim-case-insensitive-label-or-exact-code",
+            "sourceIds": [
+              "SRC-COTO-FPH-EO",
+              "SRC-COTO-FPH-UI-VO"
+            ],
+            "valuePopulation": "fixed_enumeration",
+            "extensible": false,
+            "environmentVerificationRequired": false,
+            "publicPreflightPolicy": "not_applicable",
+            "authoritativeFallback": "none"
+          },
+          "PerfAddnlApplForImprtFlag": {
+            "allowedValues": [
+              {
+                "code": "Y",
+                "label": "Yes",
+                "synonyms": []
+              },
+              {
+                "code": "N",
+                "label": "No",
+                "synonyms": []
+              }
+            ],
+            "constraintKind": "fixed-enumeration",
+            "sourceKind": "fixed_enumeration",
+            "normalization": "trim-case-insensitive-label-or-exact-code",
+            "sourceIds": [
+              "SRC-COTO-FPH-EO",
+              "SRC-COTO-FPH-UI-VO"
+            ],
+            "valuePopulation": "fixed_enumeration",
+            "extensible": false,
+            "environmentVerificationRequired": false,
+            "publicPreflightPolicy": "not_applicable",
+            "authoritativeFallback": "none"
+          },
+          "ProcessForApplicabilityFlag": {
+            "allowedValues": [
+              {
+                "code": "Y",
+                "label": "Yes",
+                "synonyms": []
+              },
+              {
+                "code": "N",
+                "label": "No",
+                "synonyms": []
+              }
+            ],
+            "constraintKind": "fixed-enumeration",
+            "sourceKind": "fixed_enumeration",
+            "normalization": "trim-case-insensitive-label-or-exact-code",
+            "sourceIds": [
+              "SRC-COTO-FPH-EO",
+              "SRC-COTO-FPH-UI-VO"
+            ],
+            "valuePopulation": "fixed_enumeration",
+            "extensible": false,
+            "environmentVerificationRequired": false,
+            "publicPreflightPolicy": "not_applicable",
+            "authoritativeFallback": "none"
+          },
+          "CtrlEffOvrdCalcLinesFlag": {
+            "allowedValues": [
+              {
+                "code": "Y",
+                "label": "Yes",
+                "synonyms": []
+              },
+              {
+                "code": "N",
+                "label": "No",
+                "synonyms": []
+              }
+            ],
+            "constraintKind": "fixed-enumeration",
+            "sourceKind": "fixed_enumeration",
+            "normalization": "trim-case-insensitive-label-or-exact-code",
+            "sourceIds": [
+              "SRC-COTO-FPH-EO",
+              "SRC-COTO-FPH-UI-VO"
+            ],
+            "valuePopulation": "fixed_enumeration",
+            "extensible": false,
+            "environmentVerificationRequired": false,
+            "publicPreflightPolicy": "not_applicable",
+            "authoritativeFallback": "none"
+          },
+          "AllowTaxParamExtnFlag": {
+            "allowedValues": [
+              {
+                "code": "Y",
+                "label": "Yes",
+                "synonyms": []
+              },
+              {
+                "code": "N",
+                "label": "No",
+                "synonyms": []
+              }
+            ],
+            "constraintKind": "fixed-enumeration",
+            "sourceKind": "fixed_enumeration",
+            "normalization": "trim-case-insensitive-label-or-exact-code",
+            "sourceIds": [
+              "SRC-COTO-FPH-EO",
+              "SRC-COTO-FPH-UI-VO"
+            ],
+            "valuePopulation": "fixed_enumeration",
+            "extensible": false,
+            "environmentVerificationRequired": false,
+            "publicPreflightPolicy": "not_applicable",
+            "authoritativeFallback": "none"
+          },
+          "AllowUserApiExtnFlag": {
+            "allowedValues": [
+              {
+                "code": "Y",
+                "label": "Yes",
+                "synonyms": []
+              },
+              {
+                "code": "N",
+                "label": "No",
+                "synonyms": []
+              }
+            ],
+            "constraintKind": "fixed-enumeration",
+            "sourceKind": "fixed_enumeration",
+            "normalization": "trim-case-insensitive-label-or-exact-code",
+            "sourceIds": [
+              "SRC-COTO-FPH-EO",
+              "SRC-COTO-FPH-UI-VO"
+            ],
+            "valuePopulation": "fixed_enumeration",
+            "extensible": false,
+            "environmentVerificationRequired": false,
+            "publicPreflightPolicy": "not_applicable",
+            "authoritativeFallback": "none"
+          },
+          "DefaultRoundingLevelCode": {
+            "allowedValues": [
+              {
+                "code": "HEADER",
+                "label": "Header",
+                "synonyms": []
+              },
+              {
+                "code": "LINE",
+                "label": "Line",
+                "synonyms": []
+              }
+            ],
+            "constraintKind": "fixed-enumeration",
+            "sourceKind": "fixed_enumeration",
+            "normalization": "trim-case-insensitive-label-or-exact-code",
+            "sourceIds": [
+              "SRC-COTO-FPH-UI-VO"
+            ],
+            "valuePopulation": "fixed_enumeration",
+            "extensible": false,
+            "environmentVerificationRequired": false,
+            "publicPreflightPolicy": "not_applicable",
+            "authoritativeFallback": "none"
+          },
+          "PartyTypeCode": {
+            "allowedValues": [
+              {
+                "code": "OU",
+                "label": "Business Unit",
+                "synonyms": []
+              },
+              {
+                "code": "FIRST_PARTY",
+                "label": "Legal Entity",
+                "synonyms": []
+              }
+            ],
+            "constraintKind": "fixed-enumeration",
+            "sourceKind": "fixed_enumeration",
+            "normalization": "trim-case-insensitive-label-or-exact-code",
+            "sourceIds": [
+              "SRC-COTO-FPH-OWNER",
+              "SRC-COTO-FPH-IMPORT"
+            ],
+            "valuePopulation": "fixed_enumeration",
+            "extensible": false,
+            "environmentVerificationRequired": false,
+            "publicPreflightPolicy": "not_applicable",
+            "authoritativeFallback": "none"
+          }
+        },
+        "fieldConstraints": {},
+        "conditionallyBlockedFields": []
+      }
+    ]
+  },
+  "capabilities": {
+    "identity": {
+      "status": "ready",
+      "evidence": [
+        "effective setup-task catalog selected_tasks entry",
+        "Nested task metadata generated by pillar-skill-gen",
+        "Task-specific extension implementation; staged tests required before promotion"
+      ],
+      "limitations": [
+        "Offline implementation only; current reference evidence and native persisted-state verification remain separate"
+      ]
+    },
+    "promptNormalization": {
+      "status": "ready",
+      "evidence": [
+        "schema-constrained agent-assisted normalization",
+        "deterministic stable requirement generation",
+        "Task-specific extension implementation; staged tests required before promotion"
+      ],
+      "limitations": [
+        "Offline implementation only; current reference evidence and native persisted-state verification remain separate"
+      ]
+    },
+    "prerequisiteChecks": {
+      "status": "ready",
+      "evidence": [
+        "compiled ora_rule_registry.json",
+        "selected task ZX_MANAGE_CONFIGURATION_OWNER_TAX_OPTIONS readiness=ready",
+        "baseline exact-key and conditional-field checks",
+        "Task-specific extension implementation; staged tests required before promotion"
+      ],
+      "limitations": [
+        "Offline implementation only; current reference evidence and native persisted-state verification remain separate"
+      ]
+    },
+    "packageBuild": {
+      "status": "ready",
+      "evidence": [
+        "genuine template-derived schema/header preservation without manual retyping",
+        "exact row field-count validation with explicit trailing blank serialization",
+        "fresh-current metadata and row preservation",
+        "Task-specific extension implementation; staged tests required before promotion"
+      ],
+      "limitations": [
+        "Offline implementation only; current reference evidence and native persisted-state verification remain separate"
+      ]
+    },
+    "rollbackBuild": {
+      "status": "ready",
+      "evidence": [
+        "Task-local narrow reversal of explicit updates using before/current exports; separate preview and approval required for execution"
+      ],
+      "limitations": [
+        "Offline package support; no live update or rollback claimed by this change"
+      ]
+    },
+    "semanticValidation": {
+      "status": "ready",
+      "evidence": [
+        "independent blueprint/baseline/candidate comparison",
+        "Task-specific extension implementation; staged tests required before promotion"
+      ],
+      "limitations": [
+        "Offline implementation only; current reference evidence and native persisted-state verification remain separate"
+      ]
+    },
+    "determinism": {
+      "status": "ready",
+      "evidence": [
+        "template ZipInfo reuse and stable CSV serialization",
+        "repeat-build SHA-256 comparison",
+        "Task-specific extension implementation; staged tests required before promotion"
+      ],
+      "limitations": [
+        "Offline implementation only; current reference evidence and native persisted-state verification remain separate"
+      ]
+    },
+    "reconciliation": {
+      "status": "ready",
+      "evidence": [
+        "stable requirement matrix",
+        "target and unspecified-row preservation comparison",
+        "Task-specific extension implementation; staged tests required before promotion"
+      ],
+      "limitations": [
+        "Offline implementation only; current reference evidence and native persisted-state verification remain separate"
+      ]
+    },
+    "regressionTests": {
+      "status": "ready",
+      "evidence": [
+        "Task-specific extension implementation; staged tests required before promotion"
+      ],
+      "limitations": [
+        "Offline implementation only; current reference evidence and native persisted-state verification remain separate"
+      ]
+    }
+  },
+  "entrypoints": {
+    "runtime": "scripts/fsm_task_adapter.py",
+    "descriptor": "e2e-adapter.json",
+    "testCatalog": "e2e-test-catalog.json",
+    "commands": {
+      "manifest": "manifest",
+      "normalize": "normalize",
+      "build": "build",
+      "validate": "validate",
+      "determinism": "determinism",
+      "rollback": "rollback",
+      "reconcile": "reconcile"
+    }
+  },
+  "protocol": {
+    "name": "test-fsm-task-e2e",
+    "version": "1.0",
+    "implementationKind": "task-specific",
+    "commands": {
+      "manifest": {
+        "command": "manifest",
+        "requiredArguments": [
+          "package",
+          "environment",
+          "base-url",
+          "template-only"
+        ],
+        "outputs": [
+          "sourceManifest"
+        ]
+      },
+      "normalize": {
+        "command": "normalize",
+        "requiredArguments": [
+          "baseline",
+          "request",
+          "design",
+          "blueprint-output",
+          "preview-output",
+          "requirements-output"
+        ],
+        "outputs": [
+          "blueprint",
+          "preview",
+          "requirements"
+        ]
+      },
+      "build": {
+        "command": "build",
+        "requiredArguments": [
+          "template",
+          "baseline",
+          "blueprint",
+          "requirements",
+          "output"
+        ],
+        "outputs": [
+          "candidateZip",
+          "candidateHandoff"
+        ]
+      },
+      "validate": {
+        "command": "validate",
+        "requiredArguments": [
+          "template",
+          "baseline",
+          "blueprint",
+          "requirements",
+          "package"
+        ],
+        "outputs": [
+          "validationReport"
+        ]
+      },
+      "determinism": {
+        "command": "determinism",
+        "requiredArguments": [
+          "template",
+          "baseline",
+          "blueprint",
+          "requirements"
+        ],
+        "outputs": [
+          "determinismReport"
+        ]
+      },
+      "rollback": {
+        "command": "rollback",
+        "requiredArguments": [
+          "template",
+          "before",
+          "current",
+          "forward-blueprint",
+          "blueprint-output",
+          "requirements-output",
+          "output"
+        ],
+        "outputs": [
+          "rollbackBlueprint",
+          "rollbackRequirements",
+          "candidateZip",
+          "candidateHandoff"
+        ]
+      },
+      "reconcile": {
+        "command": "reconcile",
+        "requiredArguments": [
+          "baseline",
+          "candidate",
+          "blueprint",
+          "requirements",
+          "export"
+        ],
+        "outputs": [
+          "reconciliationReport"
+        ]
+      }
+    },
+    "artifacts": {
+      "sourceManifest": {
+        "format": "json-object",
+        "producer": "manifest",
+        "requiredFields": [
+          "environment",
+          "baseUrl",
+          "taskName",
+          "taskCode",
+          "status",
+          "templateOnly",
+          "release",
+          "schemaFingerprint",
+          "members",
+          "headers",
+          "populatedMembers",
+          "unrelatedPopulatedMembers"
+        ]
+      },
+      "blueprint": {
+        "format": "json-object",
+        "producer": "normalize",
+        "requiredFields": [
+          "task",
+          "operations",
+          "resolvedScope",
+          "explicitDefaults",
+          "preservedValues",
+          "prerequisites",
+          "warnings"
+        ]
+      },
+      "preview": {
+        "format": "json-object",
+        "producer": "normalize",
+        "requiredFields": [
+          "task",
+          "operations",
+          "explicitDefaults",
+          "preservedValues",
+          "prerequisites",
+          "warnings",
+          "designSha256"
+        ]
+      },
+      "requirements": {
+        "format": "json-array",
+        "producer": "normalize",
+        "requiredFields": [
+          "id",
+          "requirement"
+        ]
+      },
+      "candidateHandoff": {
+        "format": "json-object",
+        "producer": "build",
+        "requiredFields": [
+          "status",
+          "task",
+          "candidateSha256",
+          "templateSha256",
+          "baselineSha256",
+          "designSha256",
+          "schemaFingerprint",
+          "memberInventory",
+          "rowCounts",
+          "errors",
+          "warnings",
+          "unresolvedWarnings",
+          "businessSummary"
+        ]
+      },
+      "validationReport": {
+        "format": "json-object",
+        "producer": "validate",
+        "requiredFields": [
+          "status",
+          "task",
+          "candidateSha256",
+          "designSha256",
+          "requirementIds",
+          "errors",
+          "warnings",
+          "unresolvedWarnings"
+        ]
+      },
+      "reconciliationReport": {
+        "format": "json-object",
+        "producer": "reconcile",
+        "requiredFields": [
+          "status",
+          "task",
+          "candidateSha256",
+          "exportSha256",
+          "requirementMatrix",
+          "mismatchCount"
+        ]
+      }
+    },
+    "governance": {
+      "offlineOnly": true,
+      "fusionMutationAllowed": false,
+      "designConfirmationOwner": "test-fsm-task-e2e",
+      "designConfirmationToken": "confirm",
+      "adapterEnforcesDesignConfirmation": false,
+      "importApprovalOwner": "core.data-loader",
+      "importApprovalToken": "approve"
+    }
+  },
+  "semanticModel": {
+    "mode": "task-specific-extension",
+    "rulePlan": "ora-resource/ora_rule_registry.json",
+    "fieldContract": "package.entities",
+    "relationships": [],
+    "extension": {
+      "status": "ready",
+      "runtime": "scripts/fsm_task_adapter.py",
+      "validatorCommand": "validate",
+      "evidence": [
+        "SRC-COTO-FPH-EO: nullable tax-mode component of complete portable alternate key",
+        "Task-local key comparison and baseline multiset preservation regression tests; no central changes",
+        "Task-local create/update extension: identical creates are report-only; generic existingRecordPolicy=error applies to remaining conflicts; explicit updates require exact existing targets and preserved values."
+      ]
+    },
+    "coverage": {
+      "entityCount": 1,
+      "fieldCount": 56,
+      "relationshipCount": 0,
+      "conditionalBlockerCount": 0,
+      "supportedOperations": [
+        "create",
+        "update"
+      ]
+    }
+  },
+  "normalization": {
+    "mode": "agent-assisted-schema-validated",
+    "supportedOperations": [
+      "create",
+      "update"
+    ],
+    "procedure": [
+      "Preserve the unchanged customer request outside the business blueprint.",
+      "Use the selected task skill and compiled ora_rule_registry.json to resolve task semantics and blockers.",
+      "Write explicit create/update intent, exact eight-field target identity, only requested supported values, resolved scope, prerequisites and preservation assertions. Never convert a create conflict to update.",
+      "COTO task-specific extension classifies identical creates as report-only SKIPPED_EXISTING before mutation validation; the generic existing-target policy remains error for conflicting creates and never implies update.",
+      "Apply every known deterministic validation first; when an update field remains explicitly evidence-unresolved, disclose the gap and offer the implementor the exact governed application-validation override without relabeling the field as supported.",
+      "Run the normalize command to validate the design and emit the portable blueprint, complete preview, and stable requirements list."
+    ],
+    "designInput": {
+      "required": [
+        "operations"
+      ],
+      "operationRequired": [
+        "id",
+        "action",
+        "entity",
+        "targetKey",
+        "values"
+      ],
+      "optional": [
+        "evidenceUnresolvedUpdateOverrides"
+      ],
+      "defaults": {
+        "preserveOtherValues": true,
+        "preserveUnspecifiedRows": true
+      }
+    },
+    "evidenceUnresolvedUpdateOverridePolicy": {
+      "mode": "governed-application-validation",
+      "operation": "update",
+      "requiresExplicitImplementorApproval": true,
+      "requiresEnvironmentAuthorization": true,
+      "requiresExactOperationBinding": true,
+      "requiresExactFieldBinding": true,
+      "requiresImmutablePreview": true,
+      "requiresCandidateSpecificApproval": true,
+      "requiresPreserveOtherValues": true,
+      "requiresPreserveUnspecifiedRows": true,
+      "singleSubmissionOnly": true,
+      "automaticRetryAllowed": false,
+      "authoritativeValidator": "FSM",
+      "executionOwner": "runbook-and-core.data-loader"
+    },
+    "existingRecordPolicy": "error"
+  },
+  "reconciliationPolicy": {
+    "baselineRows": "fail-on-change-or-removal",
+    "concurrentUnrelatedRows": "allow",
+    "requestedRows": "exact",
+    "duplicateRequestedRows": "fail"
+  },
+  "cleanupPolicy": {
+    "requiredForLiveMutation": true,
+    "supportedStrategies": [],
+    "unsupportedStopsBeforeImport": true
+  },
+  "deletionPolicy": {
+    "disposition": "unresolved",
+    "executionOwner": "unresolved",
+    "mechanism": "TBD - no source-backed removal mechanism recorded",
+    "exactKeyRequired": true,
+    "childHandling": "TBD - child/cascade behavior unresolved",
+    "recovery": "TBD - recovery or recreation path unresolved",
+    "irreversible": true,
+    "sourceIds": [],
+    "boundary": "Do not infer physical delete from status or end-date updates."
+  },
+  "generation": {
+    "generator": "fscr-deliverable-builder/scripts/generate_fsm_task_adapter.py",
+    "contractReference": "fscr-deliverable-builder/references/fsm-task-adapter-contract-v1.md",
+    "sourceEvidence": [
+      "run-state.json selected task and representation",
+      "same-task current export, template export, and ASM_SETUP_CSV_METADATA.xml",
+      "Attributes Workbook field roles",
+      "Resolver Coverage readiness",
+      "compiled ora_rule_registry.json"
+    ],
+    "operationEvidence": {
+      "create": [
+        "SRC-COTO-FPH-IMPORT",
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-EO"
+      ],
+      "update": [
+        "SRC-COTO-FPH-SERVICE-VO",
+        "SRC-COTO-FPH-IMPORT",
+        "SRC-COTO-FPH-EO"
+      ]
+    },
+    "keyInferenceEvidence": [
+      "SRC-COTO-FPH-EO and native FSM metadata define complete eight-field portable key; task-local extension permits explicit null mode and preserves unrelated duplicate groups as multisets"
+    ],
+    "auditInferenceEvidence": [
+      "Attributes Workbook marks ZX_CONFIGURATION_OWNER_TAX_OPTIONS.CreatedBy system-managed",
+      "Attributes Workbook marks ZX_CONFIGURATION_OWNER_TAX_OPTIONS.CreationDate system-managed",
+      "Attributes Workbook marks ZX_CONFIGURATION_OWNER_TAX_OPTIONS.LastUpdateDate system-managed",
+      "Attributes Workbook marks ZX_CONFIGURATION_OWNER_TAX_OPTIONS.LastUpdateLogin system-managed",
+      "Attributes Workbook marks ZX_CONFIGURATION_OWNER_TAX_OPTIONS.LastUpdatedBy system-managed",
+      "Standard Fusion who-column names are cleared for import candidates"
+    ],
+    "readiness": "ready",
+    "readyForLiveE2E": false,
+    "campaignBlockers": [
+      "No approved live retained-state or cleanup policy; native reference prerequisite evidence and active Run Book required"
+    ],
+    "blockers": [],
+    "testProfile": {
+      "entity": "ZX_CONFIGURATION_OWNER_TAX_OPTIONS",
+      "targetKey": {
+        "ApplicationId": "200",
+        "EntityCode": "AP_INVOICES",
+        "EventClassCode": "STANDARD INVOICES",
+        "EffectiveFrom": "2001-01-01",
+        "EnabledFlag": "Y",
+        "IndirectTaxOrWhtFlag": "I",
+        "PartyTypeCode": "OU",
+        "PartyName": "SYNTHETIC_BU"
+      },
+      "field": "AllowExemptionsFlag",
+      "before": "Y",
+      "after": "N"
+    }
+  }
+}

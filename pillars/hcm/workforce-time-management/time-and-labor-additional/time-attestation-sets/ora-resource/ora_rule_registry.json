@@ -5,8 +5,170 @@
     {
       "task_code": "ORA_HWM_MANAGE_ATTESTATION_SETS",
       "task_name": "Time Attestation Sets",
-      "start_node": "TAS_VALIDATE_FIELDS",
+      "start_node": "TAS_SEARCH_CANDIDATES",
       "nodes": [
+        {
+          "id": "TAS_SEARCH_CANDIDATES",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "searched": "TAS_CHOOSE_REUSE_OR_CREATE",
+            "not_applicable": "TAS_CHOOSE_REUSE_OR_CREATE",
+            "needs_details": "TAS_SEARCH_INPUT_REQUIRED",
+            "failed": "TAS_SEARCH_ERROR",
+            "unsupported": "RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "A new-set or lookup/reuse request selects the required read-only same-task export search; explicit edits and unchanged approved import continuations bypass search; unsupported operations stop",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 75
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TAS_CHOOSE_REUSE_OR_CREATE",
+          "node_type": "decision",
+          "sequence": 2,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "reuse": "TAS_VERIFY_REUSE",
+            "create_new": "TAS_VALIDATE_FIELDS",
+            "awaiting_choice": "TAS_CHOICE_REQUIRED",
+            "not_applicable": "TAS_VALIDATE_FIELDS"
+          },
+          "prerequisites": [
+            "TAS_SEARCH_CANDIDATES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Search completed or an unchanged recorded choice, explicit edit or approved import continuation is available; preserve the operation and require a specific saved selection for reuse",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 124
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TAS_VERIFY_REUSE",
+          "node_type": "step",
+          "sequence": 3,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "verified": "TAS_REUSE_READY",
+            "needs_details": "TAS_SEARCH_INPUT_REQUIRED",
+            "incompatible": "TAS_CHOICE_REQUIRED",
+            "failed": "TAS_SEARCH_ERROR"
+          },
+          "prerequisites": [
+            "TAS_CHOOSE_REUSE_OR_CREATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "User selected a specific existing Time Attestation Set for read-only reuse",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 76
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TAS_REUSE_READY",
+          "node_type": "terminal",
+          "sequence": 4,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TAS_VERIFY_REUSE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Selected saved set and complete business configuration satisfy confirmed intent; return read-only reuse without modification, package, Data Loader or downstream association",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 69
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TAS_CHOICE_REQUIRED",
+          "node_type": "terminal",
+          "sequence": 5,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Reuse/create choice or specific selection is pending, or selected reuse is incompatible; retain evidence and offer selection or creation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 70
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TAS_SEARCH_INPUT_REQUIRED",
+          "node_type": "terminal",
+          "sequence": 6,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Search lacks meaningful input or reuse needs suitability details; ask one focused question and retain evidence",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 71
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TAS_SEARCH_ERROR",
+          "node_type": "terminal",
+          "sequence": 7,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Candidate search or selected-reuse evidence failed, is stale, incomplete or ambiguous; preserve actual diagnostics and stop without package preparation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 72
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
         {
           "id": "TAS_VALIDATE_FIELDS",
           "node_type": "step",
@@ -14,16 +176,45 @@
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
-            "valid": "TAS_DEFAULT_EVENTS",
+            "valid": "TAS_CHECK_PROFILE_USAGE",
             "missing_or_invalid": "RETURN_ISSUES"
           },
-          "prerequisites": [],
+          "prerequisites": [
+            "TAS_CHOOSE_REUSE_OR_CREATE"
+          ],
           "on_failure": "stop",
-          "applies_when": "A Time Attestation Set create or edit is prepared",
+          "applies_when": "Create new was chosen or an explicit edit is prepared; enforce the create/edit contract, including a distinct confirmed new name on a create-name collision; for Edit resolve exactly one persisted identity and current ItrSetName from the fresh same-task export independently of proposed changes",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 44
+            "line": 46
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TAS_CHECK_PROFILE_USAGE",
+          "node_type": "step",
+          "sequence": 15,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "used": "TAS_DEFAULT_EVENTS",
+            "unused": "TAS_DEFAULT_EVENTS",
+            "not_applicable": "TAS_DEFAULT_EVENTS",
+            "blocked": "TAS_USAGE_BLOCKED"
+          },
+          "prerequisites": [
+            "TAS_VALIDATE_FIELDS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Update only: execute check_time_attestation_set_profile_usage for the uniquely resolved saved target from the fresh same-task export, before defaulting. Require current complete usage evidence. Emit not_applicable for Create; read-only reuse never enters this branch.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 78
           },
           "readiness": {
             "status": "ready",
@@ -44,11 +235,11 @@
             "TAS_VALIDATE_FIELDS"
           ],
           "on_failure": "stop",
-          "applies_when": "A new attestation row is prepared",
+          "applies_when": "Create or Edit is prepared: apply Parent Grouping Key Mapping and Authored FSM Field Mappings within approved scope, including parent-only sets. Compute final Processing Sequence values before child keys, preserve unchanged saved rows and sequences, apply event defaults only to new rows and honor explicit event selections or deselections before Initiating Event Encoding. Conflicting captured or approved values emit cannot_apply without mutation; otherwise emit applied_or_not_needed.",
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 18
+            "line": 119
           },
           "readiness": {
             "status": "ready",
@@ -69,11 +260,11 @@
             "TAS_DEFAULT_EVENTS"
           ],
           "on_failure": "stop",
-          "applies_when": "Questionnaire or Time Category is supplied in an attestation row",
+          "applies_when": "Resolve existing Questionnaire and Time Category references through WTM-owned current-target lookups with exact matching and eligibility; only verified results or no dependency permit continuation; missing, ambiguous or failed evidence returns issues; creation/correction remains a separate owning-workflow handoff",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 23
+            "line": 77
           },
           "readiness": {
             "status": "ready",
@@ -88,17 +279,43 @@
           "execution_route": "local",
           "transitions": {
             "satisfied": "TAS_CORE_DATA_LOADER_HANDOFF",
+            "update_ready": "TAS_REVIEW_PROFILE_USAGE",
             "blocked": "RETURN_ISSUES"
           },
           "prerequisites": [
             "TAS_VALIDATE_LOVS"
           ],
           "on_failure": "stop",
-          "applies_when": "Validation, lookup resolution, defaulting, task-specific package enforcement, Complete Business Summary, Defaults Applied, and validated ZIP disclosure have completed",
+          "applies_when": "Validation, lookup resolution, defaulting, task-specific package enforcement, Complete Business Summary, Defaults Applied, and validated ZIP disclosure have completed; for Update also require completed current profile usage and emit update_ready; emit satisfied for Create",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 59
+            "line": 123
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TAS_REVIEW_PROFILE_USAGE",
+          "node_type": "decision",
+          "sequence": 45,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "reviewed": "TAS_CORE_DATA_LOADER_HANDOFF",
+            "blocked": "TAS_USAGE_REVIEW_BLOCKED"
+          },
+          "prerequisites": [
+            "TAS_ENFORCE_FIELDS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Update only: current complete usage, all consuming Time Profile names, current and proposed values and shared impact are prepared for display with the final provider preview. reviewed authorizes approval handoff only, never upload or import.",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 125
           },
           "readiness": {
             "status": "ready",
@@ -119,11 +336,11 @@
             "TAS_ENFORCE_FIELDS"
           ],
           "on_failure": "stop",
-          "applies_when": "The exact validated FSM ZIP is handed to Core Data Loader, which owns immutable preview, approval, and submission",
+          "applies_when": "The exact validated FSM ZIP is handed to Core Data Loader, which owns immutable preview, approval, and submission. For Update require current usage and its completed review ready to display with the final provider preview; handed_off is not approval, and submission requires the later explicit affirmative for the displayed package and impact",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 46
+            "line": 68
           },
           "readiness": {
             "status": "ready",
@@ -145,7 +362,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 47
+            "line": 73
           },
           "readiness": {
             "status": "ready",
@@ -165,7 +382,51 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 48
+            "line": 74
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TAS_USAGE_BLOCKED",
+          "node_type": "terminal",
+          "sequence": 75,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TAS_VALIDATE_FIELDS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Update Time Profile usage cannot be verified completely for the current persisted set and date; retain sanitized diagnostics and stop before provider approval or import.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 75
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TAS_USAGE_REVIEW_BLOCKED",
+          "node_type": "terminal",
+          "sequence": 76,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TAS_ENFORCE_FIELDS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Update usage and current-versus-proposed impact disclosure is incomplete; complete review before provider approval.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 76
           },
           "readiness": {
             "status": "ready",

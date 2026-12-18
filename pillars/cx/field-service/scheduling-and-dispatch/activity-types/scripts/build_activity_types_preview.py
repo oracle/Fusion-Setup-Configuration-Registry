@@ -15,6 +15,7 @@ import zipfile
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 from guarded_xlsx import GuardedWorkbook, column_index, shared_string
 from preview_storage import validate_private_preview_destination, write_private_preview_json
+from diagnostic_output import diagnostic_text, emit_workflow_error
 
 
 FEATURE_KEYS = (
@@ -58,6 +59,9 @@ FIELD_ALIASES = {
 
 class PreviewInputError(ValueError):
     """Raised when the workbook cannot produce a safe immutable preview."""
+
+    def __init__(self, message: object) -> None:
+        super().__init__(diagnostic_text(message))
 
 
 class _Worksheet:
@@ -301,7 +305,7 @@ def main() -> int:
         payload = build_preview_data(args.workbook, args.group_label)
         write_private_preview_json(args.output, payload)
     except (OSError, ValueError) as error:
-        print(f"Input validation: {error}", file=sys.stderr)
+        emit_workflow_error(f"Input validation: {error}", task_code="ORA_FFS_TS_ACTIVITY_TYPES")
         return 2
     return 0
 

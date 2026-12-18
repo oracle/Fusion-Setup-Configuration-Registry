@@ -5,7 +5,9 @@
 The endpoint summary below reflects the 26C BOSS API contract used when this
 reference was authored.
 
-Reverify the target release before execution when it is later than 26C.
+Use this contract for routine reads. Check release-specific sources when the
+request depends on release-specific behavior or evidence from the target shows
+a contract mismatch.
 
 ## Shared Client
 
@@ -140,7 +142,7 @@ empty `items` array remains a successful empty result.
 | timeUpdated | Yes | Yes | Read-only last-update timestamp. |
 | $sourceLang | No | No | Read-only source language. |
 
-Validate all requested fields and accessors against the target-release
+Validate all requested fields and accessors against the documented BOSS read
 contract. The root response documents `dataCaptureRuleAttributes` and
 `$translations` accessors.
 

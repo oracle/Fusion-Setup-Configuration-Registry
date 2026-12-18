@@ -1,5 +1,8 @@
 # Optional exports for Item Catalog imports
 
+> For FSM imports, [existing-record policy](../../../profile-types-and-content-section-configuration/references/fsm-existing-record-policy.md) governs duplicate-only checks and reporting: no duplicate-check exports, REST failures are advisory, and users may continue with existing records or optionally remove them. Older duplicate-only blocking rules in this resource are superseded; required payload/provider checks and non-FSM contracts still apply.
+
+
 This policy applies only to ORA_MANAGE_PROFILE_ITEM_CATALOG, including catalog-only,
 anchored-child and explicit new-set packages. It is a workflow choice, not an
 Oracle requirement to export before importing. Other tasks keep their contracts.

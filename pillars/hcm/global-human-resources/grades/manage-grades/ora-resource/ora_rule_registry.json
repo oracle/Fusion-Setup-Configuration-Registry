@@ -14,7 +14,7 @@
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
-            "valid": "GRD.READ",
+            "valid": "GRD.DEPENDENCIES",
             "missing": "GRD.ERROR",
             "invalid": "GRD.ERROR",
             "unsupported": "GRD.ERROR"
@@ -33,27 +33,24 @@
           }
         },
         {
-          "id": "GRD.READ",
+          "id": "GRD.DEPENDENCIES",
           "node_type": "decision",
           "sequence": 2,
-          "action_type": "reference_lookup",
-          "execution_route": "fusion-rest",
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
           "transitions": {
-            "resolved": "GRD.HISTORY",
-            "list_returned": "GRD.HISTORY",
-            "create_available": "GRD.HISTORY",
-            "not_found": "GRD.ERROR",
-            "duplicate": "GRD.ERROR",
-            "ambiguous": "GRD.ERROR",
-            "failed": "GRD.ERROR"
+            "ready": "GRD.READ",
+            "not_required": "GRD.READ",
+            "needs_input": "GRD.ERROR",
+            "unresolved": "GRD.ERROR"
           },
           "prerequisites": [
             "GRD.VALIDATE"
           ],
           "on_failure": "stop",
-          "applies_when": "Read is requested, an exact target is required before edit, inactivate, or delete, or a uniqueness check is required before create",
+          "applies_when": "After input validation and before every Grade identity, availability, duplicate-name, or history lookup; for create, resolve and retain the exact SetId and SetCode from the explicit Set or the declared COMMON default first",
           "source": {
-            "file": "ora_reference_lookups.md",
+            "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
             "line": 36
           },
@@ -63,14 +60,45 @@
           }
         },
         {
-          "id": "GRD.HISTORY",
+          "id": "GRD.READ",
           "node_type": "decision",
           "sequence": 3,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
-            "eligible": "GRD.DEPENDENCIES",
-            "not_required": "GRD.DEPENDENCIES",
+            "resolved": "GRD.HISTORY",
+            "list_returned": "GRD.HISTORY",
+            "create_available": "GRD.HISTORY",
+            "duplicate_name": "GRD.HISTORY",
+            "not_found": "GRD.ERROR",
+            "duplicate": "GRD.ERROR",
+            "ambiguous": "GRD.ERROR",
+            "failed": "GRD.ERROR"
+          },
+          "prerequisites": [
+            "GRD.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Read is requested, an exact target is required before edit, inactivate, or delete, or a uniqueness check is required before create; for create use the SetId and SetCode already resolved by GRD.DEPENDENCIES, then run find_manage_grades, which delegates name discovery to resolve_grade_name_duplicates",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 38
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GRD.HISTORY",
+          "node_type": "decision",
+          "sequence": 4,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "eligible": "GRD.DEFAULTS",
+            "not_required": "GRD.DEFAULTS",
             "first_row": "GRD.ERROR",
             "missing": "GRD.ERROR",
             "ambiguous": "GRD.ERROR",
@@ -84,34 +112,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 37
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "GRD.DEPENDENCIES",
-          "node_type": "decision",
-          "sequence": 4,
-          "action_type": "resolve_dependency",
-          "execution_route": "local",
-          "transitions": {
-            "ready": "GRD.DEFAULTS",
-            "not_required": "GRD.DEFAULTS",
-            "needs_input": "GRD.ERROR",
-            "unresolved": "GRD.ERROR"
-          },
-          "prerequisites": [
-            "GRD.HISTORY"
-          ],
-          "on_failure": "stop",
-          "applies_when": "After target and delete-history resolution and before defaulting",
-          "source": {
-            "file": "ora_dependency_readiness.md",
-            "anchor": "task-nodes",
-            "line": 40
+            "line": 39
           },
           "readiness": {
             "status": "ready",
@@ -131,10 +132,10 @@
             "blocked": "GRD.ERROR"
           },
           "prerequisites": [
-            "GRD.DEPENDENCIES"
+            "GRD.HISTORY"
           ],
           "on_failure": "stop",
-          "applies_when": "After validation, current-state reads, and required resolvers are complete",
+          "applies_when": "After validation, dependency resolution, current-state reads, and required history resolution are complete",
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
@@ -152,8 +153,8 @@
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
-            "passed": "GRD.ROUTE",
-            "not_required": "GRD.ROUTE",
+            "passed": "GRD.BEST_PRACTICE",
+            "not_required": "GRD.BEST_PRACTICE",
             "blocked": "GRD.ERROR"
           },
           "prerequisites": [
@@ -164,7 +165,104 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 50
+            "line": 147
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GRD.BEST_PRACTICE",
+          "node_type": "decision",
+          "sequence": 7,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "decision_required": "GRD.BEST_PRACTICE_DECISION",
+            "not_applicable": "GRD.ROUTE"
+          },
+          "prerequisites": [
+            "GRD.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Present applicable pre-existing Warning rows as nonblocking guidance, then evaluate the Best-practice Recommendations rows in table order after blocking design checks pass; render one evidence card per applicable recommendation and require one decision per Recommendation ID",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 148
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GRD.BEST_PRACTICE_DECISION",
+          "node_type": "decision",
+          "sequence": 8,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "change_selected": "GRD.BEST_PRACTICE_RESTART_REQUIRED",
+            "preserve_selected": "GRD.ROUTE",
+            "skip": "GRD.ROUTE",
+            "decision_missing": "GRD.BEST_PRACTICE_DECISION_REQUIRED",
+            "invalid": "GRD.ERROR"
+          },
+          "prerequisites": [
+            "GRD.BEST_PRACTICE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validate a complete decision set using the Recommendation Decision Contract, persist each decision, and map every user-facing choice to one declared internal outcome",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 149
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GRD.BEST_PRACTICE_DECISION_REQUIRED",
+          "node_type": "terminal",
+          "sequence": 9,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "GRD.BEST_PRACTICE_DECISION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "One or more applicable recommendation decisions are missing; return the evidence cards and safe resume context without treating the advisory as a failure or authorizing a mutation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 75
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "GRD.BEST_PRACTICE_RESTART_REQUIRED",
+          "node_type": "terminal",
+          "sequence": 10,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "GRD.BEST_PRACTICE_DECISION"
+          ],
+          "on_failure": "continue",
+          "applies_when": "A recommendation changed the working request; return the exact changed business values and a new request fingerprint, then rerun this same task from its start node so all validation, dependency, lookup, defaulting, and design checks execute again before preview",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 76
           },
           "readiness": {
             "status": "ready",
@@ -174,7 +272,7 @@
         {
           "id": "GRD.ROUTE",
           "node_type": "decision",
-          "sequence": 7,
+          "sequence": 16,
           "action_type": "execution_gate",
           "execution_route": "local",
           "transitions": {
@@ -190,7 +288,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 72
+            "line": 77
           },
           "readiness": {
             "status": "ready",
@@ -200,7 +298,7 @@
         {
           "id": "GRD.ERROR",
           "node_type": "step",
-          "sequence": 8,
+          "sequence": 17,
           "action_type": "error_handler",
           "execution_route": "local",
           "transitions": {
@@ -212,7 +310,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 73
+            "line": 78
           },
           "readiness": {
             "status": "ready",
@@ -222,7 +320,7 @@
         {
           "id": "GRD.DONE",
           "node_type": "terminal",
-          "sequence": 9,
+          "sequence": 18,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -234,7 +332,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 74
+            "line": 79
           },
           "readiness": {
             "status": "ready",
@@ -244,7 +342,7 @@
         {
           "id": "GRD.LOADER_READY",
           "node_type": "terminal",
-          "sequence": 10,
+          "sequence": 19,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -256,7 +354,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 75
+            "line": 80
           },
           "readiness": {
             "status": "ready",
@@ -266,7 +364,7 @@
         {
           "id": "GRD.BLOCKED",
           "node_type": "terminal",
-          "sequence": 11,
+          "sequence": 20,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -276,7 +374,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 76
+            "line": 81
           },
           "readiness": {
             "status": "ready",

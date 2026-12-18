@@ -1,0 +1,280 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "PJE_MANAGE_DELIVERABLE_TYPES",
+      "task_name": "Manage Deliverable Types",
+      "start_node": "PJE.DT.VALIDATE",
+      "nodes": [
+        {
+          "id": "PJE.DT.VALIDATE",
+          "node_type": "decision",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PJE.DT.IDENTITY_GATE",
+            "invalid": "PJE.DT.RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Evaluate Required Groups and supplied Field Validation across the complete request, including proposed create-name uniqueness, before reference resolution",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 44
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJE.DT.IDENTITY_GATE",
+          "node_type": "decision",
+          "sequence": 15,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "PJE.DT.REFERENCES",
+            "blocked": "PJE.DT.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PJE.DT.VALIDATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Confirm the authorized project target and profile under Execution identity and Framework handoff before reference acquisition. Delegate authentication to the owning workflow, including reuse of valid managed credentials for the same authorized profile. Missing or unconfirmed authorization context follows blocked",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 114
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJE.DT.REFERENCES",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJE.DT.DEPENDENCIES",
+            "blocked": "PJE.DT.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PJE.DT.IDENTITY_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "After the Execution identity gate, read current identity and values through deliverableTypesLOV using the standard REST workflow; acquire native schema and enterprise evidence through task export only when preparing an absent create. Resolve confirmed local creation-date context only for absent creates omitting From Date. The same LOV resolver owns independently requested post-load reads under the verification contract",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 67
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJE.DT.DEPENDENCIES",
+          "node_type": "decision",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "satisfied": "PJE.DT.DEFAULTS",
+            "blocked": "PJE.DT.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PJE.DT.REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require complete current LOV identity evidence; require native schema and target enterprise only for absent create preparation; require resolved creation-date context only for absent new creates with From Date omitted",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 32
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJE.DT.DEFAULTS",
+          "node_type": "decision",
+          "sequence": 40,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "resolved": "PJE.DT.VALIDATE_EFFECTIVE_DATES",
+            "blocked": "PJE.DT.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PJE.DT.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only Standard Defaults; preserve supplied dates and existing state; assign the resolved request-level creation date only to absent new records with From Date omitted",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 20
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJE.DT.VALIDATE_EFFECTIVE_DATES",
+          "node_type": "decision",
+          "sequence": 45,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PJE.DT.DESIGN",
+            "invalid": "PJE.DT.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PJE.DT.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Reapply the To Date field rule against each effective supplied or defaulted From Date; equality is valid; invalid rows prevent the whole package",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 45
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJE.DT.DESIGN",
+          "node_type": "decision",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "eligible": "PJE.DT.HANDOFF_GATE",
+            "already_matches": "PJE.DT.ALREADY_MATCHES",
+            "blocked": "PJE.DT.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PJE.DT.VALIDATE_EFFECTIVE_DATES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate Design Rules for the complete request, including native package scope, an applicable unresolved alternate-key failure and the evidence required for ordered one-row imports. Send eligible create plans to the handoff gate and complete exact matches to the no-load terminal",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 48
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJE.DT.HANDOFF_GATE",
+          "node_type": "decision",
+          "sequence": 60,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "PJE.DT.READY_FOR_LOADER",
+            "blocked": "PJE.DT.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PJE.DT.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require the selected create plan, exact target/operation/artifact binding and the Framework handoff gate in Disclosure Rules; recheck Execution identity before any Data Loader process. Carry the Approved create plan requirements into the owning workflow. Missing or stale handoff context follows blocked",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 115
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJE.DT.READY_FOR_LOADER",
+          "node_type": "terminal",
+          "sequence": 70,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJE.DT.HANDOFF_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return READY_FOR_LOADER for task validation only; no submission or business completion claim",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 116
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJE.DT.ALREADY_MATCHES",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJE.DT.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return ALREADY_MATCHES from complete requested-field comparison; no Data Loader handoff, defaulted update or submission",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 117
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJE.DT.RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return validation failures, blocked contracts or unsupported requested changes without configuration side effects",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 118
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

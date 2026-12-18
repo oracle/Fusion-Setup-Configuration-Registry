@@ -68,8 +68,10 @@ Defines task-specific failure classification, disclosure, reconciliation, and re
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| ENT.ROUTE | decision | 11 | execution_gate | read->ENT.DONE;edit_or_delete_ready->ENT.LOADER_READY;mutation_blocked->ENT.ERROR | ENT.DESIGN | stop | Select read completion or the Core Data Loader handoff |
-| ENT.ERROR | step | 12 | error_handler | stopped->ENT.BLOCKED | none | stop | A prior node returns invalid, missing, ambiguous, first-row, blocked, failed, partial, timed-out, uncertain, stale, or unverified |
-| ENT.DONE | terminal | 13 | terminal | none | ENT.ROUTE | continue | Read completed |
-| ENT.LOADER_READY | terminal | 14 | terminal | none | ENT.ROUTE | continue | Edit or eligible delete rules passed; invoke core.data-loader and follow it through immutable ZIP preview |
-| ENT.BLOCKED | terminal | 15 | terminal | none | none | stop | The request cannot safely continue without correction or reconciliation |
+| ENT.BEST_PRACTICE_DECISION_REQUIRED | terminal | 13 | terminal | none | ENT.BEST_PRACTICE_DECISION | stop | One or more applicable recommendation decisions are missing; return the evidence cards and safe resume context without treating the advisory as a failure or authorizing a mutation |
+| ENT.BEST_PRACTICE_RESTART_REQUIRED | terminal | 14 | terminal | none | ENT.BEST_PRACTICE_DECISION | continue | A recommendation changed the working request; return the exact changed business values and a new request fingerprint, then rerun this same task from its start node so all validation, dependency, lookup, defaulting, and design checks execute again before preview |
+| ENT.ROUTE | decision | 15 | execution_gate | read->ENT.DONE;edit_or_delete_ready->ENT.LOADER_READY;mutation_blocked->ENT.ERROR | ENT.DESIGN | stop | Select read completion or the Core Data Loader handoff |
+| ENT.ERROR | step | 16 | error_handler | stopped->ENT.BLOCKED | none | stop | A prior node returns invalid, missing, ambiguous, first-row, blocked, failed, partial, timed-out, uncertain, stale, or unverified |
+| ENT.DONE | terminal | 17 | terminal | none | ENT.ROUTE | continue | Read completed |
+| ENT.LOADER_READY | terminal | 18 | terminal | none | ENT.ROUTE | continue | Edit or eligible delete rules passed; invoke core.data-loader and follow it through immutable ZIP preview |
+| ENT.BLOCKED | terminal | 19 | terminal | none | none | stop | The request cannot safely continue without correction or reconciliation |

@@ -291,6 +291,26 @@ ZIP safety/CSV inspection capabilities. The finished archive is the local
 authority for this check; source exports, target existence, planned rows and
 member/CRC checks cannot establish that its required data rows are present.
 
+For each row in the final ZIP, use its native member, canonical ApplicationId,
+exact DescriptiveFlexfieldCode, and exact context/segment keys to match the
+bound baseline. Apply these flag checks after the native identity and branch
+checks, both before preview and on the exact Core-prepared ZIP in Task Hook.
+
+| Row in the ZIP | Flags required on create |
+|---|---|
+| Ordinary context | EnabledFlag |
+| Global or context-sensitive segment | EnabledFlag, RequiredFlag, ReadOnlyFlag, BIEnabledFlag |
+| Context discriminator | RequiredFlag, ReadOnlyFlag, BIEnabledFlag. Its enabled state is fixed, so its CSV has no EnabledFlag column. |
+
+Require literal `Y` or `N` for each listed flag on a new row and each
+applicable flag whose column is included on an existing row. On an existing
+row, omit unchanged flag columns. If another row needs the column, carry the
+exact verified baseline value for each row whose flag stays unchanged. A blank
+is an explicit null and blocks. Compare included flags to the intended design
+or exact baseline for unchanged fields. Stop if row eligibility or a needed
+baseline value cannot be verified. Report the member, row and flag through
+CDFF.DESIGN invalid and retain the final archive hash.
+
 | Check | What Happens | Applies When | Resolver |
 |---|---|---|---|
 | Actual archive rows | Parse actual non-header CSV rows after the native archive safety, header and row-width checks. Reject missing or blank required keys. Count rows by member; a present header-only ancestor member does not satisfy a dependency. | Every candidate native import ZIP, before preview |  |

@@ -120,8 +120,8 @@
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
-            "passed": "AS.ROUTE",
-            "not_required": "AS.ROUTE",
+            "passed": "AS.BEST_PRACTICE",
+            "not_required": "AS.BEST_PRACTICE",
             "blocked": "AS.ERROR"
           },
           "prerequisites": [
@@ -132,7 +132,104 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 55
+            "line": 154
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AS.BEST_PRACTICE",
+          "node_type": "decision",
+          "sequence": 6,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "decision_required": "AS.BEST_PRACTICE_DECISION",
+            "not_applicable": "AS.ROUTE"
+          },
+          "prerequisites": [
+            "AS.ENFORCE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Present applicable pre-existing Warning rows as nonblocking guidance, then evaluate the Best-practice Recommendations rows in table order after blocking design checks pass; render one evidence card per applicable recommendation and require one decision per Recommendation ID",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 155
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AS.BEST_PRACTICE_DECISION",
+          "node_type": "decision",
+          "sequence": 7,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "change_selected": "AS.BEST_PRACTICE_RESTART_REQUIRED",
+            "preserve_selected": "AS.ROUTE",
+            "skip": "AS.ROUTE",
+            "decision_missing": "AS.BEST_PRACTICE_DECISION_REQUIRED",
+            "invalid": "AS.ERROR"
+          },
+          "prerequisites": [
+            "AS.BEST_PRACTICE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validate a complete decision set using the Recommendation Decision Contract, persist each decision, and map every user-facing choice to one declared internal outcome",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 156
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AS.BEST_PRACTICE_DECISION_REQUIRED",
+          "node_type": "terminal",
+          "sequence": 8,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "AS.BEST_PRACTICE_DECISION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "One or more applicable recommendation decisions are missing; return the evidence cards and safe resume context without treating the advisory as a failure or authorizing a mutation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 61
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "AS.BEST_PRACTICE_RESTART_REQUIRED",
+          "node_type": "terminal",
+          "sequence": 9,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "AS.BEST_PRACTICE_DECISION"
+          ],
+          "on_failure": "continue",
+          "applies_when": "A recommendation changed the working request; return the exact changed business values and a new request fingerprint, then rerun this same task from its start node so all validation, dependency, lookup, defaulting, and design checks execute again before preview",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 62
           },
           "readiness": {
             "status": "ready",
@@ -142,7 +239,7 @@
         {
           "id": "AS.ROUTE",
           "node_type": "decision",
-          "sequence": 6,
+          "sequence": 10,
           "action_type": "execution_gate",
           "execution_route": "local",
           "transitions": {
@@ -159,7 +256,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 61
+            "line": 63
           },
           "readiness": {
             "status": "ready",
@@ -169,7 +266,7 @@
         {
           "id": "AS.ERROR",
           "node_type": "step",
-          "sequence": 7,
+          "sequence": 11,
           "action_type": "error_handler",
           "execution_route": "local",
           "transitions": {
@@ -181,7 +278,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 62
+            "line": 64
           },
           "readiness": {
             "status": "ready",
@@ -191,7 +288,7 @@
         {
           "id": "AS.DONE",
           "node_type": "terminal",
-          "sequence": 8,
+          "sequence": 12,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -203,7 +300,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 63
+            "line": 65
           },
           "readiness": {
             "status": "ready",
@@ -213,7 +310,7 @@
         {
           "id": "AS.LOADER_READY",
           "node_type": "terminal",
-          "sequence": 9,
+          "sequence": 13,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -225,7 +322,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 64
+            "line": 66
           },
           "readiness": {
             "status": "ready",
@@ -235,7 +332,7 @@
         {
           "id": "AS.BLOCKED",
           "node_type": "terminal",
-          "sequence": 10,
+          "sequence": 14,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -245,7 +342,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 65
+            "line": 67
           },
           "readiness": {
             "status": "ready",

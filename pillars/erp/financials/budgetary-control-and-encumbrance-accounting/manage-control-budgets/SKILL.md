@@ -19,7 +19,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "ERP financials pillar team"
-version: "0.3.0"
+version: "0.4.0"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -92,10 +92,10 @@ applicability:
 side_effects:
   - "Writes project planning, validation, artifact/run and token-usage records through the declared project services."
   - "Delegates same-task template and requested readback exports to shared.setup-export.task-level-export."
-  - "Delegates declared Fusion/HCM REST and read-only BOSS metadata lookups to core.fusion-api.rest-api-client and its OAuth service; that service may refresh its approved external token cache."
+  - "Delegates COA metadata to Fusion KFF REST and the separate Natural Account Type lookup to BOSS lookupLists through core.fusion-api.rest-api-client and its OAuth service; that service may refresh its approved external token cache."
   - "Delegates approved FSM setup-data imports to core.data-loader; the loader owns immutable preview, approval, submission and process monitoring."
 required_privileges:
-  - "Access to the selected project and authorized Fusion target, task export/import privileges, and read privileges for the applicable Fusion, HCM worker/account and BOSS metadata resolvers."
+  - "Access to the selected project and authorized Fusion target, task export/import privileges, Fusion KFF/tree metadata read access, and BOSS read access only for applicable Natural Account Type lookups."
 ---
 
 # Manage Control Budgets Setup Task Guidance
@@ -147,8 +147,9 @@ Use this skill when planning, sequencing, exporting, importing, or validating se
 
 Use `core.fusion-api.rest-api-client` for the declared reference resolutions in
 `ora-resource/ora_reference_lookups.md`: its standard Fusion route covers
-`/fscmRestApi` and `/hcmRestApi`, and its BOSS route covers `/api/boss`, including
-the read-only COA detail action. Read the selected client's instructions before
+`/fscmRestApi` for the KFF COA chain in
+[COA REST metadata](references/coa-rest-metadata.md). Its BOSS route is retained
+only for the separately declared Natural Account Type `lookupLists` resolver. Read the selected client's instructions before
 invocation. Authentication and approved external token-cache handling belong to
 `core.auth.fusion-oauth-authentication`; do not implement transport, login or
 token storage in this pillar. These lookups run only at the selected task
@@ -156,6 +157,12 @@ workflow's lookup step after its input, target and privilege checks, not as
 exploratory calls. Preserve existing exact-match, default and import-deferred
 boundaries. The Core Data Loader workflow remains the only import route and owns
 its approval gate; a task plan or successful lookup is not import approval.
+
+Normalize captured COA REST metadata with `scripts/normalize_coa_metadata.py`
+before using source segments or tree assignments; add `--require-labels` for
+Revenue source metadata. Follow the linked capture, identity, pagination,
+conditional lookup, provenance and failure contract. This helper is offline;
+all live reads remain routed through Core at the declared lookup steps.
 
 ### Control Budget and independent rule-group validation before package generation
 
@@ -194,9 +201,9 @@ Exact numeric comparisons do not rewrite the supplied CSV representation.
 
 When Revenue Funding Rules are requested, use the same reviewed Manage Control Budgets FSM package as the parent budget and any requested Supplemental Rules. Load the Revenue sections of all six ora-resource files. The final user-approved eligibility is only header `AllowRevenueFundingFlag=Y` and Source Budget Type `Other`, resolved by the existing source-budget-system resolver. Do not add Procure to Pay, ledger-currency matching, or an assigned Budget Chart of Accounts as Revenue eligibility blockers, and do not alter existing header validation or defaults for requests without Revenue rules.
 
-Both limit types are explicit business inputs resolved independently through `ORA_XCC_REVENUE_LIMIT_TYPE`; never default them or hardcode observed codes. Fixed amounts must be finite numeric values greater than zero. Revenue estimate requires a nonblank scenario; both limits cannot use Revenue estimate. Preserve optional description text. Require target accounts and positive percentages totaling exactly 100 using decimal arithmetic. Target combinations use the parent's ordered budget segment count. Every Revenue source includes all of its source ledger's COA segments, with returned `segmentColumnName` condition codes. Identify the mandatory Specific segments directly from exact `GL_BALANCING` and `GL_ACCOUNT` tokens in `segmentLabels` in the current selected-source COA BOSS response; no additional metadata join or artifact is required. Each role requires at least one user-supplied value. Other segments default to All; an explicit Specific selection also requires a value. Do not infer business values, segment roles, source columns, or codes.
+Both limit types are explicit business inputs resolved independently through `ORA_XCC_REVENUE_LIMIT_TYPE`; never default them or hardcode observed codes. Fixed amounts must be finite numeric values greater than zero. Revenue estimate requires a nonblank scenario; both limits cannot use Revenue estimate. Preserve optional description text. Require target accounts and positive percentages totaling exactly 100 using decimal arithmetic. Target combinations use the parent's ordered budget segment count. Every Revenue source includes all of its source ledger's COA segments, with returned `segmentColumnName` condition codes. Identify the mandatory Specific segments directly from exact `GL_BALANCING` and `GL_ACCOUNT` tokens in `segmentLabels` in the normalized current selected-source KFF REST COA metadata, using the declared segment-label assignment join; no export is required. Each role requires at least one user-supplied value. Other segments default to All; an explicit Specific selection also requires a value. Do not infer business values, segment roles, source columns, or codes.
 
-Run `python pillars/erp/financials/budgetary-control-and-encumbrance-accounting/manage-control-budgets/scripts/prepare_revenue_rules.py --input <normalized-revenue-request.json> --output <revenue-preparation.json>` after the Control Budget gate and declared lookups. Its normalized input is one `controlBudget` with `name`, resolved `sourceBudgetType`, `allowRevenueFundingFlag`, and ordered `budgetSegments`, plus `revenueFundingRules`. Each rule supplies `ruleName`, optional `description` and `enabledFlag`, `maximumFunding` and `minimumRevenue` objects with `type`, resolved `lookupCode`, and applicable `amount` or `budgetScenario`; `fundingTargets` contains `budgetAccount` and `fundingPercentage`; `revenueSource` contains resolved `ledgerName`, `coaSegments` with returned `segmentName`, `segmentColumnName`, `segmentLabels`, and `sequenceNumber`, and optional `segmentFilters` keyed by the resolved column with `selection` All/Specific and supplied `values`. Retain each authoritative `sequenceNumber` from the existing BOSS COA detail response; no additional lookup or metadata join is required. Labels may be a token array or the BOSS bracketed comma-separated token string; match whole tokens, never substrings. The helper performs no live lookup, export, ZIP generation, or import. Keep source-response provenance separate from CSV fields and bind it to the same source COA and request.
+Run `python pillars/erp/financials/budgetary-control-and-encumbrance-accounting/manage-control-budgets/scripts/prepare_revenue_rules.py --input <normalized-revenue-request.json> --output <revenue-preparation.json>` after the Control Budget gate and declared lookups. Its normalized input is one `controlBudget` with `name`, resolved `sourceBudgetType`, `allowRevenueFundingFlag`, and ordered `budgetSegments`, plus `revenueFundingRules`. Each rule supplies `ruleName`, optional `description` and `enabledFlag`, `maximumFunding` and `minimumRevenue` objects with `type`, resolved `lookupCode`, and applicable `amount` or `budgetScenario`; `fundingTargets` contains `budgetAccount` and `fundingPercentage`; `revenueSource` contains resolved `ledgerName`, `coaSegments` with returned `segmentName`, `segmentColumnName`, `segmentLabels`, and `sequenceNumber`, and optional `segmentFilters` keyed by the resolved column with `selection` All/Specific and supplied `values`. Retain each authoritative `sequenceNumber` from the selected-source KFF REST segments response; retrieve role assignments through each segment's labels child when required; no export is required. Labels may be a token array or the legacy bracketed comma-separated token string; match whole tokens, never substrings. The helper performs no live lookup, export, ZIP generation, or import. Keep source-response provenance separate from CSV fields and bind it to the same source COA and request.
 
 Validate Revenue source `sequenceNumber` using the metadata input contract in `ora_input_validation.md`; missing, invalid, or numerically duplicate sequences block ZIP generation, while gaps are allowed. Apply the source ordering in `ora_design_enforcement.md`: source Condition rows and Detail groups follow ascending numeric sequence, preserving returned codes, roles, and entered value order/leading zeros. All selections still produce no Details, rules retain request order, and target conditions/Details remain last in target request order. This ordering applies only to Revenue rows; existing Control Budget segment order and Supplemental mappings are unchanged.
 

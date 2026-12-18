@@ -1,0 +1,80 @@
+{
+  "Type": [
+    "objectives",
+    "resources",
+    "specific"
+  ],
+  "Include": [
+    "No",
+    "Yes"
+  ],
+  "Processing rule": [
+    "One time",
+    "Recurring"
+  ],
+  "Resource type": [
+    "Learning Items",
+    "Career Roles",
+    "Learning Topics",
+    "Journeys",
+    "Official Communities"
+  ],
+  "Resource recommender": [
+    "Career of interest gaps",
+    "Current role gaps",
+    "Manager-assigned skills",
+    "Popular in careers of interest",
+    "Popular in current role",
+    "Popular with managers and peers",
+    "Skills being developed",
+    "Trending in careers of interest",
+    "Trending in current role",
+    "Trending with managers and peers"
+  ],
+  "Objective recommender": [
+    "Career role recommendations",
+    "Skills based on current role gaps",
+    "Skills based on nonskill attributes on talent profile",
+    "Skills popular in careers of interest",
+    "Skills popular in current role",
+    "Skills popular with manager and peers",
+    "Skills similar to skills on talent profile"
+  ],
+  "Work-system recommender": [
+    "Skills based on code merges",
+    "Skills based on work tickets",
+    "Skills based on your project",
+    "Skills based on your work activity"
+  ],
+  "Method": [
+    "Analysis report criteria",
+    "Directs",
+    "Job",
+    "Organization",
+    "Person",
+    "Person email list",
+    "Person number list",
+    "Position",
+    "User group",
+    "Worker assignment filtered list"
+  ],
+  "Matching": [
+    "Yes",
+    "No"
+  ],
+  "Selection purpose": [
+    "Specific resource",
+    "Automatic resource scope",
+    "Resource recommender",
+    "Objective recommender",
+    "Work-system recommender"
+  ],
+  "Person-list handling": [
+    "Keep as file",
+    "Expand to individual people"
+  ],
+  "Saved-list verification": [
+    "Use saved-list checks",
+    "Verify list members"
+  ]
+}

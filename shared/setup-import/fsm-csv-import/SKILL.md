@@ -76,19 +76,19 @@ Use higher-level skills for user-facing hierarchy semantics:
 
 Task-level imports use:
 
-```text
-POST /fscmRestApi/resources/11.13.18.05/setupTaskCSVImports
-GET  /fscmRestApi/resources/11.13.18.05/setupTaskCSVImports/{TaskCode}/child/SetupTaskCSVImportProcess/{ProcessId}
-GET  /fscmRestApi/resources/11.13.18.05/setupTaskCSVImports/{TaskCode}/child/SetupTaskCSVImportProcess/{ProcessId}/child/SetupTaskCSVImportProcessResult/{ProcessId}/enclosure/ProcessLog
-```
+| Resource | Operation |
+| --- | --- |
+| `/fscmRestApi/resources/11.13.18.05/setupTaskCSVImports` | `POST` |
+| `/fscmRestApi/resources/11.13.18.05/setupTaskCSVImports/{TaskCode}/child/SetupTaskCSVImportProcess/{ProcessId}` | `GET` |
+| `/fscmRestApi/resources/11.13.18.05/setupTaskCSVImports/{TaskCode}/child/SetupTaskCSVImportProcess/{ProcessId}/child/SetupTaskCSVImportProcessResult/{ProcessId}/enclosure/ProcessLog` | `GET` |
 
 Offering and functional-area imports use:
 
-```text
-POST /fscmRestApi/resources/11.13.18.05/setupOfferingCSVImports
-GET  /fscmRestApi/resources/11.13.18.05/setupOfferingCSVImports/{OfferingCode}/child/SetupOfferingCSVImportProcess/{ProcessId}
-GET  /fscmRestApi/resources/11.13.18.05/setupOfferingCSVImports/{OfferingCode}/child/SetupOfferingCSVImportProcess/{ProcessId}/child/SetupOfferingCSVImportProcessResult/{ProcessId}/enclosure/ProcessLog
-```
+| Resource | Operation |
+| --- | --- |
+| `/fscmRestApi/resources/11.13.18.05/setupOfferingCSVImports` | `POST` |
+| `/fscmRestApi/resources/11.13.18.05/setupOfferingCSVImports/{OfferingCode}/child/SetupOfferingCSVImportProcess/{ProcessId}` | `GET` |
+| `/fscmRestApi/resources/11.13.18.05/setupOfferingCSVImports/{OfferingCode}/child/SetupOfferingCSVImportProcess/{ProcessId}/child/SetupOfferingCSVImportProcessResult/{ProcessId}/enclosure/ProcessLog` | `GET` |
 
 `FunctionalAreaCode` is optional in the `setupOfferingCSVImports` payload. When
 it is supplied, the import is scoped to that functional area; when omitted, the
@@ -132,3 +132,33 @@ feature-code lookup, or artifact naming.
 Do not print access tokens, refresh tokens, client secrets,
 `.fusionaim_token.json` contents, Authorization headers, or full base64 ZIP
 payloads.
+
+## Local safety and result contract
+
+Before submission, validate the original populated ZIP's archive integrity,
+metadata completion, exact entity scope and safe file path; templates and
+warning, error, or incomplete export packages are blocked. Confirm CSV task
+support is `Y`, prepare a writable output directory, and persist a dispatch
+record before POST. Save the returned process binding immediately.
+
+Only a recognized successful result returns exit 0. Missing or unknown result
+status returns 3 even when the process-completed flag is true; terminal errors
+return 4. Do not replay a POST after an authentication failure. Resume reads
+pin the original environment/origin, scope, and ZIP hash using the output
+directory's `process-<ProcessId>-binding.json`; missing or changed bindings
+block recovery. Polling deadlines are retained across a read-only authentication
+refresh. Existing output bytes are preserved on conflicts. Apply the shared
+[FSM prerequisites](../../setup-export/fsm-csv-export/references/prerequisites.md)
+for local preflight, evidence, and legacy-process reconciliation.
+
+For migration submissions, pass `--expected-sha256 <reviewed-zip-sha256>` to
+the entity wrapper so a file changed between review and submission is rejected
+before POST. Direct imports may also use this checksum pin.
+
+## Header-only package guard
+
+Imports require at least one nonblank CSV data row across the package. Fusion
+can give header-only template exports the same `EXPORT`/`COMPLETED` metadata
+as setup-data exports. Such metadata does not establish that a package contains
+setup values. Header-only templates and empty data exports are therefore rejected
+before submission; empty exports may still be downloaded for inspection.

@@ -101,7 +101,8 @@ def request_values(request):
     return request
 
 
-def resolve(references, *, environment, release, request, evaluation_date, current_children=None, hours_meaning=None):
+def resolve(references, *, environment, release, request, evaluation_date, current_children=None,
+            hours_meaning=None, seeded_parent_omitted=False):
     request_values(request)
     tables = reference_tables(references, environment, release)
     organizations = tables["organizations"]
@@ -125,13 +126,19 @@ def resolve(references, *, environment, release, request, evaluation_date, curre
     require(len([row for row in organizations[ORG] if row["Name"] == name]) == 1,
             "Project-unit portable native name is ambiguous")
     # Clock ownership is explicit; no SysEffectiveDate/ProcessDate/workstation substitution.
+    occurrences = [row for row in (current_children or {}).values() if row["Name"] == name]
     if evaluation_date is not None:
         asof = calendar(evaluation_date)
         for row in (organization, info, classification):
             in_interval(row, asof)
         current_organization = "checked_against_supplied_date"
+    elif not occurrences and seeded_parent_omitted:
+        # Without an exported group, Fusion resolves the project unit on its own clock.
+        starts = [calendar(row["EffectiveStartDate"]) for row in (organization, info, classification)]
+        ends = [calendar(row["EffectiveEndDate"]) for row in (organization, info, classification)]
+        require(max(starts) <= min(ends), "Project-unit reference intervals do not overlap")
+        current_organization = "deferred_to_fusion"
     else:
-        occurrences = [row for row in (current_children or {}).values() if row["Name"] == name]
         require(occurrences and all(row["ClassificationCode"] == "PRJ_PROJECT_UNIT"
                                     and row["EffectiveStartDate"] == organization["EffectiveStartDate"]
                                     for row in occurrences),
@@ -180,22 +187,29 @@ def resolve(references, *, environment, release, request, evaluation_date, curre
                    "implementedMembership": "matched_owning_export"}
 
 
-def plan(baseline, template, references, *, environment, request, evaluation_date=None, hours_meaning=None):
+def plan(baseline, template, references, *, environment, request, evaluation_date=None, hours_meaning=None,
+         spread=None):
     request_values(request)
     current = native.current_baseline(baseline, template, environment)
     class_id = native.CLASSES[request["resource_class"]]
-    require(class_id in current["parents"], "Existing selected parent required; initialization is outside association scope")
+    parent = current["parents"].get(class_id)
+    seeded_parent_omitted = parent is None
+    if seeded_parent_omitted:
+        require(spread is not None, "A seeded parent omitted by export requires the target Spread Curves export")
+        parent = native.seeded_parent(class_id, native.resolve_seeded_curve(spread, environment, current["release"]))
     child, evidence = resolve(references, environment=environment, release=current["release"],
                               request=request, evaluation_date=evaluation_date,
-                              current_children=current["children"], hours_meaning=hours_meaning)
+                              current_children=current["children"], hours_meaning=hours_meaning,
+                              seeded_parent_omitted=seeded_parent_omitted)
     key = (class_id, child["Name"])
     require(key not in current["children"], "Class/project-unit pair already exists; replacement is outside additive scope")
     children = [dict(row) for (parent, _), row in current["children"].items() if parent == class_id]
     proposal = {native.META: baseline[native.META],
-                native.PARENT: native.csv_bytes(native.PARENT, [current["parents"][class_id]]),
+                native.PARENT: native.csv_bytes(native.PARENT, [parent]),
                 native.CHILD: native.csv_bytes(native.CHILD, children + [child])}
     return proposal, {"status": "locally_prepared_pending_native_validation", "taskCode": native.TASK,
                       "operation": "add_expenditure_default", "resourceClass": request["resource_class"], "addedChild": child,
+                      "baselineSource": "seeded_default" if seeded_parent_omitted else "export",
                       "preservedChildRows": len(children), "referenceEvidence": evidence,
                       "serverValidation": "not_run", "importStatus": "not_submitted", "errors": []}
 
@@ -207,7 +221,9 @@ def compare_readback(readback, baseline, expected_proposal, *, environment):
     require(expected_proposal[native.META] == baseline[native.META], "Association readback expectation changed native metadata")
     require(len(proposal["parents"]) == 1, "Association requires exactly one selected parent")
     class_id = next(iter(proposal["parents"]))
-    require(proposal["parents"][class_id] == before["parents"].get(class_id),
+    proposed_parent = proposal["parents"][class_id]
+    prior_parent = before["parents"].get(class_id)
+    require(proposed_parent == (prior_parent or native.seeded_parent(class_id, proposed_parent["Name"])),
             "Association readback expectation changed selected parent")
     prior = {key: row for key, row in before["children"].items() if key[0] == class_id}
     require(all(proposal["children"].get(key) == row for key, row in prior.items())
@@ -217,7 +233,8 @@ def compare_readback(readback, baseline, expected_proposal, *, environment):
     expected_children = dict(before["children"])
     expected_children.update(proposal["children"])
     require(before["release"] == after["release"] and before["schema"] == after["schema"]
-            and after["parents"] == before["parents"] and after["children"] == expected_children,
+            and after["parents"] == (before["parents"] | proposal["parents"])
+            and after["children"] == expected_children,
             "Association readback differs from one additive child and full preserved baseline")
     return {"status": "locally_matches_readback", "taskCode": native.TASK, "errors": [],
             "completion": "requires qualified independent readback and terminal native import evidence"}
@@ -230,6 +247,7 @@ def main(argv=None):
         parser.add_argument("--" + name.replace("_", "-"), required=True)
     parser.add_argument("--evaluation-date")
     parser.add_argument("--hours-meaning", help="Authoritative HOURS lookup meaning in the selected target language; required for Equipment")
+    parser.add_argument("--spread", help="Current Spread Curves export when the selected seeded parent was omitted")
     parser.add_argument("--proposal")
     parser.add_argument("--output")
     parser.add_argument("--dry-run", action="store_true")
@@ -237,9 +255,10 @@ def main(argv=None):
     try:
         baseline = native.unpack(Path(args.baseline).read_bytes())
         references = {label: native.unpack(Path(getattr(args, label)).read_bytes()) for label in SCHEMA}
+        spread = native.unpack(Path(args.spread).read_bytes()) if args.spread else None
         expected, result = plan(baseline, native.unpack(Path(args.template).read_bytes()), references,
                                 environment=args.environment, request=json.loads(Path(args.request).read_text()),
-                                evaluation_date=args.evaluation_date, hours_meaning=args.hours_meaning)
+                                evaluation_date=args.evaluation_date, hours_meaning=args.hours_meaning, spread=spread)
         if args.command in {"validate", "readback"}:
             require(args.proposal, "Association validation/readback requires a native --proposal ZIP")
             actual = native.unpack(Path(args.proposal).read_bytes())

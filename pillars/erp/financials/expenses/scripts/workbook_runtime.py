@@ -17,7 +17,7 @@ def workbook_modules():
     return Workbook, load_workbook
 
 
-def read_package(encoded):
+def read_package(encoded, *, reject_external=False):
     _, load_workbook = workbook_modules()
     payload = base64.b64decode(encoded, validate=True)
     with ZipFile(io.BytesIO(payload)) as archive:
@@ -33,9 +33,14 @@ def read_package(encoded):
             seen.add(name)
             if 'vbaproject' in name.lower() or '/macrosheets/' in name.lower() or member.flag_bits & 1:
                 raise ValueError('Macro-bearing or encrypted workbooks are unsupported.')
+            if reject_external and {'activex', 'embeddings', 'externallinks'}.intersection(
+                    part.lower() for part in path.parts):
+                raise ValueError('Workbook contains an unsupported embedded or external part.')
             if name.lower().endswith(('.xml', '.rels')):
                 guard = expat.ParserCreate()
                 guard.StartDoctypeDeclHandler = reject_doctype
+                if reject_external and name.lower().endswith('.rels'):
+                    guard.StartElementHandler = reject_external_relationship
                 with archive.open(member) as source:
                     for chunk in iter(lambda: source.read(65536), b''):
                         guard.Parse(chunk, False)
@@ -45,6 +50,11 @@ def read_package(encoded):
 
 def reject_doctype(*_args):
     raise ValueError('Workbook XML cannot contain a document type declaration.')
+
+
+def reject_external_relationship(_name, attrs):
+    if attrs.get('TargetMode', '').lower() == 'external':
+        raise ValueError('External workbook relationships are unsupported.')
 
 
 def bounds(address):
@@ -167,6 +177,11 @@ def build(operations):
             for row in cells(sheet, args[0]):
                 for cell in row:
                     cell.number_format = args[1]
+        elif operation == 'note':
+            from openpyxl.comments import Comment
+
+            address, body = args
+            sheet[address].comment = Comment(body, 'Expenses')
         elif operation == 'values':
             for row, values in zip(cells(sheet, args[0]), args[1], strict=True):
                 for cell, value in zip(row, values, strict=True):
@@ -210,6 +225,22 @@ def read_ranges(request):
                 'values': [[cell.value for cell in row] for row in rows],
                 'formulas': [[cell.value if cell.data_type == 'f' else None for cell in row] for row in rows],
             }
+    return result
+
+
+def read_sheets(request):
+    wb = read_package(request['workbook'], reject_external=True)
+    result = []
+    total_cells = 0
+    for sheet in wb:
+        total_cells += sheet.max_row * sheet.max_column
+        if total_cells > 200000:
+            raise ValueError('Workbook exceeds the supported cell count.')
+        values, formulas = [], []
+        for row in sheet.iter_rows():
+            values.append([None if cell.data_type == 'f' else cell.value for cell in row])
+            formulas.append([cell.value if cell.data_type == 'f' else None for cell in row])
+        result.append({'name': sheet.title, 'values': values, 'formulas': formulas})
     return result
 
 
@@ -310,7 +341,7 @@ def serialize_cell(value):
 
 if __name__ == '__main__':
     try:
-        operation = {'build': build, 'read': read_ranges, 'previews': previews}[sys.argv[1]]
+        operation = {'build': build, 'read': read_ranges, 'sheets': read_sheets, 'previews': previews}[sys.argv[1]]
         payload = sys.stdin.buffer.read(64 * 1024 ** 2 + 1)
         if len(payload) > 64 * 1024 ** 2:
             raise ValueError('Workbook request exceeds the supported size.')

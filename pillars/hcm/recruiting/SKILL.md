@@ -1,14 +1,14 @@
 ---
 skill_id: "hcm.recruiting"
 name: "Recruiting"
-description: "Coordinates HCM Recruiting implementation guidance and routes work to developer-created functional-area skills."
+description: "Coordinates HCM Recruiting implementation guidance and routes work to existing catalog-backed functional-area skills."
 layer: "pillar"
 pillar: "HCM"
 offering: "Recruiting"
 type: "orchestration"
 execution_mode: "assisted"
 owner_team: "HCM Recruiting pillar team"
-version: "0.1.0"
+version: "0.1.1"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -23,7 +23,6 @@ depends_on:
   - "shared.project-intake.scope-definition"
   - "shared.implementation-planning.offering-task-map-builder"
 uses_core:
-  - "core.fusion-dev.pillar-skill-gen"
   - "core.project-mgmt.project-state-manager"
   - "core.project-mgmt.artifact-registry-manager"
   - "core.project-mgmt.artifact-version-manager"
@@ -96,13 +95,15 @@ Use this offering-level skill after Recruiting is in scope and before routing to
 
 ## Routing Responsibility
 
-This skill routes control to functional-area skills created by developers under this folder. Developers should create functional-area skills with `core.fusion-dev.pillar-skill-gen` using the catalog-backed path pattern:
+Resolve the requested functional area against the effective Recruiting catalog and route control to its existing functional-area skill under this folder:
 
 ```text
 pillars/hcm/recruiting/{functional-area-slug}/
 ```
 
-When a requested functional area is not yet present under this offering, use the setup catalog below to identify the matching functional area and invoke `core.fusion-dev.pillar-skill-gen` to generate the child skill before adding functional-area-specific guidance.
+Require a unique catalog match and an existing child `SKILL.md` whose declared identity matches that functional area. Read the selected child's manifest and guidance before continuing; its supported operations, dependencies, preflight checks, and approval gates remain authoritative.
+
+If the catalog match is missing or ambiguous, stop the affected route and report the unresolved request and any candidate matches. If the catalog match exists but its child skill is absent, record the offering code, functional-area code and name, expected skill path, and requested capability as a missing-skill gap for the Recruiting owner. Stop that route until the supported skill is available. Do not generate skills or substitute a browser, direct API, or import/export route for the missing workflow. Independently valid routes may continue.
 
 ## Inputs
 
@@ -141,7 +142,7 @@ Setup task count: `59`
 ## Implementation Notes
 
 - Keep offering-level planning, scope decisions, sequencing, and cross-functional-area handoffs in this skill.
-- Put functional-area-specific implementation guidance in generated child skills under this offering folder.
-- Use `core.fusion-dev.pillar-skill-gen` for child functional-area skill creation so generated skills follow the repository contract.
-- Use `core.fusion-dev.fusionapps-resource-authoring` after child skill creation when Oracle FusionApps `ora-resource/` guidance is needed.
-- Do not create setup-task-specific skills directly under this offering folder unless the user explicitly requests nested task-level skill generation through the pillar skill generator.
+- Delegate functional-area-specific implementation guidance to the existing child skills under this offering folder.
+- Preserve catalog-backed offering, functional-area, and setup-task identities when selecting a route.
+- Delegate setup-task work through the selected functional-area skill and its existing task representations; retain their provider ownership, validation, and approval requirements.
+- Catalog membership alone does not authorize an external operation or establish an executable workflow.

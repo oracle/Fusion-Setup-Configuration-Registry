@@ -104,6 +104,8 @@ Use this functional-area skill after HCM Tool scope is confirmed and the project
 - Offering: `HCM Tool` (`CUSTOM_HCM_TOOL`)
 - Functional area / Setup Object: `Person Notes Visibility` (`CUSTOM_PERSON_NOTES`)
 
+FSCR supports list, read, search, create, and edit for this functional area. Delete is unsupported; reject it before external reads, artifact preparation, or routing to Core Data Loader. Do not substitute an edit, merge, blanking of values, or a direct REST delete.
+
 ## Setup Tasks
 
 1. [Manage Feedback Visibility](manage-feedback-visibility/SKILL.md) (`ORA_HRT_MANAGE_FEEDBACK_VISIBILITY`)

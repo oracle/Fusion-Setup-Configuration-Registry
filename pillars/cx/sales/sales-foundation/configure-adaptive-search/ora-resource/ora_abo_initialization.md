@@ -4,6 +4,14 @@
 
 This is an additional, separately approved ABO companion operation. It does
 not change standalone Adaptive Search or relax the existing selective API.
+Companion preparation and private status/receipt writes remain inside the selected
+project through the shared ABO guarded writer. Reject linked directories, linked
+record or lock files, and unsafe REST-output destinations before their use; do not
+retry a persistence failure or recreate a possibly submitted operation.
+For both ABO Full and Partial Publish, the parent resumes an unfinished workbook
+or Core preflight handoff using its saved identity and consumed approval. Recheck
+the fixed operation, required input files and output paths before returning it;
+do not require a prepared-load record until Core preflight has produced one.
 The complete parent sequence is defined in
 `../../../../configure-price-quote/quoting/enable-fusion-asset-based-ordering/ora-resource/ora_initial_full_publish.md`.
 
@@ -13,6 +21,13 @@ identity and this ordered OOTB array:
 `Account, Contact, Lead, Opportunity, Revenue, Activity, Asset, Product, CRMProductGroup`.
 Require the matching consumed two-hour parent preparation permission, known
 missing-metamodel/null/empty catalog blocker and exact verified CPQ predecessor.
+For both ABO Partial and initial Full Publish, that predecessor is either exact
+import success/readbacks or complete version 1.0 `preexisting_settings` proof
+validated by the ABO `cpq_settings_readiness.py` contract. Reject foreign,
+incomplete or unknown-mode evidence and proof mixed with CPQ import records.
+The parent rechecks current readiness before preparation, submission and preview
+refresh. This additional proof applies only to ABO companion operations; it is
+never a standalone dependency or preparation/load approval.
 This permission is not Core upload approval. Do not ask for a replacement
 entity list in this fixed ABO initialization boundary; cancellation stops.
 
@@ -35,8 +50,15 @@ Full payload contract. During Core rule evaluation use its validated source reco
 do not validate OOTB names against a missing catalog or change the prepared
 archive. Reuse the exact saved Core preview only while it is current and bound
 to this Full operation. Before the unchanged Core preview, show the separate `workbook_access` link once for optional viewing only; no review gate is added and file edits do not update the load. Then
-require independent approval of its current preview on the declared Core persisted-preflight route.
-Reserve intent before sending approval; Core alone verifies and uploads the saved archive after load approval.
+require actual frozen-content matching to the independently approved Full operation, followed by independent approval of its current preview on the declared Core persisted-preflight route.
+Repeat content matching before reservation and on pending resume; do not revalidate submitted receipt recovery. Reserve intent before sending approval; Core alone verifies and uploads the saved archive after load approval.
+
+For an expired ABO Full or Partial load preview, the parent owns recovery through
+`refresh-load-preview --load-stage initialization` or `--load-stage adaptive`.
+It retains the frozen ZIP and completed CPQ work, requests fresh Core preflight
+and Task Hook validation, and requires fresh preview approval. The old approval
+cannot be reused. Submission intent, a receipt, or uncertain submission blocks
+refresh. This is an ABO continuation and does not change standalone publish.
 
 Save private correlation in `adaptive-initialization/operation.json`, purpose
 `adaptive_search_initialization`, operation ID `afi_...`, status operation
@@ -58,11 +80,4 @@ approvals. Final enabled-entity checks and ESS still belong to the later
 Partial Publish. Failed/blocked/uncertain outcomes stop without republish;
 possibly-sent intent recovery is status/reconciliation only.
 
-## Task Nodes
-
-| Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
-|---|---|---|---|---|---|---|---|
-| AS.ABO_INITIALIZATION.PREPARE | step | 300 | execution_gate | prepared->AS.ABO_INITIALIZATION.APPROVAL;not_required->AS.ABO_INITIALIZATION.READY;blocked->AS.END.BLOCKED | none | stop | ABO only: consumed exact two-hour initialization preparation permission, verified CPQ, known catalog blocker, distinct afi identity and fixed nine-object Full row. Blank publishType, same four operation/header values. Recheck catalog/concurrency; ready catalog returns not_required without load. Standalone unchanged. |
-| AS.ABO_INITIALIZATION.APPROVAL | decision | 310 | approval_gate | submitted->AS.ABO_INITIALIZATION.STATUS;declined_or_uncertain->AS.END.BLOCKED | AS.ABO_INITIALIZATION.PREPARE | stop | Evaluate initialization validated workbook rows and ordered task rules; show the unchanged Core preview. Require independent approval of that exact current preview, reserve intent, then submit its verified immutable archive once. Expired or changed previews require fresh preparation; an uncertain submission must be reconciled. |
-| AS.ABO_INITIALIZATION.STATUS | decision | 320 | validate_result | pending->AS.ABO_INITIALIZATION.STATUS;verified->AS.ABO_INITIALIZATION.READY;failed_or_uncertain->AS.END.BLOCKED | AS.ABO_INITIALIZATION.APPROVAL | stop | Explicit GET-only initialization status. Pending stops. Exact loader and newly pinned job success plus fresh ABO pair presence return catalog_ready, never eligible_for_ess. Parent proposes fresh Partial preparation; no automatic submission. |
-| AS.ABO_INITIALIZATION.READY | terminal | 330 | terminal | none | none | stop | Return catalog-ready/not-required evidence only to ABO; it must present a new Partial preparation proposal. This is not a Partial submission, final enabled readiness or ESS authorization. |
+The initialization task nodes are in [REST execution](ora_rest_execution.md#task-nodes).

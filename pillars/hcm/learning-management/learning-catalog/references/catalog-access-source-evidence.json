@@ -1,0 +1,126 @@
+{
+  "reviewed_on": "2026-10-02",
+  "source": "hcmLearn/src/META-INF/jazn-data.xml",
+  "source_sha256": "88f46302481a5df23341d227934455c30220dc42e31d38abd3c9ed629268ce32",
+  "scope": "delivered source mappings, not a live permission audit",
+  "mappings": [
+    {
+      "task": "manage-events",
+      "resource": "learningEvents",
+      "role": "ORA_WLF_LEARNING_SPECIALIST_JOB",
+      "privilege": "ORA_WLF_MANAGE_ALL_DIGITAL_LEARNING",
+      "permission_sets": [
+        "WLF_MANAGE_ALL_DIGITAL_LEARNING_PRIV",
+        "WLF_VIEW_ALL_LEARNING_CATALOG_ITEMS_PRIV"
+      ]
+    },
+    {
+      "task": "manage-events",
+      "resource": "learningEvents",
+      "role": "ORA_HRC_HUMAN_CAPITAL_MANAGEMENT_INTEGRATION_SPECIALIST_JOB",
+      "privilege": "ORA_WLF_REST_SERVICE_ACCESS_ALL_LEARNING_CATALOG_ITEMS",
+      "permission_sets": [
+        "WLF_REST_SERVICE_ACCESS_LEARNING_CATALOG_ITEMS_PRIV"
+      ]
+    },
+    {
+      "task": "manage-learning-paths",
+      "resource": "learningPaths",
+      "role": "ORA_HRC_HUMAN_CAPITAL_MANAGEMENT_INTEGRATION_SPECIALIST_JOB",
+      "privilege": "ORA_WLF_REST_SERVICE_ACCESS_ALL_LEARNING_CATALOG_ITEMS",
+      "permission_sets": [
+        "WLF_REST_SERVICE_ACCESS_LEARNING_CATALOG_ITEMS_PRIV"
+      ]
+    },
+    {
+      "task": "manage-learning-paths",
+      "resource": "learningPaths",
+      "role": "ORA_WLF_LEARNING_SPECIALIST_REST_SERVICES_DUTY",
+      "privilege": "ORA_WLF_REST_SERVICE_ACCESS_LEARNING_SPECIALIZATION",
+      "permission_sets": [
+        "WLF_REST_SERVICE_ACCESS_LEARNING_SPECIALIZATION_PRIV"
+      ]
+    },
+    {
+      "task": "manage-categories",
+      "resource": "learningCommunities",
+      "role": "ORA_WLF_LEARNING_SPECIALIST_JOB",
+      "privilege": "ORA_WLF_MANAGE_CATALOG_LEARNING_COMMUNITY",
+      "permission_sets": [
+        "WLF_MANAGE_CATALOG_LEARNING_COMMUNITY_PRIV"
+      ]
+    },
+    {
+      "task": "manage-categories",
+      "resource": "learningCommunities",
+      "role": "ORA_HRC_HUMAN_CAPITAL_MANAGEMENT_INTEGRATION_SPECIALIST_JOB",
+      "privilege": "ORA_WLF_REST_SERVICE_ACCESS_LEARNING_COMMUNITIES",
+      "permission_sets": [
+        "WLF_REST_SERVICE_ACCESS_LEARNING_COMMUNITIES_PRIV"
+      ]
+    },
+    {
+      "task": "manage-categories",
+      "resource": "learningCommunities",
+      "role": "ORA_WLF_LEARNING_CATALOG_ALL_ITEMS_MANAGEMENT_DUTY",
+      "privilege": "ORA_WLF_MANAGE_ALL_CATALOG_LEARNING_COMMUNITIES",
+      "permission_sets": [
+        "WLF_MANAGE_ALL_CATALOG_LEARNING_COMMUNITIES_PRIV"
+      ]
+    },
+    {
+      "task": "manage-topics",
+      "resource": "learningCommunities",
+      "role": "ORA_WLF_LEARNING_SPECIALIST_JOB",
+      "privilege": "ORA_WLF_MANAGE_CATALOG_LEARNING_COMMUNITY",
+      "permission_sets": [
+        "WLF_MANAGE_CATALOG_LEARNING_COMMUNITY_PRIV"
+      ]
+    },
+    {
+      "task": "manage-topics",
+      "resource": "learningCommunities",
+      "role": "ORA_HRC_HUMAN_CAPITAL_MANAGEMENT_INTEGRATION_SPECIALIST_JOB",
+      "privilege": "ORA_WLF_REST_SERVICE_ACCESS_LEARNING_COMMUNITIES",
+      "permission_sets": [
+        "WLF_REST_SERVICE_ACCESS_LEARNING_COMMUNITIES_PRIV"
+      ]
+    },
+    {
+      "task": "manage-topics",
+      "resource": "learningCommunities",
+      "role": "ORA_WLF_LEARNING_CATALOG_ALL_ITEMS_MANAGEMENT_DUTY",
+      "privilege": "ORA_WLF_MANAGE_ALL_CATALOG_LEARNING_COMMUNITIES",
+      "permission_sets": [
+        "WLF_MANAGE_ALL_CATALOG_LEARNING_COMMUNITIES_PRIV"
+      ]
+    },
+    {
+      "task": "manage-official-communities",
+      "resource": "learningCommunities",
+      "role": "ORA_WLF_LEARNING_SPECIALIST_JOB",
+      "privilege": "ORA_WLF_MANAGE_CATALOG_LEARNING_COMMUNITY",
+      "permission_sets": [
+        "WLF_MANAGE_CATALOG_LEARNING_COMMUNITY_PRIV"
+      ]
+    },
+    {
+      "task": "manage-official-communities",
+      "resource": "learningCommunities",
+      "role": "ORA_HRC_HUMAN_CAPITAL_MANAGEMENT_INTEGRATION_SPECIALIST_JOB",
+      "privilege": "ORA_WLF_REST_SERVICE_ACCESS_LEARNING_COMMUNITIES",
+      "permission_sets": [
+        "WLF_REST_SERVICE_ACCESS_LEARNING_COMMUNITIES_PRIV"
+      ]
+    },
+    {
+      "task": "manage-official-communities",
+      "resource": "learningCommunities",
+      "role": "ORA_WLF_LEARNING_CATALOG_ALL_ITEMS_MANAGEMENT_DUTY",
+      "privilege": "ORA_WLF_MANAGE_ALL_CATALOG_LEARNING_COMMUNITIES",
+      "permission_sets": [
+        "WLF_MANAGE_ALL_CATALOG_LEARNING_COMMUNITIES_PRIV"
+      ]
+    }
+  ]
+}

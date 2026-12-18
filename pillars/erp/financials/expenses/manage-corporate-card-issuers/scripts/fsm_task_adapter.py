@@ -2154,7 +2154,12 @@ def _preservation_losses(contract, baseline, persisted):
     losses = []
     for entity in contract['package']['entities']:
         name = entity['name']
-        fields = [f for f in entity['headers'] if f not in entity['auditFields']]
+        # CardCompanyAccountEO.SysDate is nonpersistent database time, not
+        # stored setup. See issuer-evidence-contract.md; preserve every other
+        # non-audit field and row multiplicity, including real business dates.
+        transient = {'SysDate'} if name == 'EXM_CC_COMPANY_ACCOUNT' else set()
+        fields = [f for f in entity['headers']
+                  if f not in entity['auditFields'] and f not in transient]
         def bag(package):
             return Counter(tuple(row[f] for f in fields) for row in package.rows[name])
         lost = bag(baseline) - bag(persisted)

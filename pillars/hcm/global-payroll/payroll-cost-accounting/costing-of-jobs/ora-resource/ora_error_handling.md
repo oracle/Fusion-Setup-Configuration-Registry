@@ -1,5 +1,14 @@
 # Job Costing Error Handling
 
+HDL service references in this file use the provider defined in
+[HDL Service Ownership and Apps Common Boundary](ora_dependency_readiness.md#hdl-service-ownership-and-apps-common-boundary).
+
+## Minimum Release Error Situations
+
+| Situation | What Should Happen |
+|---|---|
+| Verified target release is below 11.13.26.10.0, or release verification is missing, invalid, or failed | Return JCP.RELEASE_BLOCKED. For a verified lower release, classify as input_validation and report status unavailable with detected and required versions. Unknown or invalid evidence returns status blocked with input_validation; classify retrieval failures under their actual auth/authz, transport/environment, Fusion API, or timeout failure class. Stop before task-specific reads, metadata, sample generation, export, validation, preparation, preview, approval, or import; no waiver or alternate route may bypass eligibility. |
+
 ## Error Situations
 
 | Situation | What Should Happen |
@@ -47,7 +56,7 @@
 
 | Situation | What Must Not Happen |
 |---|---|
-| Mutation route | Do not use arbitrary REST POST, PATCH, PUT, DELETE, genericCosting Data Loader business objects, raw UCM/import endpoints, browser replay, or FSM. The exact findExistingRecord and futureRecordExists POST actions are read-only decisions, not mutation routes. |
+| Mutation route | Do not use arbitrary REST POST, PATCH, PUT, DELETE, genericCosting payloads as HDL business objects, raw UCM/import endpoints, browser replay, or FSM. The exact findExistingRecord and futureRecordExists POST actions are read-only decisions, not mutation routes. |
 | Approval | Do not hand off an archive without current approval bound to its exact immutable fingerprint. |
 | Loader status | Do not poll automatically after initial handoff. Do not verify or retry until an explicit user status or verification request confirms terminal success for the exact Content ID and Request ID. |
 | Retry | Do not automatically retry an import or replay an uncertain mutation. |
@@ -57,12 +66,13 @@
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| JCP.HDL_GATE_CREATE | decision | 80 | execution_gate | submitted->JCP.SUBMITTED_CREATE;blocked->JCP.HANDLE_ERROR;failed->JCP.HANDLE_ERROR | JCP.ENFORCE_DESIGN | stop | The immutable Create archive passed source/schema and Task Hook validation, has fresh approval, and is handed once to core.data-loader. |
+| JCP.RELEASE_BLOCKED | terminal | 300 | terminal | none | none | stop | Release eligibility failed; disclose unavailable with detected and required versions for a lower release, or blocked with the actual failure class for missing, invalid, or failed verification; no task-specific operation is authorized |
+| JCP.HDL_GATE_CREATE | decision | 80 | execution_gate | submitted->JCP.SUBMITTED_CREATE;blocked->JCP.HANDLE_ERROR;failed->JCP.HANDLE_ERROR | JCP.ENFORCE_DESIGN | stop | The immutable Create archive passed source/schema and Task Hook validation, has fresh approval, and is handed once to the HDL service provider. |
 | JCP.SUBMITTED_CREATE | terminal | 85 | terminal | none | JCP.HDL_GATE_CREATE | continue | The Create handoff was accepted. Report initiated or pending, explain that it can take several minutes, and offer a later status check. |
 | JCP.PENDING_CREATE | terminal | 95 | terminal | none | JCP.RESULT_CREATE | continue | The explicitly checked Create handoff is still pending or its observation window ended. Report a safe next-check path without polling. |
 | JCP.DONE_QUERY | terminal | 70 | terminal | none | JCP.VERIFY_QUERY | continue | The read-only query result is persisted with redacted facts. |
 | JCP.DONE_CREATE | terminal | 110 | terminal | none | JCP.VERIFY_CREATE | continue | The verified Create effect is persisted with redacted facts. |
-| JCP.HDL_GATE_UPDATE | decision | 120 | execution_gate | submitted->JCP.SUBMITTED_UPDATE;blocked->JCP.HANDLE_ERROR;failed->JCP.HANDLE_ERROR | JCP.ENFORCE_DESIGN | stop | The immutable Update archive passed source/schema and Task Hook validation, has fresh approval, and is handed once to core.data-loader. |
+| JCP.HDL_GATE_UPDATE | decision | 120 | execution_gate | submitted->JCP.SUBMITTED_UPDATE;blocked->JCP.HANDLE_ERROR;failed->JCP.HANDLE_ERROR | JCP.ENFORCE_DESIGN | stop | The immutable Update archive passed source/schema and Task Hook validation, has fresh approval, and is handed once to the HDL service provider. |
 | JCP.SUBMITTED_UPDATE | terminal | 125 | terminal | none | JCP.HDL_GATE_UPDATE | continue | The Update handoff was accepted. Report initiated or pending, explain that it can take several minutes, and offer a later status check. |
 | JCP.PENDING_UPDATE | terminal | 135 | terminal | none | JCP.RESULT_UPDATE | continue | The explicitly checked Update handoff is still pending or its observation window ended. Report a safe next-check path without polling. |
 | JCP.DONE_UPDATE | terminal | 150 | terminal | none | JCP.VERIFY_UPDATE | continue | The verified Update effect is persisted with redacted facts. |
@@ -70,11 +80,11 @@
 | JCP.SUBMITTED_CORRECT | terminal | 165 | terminal | none | JCP.HDL_GATE_CORRECT | continue | The Correct handoff was accepted. Report initiated or pending, explain that it can take several minutes, and offer a later status check. |
 | JCP.PENDING_CORRECT | terminal | 175 | terminal | none | JCP.RESULT_CORRECT | continue | The explicitly checked Correct handoff is still pending or its observation window ended. Report a safe next-check path without polling. |
 | JCP.DONE_CORRECT | terminal | 190 | terminal | none | JCP.VERIFY_CORRECT | continue | The verified Correct account effect is persisted with redacted facts. |
-| JCP.HDL_GATE_END_DATE | decision | 200 | execution_gate | submitted->JCP.SUBMITTED_END_DATE;blocked->JCP.HANDLE_ERROR;failed->JCP.HANDLE_ERROR | JCP.ENFORCE_DESIGN | stop | The immutable End Date archive passed source/schema and Task Hook validation, has fresh approval, and is handed once to core.data-loader. |
+| JCP.HDL_GATE_END_DATE | decision | 200 | execution_gate | submitted->JCP.SUBMITTED_END_DATE;blocked->JCP.HANDLE_ERROR;failed->JCP.HANDLE_ERROR | JCP.ENFORCE_DESIGN | stop | The immutable End Date archive passed source/schema and Task Hook validation, has fresh approval, and is handed once to the HDL service provider. |
 | JCP.SUBMITTED_END_DATE | terminal | 205 | terminal | none | JCP.HDL_GATE_END_DATE | continue | The End Date handoff was accepted. Report initiated or pending, explain that it can take several minutes, and offer a later status check. |
 | JCP.PENDING_END_DATE | terminal | 215 | terminal | none | JCP.RESULT_END_DATE | continue | The explicitly checked End Date handoff is still pending or its observation window ended. Report a safe next-check path without polling. |
 | JCP.DONE_END_DATE | terminal | 230 | terminal | none | JCP.VERIFY_END_DATE | continue | The verified End Date effect is persisted with redacted facts. |
-| JCP.HDL_GATE_ZAP | decision | 240 | execution_gate | submitted->JCP.SUBMITTED_ZAP;blocked->JCP.HANDLE_ERROR;failed->JCP.HANDLE_ERROR | JCP.ENFORCE_DESIGN | stop | The immutable Zap archive contains every resolved child DELETE and the logical parent DELETE, passed source/schema and Task Hook validation, has fresh destructive approval, and is handed once to core.data-loader. |
+| JCP.HDL_GATE_ZAP | decision | 240 | execution_gate | submitted->JCP.SUBMITTED_ZAP;blocked->JCP.HANDLE_ERROR;failed->JCP.HANDLE_ERROR | JCP.ENFORCE_DESIGN | stop | The immutable Zap archive contains every resolved child DELETE and the logical parent DELETE, passed source/schema and Task Hook validation, has fresh destructive approval, and is handed once to the HDL service provider. |
 | JCP.SUBMITTED_ZAP | terminal | 245 | terminal | none | JCP.HDL_GATE_ZAP | continue | The Zap handoff was accepted. Report initiated or pending, explain that it can take several minutes, and offer a later status check. |
 | JCP.PENDING_ZAP | terminal | 255 | terminal | none | JCP.RESULT_ZAP | continue | The explicitly checked Zap handoff is still pending or its observation window ended. Report a safe next-check path without polling. |
 | JCP.DONE_ZAP | terminal | 270 | terminal | none | JCP.VERIFY_ZAP | continue | The verified complete logical-history Zap effect is persisted with redacted facts. |

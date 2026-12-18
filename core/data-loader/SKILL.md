@@ -21,7 +21,6 @@ outputs:
   - "data_load_execution_result"
   - "data_load_status"
   - "diagnostics"
-  - "inline_dashboard"
 depends_on:
   - "core.auth.fusion-oauth-authentication"
 uses_core:
@@ -210,6 +209,20 @@ the live initiation action supports that optional parameter.
 ```text
 python3 task-hook/scripts/task_hook.py data-load --task-context <task-context.json> --task-name <exact-task-name> --sequence <positive-sequence>
 ```
+
+For a task declaring scope overlays, the LLM resolves the exact scope at
+execution time from the current request, task data or a documented authorized
+lookup. Verify authoritative legislation and the declared overlay before country
+checks; stop for missing, ambiguous or conflicting scope. Pass the resolved label
+to Task Hook `data-load --scope <exact-label>` and supply the same `scope` in its
+`build-data-load-preview` JSON. Historical task-context scope is not authority.
+Keep Run Book creation and task mapping unchanged. Read the full base and selected
+country resources returned by Task Hook and retain independent base checks.
+
+Continue the existing file-based preview, approval, final-archive verification
+and `--task-validation-envelope` handoff. Scope is retained in the approval-bound
+preview; do not add or alter scope in an approved envelope. Changing scope
+requires a new validation and approval cycle. Scoped readiness cannot be waived.
 
 For a task-routed Data Loader request, invoke the `data-load` route only after normal Data Loader processing has produced the exact final immutable upload artifact, but before displaying approval feedback. It internally invokes the reusable Task Validator script and its rule-execution guide; evaluate every returned read-only rule and build the Task Hook preview for the final artifact before requesting approval. If any task rule blocks, return its user-friendly validation finding and do not display an approval request. If all rules pass, retain the preview internally and show the normal approval-required report. Do not invoke Task Validator commands directly from the Data Loader workflow.
 

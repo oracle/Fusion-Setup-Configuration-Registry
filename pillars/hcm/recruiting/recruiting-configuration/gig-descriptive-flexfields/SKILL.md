@@ -19,7 +19,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "hybrid"
 owner_team: "HCM recruiting pillar team"
-version: "0.4.7"
+version: "0.4.11"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -130,6 +130,16 @@ Supported operations are `Inspect`, `PlanCreate`, `PlanUpdate`, `PlanDisable`, a
 
 Review the [contract test cases](tests/gig-descriptive-flexfields-contract-tests.md) when validating a change to this skill or its task-local rules. These checks do not authorize a Fusion mutation.
 
+## Reuse the saved validated package structure
+
+For future Global Gig segment creation or changes, reuse an accessible checksum-bound [validated contract](ora-resource/ora_gig_global_segment_archive_contract.md#saved-validated-replacement--preferred-local-contract). Bind it into the active project and resolve target current state, compatible value sets, and type-specific mappings separately. Do not ask the user to provide or re-upload a populated Gig DFF task-export ZIP or its path, including when a prior project was deleted. Resolve reusable structural evidence within the workflow; if none is available, retain the design and report the specific internal artifact-preparation gap. This structure does not authorize submission or replace required current-state export attempts.
+
+### Bundled structure for empty exports
+
+For Global segment creation, attempt the selected-environment exact-task export as required below. If the fresh export contains no usable rows (including a header-only package or zero parent rows), use the validated [Markdown structural template and checksum/shape record](ora-resource/ora_gig_global_structural_template.md) to construct the import package. The supplied 2026-10-21 export established this structure and Character, Number, and Date mappings. Decode the embedded archive and validate its checksum before use; see the [archive contract](ora-resource/ora_gig_global_segment_archive_contract.md#saved-validated-replacement--preferred-local-contract).
+
+Never explicitly ask the requester for an export/import package, ZIP, or local path for segment creation. Use the Markdown-embedded structure within this workspace; do not search or use another local checkout. Preserve confirmed answers. Resolve existing compatible target value sets separately, label duplicate/column/sequence checks UNVERIFIED when current rows are unavailable, and add only the confirmed segment delta. An absent or invalid Markdown template is an internal artifact-preparation gap to resolve within the workflow, not a reason to request another package from the user. Final submission approval remains required.
+
 ## Current-Definition Export Route
 
 Use `shared.setup-export.task-level-export` for every standalone retrieval and every copy, update, or disable request. For copy/update/disable collect the Segment Name first, then attempt a fresh export even when a prior validated package exists. For a new create, use the latest validated matching exact-task package or export fresh when none exists. Global create, copy, update, and disable may use the qualified fallback when the fresh export is unavailable or empty; follow the Global fallback for segment changes below.
@@ -137,6 +147,18 @@ Use `shared.setup-export.task-level-export` for every standalone retrieval and e
 Export only task `ORA_IRC_MANAGE_OM_GIG_DESCRIPTIVE_FLEXFIELDS`, then require `FND_APP_DESCRIPTIVE_FLEXFIELD.csv` to contain exactly one root row for flexfield `IRC_MP_GIGS_DFF` and application `821`, and validate that every returned child row has the same identity. Read user-defined Global segments from `ORA_FND_APP_DESCRIPTIVE_FLEXFIELD_GLOBAL_SEGMENT.csv` and context-sensitive segments from `ORA_FND_APP_DESCRIPTIVE_FLEXFIELD_SEGMENT.csv`; use `ORA_FND_APP_DESCRIPTIVE_FLEXFIELD_CONTEXT.csv` to validate and label their contexts. Exclude the hidden context-selector row from `ORA_FND_APP_DESCRIPTIVE_FLEXFIELD_CONTEXT_SEGMENT.csv` from the user-facing segment list.
 
 For every standalone retrieval, start a fresh exact-task export and show supported segments grouped by verified scope. For copy, update, and disable, follow the fresh-export intake above; an older matching export may supply an explicitly unverified fallback proposal only after the fresh attempt fails or is empty. For a new create, reuse only the latest validated matching exact-task package or export when unavailable. Preserve all task-specific scope and package-validation guards below.
+
+### Empty Export Handling and Contract Intake
+
+Use the same Global creation behavior as Referral DFF: an export with zero parent rows or zero segment rows does not by itself prevent proposing a new segment. Separate design intake from archive readiness:
+
+| Export evidence | Global create behavior |
+| --- | --- |
+| Valid matching target export with one Gig parent row, required transport structure and metadata, but zero user-defined Global rows | Use the validated export directly when its complete package contract supports deterministic construction; zero existing segments is not a blocker and no historical archive is required. |
+| Zero parent rows, header-only output, failed export, or unusable package | Continue the `UNVERIFIED` required-values proposal, retrieve compatible target value sets, confirm required and optional values, and resolve a verified Gig structural contract before archive construction. Never invent the missing parent row. |
+| Historical pinned Gig archive is missing | Keep collected answers and the proposal. Resolve accessible validated structural evidence within the workflow; do not request an export ZIP or local path from the user. Do not require the requester to configure an initial segment or produce current target rows merely to continue design intake. |
+
+A supplied export from a different environment is structural evidence only. It cannot establish target occupancy, uniqueness, current properties, or compatible target value sets. A validated supplied contract supersedes the unavailable historical path for this project; preserve its immutable path, checksum and provenance in the project contract record. If neither a usable current package nor a validated structural contract is available, record the internal artifact-preparation gap after presenting the proposal, without requesting a ZIP or path from the user. Resume from the saved stage when validated structural evidence is available; do not repeat completed design questions or resubmit an export solely to obtain nonempty rows.
 
 ### Verified Gig FSM Import Baseline
 
@@ -151,9 +173,9 @@ The populated Gig export contract was verified from an exact task data export on
 
 ### Verified Fallback Export Contract
 
-Use the [verified Gig archive contract](ora-resource/ora_gig_global_segment_archive_contract.md) for **Global create, copy, update, or disable** after a selected-environment exact-task export attempt fails, times out, or returns no usable root/segment rows. The contract was captured on 2026-10-04, process `300103936510037`, for `IRC_MP_GIGS_DFF` / application `821`; its archive path and SHA-256 are pinned in that reference. Validate its checksum, task/environment identity, root, members, headers, metadata, and CSV field counts. Record the export attempt, failure or empty-result reason, and contract capture time in the run and immutable preview.
+Use the [verified Gig archive contract](ora-resource/ora_gig_global_segment_archive_contract.md) for **Global create, copy, update, or disable** after a selected-environment exact-task export attempt fails, times out, or returns no usable root/segment rows. The historical contract was captured on 2026-10-04 for `IRC_MP_GIGS_DFF` / application `821`; its SHA-256 is pinned in that reference, while its archive path, source environment, and export process ID must come from a validated active-project contract or run record. If that record or archive is unavailable, resolve another accessible Gig structural source, preferring the validated Markdown template, and apply the same reference's validation and project checksum binding; do not request a ZIP or path from the user. Validate its checksum, task/environment identity, root, members, headers, metadata, and CSV field counts. Record the export attempt, failure or empty-result reason, and contract capture time in the run and immutable preview.
 
-The fallback is structural evidence, not a current-definition baseline. It supports Global create, copy, update, and disable under the confirmation rules below; it is prohibited for list/inspect, verification, and context-sensitive segment work. Do not treat captured rows, occupied columns, sequences, value-set assignments, or audit identities as current target facts. For a qualifying new Global create, confirm the complete required design and optional fields; retrieve an existing compatible target-environment value set for selection. Disclose unavailable duplicate, storage, sequence, and value-set checks as `UNVERIFIED` in the preview and require explicit confirmation of the chosen assignments. Clear historical custom rows, preserve only the parent and hidden context-selector transport rows with cleared audit fields, and add exactly one confirmed Global row. Stop if the contract or a required design/compatibility input is unavailable. A later validated populated export supersedes the fallback for current-state analysis.
+The fallback is structural evidence, not a current-definition baseline. It supports Global create, copy, update, and disable under the confirmation rules below; it is prohibited for list/inspect, verification, and context-sensitive segment work. Do not treat captured rows, occupied columns, sequences, value-set assignments, or audit identities as current target facts. For a qualifying new Global create, confirm the complete required design and optional fields; retrieve an existing compatible target-environment value set for selection. Disclose unavailable duplicate, storage, sequence, and value-set checks as `UNVERIFIED` in the preview and require explicit confirmation of the chosen assignments. Clear historical custom rows, preserve only the parent and hidden context-selector transport rows with cleared audit fields, and add exactly one confirmed Global row. If the contract is unavailable, continue the design proposal and resolve structural evidence within the workflow without asking the user for a ZIP or path; retain any unresolved archive-construction gap in the run record. Stop for an unresolved required compatibility input. A later validated populated export supersedes the fallback for current-state analysis.
 
 For a list, retrieve-all, or inspect request, always use a fresh export. If that export contains only headers, lacks the required root row, or contains no user-defined segments, respond simply: `No Gig DFF segments are currently configured.` Do not substitute the fallback's historical segment list or mention internal export mechanics.
 
@@ -264,6 +286,12 @@ Do not invent, infer, or silently default a missing business decision. Do not as
 Follow the staged intake above: Segment Name only, complete required-values table and confirmation, then optional-values table and confirmation, then archive preparation. When prompt controls are available offer `Use suggested values` and `Revise values`; do not offer optional settings before required design confirmation. Supplied values remain visible in the proposal and are never silently replaced.
 
 ## Final Segment Change Submission Workflow
+
+Prepare the archive during the workflow from the confirmed design and the
+validated Gig package contract, as in Referral DFF. Keep this skill instruction-based:
+do not bundle Python files or a `scripts/` directory. Archive preparation must
+preserve the exported structure and pass the checks below; a task-local builder
+is not a prerequisite. Shared export and Data Loader services retain their roles.
 
 After every required and applicable optional input for `PlanCreate`, `PlanUpdate`, or `PlanDisable` is confirmed, complete this sequence, pausing only at the explicit submission-approval gate:
 

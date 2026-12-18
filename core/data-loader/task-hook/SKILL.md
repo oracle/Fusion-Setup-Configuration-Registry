@@ -8,6 +8,7 @@ execution_mode: "hybrid"
 owner_team: "Central platform team"
 inputs:
   - "task_context"
+  - "execution_scope"
   - "requested_route"
   - "rule_results"
 outputs:
@@ -56,6 +57,31 @@ route, or execution mechanism.
   - Stop before Task Validation when the preflight is missing or invalid.
   - Keep preflight parsing and verification in Data Loader.
   - Do not import Data Loader implementation code into Task Hook.
+
+## Scoped validation
+
+Before country validation, the LLM reads the selected task skill and resolves
+scope from the current request, task data or a documented authorized lookup.
+Verify the declared overlay and authoritative legislation; stop for missing,
+ambiguous or conflicting scope. Pass the exact label through `data-load --scope`
+and the same `scope` in `build-data-load-preview` JSON. Persisted task-context
+scope does not select a country; do not write scope into planning files.
+
+For a localized plan, read `scopeSkillPath` and every complete file in
+`resourceLayers[].sourcePaths`, base then selected country. Follow the authored
+graph and explicit Rule Key / Operation / Replaces relationships, retaining
+independent base checks and supporting lookup/defaulting/error instructions.
+Never apply sibling-country rules or a superseded base check. Python selects
+JSON registry entries and paths; the LLM interprets and executes the full files.
+Return one ordered result per planned logical resource in `ruleResources`.
+
+Use the existing `build-data-load-preview`, `approve-data-load-preview` and
+`verify-approved-data-load-archive` commands. The preview and approval must carry
+the same selected scope. A scope change requires fresh validation and approval.
+Keep the existing archive and Run Book checks. Persist and pass the returned
+`taskValidationEnvelope` unchanged through the existing Data Loader route.
+Scoped readiness failures cannot be overridden. See
+`../references/task-rule-registry-execution.md` for the composition contract.
 
 ## Redaction
 

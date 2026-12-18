@@ -16,7 +16,7 @@
 | RATE.SCOPE | Task/target | Yes | Every request | Verify | Catalog/context | verify_rate_scope | Prevent cross-target write | Supply target | Scope |
 | RATE.BASELINE | Full schedule/lines | Yes | Update/copy/delete | Lookup | REST/FSM export | find_rate_schedule | Safe diff/idempotency | Refresh baseline | IDs/rows |
 | RATE.CREATE_BASELINE | Complete identity search | Yes | Create | Lookup | Baseline supplied by selected workflow | find_rate_schedule | Prove absence without requiring pre-existing schedules | Accept a complete empty result; missing/incomplete search is unresolved | Existing match or evidenced absence |
-| RATE.TEMPLATE | FSM metadata/member/column contract | Conditional | Selected route is FSM CSV | Verify | Fresh template-only export supplied by selected export workflow | verify_rate_route | Build package independently of sample rows | Template-only export is valid; do not demand populated export data or silently export extra data | Exact members/headers/metadata; no borrowed customer rows |
+| RATE.TEMPLATE | FSM export completion and metadata/member/column contract | Conditional | Selected route is FSM CSV | Verify | Fresh template-only export and bound terminal result supplied by the selected export workflow or RATE.CHECK_TEMPLATE_RESULT | verify_rate_route | Build package independently of sample rows | Template-only export is valid after a verified successful REST status and validation of the same-process ZIP, expected members, CSV headers and task metadata. A finished flag, helper exit code or ZIP metadata alone is insufficient. Unverified status or an invalid or missing ZIP blocks load preparation and preview. | Exact members/headers/metadata; no borrowed customer rows |
 | RATE.ROUTE | Operation/field coverage | Yes | Every write | Verify | Target REST/FSM contract | verify_rate_route | Prevent unsupported write/fallback | Select one route | Route/capabilities |
 | RATE.REFERENCES | Subtype dependencies | Conditional | Referenced values | Lookup | Authorities in ora_reference_lookups.md | resolve_rate_references | Prevent proven invalid keys without inventing membership | Accept resolvable code/name/translation/natural-language intent; disclose unsupported checks | Canonical CSV names/codes; eligibility results and warnings |
 | RATE.LINES | Intervals/values/precedence | Conditional | Line change | Lookup | Current/request lines | resolve_rate_lines | Prevent ambiguous rate derivation | Correct keys/dates | Canonical lines |
@@ -28,7 +28,7 @@
 |---|---|---|
 | Satisfied | All dependencies ready | Yes |
 | Missing artifact | Required mutation baseline/capability/use/template absent | No affected mutation; continue independent supported validation |
-| REFERENCE_UNRESOLVED | LOV authority or eligibility parity not supported; Warning, blocking=false | Continue all supported lookups/checks and preview without waiver; no substitute export or developer tools |
+| REFERENCE_UNRESOLVED | Unverified eligibility with proven representation | Apply the [reference resolution policy](ora_reference_lookups.md#resolution-policy) |
 | Conflict | Immutable header, duplicate/overlap, invalid dependency/value, active use | No |
 | Unsupported | No route covers operation/fields or post-approval fallback requested | No |
 
@@ -36,7 +36,7 @@
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| RATE.RESOLVE_DEPENDENCIES | step | 7 | resolve_dependency | ready->RATE.ENFORCE_DESIGN;warning->RATE.ENFORCE_DESIGN;missing->RATE.RETURN_ISSUES;conflict->RATE.RETURN_REFUSAL | RATE.ROUTE_OPERATION | stop | Before preview/validation completes; unresolved LOV warning is not missing mutation artifact |
+| RATE.RESOLVE_DEPENDENCIES | step | 8 | resolve_dependency | ready->RATE.ENFORCE_DESIGN;warning->RATE.ENFORCE_DESIGN;missing->RATE.RETURN_ISSUES;conflict->RATE.RETURN_REFUSAL | RATE.CHECK_TEMPLATE_RESULT | stop | Before preview/validation completes; unresolved LOV warning is not missing mutation artifact |
 
 ## Refined Operational Readiness
 

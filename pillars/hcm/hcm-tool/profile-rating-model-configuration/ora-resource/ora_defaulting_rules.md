@@ -32,4 +32,4 @@
 
 | Task Code | Task Name | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|---|---|
-| HRT_MANAGE_PROFILE_RATING_MODELS | Profile Rating Models | PRM.DEFAULTS | decision | 3 | apply_default | applied->PRM.PROPOSAL;preserved->PRM.PROPOSAL;proposed->PRM.PROPOSAL;not_required->PRM.PROPOSAL;business_ambiguity->PRM.PROPOSAL;blocked->PRM.ERROR | PRM.DISCOVER | stop | Build a provenance-backed review-only proposal after business-intent validation and pattern discovery |
+| HRT_MANAGE_PROFILE_RATING_MODELS | Profile Rating Models | PRM.DEFAULTS | decision | 4 | apply_default | applied->PRM.PROPOSAL;preserved->PRM.PROPOSAL;proposed->PRM.PROPOSAL;not_required->PRM.PROPOSAL;business_ambiguity->PRM.PROPOSAL;blocked->PRM.ERROR | PRM.DISCOVER | stop | Build a provenance-backed review-only proposal after business-intent validation and pattern discovery |

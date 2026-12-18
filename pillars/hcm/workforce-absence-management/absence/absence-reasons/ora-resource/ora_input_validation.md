@@ -1,6 +1,6 @@
 # Absence Reasons Input Validation
 
-Source guidance: [Absence Reason - REST API Details](https://confluence.oraclecorp.com/confluence/display/FUSIONANC/Absence+Reason+-+REST+API+Details) and [Absence Reasons Create](https://confluence.oraclecorp.com/confluence/display/FUSIONANC/Absence+Reasons+Create).
+Validation uses task-local reason field mappings and reviewed creation behavior. Resolve operation-relevant values against the current target contract.
 
 ## Required Groups
 
@@ -57,5 +57,5 @@ Source guidance: [Absence Reason - REST API Details](https://confluence.oracleco
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| AR.VALIDATE_INPUT | step | 10 | validate_input | view_valid->AR.SEARCH_REASONS;valid->AR.LOOKUP_REASON;invalid->AR.HANDLE_ISSUE | none | stop | Every Absence Reasons request; a valid view/list/search/details request returns view_valid without requiring mutation fields; valid preserves the existing mutation and find-or-create route |
+| AR.VALIDATE_INPUT | step | 10 | validate_input | view_valid->AR.SEARCH_REASONS;valid->AR.LOOKUP_REASON;invalid->AR.HANDLE_ISSUE | AR.CHECK_REDWOOD_PROFILE | stop | Every Absence Reasons request; a valid view/list/search/details request returns view_valid without requiring mutation fields; valid preserves the existing mutation and find-or-create route |
 | AR.NORMALIZE_EFFECTIVE_OF | step | 40 | evaluate_result | create_normalized->AR.REFRESH_DATALOADER_TEMPLATE;non_create_normalized->AR.REFRESH_DATALOADER_TEMPLATE;invalid->AR.HANDLE_ISSUE | AR.APPLY_DEFAULTS | stop | Every date-effective create, update, correction, end-date, delete-changes, or ZAP Data Loader preparation request; use normalize_absence_reason_effective_of with the existing operation mapping |

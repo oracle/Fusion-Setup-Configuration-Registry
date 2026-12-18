@@ -20,11 +20,11 @@
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "After count-or-bulk intent and any required Excel-or-DAT choice are known, and after required and applicable optional fields have a value or explicit Skip",
+          "applies_when": "After a valid supplied or generated Data Loader source is available; validate required and retained optional fields without requiring explicit Skip for omissions",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 104
+            "line": 98
           },
           "readiness": {
             "status": "ready",
@@ -47,11 +47,11 @@
             "CL.VALIDATE_INPUT"
           ],
           "on_failure": "stop",
-          "applies_when": "Resolve the selected REST or Data Loader contract, each location, retained owner, retained contact, applicable Set, retained supplier, any explicitly supplied stable classroom number through findByClassroomNumber, and informational same-title candidates through findByKeyword",
+          "applies_when": "Resolve the Data Loader contract, each location, retained owner, retained contact, applicable Set, retained supplier, any explicitly supplied stable classroom number through findByClassroomNumber, and informational same-title candidates through findByKeyword",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 42
+            "line": 60
           },
           "readiness": {
             "status": "ready",
@@ -74,11 +74,11 @@
             "CL.RESOLVE_REFERENCES"
           ],
           "on_failure": "stop",
-          "applies_when": "After route selection and all applicable route-contract, location, duplicate, and optional-reference lookups complete",
+          "applies_when": "After the Data Loader contract, source, location, duplicate, and optional-reference checks complete",
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 52
+            "line": 55
           },
           "readiness": {
             "status": "ready",
@@ -105,7 +105,7 @@
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 15
+            "line": 20
           },
           "readiness": {
             "status": "ready",
@@ -119,7 +119,7 @@
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
-            "passed": "CL.APPROVAL_GATE",
+            "passed": "CL.READY",
             "blocked": "CL.BLOCKED",
             "failure": "CL.FAILED"
           },
@@ -127,11 +127,11 @@
             "CL.APPLY_DEFAULTS"
           ],
           "on_failure": "stop",
-          "applies_when": "Before displaying the route-specific REST payload or Data Loader artifact proposal",
+          "applies_when": "Before handing the exact validated Data Loader source and task context to core.data-loader",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 59
+            "line": 62
           },
           "readiness": {
             "status": "ready",
@@ -139,22 +139,37 @@
           }
         },
         {
-          "id": "CL.APPROVAL_GATE",
-          "node_type": "decision",
+          "id": "CL.READY",
+          "node_type": "terminal",
           "sequence": 6,
-          "action_type": "execution_gate",
+          "action_type": "terminal",
           "execution_route": "local",
-          "transitions": {
-            "approved": "CL.READY",
-            "missing": "CL.BLOCKED",
-            "changed": "CL.BLOCKED",
-            "failure": "CL.FAILED"
-          },
+          "transitions": {},
           "prerequisites": [
             "CL.ENFORCE_DESIGN"
           ],
-          "on_failure": "stop",
-          "applies_when": "Immediately before one direct REST POST or before handing the exact bulk source to core.data-loader's authoritative approval workflow",
+          "on_failure": "continue",
+          "applies_when": "The validated source and task context are ready for core.data-loader; its immutable-artifact approval remains authoritative",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 82
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CL.BLOCKED",
+          "node_type": "terminal",
+          "sequence": 7,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "continue",
+          "applies_when": "Input, dependency, lookup, default, design, source, or approval blocks creation",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
@@ -166,51 +181,9 @@
           }
         },
         {
-          "id": "CL.READY",
-          "node_type": "terminal",
-          "sequence": 7,
-          "action_type": "terminal",
-          "execution_route": "local",
-          "transitions": {},
-          "prerequisites": [
-            "CL.APPROVAL_GATE"
-          ],
-          "on_failure": "continue",
-          "applies_when": "The selected route's current proposal or immutable artifact is approved and every selected classroom passes validation",
-          "source": {
-            "file": "ora_error_handling.md",
-            "anchor": "task-nodes",
-            "line": 84
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "CL.BLOCKED",
-          "node_type": "terminal",
-          "sequence": 8,
-          "action_type": "terminal",
-          "execution_route": "local",
-          "transitions": {},
-          "prerequisites": [],
-          "on_failure": "continue",
-          "applies_when": "Input, dependency, lookup, default, design, or approval blocks creation",
-          "source": {
-            "file": "ora_error_handling.md",
-            "anchor": "task-nodes",
-            "line": 85
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
           "id": "CL.FAILED",
           "node_type": "terminal",
-          "sequence": 9,
+          "sequence": 8,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -220,7 +193,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 86
+            "line": 84
           },
           "readiness": {
             "status": "ready",

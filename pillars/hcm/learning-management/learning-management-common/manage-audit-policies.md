@@ -16,6 +16,13 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 
 # Manage Audit Policies
 
+## FA pod release support
+
+User-supplied release/build remains optional intake context. Before pod-specific
+guidance or live work, apply the owning skill's automatic Environment Information
+lookup and canonical REST/release map. Optional release/build wording below refers to business intake; the technical
+support check still precedes pod-specific guidance and live operations.
+
 ## Setup Task Metadata
 
 - Task name: `Manage Audit Policies`
@@ -58,8 +65,8 @@ Use this task metadata when invoking those skills:
 
 Use this metadata file when planning, sequencing, exporting, importing, or validating setup data for `Manage Audit Policies` under `Learning Management Common`.
 
-Guidance migrated from the offering setup workflow and PM FDD version 7;
-source review dates and limits are retained in [taxonomy and sources](references/taxonomy-and-sources.md).
+Use the packaged decision guidance and [public Oracle sources](references/taxonomy-and-sources.md).
+Implementation recommendations are distinct from product defaults and tenant evidence.
 Use [Common workflow](references/workflow.md) for intake, proposal, approval and
 reconciliation. This is task-specific guidance within the Common skill, not a
 new nested skill or a new executor.

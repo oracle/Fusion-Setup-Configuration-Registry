@@ -9,6 +9,14 @@ Source: Developer-approved Recruiting Type DefaultFlag bootstrap rule.
 | DefaultFlag | Established value from the fresh package contract | A new Recruiting Type child row is prepared and the fresh source contains one or more Recruiting Type child data rows | Yes; system-derived, never ask the user or accept an override | derive_recruiting_type_default_flag |
 | DefaultFlag | N | A new Recruiting Type child row is prepared and the structurally valid fresh source member contains zero Recruiting Type child data rows | Yes; approved initial-configuration bootstrap, never ask the user or accept an override | derive_recruiting_type_default_flag |
 
+## Location Language Default
+
+For a multi-level location with complete validated path data, a missing language
+may inherit the immediately preceding master element's resolved language within
+`JC.VALIDATE_REFERENCES`. Follow [parent-language fallback](ora_reference_lookups.md#parent-language-fallback)
+for prerequisites and evidence. Never override direct evidence or conflicts, or
+default the country level. This rule is independent of Recruiting Type defaults.
+
 ## Decision Evidence
 
 Persist the resolved DefaultFlag, source child-row count, fresh export

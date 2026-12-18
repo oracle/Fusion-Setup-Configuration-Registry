@@ -93,6 +93,10 @@ required_privileges: []
 
 # Time Clock Device Implementation Guidance
 
+## Mandatory Restriction Routing Gate
+
+Before routing an update, field clear or deletion, load the selected task's Mandatory Restriction Gate and design-enforcement resource at `{child}/ora-resource/ora_design_enforcement.md#mandatory-restrictions`, using the selected task folder in place of {child}. Preserve that task's operation and field restrictions through preparation, provider handoff and resume. A user waiver, Data Loader waiver or readiness override cannot enlarge its permissions. If the applicable restriction or permission cannot be established, report the specific blocker and supported next action; do not substitute another task or route. Keep all requested changes visible and retain existing provider approval ownership.
+
 ## Purpose
 
 Provides HCM Time and Labor implementation guidance for the Time Clock Device functional area.

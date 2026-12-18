@@ -1,6 +1,9 @@
 # Content Items Error Handling and Proposal Gate
 
-Original GROW-8154 V1 acceptance remains FSM-only and FSM is preferred. The separately selected [verified GOAL fallback exception](../../references/verified-fallback-contract.md) may use only its verified single-row HDL provider through Core Data Loader. It is not FSM acceptance or submission approval. Other historical HDL branches remain unreachable. Exact existing identifiers stop creation, even when supplied fields are equal.
+> For FSM imports, [existing-record policy](../../../profile-types-and-content-section-configuration/references/fsm-existing-record-policy.md) governs duplicate-only checks and reporting: no duplicate-check exports, REST failures are advisory, and users may continue with existing records or optionally remove them. Older duplicate-only blocking rules in this resource are superseded; required payload/provider checks and non-FSM contracts still apply.
+
+
+Original Profile Content Library V1 acceptance remains FSM-only and FSM is preferred. The separately selected [verified GOAL fallback exception](../../references/verified-fallback-contract.md) may use only its verified single-row HDL provider through Core Data Loader. It is not FSM acceptance or submission approval. Other historical HDL branches remain unreachable. Exact existing identifiers stop creation, even when supplied fields are equal.
 ## Error Situations
 
 | Situation | What Should Happen |
@@ -47,7 +50,7 @@ Original GROW-8154 V1 acceptance remains FSM-only and FSM is preferred. The sepa
 | Proposal review | Supplied configuration, scope, normalized item values, owning type, provenance, evidence fingerprint, exact results and actual matched identifiers, relationships, assumptions, exclusions, and unresolved decisions |
 | Exact duplicate result | Actual matched identifier, evidence binding, and blocked creation; no reuse recommendation |
 | Blocked result | Failure class, missing evidence or decision, and one safe next action |
-| Import handoff | Exact task, package name and SHA-256, approved provider-row and readiness fingerprints, target alias, create-only effect, core.data-loader route, Task Hook result, and approval state |
+| Import handoff | Exact task, package name and SHA-256, captured provider-row and readiness fingerprints, target alias, create-only effect, core.data-loader route, Task Hook result, and approval state |
 
 ## Refusal Rules
 
@@ -61,23 +64,31 @@ Original GROW-8154 V1 acceptance remains FSM-only and FSM is preferred. The sepa
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| CI.BUILD_REVIEW_PROPOSAL | decision | 7 | execution_gate | prepared->CI.RETURN_PROPOSAL;confirmation_or_execution_requested->CI.RETURN_UNSUPPORTED;blocked->CI.RETURN_BLOCKED | CI.ENFORCE_DESIGN | stop | A compliant review-only Content Items proposal is ready to fingerprint |
-| CI.RETURN_PROPOSAL | terminal | 8 | terminal | none | CI.BUILD_REVIEW_PROPOSAL | stop | A fingerprinted review-only proposal is returned with no execution authorization |
-| CI.RETURN_EXACT_DUPLICATE | terminal | 9 | terminal | none | CI.CHECK_EXACT_EXISTING | stop | An actual matched existing item identifier is displayed and creation is blocked; no reuse recommendation |
-| CI.RETURN_QUESTION | terminal | 10 | terminal | none | CI.CAPTURE_CONFIGURATION | stop | One concise technical-scope clarification is required |
-| CI.RETURN_BLOCKED | terminal | 11 | terminal | none | none | stop | Input, evidence, exactness, dependency, design, or persistence is blocked |
-| CI.RETURN_UNSUPPORTED | terminal | 12 | terminal | none | none | stop | The request is out of scope, uses an unsupported object/mutation, or bypasses the approved create-only route |
-| CI.RETURN_IMPORT_READY | terminal | 15 | terminal | none | CI.ENFORCE_FSM_IMPORT | stop | Task validation returns the exact create-only package evidence to core.data-loader for immutable preview; no upload is authorized |
-| CI.RETURN_IMPORT_BLOCKED | terminal | 16 | terminal | none | none | stop | The create-only package or Data Loader handoff contract is invalid, stale, changed, unsupported, or incomplete |
-| CI.RETURN_HDL_IMPORT_READY | terminal | 20 | terminal | none | CI.ENFORCE_HDL_IMPORT | stop | Task validation returns the exact create-only ContentItem V2 HDL package evidence to core.data-loader for immutable preview; no upload is authorized |
-| CI.RETURN_HDL_IMPORT_BLOCKED | terminal | 27 | terminal | none | none | stop | The HDL package, provider lifecycle, Item Catalog or GOAL FSM evidence, zero-match lock, metadata validation, or Data Loader handoff is invalid, stale, changed, ambiguous, duplicate, or incomplete |
-| CI.RETURN_GOAL_HDL_IMPORT_READY | terminal | 26 | terminal | none | CI.ENFORCE_GOAL_HDL_IMPORT | stop | Task validation returns the exact lifecycle-gated GOAL ContentItem V2 HDL package evidence to core.data-loader for immutable preview; no upload is authorized |
-| CI.RETURN_ITEM_CATALOG_FSM_HANDOFF | terminal | 28 | terminal | none | CI.HANDOFF_ITEM_CATALOG_FSM | stop | Content Items returns the approved business definition and evidence to Item Catalogs. Item Catalogs owns the FSM package, Task Hook task identity, Data Loader preview, and parent-no-drift readback; no upload is authorized here. |
-| CI.RETURN_ITEM_CATALOG_FSM_BLOCKED | terminal | 29 | terminal | none | CI.HANDOFF_ITEM_CATALOG_FSM | stop | The selected narrow or independent new-set Item Catalog capability, scope, target or required bindings are invalid. Missing optional pre-import export is not itself a blocker. Stop without falling back to HDL, creating a package, or uploading. |
+| CI.BUILD_REVIEW_PROPOSAL | decision | 8 | execution_gate | prepared->CI.RETURN_PROPOSAL;confirmation_or_execution_requested->CI.RETURN_UNSUPPORTED;blocked->CI.RETURN_BLOCKED | CI.ENFORCE_DESIGN | stop | A compliant review-only Content Items proposal is ready to fingerprint |
+| CI.RETURN_PROPOSAL | terminal | 9 | terminal | none | CI.BUILD_REVIEW_PROPOSAL | stop | A fingerprinted review-only proposal is returned with no execution authorization |
+| CI.RETURN_QUESTION | terminal | 11 | terminal | none | CI.CAPTURE_CONFIGURATION | stop | One concise technical-scope clarification is required |
+| CI.RETURN_BLOCKED | terminal | 12 | terminal | none | none | stop | Input, evidence, exactness, dependency, design, or persistence is blocked |
+| CI.RETURN_UNSUPPORTED | terminal | 13 | terminal | none | none | stop | The request is out of scope, uses an unsupported object/mutation, or bypasses the approved create-only route |
+| CI.RETURN_IMPORT_READY | terminal | 16 | terminal | none | CI.ENFORCE_FSM_IMPORT | stop | Task validation returns the exact create-only package evidence to core.data-loader for immutable preview; no upload is authorized |
+| CI.RETURN_IMPORT_BLOCKED | terminal | 17 | terminal | none | none | stop | The create-only package or Data Loader handoff contract is invalid, stale, changed, unsupported, or incomplete |
+| CI.RETURN_HDL_IMPORT_READY | terminal | 21 | terminal | none | CI.ENFORCE_HDL_IMPORT | stop | Task validation returns the exact create-only ContentItem V2 HDL package evidence to core.data-loader for immutable preview; no upload is authorized |
+| CI.RETURN_HDL_IMPORT_BLOCKED | terminal | 28 | terminal | none | none | stop | The HDL package, provider lifecycle, Item Catalog or GOAL FSM evidence, zero-match lock, metadata validation, or Data Loader handoff is invalid, stale, changed, ambiguous, duplicate, or incomplete |
+| CI.RETURN_GOAL_HDL_IMPORT_READY | terminal | 27 | terminal | none | CI.ENFORCE_GOAL_HDL_IMPORT | stop | Task validation returns the exact lifecycle-gated GOAL ContentItem V2 HDL package evidence to core.data-loader for immutable preview; no upload is authorized |
+| CI.RETURN_ITEM_CATALOG_FSM_HANDOFF | terminal | 29 | terminal | none | CI.HANDOFF_ITEM_CATALOG_FSM | stop | Content Items returns the approved business definition and evidence to Item Catalogs. Item Catalogs owns the FSM package, Task Hook task identity, Data Loader preview, and parent-no-drift readback; no upload is authorized here. |
+| CI.RETURN_ITEM_CATALOG_FSM_BLOCKED | terminal | 30 | terminal | none | CI.HANDOFF_ITEM_CATALOG_FSM | stop | The selected narrow or independent new-set Item Catalog capability, scope, target or required bindings are invalid. Missing optional pre-import export is not itself a blocker. Stop without falling back to HDL, creating a package, or uploading. |
 
 ## Sources
 
-- [GROW-8154 FDD v3, AC1–AC7](https://confluence.oraclecorp.com/confluence/pages/viewpage.action?pageId=21882990113)
 
-- [HCM Common Foundation Skill Baseline](https://fabuddy-apps.oraclecorp.com/hcm-product-setup-tree/hcm-common-foundation-skill-baseline/)
-- [GROW-8154](https://jira.oraclecorp.com/jira/browse/GROW-8154)
+
+## Native Execution Boundary
+
+Follow the [shared native-source route](../../../profile-management-data-load-migration-and-maintenance/references/native-server-source-route.md). Honor explicit user conditions and actual required dependency failures. No generated-package whitelist, seeded-ID dictionary, create-only generator restriction or missing readback certificate gates supplied native data. Do not discard rows or invent metadata. Core owns session preview, approval and submission. Monitor the accepted request immediately, then every 30 seconds for up to 1800 seconds with the user stop option. Inspect detailed FSM logs and report load success separately from saved-value verification.
+
+## Native Source Task Nodes
+
+| Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
+|---|---|---|---|---|---|---|---|
+| HRT_MANAGE_PROFILE_CONTENT_ITEMS.NATIVE.GATE | step | 40 | execution_gate | ready->HRT_MANAGE_PROFILE_CONTENT_ITEMS.NATIVE.READY;blocked->HRT_MANAGE_PROFILE_CONTENT_ITEMS.NATIVE.BLOCKED | HRT_MANAGE_PROFILE_CONTENT_ITEMS.NATIVE.VALIDATE | stop | Supplied native source only; resolve explicit user conditions/actual required dependencies, block known unsupported task capability, and use the same Core session approval without saved envelopes |
+| HRT_MANAGE_PROFILE_CONTENT_ITEMS.NATIVE.READY | terminal | 41 | terminal | none | HRT_MANAGE_PROFILE_CONTENT_ITEMS.NATIVE.GATE | stop | Return passed native-rule findings to Core; no submission authority is granted by this terminal |
+| HRT_MANAGE_PROFILE_CONTENT_ITEMS.NATIVE.BLOCKED | terminal | 42 | terminal | none | none | stop | Report the actual native validation failure without upload, fallback or automatic retry |

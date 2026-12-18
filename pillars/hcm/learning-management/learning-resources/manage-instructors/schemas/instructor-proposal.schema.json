@@ -19,10 +19,12 @@
         "required": ["row_id", "person", "action", "inputs", "trainingSupplier"],
         "properties": {
           "row_id": {"type": "string"}, "person": {"type": "object"},
-          "action": {"const": "create"}, "trainingSupplier": {"type": "null"},
+          "action": {"const": "create"}, "trainingSupplier": {"type": ["object", "null"]},
           "inputs": {
             "type": "object", "additionalProperties": false, "required": ["personId"],
-            "properties": {"personId": {"type": "string", "pattern": "^[0-9]+$"}}
+            "properties": {"personId": {"type": "string", "pattern": "^[0-9]+$"},
+              "trainingSupplierId": {"type": "string", "pattern": "^[0-9]+$"},
+              "setId": {"type": "string", "pattern": "^[0-9]+$"}}
           }
         }
       }

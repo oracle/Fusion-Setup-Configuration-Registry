@@ -1,0 +1,1508 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:oracle:fscr:application-tax-options:adapter:task-profile:v1",
+  "title": "Application Tax Options adapter task profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "task",
+    "package",
+    "capabilities",
+    "entrypoints",
+    "protocol",
+    "semanticModel",
+    "normalization",
+    "generation"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "fscr-fsm-task-adapter-v1"
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "code",
+        "offering",
+        "functionalArea",
+        "csvSupported",
+        "importMode"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "offering": {
+          "type": "string",
+          "minLength": 1
+        },
+        "functionalArea": {
+          "type": "string",
+          "minLength": 1
+        },
+        "csvSupported": {
+          "const": true
+        },
+        "importMode": {
+          "const": "FSM"
+        }
+      }
+    },
+    "package": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "metadataMember",
+        "objectShortName",
+        "evidenceRelease",
+        "schemaFingerprint",
+        "entities"
+      ],
+      "properties": {
+        "metadataMember": {
+          "const": "ASM_SETUP_CSV_METADATA.xml"
+        },
+        "objectShortName": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidenceRelease": {
+          "type": "string"
+        },
+        "schemaFingerprint": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "templateFormats": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "fsm-csv-zip",
+              "csv-template-report"
+            ]
+          }
+        },
+        "entities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/entity"
+          }
+        }
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "identity",
+        "promptNormalization",
+        "prerequisiteChecks",
+        "packageBuild",
+        "rollbackBuild",
+        "semanticValidation",
+        "determinism",
+        "reconciliation",
+        "regressionTests"
+      ],
+      "properties": {
+        "identity": {
+          "$ref": "#/$defs/capability"
+        },
+        "promptNormalization": {
+          "$ref": "#/$defs/capability"
+        },
+        "prerequisiteChecks": {
+          "$ref": "#/$defs/capability"
+        },
+        "packageBuild": {
+          "$ref": "#/$defs/capability"
+        },
+        "rollbackBuild": {
+          "$ref": "#/$defs/capability"
+        },
+        "semanticValidation": {
+          "$ref": "#/$defs/capability"
+        },
+        "determinism": {
+          "$ref": "#/$defs/capability"
+        },
+        "reconciliation": {
+          "$ref": "#/$defs/capability"
+        },
+        "regressionTests": {
+          "$ref": "#/$defs/capability"
+        }
+      }
+    },
+    "entrypoints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runtime",
+        "descriptor",
+        "commands"
+      ],
+      "properties": {
+        "runtime": {
+          "type": "string",
+          "pattern": "^scripts/[A-Za-z0-9_.-]+\\.py$"
+        },
+        "descriptor": {
+          "const": "e2e-adapter.json"
+        },
+        "testCatalog": {
+          "const": "e2e-test-catalog.json"
+        },
+        "commands": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "manifest",
+            "normalize",
+            "build",
+            "validate",
+            "determinism",
+            "rollback",
+            "reconcile"
+          ],
+          "properties": {
+            "manifest": {
+              "type": "string",
+              "minLength": 1
+            },
+            "normalize": {
+              "type": "string",
+              "minLength": 1
+            },
+            "build": {
+              "type": "string",
+              "minLength": 1
+            },
+            "validate": {
+              "type": "string",
+              "minLength": 1
+            },
+            "determinism": {
+              "type": "string",
+              "minLength": 1
+            },
+            "rollback": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reconcile": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "protocol": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version",
+        "implementationKind",
+        "commands",
+        "artifacts",
+        "governance"
+      ],
+      "properties": {
+        "name": {
+          "const": "test-fsm-task-e2e"
+        },
+        "version": {
+          "const": "1.0"
+        },
+        "implementationKind": {
+          "enum": [
+            "generated-generic",
+            "task-specific"
+          ]
+        },
+        "commands": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "manifest",
+            "normalize",
+            "build",
+            "validate",
+            "determinism",
+            "rollback",
+            "reconcile"
+          ],
+          "properties": {
+            "manifest": {
+              "$ref": "#/$defs/command"
+            },
+            "normalize": {
+              "$ref": "#/$defs/command"
+            },
+            "build": {
+              "$ref": "#/$defs/command"
+            },
+            "validate": {
+              "$ref": "#/$defs/command"
+            },
+            "determinism": {
+              "$ref": "#/$defs/command"
+            },
+            "rollback": {
+              "$ref": "#/$defs/command"
+            },
+            "reconcile": {
+              "$ref": "#/$defs/command"
+            }
+          }
+        },
+        "artifacts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sourceManifest",
+            "blueprint",
+            "preview",
+            "requirements",
+            "candidateHandoff",
+            "validationReport",
+            "reconciliationReport"
+          ],
+          "properties": {
+            "sourceManifest": {
+              "$ref": "#/$defs/artifact"
+            },
+            "blueprint": {
+              "$ref": "#/$defs/artifact"
+            },
+            "preview": {
+              "$ref": "#/$defs/artifact"
+            },
+            "requirements": {
+              "$ref": "#/$defs/artifact"
+            },
+            "candidateHandoff": {
+              "$ref": "#/$defs/artifact"
+            },
+            "validationReport": {
+              "$ref": "#/$defs/artifact"
+            },
+            "reconciliationReport": {
+              "$ref": "#/$defs/artifact"
+            }
+          }
+        },
+        "governance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "offlineOnly",
+            "fusionMutationAllowed",
+            "designConfirmationOwner",
+            "designConfirmationToken",
+            "adapterEnforcesDesignConfirmation",
+            "importApprovalOwner",
+            "importApprovalToken"
+          ],
+          "properties": {
+            "offlineOnly": {
+              "const": true
+            },
+            "fusionMutationAllowed": {
+              "const": false
+            },
+            "designConfirmationOwner": {
+              "const": "test-fsm-task-e2e"
+            },
+            "designConfirmationToken": {
+              "const": "confirm"
+            },
+            "adapterEnforcesDesignConfirmation": {
+              "type": "boolean"
+            },
+            "importApprovalOwner": {
+              "const": "core.data-loader"
+            },
+            "importApprovalToken": {
+              "const": "approve"
+            }
+          }
+        }
+      }
+    },
+    "semanticModel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "rulePlan",
+        "fieldContract",
+        "relationships",
+        "extension",
+        "coverage"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "generated-contract",
+            "task-specific-extension"
+          ]
+        },
+        "rulePlan": {
+          "const": "ora-resource/ora_rule_registry.json"
+        },
+        "fieldContract": {
+          "const": "package.entities"
+        },
+        "relationships": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/relationship"
+          }
+        },
+        "extension": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "runtime",
+            "validatorCommand",
+            "evidence"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "ready",
+                "blocked",
+                "not_applicable"
+              ]
+            },
+            "runtime": {
+              "type": "string"
+            },
+            "validatorCommand": {
+              "type": "string"
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "coverage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "entityCount",
+            "fieldCount",
+            "relationshipCount",
+            "conditionalBlockerCount",
+            "supportedOperations"
+          ],
+          "properties": {
+            "entityCount": {
+              "type": "integer"
+            },
+            "fieldCount": {
+              "type": "integer"
+            },
+            "relationshipCount": {
+              "type": "integer"
+            },
+            "conditionalBlockerCount": {
+              "type": "integer"
+            },
+            "supportedOperations": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "create",
+                  "update",
+                  "end-date"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "normalization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "supportedOperations",
+        "procedure",
+        "designInput"
+      ],
+      "properties": {
+        "mode": {
+          "const": "agent-assisted-schema-validated"
+        },
+        "existingRecordPolicy": {
+          "enum": [
+            "error",
+            "skip"
+          ]
+        },
+        "existingRecordMessage": {
+          "type": "string",
+          "minLength": 1
+        },
+        "supportedOperations": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "create",
+              "update",
+              "end-date"
+            ]
+          }
+        },
+        "procedure": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "designInput": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "required",
+            "operationRequired",
+            "defaults"
+          ],
+          "properties": {
+            "required": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string"
+              }
+            },
+            "operationRequired": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string"
+              }
+            },
+            "optional": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "evidenceUnresolvedUpdateOverrides"
+                ]
+              }
+            },
+            "defaults": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "preserveOtherValues",
+                "preserveUnspecifiedRows"
+              ],
+              "properties": {
+                "preserveOtherValues": {
+                  "const": true
+                },
+                "preserveUnspecifiedRows": {
+                  "const": true
+                }
+              }
+            }
+          }
+        },
+        "evidenceUnresolvedUpdateOverridePolicy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "operation",
+            "requiresExplicitImplementorApproval",
+            "requiresEnvironmentAuthorization",
+            "requiresExactOperationBinding",
+            "requiresExactFieldBinding",
+            "requiresImmutablePreview",
+            "requiresCandidateSpecificApproval",
+            "requiresPreserveOtherValues",
+            "requiresPreserveUnspecifiedRows",
+            "singleSubmissionOnly",
+            "automaticRetryAllowed",
+            "authoritativeValidator",
+            "executionOwner"
+          ],
+          "properties": {
+            "mode": {
+              "const": "governed-application-validation"
+            },
+            "operation": {
+              "const": "update"
+            },
+            "requiresExplicitImplementorApproval": {
+              "const": true
+            },
+            "requiresEnvironmentAuthorization": {
+              "const": true
+            },
+            "requiresExactOperationBinding": {
+              "const": true
+            },
+            "requiresExactFieldBinding": {
+              "const": true
+            },
+            "requiresImmutablePreview": {
+              "const": true
+            },
+            "requiresCandidateSpecificApproval": {
+              "const": true
+            },
+            "requiresPreserveOtherValues": {
+              "const": true
+            },
+            "requiresPreserveUnspecifiedRows": {
+              "const": true
+            },
+            "singleSubmissionOnly": {
+              "const": true
+            },
+            "automaticRetryAllowed": {
+              "const": false
+            },
+            "authoritativeValidator": {
+              "const": "FSM"
+            },
+            "executionOwner": {
+              "const": "runbook-and-core.data-loader"
+            }
+          }
+        },
+        "entityOperationOwnershipPolicy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "packageMembershipDoesNotEstablishOwnership",
+            "overrideCannotBypassEntityOwnership"
+          ],
+          "properties": {
+            "mode": {
+              "const": "evidence-backed-complete-matrix"
+            },
+            "packageMembershipDoesNotEstablishOwnership": {
+              "const": true
+            },
+            "overrideCannotBypassEntityOwnership": {
+              "const": true
+            }
+          }
+        }
+      }
+    },
+    "reconciliationPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "baselineRows",
+        "concurrentUnrelatedRows",
+        "requestedRows",
+        "duplicateRequestedRows"
+      ],
+      "properties": {
+        "baselineRows": {
+          "const": "fail-on-change-or-removal"
+        },
+        "concurrentUnrelatedRows": {
+          "const": "allow"
+        },
+        "requestedRows": {
+          "const": "exact"
+        },
+        "duplicateRequestedRows": {
+          "const": "fail"
+        }
+      }
+    },
+    "cleanupPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requiredForLiveMutation",
+        "supportedStrategies",
+        "unsupportedStopsBeforeImport"
+      ],
+      "properties": {
+        "requiredForLiveMutation": {
+          "const": true
+        },
+        "supportedStrategies": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "reverse-update",
+              "delete",
+              "end-date",
+              "approved-retained-state"
+            ]
+          }
+        },
+        "retainedStatePolicy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "nonproductionOnly",
+            "requiresExplicitDeveloperApproval",
+            "requiresFreshAbsenceProof",
+            "requiresExactRecordKeys",
+            "requiresPersistedStateVerification",
+            "requiresProminentResidualStateDisclosure",
+            "prohibitsPrerequisiteCreation",
+            "maxRetainedRows"
+          ],
+          "properties": {
+            "nonproductionOnly": {
+              "const": true
+            },
+            "requiresExplicitDeveloperApproval": {
+              "const": true
+            },
+            "requiresFreshAbsenceProof": {
+              "const": true
+            },
+            "requiresExactRecordKeys": {
+              "const": true
+            },
+            "requiresPersistedStateVerification": {
+              "const": true
+            },
+            "requiresProminentResidualStateDisclosure": {
+              "const": true
+            },
+            "prohibitsPrerequisiteCreation": {
+              "const": true
+            },
+            "maxRetainedRows": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20
+            }
+          }
+        },
+        "unsupportedStopsBeforeImport": {
+          "const": true
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "supportedStrategies": {
+                "contains": {
+                  "const": "approved-retained-state"
+                }
+              }
+            },
+            "required": [
+              "supportedStrategies"
+            ]
+          },
+          "then": {
+            "required": [
+              "retainedStatePolicy"
+            ]
+          }
+        }
+      ]
+    },
+    "deletionPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "disposition",
+        "executionOwner",
+        "mechanism",
+        "exactKeyRequired",
+        "childHandling",
+        "recovery",
+        "irreversible",
+        "sourceIds",
+        "boundary"
+      ],
+      "properties": {
+        "disposition": {
+          "enum": [
+            "supported",
+            "unsupported",
+            "unresolved"
+          ]
+        },
+        "executionOwner": {
+          "enum": [
+            "runbook-data-loader",
+            "governed-external",
+            "none",
+            "unresolved"
+          ]
+        },
+        "mechanism": {
+          "type": "string",
+          "minLength": 1
+        },
+        "exactKeyRequired": {
+          "const": true
+        },
+        "childHandling": {
+          "type": "string",
+          "minLength": 1
+        },
+        "recovery": {
+          "type": "string",
+          "minLength": 1
+        },
+        "irreversible": {
+          "type": "boolean"
+        },
+        "sourceIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "boundary": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "generation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "generator",
+        "contractReference",
+        "sourceEvidence",
+        "keyInferenceEvidence",
+        "auditInferenceEvidence",
+        "readiness",
+        "blockers",
+        "testProfile"
+      ],
+      "properties": {
+        "generator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "contractReference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sourceEvidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "operationEvidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "create": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "update": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "end-date": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "keyInferenceEvidence": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "auditInferenceEvidence": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "readiness": {
+          "enum": [
+            "ready",
+            "blocked"
+          ]
+        },
+        "readyForLiveE2E": {
+          "type": "boolean"
+        },
+        "campaignBlockers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "blockers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "testProfile": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "entity": {
+              "type": "string"
+            },
+            "targetKey": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "field": {
+              "type": "string"
+            },
+            "before": {
+              "type": "string"
+            },
+            "after": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "capability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "evidence"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "ready",
+            "blocked",
+            "not_applicable"
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "operationOwnership": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "implementorTarget",
+        "roles",
+        "sourceIds",
+        "boundary"
+      ],
+      "properties": {
+        "implementorTarget": {
+          "type": "boolean"
+        },
+        "roles": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "implementor-target",
+              "package-dependency",
+              "reconciliation-target"
+            ]
+          }
+        },
+        "sourceIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "boundary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reconciliationEntity": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "entity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "member",
+        "nodePath",
+        "nodeSequence",
+        "headers",
+        "types",
+        "keyFields",
+        "auditFields",
+        "requiredFields",
+        "conditionallyBlockedFields"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "member": {
+          "type": "string",
+          "pattern": "\\.csv$"
+        },
+        "nodePath": {
+          "type": "string"
+        },
+        "nodeSequence": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$"
+        },
+        "headers": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "types": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "keyFields": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "auditFields": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "requiredFields": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "operationOwnership": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "create": {
+              "$ref": "#/$defs/operationOwnership"
+            },
+            "update": {
+              "$ref": "#/$defs/operationOwnership"
+            }
+          }
+        },
+        "createFields": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "sourceIds"
+            ],
+            "properties": {
+              "sourceIds": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        },
+        "updateFields": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "sourceIds"
+            ],
+            "properties": {
+              "sourceIds": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        },
+        "unresolvedUpdateFields": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "boundary",
+              "sourceIds",
+              "overrideEligible",
+              "overrideBlockers"
+            ],
+            "properties": {
+              "boundary": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sourceIds": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "overrideEligible": {
+                "type": "boolean"
+              },
+              "overrideBlockers": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        },
+        "createDefaults": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "sourceIds"
+            ],
+            "properties": {
+              "value": {
+                "type": "string"
+              },
+              "sourceIds": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        },
+        "nonPersistedFields": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "classification",
+              "appliesTo",
+              "persistedExpectation",
+              "sourceIds"
+            ],
+            "properties": {
+              "classification": {
+                "const": "derived-transient"
+              },
+              "appliesTo": {
+                "const": [
+                  "create"
+                ]
+              },
+              "persistedExpectation": {
+                "const": "blank-or-omitted"
+              },
+              "sourceIds": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        },
+        "fieldConstraints": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "maxLength",
+              "lengthUnit",
+              "sourceIds"
+            ],
+            "properties": {
+              "maxLength": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "lengthUnit": {
+                "enum": [
+                  "characters",
+                  "bytes"
+                ]
+              },
+              "sourceIds": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        },
+        "valueContracts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "constraintKind",
+              "sourceKind",
+              "allowedValues",
+              "normalization",
+              "sourceIds",
+              "valuePopulation",
+              "extensible",
+              "environmentVerificationRequired",
+              "publicPreflightPolicy",
+              "authoritativeFallback"
+            ],
+            "properties": {
+              "constraintKind": {
+                "enum": [
+                  "fixed-enumeration",
+                  "seeded-enumeration",
+                  "environment-enumeration"
+                ]
+              },
+              "sourceKind": {
+                "enum": [
+                  "lookup_type",
+                  "table_or_view",
+                  "programmatic",
+                  "public_service",
+                  "fixed_enumeration",
+                  "composite"
+                ]
+              },
+              "allowedValues": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code",
+                    "label",
+                    "synonyms"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "synonyms": {
+                      "type": "array",
+                      "uniqueItems": true,
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
+                }
+              },
+              "normalization": {
+                "const": "trim-case-insensitive-label-or-exact-code"
+              },
+              "sourceIds": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "valuePopulation": {
+                "enum": [
+                  "seeded",
+                  "customer_configured",
+                  "mixed",
+                  "programmatic",
+                  "fixed_enumeration",
+                  "unknown",
+                  "not_applicable"
+                ]
+              },
+              "extensible": {
+                "type": "boolean"
+              },
+              "environmentVerificationRequired": {
+                "type": "boolean"
+              },
+              "publicPreflightPolicy": {
+                "enum": [
+                  "required",
+                  "optional_when_fsm_import_confirmed",
+                  "not_applicable",
+                  "unspecified"
+                ]
+              },
+              "authoritativeFallback": {
+                "enum": [
+                  "fsm-import-validated",
+                  "fsm-import-resolved",
+                  "none"
+                ]
+              }
+            }
+          }
+        },
+        "conditionallyBlockedFields": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "field",
+              "reason",
+              "status",
+              "resolver"
+            ],
+            "properties": {
+              "field": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "status": {
+                "enum": [
+                  "partial",
+                  "blocked"
+                ]
+              },
+              "resolver": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "command": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command",
+        "requiredArguments",
+        "outputs"
+      ],
+      "properties": {
+        "command": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requiredArguments": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "outputs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "producer",
+        "requiredFields"
+      ],
+      "properties": {
+        "format": {
+          "enum": [
+            "json-object",
+            "json-array",
+            "zip"
+          ]
+        },
+        "producer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requiredFields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "relationship": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "parentEntity",
+        "childEntity",
+        "parentFields",
+        "childFields",
+        "status",
+        "evidence"
+      ],
+      "properties": {
+        "parentEntity": {
+          "type": "string",
+          "minLength": 1
+        },
+        "childEntity": {
+          "type": "string",
+          "minLength": 1
+        },
+        "parentFields": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "childFields": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        },
+        "status": {
+          "enum": [
+            "confirmed",
+            "partial",
+            "blocked"
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

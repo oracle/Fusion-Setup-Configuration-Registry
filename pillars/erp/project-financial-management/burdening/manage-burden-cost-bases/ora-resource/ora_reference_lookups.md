@@ -43,9 +43,11 @@ from a readiness terminal.
 At ARTIFACTS, apply the declarative checks below to the current template,
 baseline and acquisition outcome supplied by the owning export workflow.
 These are explicitly named local evidence sources for inspection, not a new
-Fusion client. During Data Loader Task Hook evaluate only captured native
-member text in memory: never reopen the submitted ZIP or import an internal
-Python module. Invalid downloaded artifacts never become unavailable.
+Fusion client. During Data Loader Task Hook inspect the exact final native
+upload artifact through the installed owner's supported validation workflow;
+do not rewrite it or import internal framework Python functions. After approval,
+the Loader verifies its persisted artifact and envelopes without rereading the
+original source or rerunning task rules. Invalid downloaded artifacts never become unavailable.
 Controlled negatives qualify the guard only, not a live export failure.
 
 | Resolver | Runs When | Source Values | Match Rule | Values to Fill | If No Match or Many Matches |
@@ -103,7 +105,7 @@ source-label and target-build limitations.
 | Data baseline | Require complete parsed rows with unique nonblank composite identities; reject duplicate keys, malformed rows and invalid populated dates. A completed header-only data export is empty; a template alone is not. |
 | Date representation | Compare populated dates from the current export with zero-padded YYYY/MM/DD. Business ISO dates and native strings are distinct. A conflicting target format blocks contract review rather than silently rewriting preserved values. |
 | No populated date evidence | Header-only/unavailable data supplies no observed format. Retain the documented YYYY/MM/DD contract with that limitation and all baseline/fallback gates; never infer format from XML timestamps, REST dates or UI locale. |
-| Captured source | Check the same member metadata, six-column header, row widths, identity uniqueness and native-date shape on captured member text in memory. Do not reopen a captured source or persist its contents to disk. |
+| Final upload artifact | Before preview, check the same member metadata, six-column header, row widths, identity uniqueness and native-date shape on the exact artifact supplied by the installed Loader workflow. Do not rewrite it. The Loader owns protected artifact persistence, integrity and approval verification; do not create alternate approval files or rerun source checks after approval. |
 
 ## Date and source evidence
 

@@ -70,8 +70,10 @@ Defines task-specific failure classification, disclosure, reconciliation, and re
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| JOB.ROUTE | decision | 7 | execution_gate | read->JOB.DONE;create_or_edit_or_inactivate_or_split_delete_ready->JOB.LOADER_READY;mutation_blocked->JOB.ERROR | JOB.DESIGN | stop | Select read completion or the Core Data Loader handoff |
-| JOB.ERROR | step | 8 | error_handler | stopped->JOB.BLOCKED | none | stop | A prior node returns invalid, missing, ambiguous, first-row, blocked, failed, partial, timed-out, uncertain, stale, or unverified |
-| JOB.DONE | terminal | 9 | terminal | none | JOB.ROUTE | continue | Read completed |
-| JOB.LOADER_READY | terminal | 10 | terminal | none | JOB.ROUTE | continue | Mutation rules passed; invoke core.data-loader and follow it through immutable ZIP preview |
-| JOB.BLOCKED | terminal | 11 | terminal | none | none | stop | The request cannot safely continue without correction or reconciliation |
+| JOB.BEST_PRACTICE_DECISION_REQUIRED | terminal | 9 | terminal | none | JOB.BEST_PRACTICE_DECISION | stop | One or more applicable recommendation decisions are missing; return the evidence cards and safe resume context without treating the advisory as a failure or authorizing a mutation |
+| JOB.BEST_PRACTICE_RESTART_REQUIRED | terminal | 10 | terminal | none | JOB.BEST_PRACTICE_DECISION | continue | A recommendation changed the working request; return the exact changed business values and a new request fingerprint, then rerun this same task from its start node so all validation, dependency, lookup, defaulting, and design checks execute again before preview |
+| JOB.ROUTE | decision | 11 | execution_gate | read->JOB.DONE;create_or_edit_or_inactivate_or_split_delete_ready->JOB.LOADER_READY;mutation_blocked->JOB.ERROR | JOB.DESIGN | stop | Select read completion or the Core Data Loader handoff |
+| JOB.ERROR | step | 12 | error_handler | stopped->JOB.BLOCKED | none | stop | A prior node returns invalid, missing, ambiguous, first-row, blocked, failed, partial, timed-out, uncertain, stale, or unverified |
+| JOB.DONE | terminal | 13 | terminal | none | JOB.ROUTE | continue | Read completed |
+| JOB.LOADER_READY | terminal | 14 | terminal | none | JOB.ROUTE | continue | Mutation rules passed; invoke core.data-loader and follow it through immutable ZIP preview |
+| JOB.BLOCKED | terminal | 15 | terminal | none | none | stop | The request cannot safely continue without correction or reconciliation |

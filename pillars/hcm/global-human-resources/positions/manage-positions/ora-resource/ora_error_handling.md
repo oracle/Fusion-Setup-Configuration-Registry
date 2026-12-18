@@ -28,9 +28,10 @@ Defines task-specific failure classification, disclosure, reconciliation, and re
 | POS-04F | A qualified DFF or EFF segment is present without its matching FLEX declaration in the loader METADATA line, or the loader reports that the flexfield code in an attribute hint was not declared | Input validation | Stop before approval and rebuild the source with the explicit FLEX:FLEX_CODE selector and resolved context value |
 | POS-05 | Core Data Loader cannot produce or preserve the reviewed source | Artifact persistence | Stop and follow the Core Data Loader correction |
 | POS-05A | Final child dates, evaluation date, parent-child keys, dependency values, or source row counts fail the Position create/copy rules | Input validation | Stop before approval, correct the prepared content or evidence, and rerun every applicable rule |
-| POS-05B | The final serialized edit was not reviewed, differs from its evidence, has a missing or misplaced existing-row key, misplaces an ID/display value, omits a required flex declaration or context, or would create an overlapping effective row | Input validation | Stop before preview or approval; re-read current rows and dependencies, rebuild the source, and rerun the complete serialized edit review |
+| POS-05B | The captured edit records were not reviewed, differ from fresh evidence, have a missing or misplaced existing-row key, misplace an ID/display value, omit a required flex declaration or context, or would create an overlapping effective row | Input validation | Stop before preview or approval; resolve fresh rows and dependencies and rerun the captured-record review. If source correction is required, cancel and start a fresh session; do not generate DAT/ZIP before approval |
 | POS-06 | SourceSystemOwner or SourceSystemId is supplied for a mutation | Input validation | Stop and require a supported business key; never populate or modify either source-system key |
 | POS-07 | Core Data Loader reports that current metadata is unavailable or stale | Catalog mismatch | Stop and follow the Core Data Loader correction |
+| POS-06A | The Job-grade recommendation profile, association pages, grade identities, or effective ranges cannot be resolved completely | Input validation or catalog mismatch | Mark the dependent recommendation evaluation unverified and stop for the missing evidence; do not infer profile N, no Job grades, or complete Position coverage. Never alter the profile or silently add grades to recover. |
 | POS-07A | The immutable preview or approval is missing or stale | Approval blocker | Stop before submission and obtain approval for the current preview |
 | POS-08 | Data Loader reaches a failed or completed-with-errors status | Process failed | Preserve the process diagnostics and stop |
 | POS-08A | Data Loader completes with partial row failures | Process failed | Preserve successful rows and row errors, then reconcile affected positions |
@@ -68,7 +69,7 @@ Defines task-specific failure classification, disclosure, reconciliation, and re
 | A mutation fails, times out, or is uncertain | Do not retry automatically or assume rollback |
 | The declared Data Loader route is unavailable | Do not switch to a REST write or another mutation route |
 | Preview, approval, contract, or source bytes changed | Do not reuse the earlier approval |
-| Final Position create/copy or serialized edit rule review is incomplete, blocked, or stale | Do not build or approve the Task Hook preview and do not submit |
+| Final Position create/copy or captured edit rule review is incomplete, blocked, or stale | Do not build or approve the Task Hook preview and do not submit; serialization remains Core-owned after approval |
 | A mapping, dependency, loader key, or target is unresolved | Do not infer or invent a value |
 | SourceSystemOwner or SourceSystemId is supplied or exists on the target | Do not populate, modify, default, or use either field; omit and preserve existing values |
 | A delete is requested | Do not convert it to inactivation or issue a REST write; use the approved core.data-loader delete route |
@@ -80,8 +81,10 @@ Defines task-specific failure classification, disclosure, reconciliation, and re
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| POS.ROUTE | decision | 13 | execution_gate | read->POS.DONE;create_or_edit_or_delete_ready->POS.LOADER_READY;mutation_blocked->POS.ERROR | POS.DESIGN | stop | Select read completion or the Core Data Loader handoff |
-| POS.ERROR | step | 14 | error_handler | stopped->POS.BLOCKED | none | stop | A prior node returns invalid, missing, ambiguous, blocked, failed, partial, timed-out, uncertain, stale, or unverified |
-| POS.DONE | terminal | 15 | terminal | none | POS.ROUTE | continue | Requested positionsV2 sections were read |
-| POS.LOADER_READY | terminal | 16 | terminal | none | POS.ROUTE | continue | Create, edit, or delete rules passed; invoke core.data-loader in HDL mode and follow its authoritative preview and approval workflow |
-| POS.BLOCKED | terminal | 17 | terminal | none | none | stop | The request cannot safely continue without correction or reconciliation |
+| POS.BEST_PRACTICE_DECISION_REQUIRED | terminal | 15 | terminal | none | POS.BEST_PRACTICE_DECISION | stop | One or more applicable recommendation decisions are missing; return the evidence cards and safe resume context without treating the advisory as a failure or authorizing a mutation |
+| POS.BEST_PRACTICE_RESTART_REQUIRED | terminal | 16 | terminal | none | POS.BEST_PRACTICE_DECISION | continue | A recommendation changed the working request; return the exact changed business values and a new request fingerprint, then rerun this same task from its start node so all validation, dependency, lookup, defaulting, and design checks execute again before preview |
+| POS.ROUTE | decision | 17 | execution_gate | read->POS.DONE;create_or_edit_or_delete_ready->POS.LOADER_READY;mutation_blocked->POS.ERROR | POS.DESIGN | stop | Select read completion or the Core Data Loader handoff |
+| POS.ERROR | step | 18 | error_handler | stopped->POS.BLOCKED | none | stop | A prior node returns invalid, missing, ambiguous, blocked, failed, partial, timed-out, uncertain, stale, or unverified |
+| POS.DONE | terminal | 19 | terminal | none | POS.ROUTE | continue | Requested positionsV2 sections were read |
+| POS.LOADER_READY | terminal | 20 | terminal | none | POS.ROUTE | continue | Create, edit, or delete rules passed; invoke core.data-loader in HDL mode and follow its authoritative preview and approval workflow |
+| POS.BLOCKED | terminal | 21 | terminal | none | none | stop | The request cannot safely continue without correction or reconciliation |

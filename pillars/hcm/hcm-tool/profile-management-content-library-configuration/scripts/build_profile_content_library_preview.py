@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build and verify deterministic GROW-8154 previews without Fusion access.
+"""Build and verify deterministic Profile Content Library previews without Fusion access.
 
 This helper reads local JSON and writes sanitized JSON to stdout. It has no
 network, authentication, loader, polling, retry, or Fusion mutation code.
@@ -311,18 +311,8 @@ def validate_contract(contract):
         for item in exact_results
     ):
         raise PreviewContractError("exact-match evidence reference is required before preview")
-    blocking_exact = [
-        item
-        for item in exact_results
-        if not isinstance(item, dict)
-        or item.get("status") == "blocked"
-        or item.get("classification")
-        in ("exact", "multiple-exact", "evidence-unavailable")
-    ]
-    if blocking_exact:
-        raise PreviewContractError(
-            "exact, multiple-exact, or evidence-unavailable results prevent creation"
-        )
+    # Existing/missing duplicate evidence is advisory for this FSM preview.
+    # The executor's immutable approval includes potential unchanged/update effects.
 
     lifecycle = require_mapping(root.get("lifecycle"), "contract.lifecycle")
     if lifecycle.get("status") not in ("duplicate_checked", "preview_ready"):
@@ -574,7 +564,8 @@ def build_exact_check_report(contract, target_environment_alias):
             "evidence_reference": sanitize(item.get("evidence_reference")),
             "differing_fields": copy.deepcopy(require_list(item.get("differing_fields", []), "differing_fields")),
             "evidence_gaps": gaps,
-            "create_blocked": classification != "not-found" or bool(gaps) or reference in provider_blocked_references,
+            "create_blocked": reference in provider_blocked_references,
+            "duplicate_check_advisory": True,
         })
     provider_blockers = preview_scope_blockers(tasks, root["objects"])
     blocked = any(row["create_blocked"] for row in rows) or bool(provider_blockers)
@@ -597,7 +588,7 @@ def build_exact_check_report(contract, target_environment_alias):
         "submission_attempted": False,
         "live_evidence_verified": False,
         "safe_next_action": (
-            "Stop creation for blocked records; resolve exact evidence without reuse or updates."
+            "Resolve the unsupported provider scope; existing-record evidence itself is advisory."
             if blocked else
             "Complete the remaining task checks and immutable package review; this report is not execution approval."
         ),
@@ -652,6 +643,8 @@ def build_preview(contract, target_environment_alias, *, review_blocked=False):
         "validation_results": sanitize(copy.deepcopy(root["validation_results"])),
         "dependencies": sanitize(copy.deepcopy(root["dependencies"])),
         "exact_match_results": sanitize(copy.deepcopy(root["exact_match_results"])),
+        "existing_record_choices": ["continue_with_zip", "optionally_remove_existing"],
+        "duplicate_check_blocking": False,
         "object_groups_present": present,
         "object_groups_omitted": omitted,
         "provider_routes": {
@@ -661,22 +654,24 @@ def build_preview(contract, target_environment_alias, *, review_blocked=False):
         "disclaimers": [
             "The skill did not design the content library or determine downstream suitability.",
             "Only the supported HCM Tool provider route may be used.",
-            "V1 does not use HDL, HSDL, direct REST, update, merge, delete, migration, or downstream configuration.",
+            "This FSM route does not authorize HDL, HSDL, direct REST writes, deletes, migration, or downstream configuration. Matching FSM records may be unchanged or updated.",
             "Proposal or package review is not persistence approval.",
         ],
-        "requested_approval": "Authorize only local package preparation by supplying PREPARE PACKAGE <preview_fingerprint>; core.data-loader separately owns upload and initiation approval.",
+        "requested_approval": None,
+        "creation_authorized": False,
+        "preparation_policy": "Local preparation proceeds under the implementation request; core.data-loader owns immutable submission approval.",
         "lifecycle_status": "preview_ready",
     }
     preview = copy.deepcopy(body)
     if provider_blockers:
         # The entire validated request remains visible, but this artifact cannot
-        # be approved or used as a submission receipt. Never approve a subset.
+        # be prepared or used as a submission receipt. A selected subset needs a new preview.
         body.update({
             "lifecycle_status": "preview_blocked",
             "provider_blockers": provider_blockers,
             "creation_authorized": False,
             "requested_approval": None,
-            "safe_next_action": "Resolve the listed provider contracts for the complete set; no package or submission is authorized.",
+            "safe_next_action": "Offer a dependency-reviewed independent supported subset or wait for the complete set; retain all excluded work.",
         })
         preview = copy.deepcopy(body)
     preview["preview_fingerprint"] = canonical_sha256(body)
@@ -711,23 +706,47 @@ def approve_preview(preview, approval_statement):
     return approved
 
 
-def record_submissions(approved_preview, receipts):
-    root = require_mapping(approved_preview, "approved_preview")
-    approval = require_mapping(root.get("approval"), "approved_preview.approval")
-    fingerprint = root.get("preview_fingerprint")
-    if approval.get("preview_fingerprint") != fingerprint:
-        raise PreviewContractError("approval is not bound to the current preview")
-    if approval.get("approval_statement") != "PREPARE PACKAGE %s" % fingerprint:
-        raise PreviewContractError("approval statement is not exact")
-    immutable_body = copy.deepcopy(root)
-    immutable_body.pop("approval", None)
-    immutable_body.pop("preview_fingerprint", None)
-    immutable_body["lifecycle_status"] = "preview_ready"
-    if canonical_sha256(immutable_body) != fingerprint:
-        raise PreviewContractError("approved preview changed after approval")
-    if root.get("lifecycle_status") != "approved":
-        raise PreviewContractError("approved preview lifecycle status is invalid")
+def prepare_preview(preview):
+    """Capture local preparation integrity; this is never Fusion approval."""
+    root = require_mapping(preview, "preview")
+    body = copy.deepcopy(root)
+    fingerprint = body.pop("preview_fingerprint", None)
+    if root.get("lifecycle_status") != "preview_ready":
+        raise PreviewContractError("only a preview_ready artifact can be prepared")
+    if canonical_sha256(body) != fingerprint:
+        raise PreviewContractError("preview fingerprint is missing or stale")
     require_supported_preview_scope(root["scope"]["task_codes"], root["objects"])
+    prepared = copy.deepcopy(root)
+    prepared["preparation"] = {"preview_fingerprint": fingerprint, "creation_authorized": False}
+    prepared["lifecycle_status"] = "prepared"
+    return prepared
+
+
+def validate_prepared_preview(preview):
+    root = require_mapping(preview, "prepared_preview")
+    body = copy.deepcopy(root)
+    fingerprint = body.pop("preview_fingerprint", None)
+    if root.get("lifecycle_status") == "prepared":
+        receipt = body.pop("preparation", None)
+        if receipt != {"preview_fingerprint": fingerprint, "creation_authorized": False}:
+            raise PreviewContractError("local preparation receipt is missing or stale")
+    elif root.get("lifecycle_status") == "approved":
+        # Compatibility with retained local receipts; not required for new preparation.
+        receipt = require_mapping(body.pop("approval", None), "approved_preview.approval")
+        if receipt.get("preview_fingerprint") != fingerprint or receipt.get("approval_statement") != "PREPARE PACKAGE %s" % fingerprint:
+            raise PreviewContractError("approval statement is not exact or bound to the current preview")
+    else:
+        raise PreviewContractError("prepared preview lifecycle status is invalid")
+    body["lifecycle_status"] = "preview_ready"
+    if canonical_sha256(body) != fingerprint:
+        raise PreviewContractError("prepared preview changed after fingerprint capture")
+    require_supported_preview_scope(root["scope"]["task_codes"], root["objects"])
+    return root
+
+
+def record_submissions(approved_preview, receipts):
+    root = validate_prepared_preview(approved_preview)
+    fingerprint = root["preview_fingerprint"]
     receipt_list = require_list(receipts, "receipts")
     expected_tasks = set(root["scope"]["task_codes"])
     if not expected_tasks.issubset(set(APPROVED_ROUTES)):
@@ -794,16 +813,10 @@ def verify_readback(approved_preview, submission, readback):
         raise PreviewContractError("submission is not pending verification")
     if submitted.get("preview_fingerprint") != approved.get("preview_fingerprint"):
         raise PreviewContractError("submission does not belong to the approved preview")
-    immutable_body = copy.deepcopy(approved)
-    approval = require_mapping(immutable_body.pop("approval", None), "approved_preview.approval")
-    fingerprint = immutable_body.pop("preview_fingerprint", None)
-    immutable_body["lifecycle_status"] = "preview_ready"
-    if approval.get("preview_fingerprint") != fingerprint or canonical_sha256(immutable_body) != fingerprint:
-        raise PreviewContractError("approved preview is stale or changed")
-    require_supported_preview_scope(approved["scope"]["task_codes"], approved["objects"])
+    validate_prepared_preview(approved)
     if submitted.get("complete_set_id") != approved.get("complete_set_id"):
         raise PreviewContractError("submission complete_set_id differs from the approved set")
-    # Reuse the local approval and complete-receipt checks. This validates
+    # Reuse the local integrity and complete-receipt checks. This validates
     # retained evidence only; it does not upload or initiate a submission.
     record_submissions(approved, submitted.get("submission_receipts"))
     if current.get("target_environment_alias") != approved.get(
@@ -865,6 +878,102 @@ def verify_readback(approved_preview, submission, readback):
     }
 
 
+def build_subset_plan(contract, target_environment_alias, task_dependencies):
+    """Review an explicit task graph without changing source scope or authority."""
+    build_exact_check_report(contract, target_environment_alias)
+    if contains_sensitive(contract):
+        raise PreviewContractError("sensitive material is not allowed in a subset plan")
+    tasks = contract["scope"]["task_codes"]
+    supplied = require_mapping(task_dependencies, "task_dependencies")
+    if set(supplied) != set(tasks):
+        raise PreviewContractError("dependency review must explicitly cover every source task")
+    graph = {}
+    for task in tasks:
+        parents = require_list(supplied[task], "task dependencies")
+        if any(not isinstance(parent, str) or parent not in tasks or parent == task for parent in parents):
+            raise PreviewContractError("task dependency must name another source task")
+        graph[task] = set(parents)
+    owners = {row["local_key"]: GROUP_TASKS[group]
+              for group in OBJECT_GROUPS for row in contract["objects"][group]}
+    for group in OBJECT_GROUPS:
+        for row in contract["objects"][group]:
+            for field in ("parent_local_key", "related_local_key"):
+                parent = row.get(field)
+                if parent is not None:
+                    if not isinstance(parent, str) or parent not in owners:
+                        raise PreviewContractError("local dependency reference is unresolved")
+                    if owners[parent] != GROUP_TASKS[group]:
+                        graph[GROUP_TASKS[group]].add(owners[parent])
+    remaining = set(tasks)
+    ordered = []
+    while remaining:
+        ready = [task for task in tasks if task in remaining and not (graph[task] & remaining)]
+        if not ready:
+            raise PreviewContractError("task dependency cycle prevents independent subset selection")
+        ordered.extend(ready)
+        remaining.difference_update(ready)
+    excluded = {task: [BLOCKED_ROUTES[task]] for task in tasks if task in BLOCKED_ROUTES}
+    for group, reason in BLOCKED_OBJECT_GROUPS.items():
+        if contract["objects"][group]:
+            excluded.setdefault(GROUP_TASKS[group], []).append(reason)
+    for task in ordered:
+        blocked_parents = sorted(graph[task] & set(excluded))
+        if blocked_parents:
+            excluded.setdefault(task, []).append("depends on excluded task(s): " + ", ".join(blocked_parents))
+    selected = [task for task in ordered if task not in excluded]
+    plan = {
+        "schema_version": SCHEMA_VERSION,
+        "source_contract": copy.deepcopy(contract),
+        "source_fingerprint": canonical_sha256(contract),
+        "target_environment_alias": target_environment_alias,
+        "reviewed_task_dependencies": copy.deepcopy(supplied),
+        "effective_task_dependencies": {task: sorted(graph[task]) for task in tasks},
+        "selected_tasks": selected,
+        "excluded_tasks": excluded,
+        "excluded_local_keys": [key for key, task in owners.items() if task in excluded],
+        "choices": (["continue_with_independent_supported_tasks"] if selected else []) + ["wait_for_complete_set"],
+        "creation_authorized": False,
+        "submission_attempted": False,
+    }
+    plan["selection_fingerprint"] = canonical_sha256(plan)
+    return plan
+
+
+def select_task_subset(plan, choice, selection_fingerprint):
+    root = require_mapping(plan, "subset_plan")
+    rebuilt = build_subset_plan(root.get("source_contract"), root.get("target_environment_alias"), root.get("reviewed_task_dependencies"))
+    if root != rebuilt or selection_fingerprint != rebuilt["selection_fingerprint"]:
+        raise PreviewContractError("subset selection fingerprint is missing or stale")
+    if choice not in rebuilt["choices"]:
+        raise PreviewContractError("explicit supported subset choice is required")
+    result = {"source_plan": copy.deepcopy(root), "choice": choice, "creation_authorized": False}
+    if choice == "wait_for_complete_set":
+        result["status"] = "waiting_for_complete_set"
+        return result
+    selected = copy.deepcopy(root["source_contract"])
+    selected["complete_set_id"] = selected["complete_set_id"][:103] + ".subset-" + selection_fingerprint[:16]
+    selected["scope"]["task_codes"] = list(root["selected_tasks"])
+    excluded_keys = set(root["excluded_local_keys"])
+    for group in OBJECT_GROUPS:
+        if GROUP_TASKS[group] not in root["selected_tasks"]:
+            selected["objects"][group] = []
+    selected["exact_match_results"] = [row for row in selected["exact_match_results"] if row["object_reference"] not in excluded_keys]
+    selected["validation_results"] = [row for row in selected["validation_results"] if row.get("object_reference") not in excluded_keys]
+    # Unknown/global mappings and external dependencies are retained conservatively.
+    selected["mappings"] = [row for row in selected["mappings"] if GROUP_TASKS.get(row.get("target")) not in root["excluded_tasks"]]
+    selected["lifecycle"] = {"status": "duplicate_checked", "preview_fingerprint": None,
+                             "approval": None, "submission_receipts": [], "readback": None}
+    preview = build_preview(selected, root["target_environment_alias"])
+    preview["scope_selection"] = {"choice": choice, "selection_fingerprint": selection_fingerprint,
+                                   "source_fingerprint": root["source_fingerprint"],
+                                   "selected_tasks": root["selected_tasks"], "excluded_tasks": root["excluded_tasks"],
+                                   "excluded_local_keys": root["excluded_local_keys"]}
+    preview.pop("preview_fingerprint")
+    preview["preview_fingerprint"] = canonical_sha256(preview)
+    result.update(status="selected_scope_preview_ready", selected_contract=selected, preview=preview)
+    return result
+
+
 def read_json(path):
     with Path(path).open(encoding="utf-8") as handle:
         return json.load(handle)
@@ -872,7 +981,7 @@ def read_json(path):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(
-        description="Build and verify local GROW-8154 preview and lifecycle records."
+        description="Build and verify local Profile Content Library preview and lifecycle records."
     )
     subparsers = parser.add_subparsers(dest="command")
     preview_parser = subparsers.add_parser("preview")
@@ -885,7 +994,17 @@ def main(argv=None):
     report_parser = subparsers.add_parser("exact-report")
     report_parser.add_argument("contract", type=Path)
     report_parser.add_argument("--target-environment-alias", required=True)
-    approve_parser = subparsers.add_parser("approve")
+    prepare_parser = subparsers.add_parser("prepare")
+    prepare_parser.add_argument("preview", type=Path)
+    subset_parser = subparsers.add_parser("subset-plan")
+    subset_parser.add_argument("contract", type=Path)
+    subset_parser.add_argument("--target-environment-alias", required=True)
+    subset_parser.add_argument("--task-dependencies", type=Path, required=True)
+    select_parser = subparsers.add_parser("subset-select")
+    select_parser.add_argument("plan", type=Path)
+    select_parser.add_argument("--choice", required=True, choices=("continue_with_independent_supported_tasks", "wait_for_complete_set"))
+    select_parser.add_argument("--selection-fingerprint", required=True)
+    approve_parser = subparsers.add_parser("approve", help="Legacy local receipt compatibility; new preparation uses prepare")
     approve_parser.add_argument("preview", type=Path)
     approve_parser.add_argument("--approval-statement", required=True)
     submitted_parser = subparsers.add_parser("submitted")
@@ -906,6 +1025,12 @@ def main(argv=None):
                 read_json(args.contract), args.target_environment_alias,
                 review_blocked=args.review_blocked,
             )
+        elif args.command == "prepare":
+            result = prepare_preview(read_json(args.preview))
+        elif args.command == "subset-plan":
+            result = build_subset_plan(read_json(args.contract), args.target_environment_alias, read_json(args.task_dependencies))
+        elif args.command == "subset-select":
+            result = select_task_subset(read_json(args.plan), args.choice, args.selection_fingerprint)
         elif args.command == "approve":
             result = approve_preview(
                 read_json(args.preview), args.approval_statement

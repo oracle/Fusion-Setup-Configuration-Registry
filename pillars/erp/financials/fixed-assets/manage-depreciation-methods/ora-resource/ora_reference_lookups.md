@@ -39,7 +39,7 @@ follow its export fallback; do not choose an undeclared API.
 |---|---|---|---|---|---|
 | resolve_method_reference_set | A method is created or selected | Confirmed target and supplied or defaulted set name | Match the selected set name exactly; require one distinct name/code identity and numeric ID only when the selected BOSS join needs it. Any supplied code must resolve to this same set. | Validated business set name and exact SetCode; internal setId when required | Zero exact matches is missing setup only after complete successful retrieval. Multiple distinct identities, missing required fields, failed or partial reads block selection; never substitute another set if the selected set fails validation. |
 | resolve_method_export_metadata | Before package preparation or immutable-artifact validation | Confirmed target; FA_MANAGE_DEPRECIATION_METHOD; current completed template/spec artifact | Require exact task/target, completed process and metadata, readable ZIP with passing CRC, exact header byte/order inventory, unique BO/member matches, XML attribute/type counts, and supported member-to-batch relationships. | Proven parent/child schema and artifact-integrity receipt; no target-state finding | Wrong task/target, missing member or metadata, mismatched types/headers, duplicate ZIP member, unsafe path, or incomplete export blocks preparation. Template-only rows do not prove existing configuration, rate units, or flag encodings. |
-| resolve_existing_depreciation_method | Before proposing creation or confirming an existing match | Confirmed target, exact Method Code, resolved reference set, normalized life when applicable | Match exact code plus set and applicable life. A same-code record with a different life or set is a different identity. Use the completed same-task export for fields/children absent from this view. | Parent identity, enabled state, existence evidence, and fields actually returned | If hasMore is true, or lookup fails/is incomplete, use shared.setup-export.task-level-export and its declared gates for a complete same-target FA_MANAGE_DEPRECIATION_METHOD export; do not assume absence or invent further BOSS paging. Duplicate exact identities block. |
+| resolve_existing_depreciation_method | Before proposing creation or confirming an existing match | Confirmed target, exact Method Code, resolved reference set, normalized life when applicable | Match exact code plus set and applicable life. A same-code record with a different life or set is a different identity. Use the completed same-task export for fields/children absent from this view. | Parent identity, Disabled value evaluated under Disabled State Verification, existence evidence, and fields actually returned | If hasMore is true, or lookup fails/is incomplete, use shared.setup-export.task-level-export and its declared gates for a complete same-target FA_MANAGE_DEPRECIATION_METHOD export; do not assume absence or invent further BOSS paging. Duplicate exact identities block. |
 | resolve_method_child_configuration | Table, flat-rate, or formula configuration must be compared | Exact resolved method; resolve_method_export_metadata receipt; complete current same-target populated export when existing state is needed | Match parent MethodCode/LifeInMonths/SetCode exactly, preserving target-proven null-life representation. Flat and formula children must match their own qualified parent triple. Table rates must match their unqualified parent triple and unique Year/PeriodPlacedInService coordinates. Require complete exported scope. | Exact owned child rows and all supplied values for comparison; header/type and serialization mapping, with value-level rate/flag/formula gaps reported separately | A template, missing or orphan children, incomplete export, ambiguous key, or unresolved rate/formula interpretation blocks affected comparison; never Existing-Identical from header equality alone. |
 
 
@@ -49,8 +49,36 @@ follow its export fallback; do not choose an undeclared API.
 |---|---|---|---|---|---|
 | resolve_depreciable_basis_rule | Method Type is Flat-rate and a basis-rule name is supplied | Fixed Flat-Method Basis Rules table below; supplied label and method type | Match one listed label after case/whitespace normalization; no fuzzy matching. UI Flat is the client Flat-rate type. Do not infer a choice from Cost/NBV, method name, option order, or another method | Validated canonical business label and Flat-only applicability; numeric mapping belongs to resolve_depreciable_basis_rule_import_value | Unknown label: present the fixed choices and request correction. Non-Flat selection: report field not applicable; do not silently change method type or apply the rule |
 | resolve_depreciable_basis_rule_import_value | A supplied Flat-rule name needs an import ID | Fixed Flat-Method Basis Rules table below | Match the name after case/whitespace normalization and check its listed type/basis compatibility. Map the ID internally; no existing method or additional lookup is required | DeprnBasisRuleId; show the business name to the customer | Unknown/ambiguous name, incompatible selection or explicit target conflict: report the issue without guessing an ID |
-| resolve_method_formula_design | Formula create | Approved displayed, actual and parsed expressions, supplied directly or from an explicitly selected existing-formula reference; confirmed calculation examples when supplied or requested | Preserve the three expressions as supplied and verify they belong to the same formula and map to the current Formula parent/child fields. Copy expressions only, not other source-method values. Run resolve_formula_calculation for supplied or requested calculation examples | Approved formula representations, source reference and separately labelled local calculation results; new method identity preserved | Missing required representations or incompatible field mapping: request the approved source and stop packaging. Do not invent actual/parsed expressions. A separate Fusion calculation-test receipt is not required for creation |
-| resolve_formula_calculation | Formula calculation validation is requested or calculation examples accompany Formula design | Approved actual expression, confirmed test inputs and expected decimal rates where provided | Execute Formula Calculation Checks below locally; compare each supplied expected result at ten decimal places | Per-example inputs, rate, comparison outcome, formula fingerprint and local-only evidence | Request missing test inputs; report mismatches, numeric errors and unsupported cases separately. Never infer a Fusion Test Formula result from local execution |
+| resolve_method_formula_design | Formula create | Approved business formula, or eligible supplied exact bundle/reference; confirmed calculation examples when supplied or requested | Follow Business Formula Intake in ora_input_validation.md; FSCR prepares supported representations internally or preserves an eligible exact bundle unchanged. Verify current Formula parent/child mappings. Run resolve_formula_calculation for supplied/requested examples | Internal formula representations, conversion-profile or source provenance, separately labelled local calculation results; requested identity preserved | Unsupported conversion is a catalog_or_metadata_mismatch framework gap, not missing customer JSON. Preserve business input and stop affected packaging. A separate Fusion calculation-test receipt is not required |
+| resolve_formula_calculation | Formula calculation validation is requested or calculation examples accompany Formula design | Approved business or actual expression, confirmed test inputs and expected decimal rates where provided | Execute Formula Calculation Checks below locally; compare each supplied expected result at ten decimal places | Per-example inputs, rate, comparison outcome, original formula fingerprint and local-only evidence | Request only missing business test inputs; report mismatches, numeric errors and unsupported cases separately. Never require parsed expressions or infer a Fusion Test Formula result from local execution |
+
+<a id="business-formula-preparation"></a>
+
+For formula inputs, validation and preparation requirements, use
+[Business Formula Intake](ora_input_validation.md#business-formula-intake).
+
+The helper prepares these two formulas, preserving the supplied business text:
+
+| Profile | Business formula | Required method rates |
+|---|---|---|
+| `reciprocal-life-v1` | `1 / <Life>` | None |
+| `guarantee-rate-switch-v1` | `Decode(Sign(Floor(<Cost>*<Guarantee Rate>)-Floor(<Begin NBV>*<Original Rate>)), 1, <Revised Rate>, <Original Rate>)` | Guarantee Rate, Original Rate, Revised Rate; explicit units |
+
+For the switch, collect the three rates with explicit units and pass them through
+`--rates` as decimal fractions (`0.02` = 2%). Use the returned `formula_rates`
+in the Formula child row. Do not copy example rates or request sample asset values.
+Example using synthetic rates:
+
+```sh
+python3 pillars/erp/financials/fixed-assets/manage-depreciation-methods/scripts/validate_formula.py \
+  --prepare-formula 'Decode(Sign(Floor(<Cost>*<Guarantee Rate>)-Floor(<Begin NBV>*<Original Rate>)), 1, <Revised Rate>, <Original Rate>)' \
+  --rates '{"GuaranteeRate":"0.01","OriginalRate":"0.02","RevisedRate":"0.03"}' \
+  --dry-run
+```
+
+Retain the preparation receipt. Other formulas require supported conversion
+evidence; do not rewrite them to fit these profiles. Preparation is local only;
+the existing target-verification and import-approval workflow still applies.
 
 ### Life Normalization
 
@@ -86,24 +114,31 @@ Oracle API documentation or proof of the target environment's release.
 
 ### Formula Calculation Checks
 
-Use [the local checker](../scripts/validate_formula.py) for the approved actual
-expression. It implements the numeric subset of the shared UI calculation logic,
+Use [the local checker](../scripts/validate_formula.py) for the approved business
+or actual expression. The business token `<Life>` maps to `LIFE_IN_YEARS` for
+local evaluation only; the source fingerprint retains the original text. It
+implements the numeric subset of the shared UI calculation logic,
 including required-input checks and final rounding to ten decimal places. It
-executes no SQL or Java and does not generate displayed/actual/parsed expressions.
+executes no SQL or Java. Calculation mode does not generate import expressions;
+the separate preparation mode above supports only its maintained profile.
 For a standalone local test, do not enter the create/import graph, require a Run
 Book, authenticate or change a method. Formula creation uses this check through
 resolve_method_formula_design when examples are supplied or testing is requested.
 
-1. Recover the approved formula source and test values from the request. Use
+1. Recover the approved business formula or supplied actual expression and test values from the request. Use
    only inputs referenced by that expression. Reuse explicitly supplied method
    life in years for a life-based example; ask for other missing test inputs.
    Remaining Life 1/2 are years; Remaining Life in Months is a month count.
-   Keep the selected expression unchanged, including constants and whitespace.
+   Preserve the source expression unchanged, including constants and whitespace;
+   the helper translates the supported business token internally for arithmetic.
 2. Invoke the checker for each confirmed example. Expected rates are decimal
    fractions: convert an explicitly stated 40% to 0.4. Never use the checker's
    own output as its expected answer. From the repository root, for example:
 
    ```sh
+   python3 pillars/erp/financials/fixed-assets/manage-depreciation-methods/scripts/validate_formula.py \
+     --formula '1/<life>' --inputs '{"LIFE_IN_YEARS":"5"}' --expected-rate 0.2
+
    python3 pillars/erp/financials/fixed-assets/manage-depreciation-methods/scripts/validate_formula.py \
      --formula 'GREATEST(2 / LIFE_IN_YEARS, 1 / REMAINING_LIFE1)' \
      --inputs '{"LIFE_IN_YEARS":"5","REMAINING_LIFE1":"4"}' --expected-rate 0.4
@@ -199,13 +234,13 @@ explicit schema conflict instead of changing the mapping.
 | RateSourceRule for Calculated / Table | CALCULATED / TABLE | Apply to the corresponding header and applicable Table rate rows; no invented Calculated rate rows |
 | DeprnBasisRule for Cost | COST | Business Calculation Basis only; distinct from the Flat-only numeric DeprnBasisRuleId. Other basis encodings need their own supported mapping |
 | DepreciateLastyearFlag | YES / NO for explicit business choices | Use the business choice from ora_defaulting_rules.md or the customer |
-| StlMethodFlag | Calculated: YES, fixed. Flat-rate, Formula and Production: NO, fixed. Table: default NO; explicit YES / NO | Match the UI: disabled for Calculated, Flat-rate, Formula and Production; editable for Table. Reject conflicting fixed-setting requests. This flag profile does not resolve the unsupported Production import batch |
+| StlMethodFlag | Calculated: YES, fixed. Flat-rate and Formula: NO, fixed. Table: default NO; explicit YES / NO | Match the UI: disabled for Calculated, Flat-rate and Formula; editable for Table. Reject conflicting fixed-setting requests. |
 | UseLifeInPeriodsFlag | Y / N when applicable and explicitly selected | Do not use YES / NO for this column or add a period-life value to Flat |
 | ExcludeSalvageValueFlag | NO only where the selected subtype profile proves it; omitted nonapplicable field stays blank | Nonblank YES and other subtype combinations require their own evidence; no universal conversion |
 | Flat LifeInMonths | True empty field for non-life-based Flat | Do not invent zero or a useful life |
 | Flat BasicRate; AdjustingRate; AdjustedRate | Decimal fractions; divide explicit percentages by 100; derive AdjustedRate using ora_defaulting_rules.md | Populate all three fields; do not assume importer derivation |
 | Table Rate | Decimal fraction; divide an explicit percentage by 100 (20% becomes 0.2); preserve an explicitly supplied fraction | Apply only to the Table rate-service member; retain every supplied Year/PeriodPlacedInService coordinate |
-| Formula AnnuityDeprnFlag and unsupported explicit flag values | Require selected-field evidence before packaging | A blank exported value does not establish the literal for an explicitly enabled option |
+| Formula AnnuityDeprnFlag | FSCR create policy: `Y` for Yes, `N` for No; blank when omitted | Use the explicit annuity choice. No separate flag-value verification or populated example is required before packaging |
 
 Business defaults are owned by ora_defaulting_rules.md; lookups above resolve
 reference sets, rule names and Formula evidence.
@@ -221,7 +256,7 @@ reference sets, rule names and Formula evidence.
 | Formula details | FormulaActual, FormulaDisplayed, FormulaParsed are string; OriginalRate, RevisedRate, GuaranteeRate are decimal | Presence of parsed/actual fields does not prove automatic formula parsing. Do not manufacture engine expressions. |
 | Table rate details | Year and PeriodPlacedInService are int; Rate is decimal; keys are unqualified | Do not put the matrix in the table-header member or copy qualified flat/formula keys into this member. |
 | Audit fields | CreationDate and LastUpdateDate are dateTime; CreatedBy, LastUpdatedBy, LastUpdateLogin are string | Apply Audit-Field Defaults; header-only exports contain no date/dateTime sample format. |
-| Annuity flag | AnnuityDeprnFlag is string only in the reference formula header | Do not add that column to calculated, table, or flat header CSVs; verify target-supported flag value separately. |
+| Annuity flag | AnnuityDeprnFlag is string only in the reference formula header | Apply the FSCR create policy above; do not add the column to calculated, table, or flat header CSVs. |
 | Delete marker | MarkForDelete is string on each header | Apply Create Blank Defaults on create. Reject any marker requesting deletion. Header presence does not authorize deletion or establish other nonblank marker values. |
 
 ### Import Batches
@@ -237,8 +272,10 @@ reference sets, rule names and Formula evidence.
 Retain these relationships in the original metadata; do not hand-rewrite its
 service or node paths. ZIP member order is not ImportSequence. Do not populate
 the same requested method in every header merely because the schemas overlap.
-The template has no separately named Production batch; do not infer its mapping
-to CalculatedDepreciationMethod without further target-supported evidence.
+Production creation is outside this skill's current FSM route. The inspected
+VM migration implementation exports Calculated, Formula, Flat and Table and has
+no dedicated Production import dispatch; generic import acceptance is unverified.
+Do not manufacture a Production batch or reuse the Calculated batch to bypass scope.
 
 ### Business Fields and Export Mapping
 
@@ -287,7 +324,7 @@ the numbered labels below are placeholders. Exact CSV names remain internal.
 | Disabled | DisabledFlag | Apply field-wise rules and proven target serialization in the applicable member. |
 | Guarantee Rate Method | GuaranteeRateMethodFlag | Apply field-wise rules and proven target serialization in the applicable member. |
 | Japan Impairment Calculation Basis | JpImpCalcBasisFlag | Apply field-wise rules and proven target serialization in the applicable member. |
-| Annuity Method | AnnuityDeprnFlag | Apply field-wise rules and proven target serialization in the applicable member. |
+| Annuity Method | AnnuityDeprnFlag | Apply the FSCR create policy: explicit Yes -> `Y`, explicit No -> `N`, omitted -> blank. |
 | Formula Parent Method Code | ORA_FA_DEP_FLAT_FORMULA_RATE.MethodCode | Exact owning formula parent value; retain the qualified column name in the CSV only. |
 | Formula Parent Life in Months | ORA_FA_DEP_FLAT_FORMULA_RATE.LifeInMonths | Exact owning formula parent value; retain the qualified column name in the CSV only. |
 | Formula Parent Reference Data Set | ORA_FA_DEP_FLAT_FORMULA_RATE.SetCode | Exact owning formula parent value; retain the qualified column name in the CSV only. |
@@ -386,7 +423,7 @@ and a verified existing no-op without DFF changes do not invoke this resolver.
 
 | Situation | What Happens |
 |---|---|
-| Existing identity found | Compare all requested header fields and applicable complete child configuration. Classify Existing-Identical only with complete equivalent evidence; otherwise Existing-Different or Comparison-Incomplete. Disabled matches must be disclosed and cannot be silently reused or duplicated. |
+| Existing identity found | Compare all requested header fields and applicable complete child configuration. Classify Existing-Identical only with complete equivalent evidence; otherwise Existing-Different or Comparison-Incomplete. Apply Disabled State Verification in ora_defaulting_rules.md: blank/null alone is not an issue when no state was requested. Explicitly disabled matches must be disclosed and cannot be silently reused or duplicated. |
 | Create request conflicts | Present exact business differences and request a different identity for creation. Changes to an existing definition or its children are outside this skill's current scope; never reinterpret create as update. |
 | Fresh target export is required | Use resolve_method_export_metadata for schema and resolve_method_child_configuration for explicitly authorized populated state. Record target, task, scope, terminal export result, artifact integrity, and metadata coverage. A schema-only template cannot prove existing data or update eligibility. |
 | Undocumented BOSS fields or filters | Do not infer camelCase names from database columns. Record the rejected or absent contract. For the existing-method view, use the declared populated-export fallback; other unresolved lookups stop until their own contract is established. |
@@ -432,9 +469,7 @@ stops the proposed batch before mutation.
 | Calculated | Confirmed life and intended basis; annual straight-line rate is derived from life | Book calendar and category assignment |
 | Table | Approved rate matrix indexed by year of life and prorate period, life, intended period structure, and basis | Calendar/prorate-convention setup |
 | Flat-rate | Approved basic/adjusting combinations, units, and calculation basis | Bonus rules and asset-specific selections |
-| Formula | Approved formula representations, life when required and basis | Calculation testing is separate and performed only when requested through a supported route |
-| Production | Confirmed production-method semantics and target-supported header fields | Asset unit of measure/capacity, production uploads, tax/corporate restrictions, and CIP/group restrictions are assignment/transaction concerns |
-| Annuity | Formula subtype, annuity option, intended life and approved formula | Feature opt-in, Allow annuity depreciation on a book, monthly calendars, and interest-rate assignment |
+| Formula | Approved formula representations, life when required and basis; include the annuity option when requested or supplied in the design, following Business Formula Intake in ora_input_validation.md | Calculation testing is separate and performed only when requested through a supported route. For annuity use, feature opt-in, Allow annuity depreciation on a book, monthly calendars, and interest-rate assignment are separate work |
 
 ### Current-Target Contract Verification
 
@@ -458,7 +493,7 @@ and affected source rows for the unchanged request.
 
 | Outcome | Condition | Output |
 |---|---|---|
-| definition_only | Exact compatible enabled parent matches; no detail changes requested | Reuse definition; no import. |
+| definition_only | Exact compatible parent matches under Disabled State Verification; no detail changes requested | Reuse definition; no import. |
 | details_present | All requested details/material fields match complete current evidence | Reuse definition and details; no import. |
 | details_missing | Requested detail is absent from complete coverage of an existing parent | Return out of scope; adding details amends an existing definition and is not supported by this create-only route. |
 | blocked | Coverage, encoding, mapping or required fields remain unknown/differing/ambiguous | Return exact issues; no automatic create/update or partial batch import. |

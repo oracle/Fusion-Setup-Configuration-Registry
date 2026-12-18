@@ -1,6 +1,6 @@
 # Common design enforcement
 
-Source: current Learning guidance, PM FDD and existing provider boundaries in
+Source: current Learning guidance and the provider boundaries documented in
 ../references/taxonomy-and-sources.md. Rules evaluate authoritative provider
 results, not an assumed local tenant baseline. No policy correction silently
 replaces supplied data or creates a related setup object.

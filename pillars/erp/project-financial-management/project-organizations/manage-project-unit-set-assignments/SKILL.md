@@ -190,10 +190,10 @@ Read this manifest's Task Rule Execution Contract, then the current compiled reg
 1. Select the implementation project, exact environment and this task's active Run Book under core.runbook. Before acquiring any source, invoke the local `scripts/begin_request.py --project-root project/<project_id>` bootstrap as described in [native preparation](references/native-preparation.md). Carry its returned run ID, start time, business date, target and caller-owned correlation tag unchanged into the evidence bundle and receipts. The tag is not authentication proof; the host separately establishes the authenticated context through the declared services. Validate the input contract and acquire fresh authoritative task and prerequisite exports through shared.setup-export.task-level-export. The host performs these declared service handoffs; the Run Book is not itself an export or transformation command. Record exact request provenance and completed process/log receipts before supplying original artifacts to the lookup node. Obtain a current same-task template for a change. An update request selects populated setup-data exports as a required workflow dependency; template-only export is not a baseline.
 2. Resolve an exact Project Unit Code or exact Project Unit Name against the complete active/effective joined organization, information and classification evidence. A name-only request must identify exactly one portable unit; obtain its stored business code and native identifier from that evidence, never by text inference. If both code and name are supplied they must agree; an explicitly invalid code is not silently ignored. Read both assignments, the default set and requested set membership through the declared resolvers. Project Unit Code is the project-unit information code, not the generated organization code.
 3. Run the task graph without a readiness override. Preserve omitted existing assignments. Propose a verified project-unit default only for a missing assignment without a supplied valid set. Compare optional expected current values and detect a verified no-op before package preparation.
-4. For a change, invoke the declared `scripts/prepare_assignments.py` adapter under [native preparation](references/native-preparation.md). Supply the business request and fresh original evidence references; the adapter independently joins identity/reference evidence, applies defaults/guards, and preserves the current template's metadata and header order. Acquire the full options export as the before-state for default preservation. Create one new original native input ZIP inside the selected project, then hand that exact original file to core.data-loader using the active Run Book task context. Apply shared.validation.setup-data-validator and shared.validation.reference-data-validator and the owning Data Loader Task Hook checks. A dry-run, local trace or `ORIGINAL_INPUT_PREPARED` is not approval or execution.
-5. Show target, unit code/name/identifier, both current/proposed assignments, applied defaults and the immutable package checksum. Use core.data-loader/core.runbook's authoritative Task Hook approval workflow. A change to target, identity, current state, proposed values or package invalidates approval. Re-read current assignments at the execution gate and stop on any mismatch.
-6. After exact approval, submit once through core.data-loader in FSM mode. Persist the artifact hash, returned process/request identity and result before polling or any next action. On uncertain acceptance or partial failure, stop and reconcile through fresh reads; never replay or switch transport automatically.
-7. Require terminal process success and an independent fresh task export plus assignment GET. Verify both Set Codes and Set IDs, unit identity, the preserved assignment, unchanged project-unit default and all other baseline assignments. Only then report completed and release downstream setup dependencies. An accepted request or prepared package is insufficient.
+4. For a change, invoke the declared `scripts/prepare_assignments.py` adapter under [native preparation](references/native-preparation.md). Supply the business request and fresh original evidence references. The adapter independently joins identity/reference evidence, applies defaults and guards, and preserves the current template's metadata and header order. Acquire the full options export as the before-state for default preservation. Send the original native ZIP through [Data Loader's task-routed FSM handoff](references/native-preparation.md#data-loader-handoff-and-execution) with the selected Run Book task. Apply shared.validation.setup-data-validator and shared.validation.reference-data-validator before approval.
+5. Evaluate the exact Task Hook plan against the final preflight ZIP and current task evidence. Before approval, re-read current assignments at the execution gate and stop on any mismatch. Use the owning Data Loader preview and approval flow for the selected target, unit, current and proposed assignments, applied defaults and checksum-bound artifact. A change to target, unit, current state, proposed values or package requires fresh validation and approval.
+6. Submit once through Data Loader's approved preflight workflow with the verified Task Hook envelope. Retain the artifact hash, actual returned identifiers and redacted result as project evidence, then return Data Loader's accepted-initiation report. On uncertain acceptance or partial failure, reconcile the original request through the declared owners before considering another submission.
+7. On a separately requested status check, require terminal import success, then verify persisted setup data using fresh populated exports of this task and its owning project-unit options task through shared.setup-export.task-level-export. Match the verified project-unit name and each reference group to exactly one row with the expected Set Code, including any preserved assignment. Compare non-target assignment rows and the options/default with the before-state. Follow the [export acceptance checks](references/native-preparation.md#post-import-verification) before reporting completed or releasing downstream setup dependencies.
 
 Read and export requests return verified current state without preparing a mutation. A validate or update request whose two final values already exist returns ALREADY_CONFIGURED with no write. A missing row is a proposed create requiring the same exact approval as an update.
 
@@ -232,14 +232,13 @@ original external identities for reconciliation. A generic execution guide
 does not expand this task's allowed lookups, waiver policy or write routes;
 missing readiness is not waived here.
 
-For a selected FSM import only, Data Loader owns captured-source validation,
-Task Hook handoff, preview, single approval and one-attempt submission under
-its published session contract. Other declared API/read/export operations keep
-their existing owning workflow and approval gates. Never use a validation
-terminal as approval, switch transport after failure or automatically retry an
-uncertain write. Retain sanitized diagnostics and resume/reconcile the original
-request through its selected route; business completion needs independent
-readback of requested and preserved state.
+For a selected FSM import, Data Loader owns file-based preflight, Task Hook,
+preview, approval and submission. Use the final artifact from its retained
+preflight for Task Hook validation and bind the preview to that artifact's
+digest. Other declared API/read/export operations keep their owning workflows
+and approval gates. A validation terminal authorizes no write. Retain sanitized
+diagnostics and reconcile the original request through its selected route.
+Business completion requires fresh post-import exports that confirm the requested and preserved state.
 
 ## Native Package Contract
 
@@ -255,11 +254,11 @@ Synthetic business rows, to be inserted into the current template by the declare
 "US_PROJECT_TXN","Consulting US Project Unit","Project Transaction Types","PJF_TRANSACTION_TYPES"
 ```
 
-FSM and CSV are one setup-data route. REST GET is used for reference verification and independent readback through core.fusion-api.rest-api-client; direct REST writes are outside this skill's selected contract. ESS is only the FSM background execution stage, with no standalone task job. FBDI and HDL are outside the task contract. Do not substitute another route after a failure.
+FSM and CSV are one setup-data route. REST GET is used for reference verification through core.fusion-api.rest-api-client and can supplement export verification with internal IDs when needed. Direct REST writes are outside this skill's selected contract. ESS is only the FSM background execution stage, with no standalone task job. FBDI and HDL are outside the task contract. Do not substitute another route after a failure.
 
 ## Completion Result
 
-Return task code/name, status, operation, target, unit code/name/identifier, both reference groups with Set Code and Set ID, created/updated/no-op disposition, defaults, checksum, process/request ID, errors and safe resume stage. Local preparation reports PREPARATION_VALIDATED or ORIGINAL_INPUT_PREPARED; only the owning validated Data Loader session can reach its approval preview, and only independently verified execution returns completed. Preserve verified partial outcomes without claiming atomic rollback or resubmitting the whole package.
+Record task code/name, status, operation, target, unit code/name/identifier, both reference groups with Set Code, created/updated/no-op disposition, defaults, checksum, available process/request IDs, errors and safe resume stage. Include Set IDs when verified by assignment GETs. Local preparation reports `PREPARATION_VALIDATED` or `ORIGINAL_INPUT_PREPARED`. A Data Loader approval preview requires successful preflight and Task Hook validation. Return the owning Data Loader reports unchanged. Report completed only after independent verification, and preserve verified partial outcomes for reconciliation.
 
 For a missing owning default or stale expected-current guard, surface the producer's `recommended_action` verbatim to the user. Do not automatically change a default or guard, infer renewed intent, or perform a write; a new request uses fresh workflow evidence.
 
@@ -274,21 +273,15 @@ source integrity, readiness and supported transitions before evaluating rules.
 It does not compile arbitrary resource edits at runtime. A task maintainer must
 review and recompile changed rules through the existing authoring workflow,
 refresh the task-local integrity record, and run the task tests before release.
-The integrity record detects drift; it is not authentication or execution approval.
-Its trace records the checks actually reached; it does not replace evaluation of
-Data Loader's captured source or the Task Hook's ordered resource results.
-Use `--result-output` with the selected project root to retain that original
-pre-session result and trace directly; do not reconstruct a missing past trace.
-
-`PREPARATION_VALIDATED` is a local dry-run; `ORIGINAL_INPUT_PREPARED` identifies a
-new original source file. Neither means `READY_FOR_APPROVAL` in a Data Loader
-session. Verified read/no-op returns no candidate ZIP. Keep the original source
-and its permitted provenance separate from Data Loader's memory-only captured
-records, mappings, preview, approval and generated submission payloads.
+The integrity record detects drift. Use `--result-output` with the selected
+project root to retain the original preparation result and trace. The trace
+records the checks actually reached during preparation. Task Hook evaluates the
+final Data Loader artifact in its own validation step and records ordered resource
+results. Verified reads and no-ops return without a candidate ZIP.
 
 ## Minimal Happy Path
 
-Resolve one existing sandbox project unit and a valid different Project Definition set. Request that one change and omit Project Transaction Types so its current value is preserved. Follow the normal Run Book, preview, checksum-bound approval, one FSM import and independent verification of both assignments. Authoring prepares the candidate; its live update/readback remains not run until the runtime flow executes.
+Resolve one existing sandbox project unit and a valid different Project Definition set. Request that one change and omit Project Transaction Types so its current value is preserved. Follow the normal Run Book, preview, checksum-bound approval and one FSM import. After terminal import success, export both tasks and verify the changed assignment, the preserved assignment and the rest of the baseline.
 
 ## Public Guidance
 

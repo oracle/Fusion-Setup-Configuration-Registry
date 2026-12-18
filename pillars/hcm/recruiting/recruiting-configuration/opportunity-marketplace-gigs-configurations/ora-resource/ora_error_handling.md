@@ -14,7 +14,7 @@ Source: Opportunity Marketplace Gigs Configurations SKILL.md and FSCR — Opport
 | The eligibility profile is already assigned | List active unused Opportunity Marketplace eligibility profiles and require the user to select one. |
 | No active unused Opportunity Marketplace eligibility profile is available | Stop and report that no profile can be selected for the new configuration. |
 | A reference lookup returns no exact match or multiple matches | Stop; do not select a value automatically. |
-| A valid location has no proven FSM geography-element tuple | Stop; do not serialize the LOV `CountryCode` as an element value or use generic `en` as an element-language code. Obtain the hierarchy tuple from current task data and regenerate the preview. |
+| A location lacks a unique qualified node, consistent parent chain, or a populated element's language mapping | Stop with the missing, ambiguous, or conflicting evidence. For missing language only at a non-country element, apply the documented parent-language fallback. Do not collapse a path, guess a language, or treat a failed export as empty. |
 | A generated availability-context identifier is blank, not 32 uppercase hexadecimal characters, reused, or incorrectly linked to its parent | Correct the generated identifiers and parent-child references, then generate a new preview. |
 | The export or candidate archive fails package preflight | Preserve the archive, correct it, and generate a new preview. |
 | An approval request lacks a complete tabular candidate preview | Stop; show the root, translation, availability-context, and child-filter candidate rows using business values before requesting import approval. Keep generated identifiers internal. |

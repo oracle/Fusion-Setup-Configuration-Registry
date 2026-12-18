@@ -7,13 +7,14 @@
 | 1 | Run Book | Create or select the project Run Book and confirm it is active before a data-changing action |
 | 2 | Data Loader preflight | Validate the immutable Benefit Groups HDL artifact with core.data-loader |
 | 3 | Supplied legal employer | Validate LegalEmployer through the workflow-selected read-only LOV; retain unverified_forbidden on 403 |
+| 4 | Advisory name uniqueness | Complete applicable name checks, exact recommendation decisions, Apply revalidation, and final warning acknowledgement before loader preview |
 
 ## Dependency Rules
 
 | Dependency ID | Dependency | Mandatory | Applies When | Status | Value Source | Resolver | Why | User Guidance | Values to Fill |
 |---|---|---|---|---|---|---|---|---|---|
 | active_runbook | Active Run Book | Yes | Create, Update, or Delete | Verify | Project Run Book state | | Associates the approved data load with the implementation task | Create or select a Run Book and confirm active status | Active Run Book context |
-| validated_hdl_artifact | Validated HDL artifact | Yes | Create, Update, or Delete | Verify | core.data-loader preflight | | Prevents submission of a changed or malformed artifact | Validate the immutable Benefit Groups HDL artifact | Approved artifact checksum and path |
+| validated_hdl_artifact | Validated HDL artifact | Yes | Create, Update, or Delete | Verify | core.data-loader preflight | | Prevents submission of a changed or malformed artifact | Validate the immutable Benefit Groups HDL artifact; after Apply regenerate and revalidate it before loader preview and separate approval | Validated artifact checksum and path; approval remains owned by core.data-loader |
 | supplied_legal_employer | benefitGroups.LegalEmployer | Conditional | An included row supplies LegalEmployer | Verify | Selected read-only legalEmployersLov or another workflow-approved authoritative check | | Distinguishes an invalid value from an access-denied check | Record the field status; 403 is unverified_forbidden and does not fail field validation | Per-row LegalEmployer validation status |
 
 ## Dependency Classification

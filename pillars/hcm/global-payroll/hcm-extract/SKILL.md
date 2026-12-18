@@ -84,7 +84,7 @@ applicability:
   countries:
     - "All"
   fusion_releases:
-    - "Current Oracle Fusion Cloud release"
+    - "11.13.27.01.0 or later"
 side_effects: []
 required_privileges: []
 ---
@@ -104,6 +104,22 @@ Use this functional-area skill after Payroll scope is confirmed and the project 
 - Pillar: `HCM`
 - Offering: `Global Payroll` (`ORA_GLOBAL_PAYROLL`)
 - Functional area / Setup Object: `HCM Extract` (`ORA_HCM_EXTRACT`)
+
+## Minimum Release Availability
+
+Every task in this functional area requires the exact target environment's
+current release to be **11.13.27.01.0 or later**, inclusive. Before any task-specific
+operation, route through the selected nested task's Minimum Release Availability
+gate and compiled release lookup/check nodes. This applies to both tasks
+listed below, including functional-area requests, extract and reference reads,
+metadata, sample generation, export, validation, preparation, preview, and import.
+
+A verified lower release makes the tasks unavailable. Missing, invalid, or failed
+release verification blocks execution. Do not bypass a task's gate through
+functional-area export, another route, or a registry-readiness override.
+Only release-discovery preflight may run before eligibility passes.
+Informational help may explain availability without executing the tasks.
+This controls FSCR availability and does not change Fusion server-side API permissions.
 
 ## Setup Tasks
 

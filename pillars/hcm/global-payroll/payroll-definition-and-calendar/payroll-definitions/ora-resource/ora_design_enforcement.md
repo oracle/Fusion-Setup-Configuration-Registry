@@ -35,7 +35,8 @@
 | A generated schedule is created or extended | Error | | A payroll name is duplicated within the definition | Use unique names throughout the generated schedule | Yes |
 | DateEarned is generated or adjusted | Error | | DateEarned falls outside the payroll period effective dates | Correct the calendar event date before preparation | Yes |
 | A PayrollTimePeriod is adjusted | Error | | An application-generated source key is invented or target-confirmed user keys are missing | Use the documented PayrollCode, LDG, PeriodCategory, StartDate, and any additional target-confirmed user keys | Yes |
-| Ledger, costing accounts, negative-payment behavior, DFF, or EFF data is proposed | Error | resolve_payroll_ledger_by_ldg | The target business-object export does not confirm the attribute and constraints | Omit the field until target metadata confirms it; a lookup route alone does not establish HDL support | Yes |
+| A ledger is supplied | Error | resolve_payroll_ledger_by_ldg | Identity is unresolved, ambiguous, or conflicts with another supplied identifier; paging is incomplete; target HDL mapping or a target-required eligibility check is unconfirmed | Resolve using the Ledger Lookup procedure and use the supported LedgerId. Do not silently omit a requested ledger, infer LedgerCode from its name, or invent LDG eligibility from this LOV | Yes |
+| Costing accounts, negative-payment behavior, DFF, or EFF data is proposed | Error | | The target business-object export does not confirm the attribute and constraints | Omit the field until target metadata confirms it; a lookup route alone does not establish HDL support | Yes |
 | Delete, end-date, correction, or retroactive time-period behavior is proposed | Error | | The target metadata does not confirm the action and key contract | Stop and obtain target-pod evidence before preparation or execution | No |
 | A localized field, label, period type, flexfield, or validation is used | Error | | It is generalized from another country or is absent from target metadata | Validate it against the intended LDG, localized UI, and target View Business Objects export | Yes |
 | Any lookup contract field remains unresolved | Error | | A live lookup or production-readiness claim depends on the unresolved contract | Keep the task incomplete and obtain target-pod evidence | No |
@@ -51,7 +52,7 @@
 | resolve_period_type_by_legislation | PayrollDefinition selects a period type or calendar pattern | PeriodTypeCode and target-supported dynamic or fixed-date behavior | ora_reference_lookups.md |
 | resolve_organization_payment_method_by_ldg_and_date | PayrollDefinition or ValidPaymentMethod selects an OPM | OrgPaymentMethodId, OPM name, base name, payment type, category, currency, LDG, and effective range | ora_reference_lookups.md |
 | resolve_payroll_definition_by_ldg_and_effective_date | PayrollDefinition is updated or extended | PayrollId, exact name, LDG, Consolidation Group / Consolidation Set, period type, effective dates, and audit evidence | ora_reference_lookups.md |
-| resolve_payroll_ledger_by_ldg | Target metadata confirms a ledger field | Target-supported ledger reference | ora_reference_lookups.md |
+| resolve_payroll_ledger_by_ldg | A ledger identity is supplied | One exact ledger identity, target-supported LedgerId mapping, and separately evidenced eligibility when required; no lookup when omitted | ora_reference_lookups.md |
 
 ## Task Nodes
 

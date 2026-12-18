@@ -5,156 +5,25 @@
     {
       "task_code": "PAY_CONFIGURE_LEGISLATIONS_FOR_HUMAN_RESOURCES",
       "task_name": "Configure Legislations for Human Resources",
-      "start_node": "CLHR.VALIDATE_INPUT",
+      "start_node": "CLHR.LOOKUP_RELEASE",
       "nodes": [
         {
-          "id": "CLHR.VALIDATE_INPUT",
+          "id": "CLHR.LOOKUP_RELEASE",
           "node_type": "step",
           "sequence": 1,
-          "action_type": "validate_input",
-          "execution_route": "local",
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
           "transitions": {
-            "valid": "CLHR.CHECK_READINESS",
-            "invalid": "CLHR.ERROR"
+            "passed": "CLHR.CHECK_RELEASE",
+            "failed": "CLHR.RELEASE_BLOCKED"
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Validate operation and supplied shapes only; Create may omit its target or rule inputs until available-legislation selection and options; Delete retains its required target; defer resolved-value checks to the selected branch",
-          "source": {
-            "file": "ora_input_validation.md",
-            "anchor": "task-nodes",
-            "line": 104
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "CLHR.CHECK_READINESS",
-          "node_type": "step",
-          "sequence": 2,
-          "action_type": "resolve_dependency",
-          "execution_route": "local",
-          "transitions": {
-            "ready": "CLHR.SELECT_OPERATION",
-            "blocked": "CLHR.ERROR"
-          },
-          "prerequisites": [
-            "CLHR.VALIDATE_INPUT"
-          ],
-          "on_failure": "stop",
-          "applies_when": "Every request; evaluate only applicable prerequisites without making external calls",
-          "source": {
-            "file": "ora_dependency_readiness.md",
-            "anchor": "task-nodes",
-            "line": 62
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "CLHR.SELECT_OPERATION",
-          "node_type": "decision",
-          "sequence": 3,
-          "action_type": "evaluate_result",
-          "execution_route": "local",
-          "transitions": {
-            "search": "CLHR.SEARCH_DEFAULTS",
-            "create": "CLHR.ENFORCE_CREATE_SCOPE",
-            "delete": "CLHR.ENFORCE_DELETE_SCOPE",
-            "verify_delete": "CLHR.ENFORCE_VERIFY_SCOPE",
-            "unsupported": "CLHR.ERROR"
-          },
-          "prerequisites": [
-            "CLHR.CHECK_READINESS"
-          ],
-          "on_failure": "stop",
-          "applies_when": "Apply the Operation selection field rule to the normalized business operation; RestAction never selects a branch",
-          "source": {
-            "file": "ora_input_validation.md",
-            "anchor": "task-nodes",
-            "line": 105
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "CLHR.SEARCH_DEFAULTS",
-          "node_type": "step",
-          "sequence": 4,
-          "action_type": "apply_default",
-          "execution_route": "local",
-          "transitions": {
-            "applied": "CLHR.ENFORCE_SEARCH_SCOPE",
-            "unchanged": "CLHR.ENFORCE_SEARCH_SCOPE",
-            "invalid": "CLHR.ERROR"
-          },
-          "prerequisites": [
-            "CLHR.SELECT_OPERATION"
-          ],
-          "on_failure": "stop",
-          "applies_when": "Search only; initialize omissions and page-start controls without changing supplied filters",
-          "source": {
-            "file": "ora_defaulting_rules.md",
-            "anchor": "task-nodes",
-            "line": 37
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "CLHR.ENFORCE_SEARCH_SCOPE",
-          "node_type": "step",
-          "sequence": 5,
-          "action_type": "design_enforcement",
-          "execution_route": "local",
-          "transitions": {
-            "allowed": "CLHR.SEARCH",
-            "unsupported": "CLHR.ERROR"
-          },
-          "prerequisites": [
-            "CLHR.SEARCH_DEFAULTS"
-          ],
-          "on_failure": "stop",
-          "applies_when": "Search only; preserve its read-only scope without applying Delete prerequisites",
-          "source": {
-            "file": "ora_design_enforcement.md",
-            "anchor": "task-nodes",
-            "line": 75
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "CLHR.SEARCH",
-          "node_type": "step",
-          "sequence": 6,
-          "action_type": "reference_lookup",
-          "execution_route": "fusion-rest",
-          "transitions": {
-            "matches": "CLHR.COMPLETE",
-            "no_matches": "CLHR.COMPLETE",
-            "multiple_matches": "CLHR.COMPLETE",
-            "error": "CLHR.ERROR"
-          },
-          "prerequisites": [
-            "CLHR.ENFORCE_SEARCH_SCOPE"
-          ],
-          "on_failure": "stop",
-          "applies_when": "Search only; run find_installed_legislations and all its applicable pages and diagnostics",
+          "applies_when": "Before every task-specific operation, execute only find_target_environment_release through its declared core Fusion Common route. No legislation, reference, metadata, artifact or loader operation precedes release eligibility. Informational help performs no task operation and needs no lookup.",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 284
+            "line": 9
           },
           "readiness": {
             "status": "ready",
@@ -162,103 +31,49 @@
           }
         },
         {
-          "id": "CLHR.ENFORCE_DELETE_SCOPE",
+          "id": "CLHR.CHECK_RELEASE",
+          "node_type": "decision",
+          "sequence": 2,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "CLHR.INPUT",
+            "failed": "CLHR.RELEASE_BLOCKED"
+          },
+          "prerequisites": [
+            "CLHR.LOOKUP_RELEASE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only the Release gate rule: compare five verified numeric components of the selected target's current releaseVersion against (11, 13, 27, 1, 0), inclusively. Unknown/invalid/failed evidence or a lower release blocks execution; a readiness override cannot bypass this gate.",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 168
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CLHR.INPUT",
           "node_type": "step",
           "sequence": 10,
-          "action_type": "design_enforcement",
-          "execution_route": "local",
-          "transitions": {
-            "allowed": "CLHR.RESOLVE_DELETE_TARGET",
-            "unsupported": "CLHR.ERROR"
-          },
-          "prerequisites": [
-            "CLHR.SELECT_OPERATION"
-          ],
-          "on_failure": "stop",
-          "applies_when": "Delete only; pre-lookup scope and route gate, not the post-lookup target check",
-          "source": {
-            "file": "ora_design_enforcement.md",
-            "anchor": "task-nodes",
-            "line": 76
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "CLHR.RESOLVE_DELETE_TARGET",
-          "node_type": "step",
-          "sequence": 11,
-          "action_type": "reference_lookup",
-          "execution_route": "fusion-rest",
-          "transitions": {
-            "matched": "CLHR.DELETE_DEFAULTS",
-            "no_matches": "CLHR.ERROR",
-            "selection_required": "CLHR.ERROR",
-            "conflict": "CLHR.ERROR",
-            "error": "CLHR.ERROR"
-          },
-          "prerequisites": [
-            "CLHR.ENFORCE_DELETE_SCOPE"
-          ],
-          "on_failure": "stop",
-          "applies_when": "Delete only; run resolve_installed_legislation_for_delete and retain the selected code/environment without constructing or loading a file",
-          "source": {
-            "file": "ora_reference_lookups.md",
-            "anchor": "task-nodes",
-            "line": 285
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "CLHR.DELETE_DEFAULTS",
-          "node_type": "step",
-          "sequence": 12,
-          "action_type": "apply_default",
-          "execution_route": "local",
-          "transitions": {
-            "applied": "CLHR.VALIDATE_DELETE_CONTRACT",
-            "unchanged": "CLHR.VALIDATE_DELETE_CONTRACT",
-            "invalid": "CLHR.ERROR"
-          },
-          "prerequisites": [
-            "CLHR.RESOLVE_DELETE_TARGET"
-          ],
-          "on_failure": "stop",
-          "applies_when": "Delete only after unique target resolution; compute fixed values without changing a prepared immutable archive",
-          "source": {
-            "file": "ora_defaulting_rules.md",
-            "anchor": "task-nodes",
-            "line": 38
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "CLHR.VALIDATE_DELETE_CONTRACT",
-          "node_type": "step",
-          "sequence": 13,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
-            "valid": "CLHR.ENFORCE_DELETE_DESIGN",
-            "invalid": "CLHR.ERROR"
+            "passed": "CLHR.PREFLIGHT",
+            "failed": "CLHR.ISSUES"
           },
           "prerequisites": [
-            "CLHR.DELETE_DEFAULTS"
+            "CLHR.CHECK_RELEASE"
           ],
           "on_failure": "stop",
-          "applies_when": "Validate resolved values and prospective DAT shape in phase=prepare; in phase=validate_artifact inspect the actual final archive without changing its bytes",
+          "applies_when": "After the release eligibility rule in ora_design_enforcement.md passes, evaluate INPUT checks against supplied values without demanding later resolved/defaulted fields.",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 106
+            "line": 11
           },
           "readiness": {
             "status": "ready",
@@ -266,22 +81,672 @@
           }
         },
         {
-          "id": "CLHR.ENFORCE_DELETE_DESIGN",
+          "id": "CLHR.PREFLIGHT",
           "node_type": "step",
-          "sequence": 14,
+          "sequence": 15,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
-            "allowed": "CLHR.DELETE_READY",
-            "blocked": "CLHR.ERROR"
+            "passed": "CLHR.LOOKUP_AVAILABLE",
+            "failed": "CLHR.ISSUES"
           },
           "prerequisites": [
-            "CLHR.VALIDATE_DELETE_CONTRACT"
+            "CLHR.INPUT"
           ],
           "on_failure": "stop",
-          "applies_when": "Delete only; consume resolved target evidence and the validated draft or final archive; return readiness without granting upload approval",
+          "applies_when": "Apply Preflight rules only: pending-target change confirmation before resolver dispatch. Required input scope is owned by CLHR.INPUT. Preserve accepted state when waiting for a decision.",
           "source": {
             "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 169
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CLHR.LOOKUP_AVAILABLE",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CLHR.LOOKUP_INSTALLED",
+            "failed": "CLHR.ISSUES"
+          },
+          "prerequisites": [
+            "CLHR.PREFLIGHT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only find_available_legislations under its canonical Runs When condition and Lookup Node Dispatch. For Create, a complete successful empty available result passes to the installed fallback node; selection ambiguity or failure stops. A selected available target makes Create's installed fallback Not Applicable.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 10
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CLHR.LOOKUP_INSTALLED",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CLHR.READ_CURRENCY",
+            "failed": "CLHR.ISSUES"
+          },
+          "prerequisites": [
+            "CLHR.LOOKUP_AVAILABLE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only find_installed_legislations under its canonical Runs When condition and Lookup Node Dispatch. For Create run only the successful-empty available fallback; classify an installed match as already installed and two successful empty sources as unrecognized, returning the required route/input decision through CLHR.ISSUES. Installed listings need no unique selection; installed Selection requires its documented result policy. Delete uses per-requested-target selection or criterion-based listing under the two Delete resolution rules, never aggregate single-target disambiguation.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 11
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CLHR.READ_CURRENCY",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CLHR.READ_MAPPING",
+            "failed": "CLHR.ISSUES"
+          },
+          "prerequisites": [
+            "CLHR.LOOKUP_INSTALLED"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only read_installed_currency under its canonical Runs When condition and Lookup Node Dispatch. Read only the requested installed currency subsection; stage name-to-code enrichment only if a code is needed internally, for the later currency resolver node.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 12
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CLHR.READ_MAPPING",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CLHR.READ_RULES",
+            "failed": "CLHR.ISSUES"
+          },
+          "prerequisites": [
+            "CLHR.READ_CURRENCY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only read_installed_relationship_mappings under its canonical Runs When condition and Lookup Node Dispatch. Read only requested installed mapping data and present returned values without extra display-only LOVs.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 13
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CLHR.READ_RULES",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CLHR.READ_CLASSIFICATIONS",
+            "failed": "CLHR.ISSUES"
+          },
+          "prerequisites": [
+            "CLHR.READ_MAPPING"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only read_installed_legislative_rules under its canonical Runs When condition and Lookup Node Dispatch. Read once for the requested date/relationship/deduction rule subsections; preserve returned order and first relevant RuleType semantics.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 14
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CLHR.READ_CLASSIFICATIONS",
+          "node_type": "step",
+          "sequence": 70,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CLHR.READ_PAYMENT_TYPES",
+            "failed": "CLHR.ISSUES"
+          },
+          "prerequisites": [
+            "CLHR.READ_RULES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only read_installed_element_classifications under its canonical Runs When condition and Lookup Node Dispatch. Read only requested installed classification rows and complete pagination.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 15
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CLHR.READ_PAYMENT_TYPES",
+          "node_type": "step",
+          "sequence": 80,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CLHR.READ_COMPONENT_GROUPS",
+            "failed": "CLHR.ISSUES"
+          },
+          "prerequisites": [
+            "CLHR.READ_CLASSIFICATIONS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only read_installed_payment_types under its canonical Runs When condition and Lookup Node Dispatch. Read only requested installed payment rows; the exact Base Name source is Basename.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 16
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CLHR.READ_COMPONENT_GROUPS",
+          "node_type": "step",
+          "sequence": 90,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CLHR.READ_BALANCE_DIMENSIONS",
+            "failed": "CLHR.ISSUES"
+          },
+          "prerequisites": [
+            "CLHR.READ_PAYMENT_TYPES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only read_installed_component_groups under its canonical Runs When condition and Lookup Node Dispatch. Read only requested installed component rows and complete pagination.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 17
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CLHR.READ_BALANCE_DIMENSIONS",
+          "node_type": "step",
+          "sequence": 100,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CLHR.LOOKUP_DEFAULT_CURRENCY",
+            "failed": "CLHR.ISSUES"
+          },
+          "prerequisites": [
+            "CLHR.READ_COMPONENT_GROUPS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only read_installed_balance_dimensions under its canonical Runs When condition and Lookup Node Dispatch. Read only requested installed dimension rows, retaining exact suffix evidence internally.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 18
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CLHR.LOOKUP_DEFAULT_CURRENCY",
+          "node_type": "step",
+          "sequence": 110,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CLHR.LOOKUP_CURRENCY",
+            "failed": "CLHR.ISSUES"
+          },
+          "prerequisites": [
+            "CLHR.READ_BALANCE_DIMENSIONS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only resolve_legislation_default_currency under its canonical Runs When condition and Lookup Node Dispatch. Create initialization only without a user override; a complete successful no-default response passes without inventing currency, leaving a user choice required.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 19
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CLHR.LOOKUP_CURRENCY",
+          "node_type": "step",
+          "sequence": 120,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CLHR.LOOKUP_RELATIONSHIP_RULE",
+            "failed": "CLHR.ISSUES"
+          },
+          "prerequisites": [
+            "CLHR.LOOKUP_DEFAULT_CURRENCY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only resolve_currency under its canonical Runs When condition and Lookup Node Dispatch. Resolve a supplied currency proposal, requested options or needed installed-name enrichment. An authoritative Create default already supplies canonical values and needs no redundant call.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 20
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CLHR.LOOKUP_RELATIONSHIP_RULE",
+          "node_type": "step",
+          "sequence": 130,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CLHR.LOOKUP_DEDUCTION_RULE",
+            "failed": "CLHR.ISSUES"
+          },
+          "prerequisites": [
+            "CLHR.LOOKUP_CURRENCY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only resolve_payroll_relationship_rule under its canonical Runs When condition and Lookup Node Dispatch. Resolve requested options, an explicit proposal or Create's default code I and its current Meaning; no Edit default initialization.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 21
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CLHR.LOOKUP_DEDUCTION_RULE",
+          "node_type": "step",
+          "sequence": 140,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CLHR.LOOKUP_DEFAULT_MAPPING",
+            "failed": "CLHR.ISSUES"
+          },
+          "prerequisites": [
+            "CLHR.LOOKUP_RELATIONSHIP_RULE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only resolve_deduction_card_rule under its canonical Runs When condition and Lookup Node Dispatch. Resolve requested options or an explicit proposed Meaning. Create still requires an explicit validated choice; no default is created.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 22
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CLHR.LOOKUP_DEFAULT_MAPPING",
+          "node_type": "step",
+          "sequence": 150,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CLHR.LOOKUP_PERSON_TYPE",
+            "failed": "CLHR.ISSUES"
+          },
+          "prerequisites": [
+            "CLHR.LOOKUP_DEDUCTION_RULE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only find_default_relationship_mappings under its canonical Runs When condition and Lookup Node Dispatch. Create initialization only: retrieve default rows and stage any retained-row person-type enrichment for CLHR.LOOKUP_PERSON_TYPE. This node does not execute the enrichment resolver or require its code prematurely. Do not restore user-cleared rows.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 23
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CLHR.LOOKUP_PERSON_TYPE",
+          "node_type": "step",
+          "sequence": 160,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CLHR.LOOKUP_RELATIONSHIP_TYPE",
+            "failed": "CLHR.ISSUES"
+          },
+          "prerequisites": [
+            "CLHR.LOOKUP_DEFAULT_MAPPING"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only resolve_system_person_type under its canonical Runs When condition and Lookup Node Dispatch. Resolve retained Create default-row enrichment and explicit proposed mapping person types against the selected legislation; user-cleared rows need no enrichment.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 24
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CLHR.LOOKUP_RELATIONSHIP_TYPE",
+          "node_type": "step",
+          "sequence": 170,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CLHR.LOOKUP_CLASSIFICATIONS",
+            "failed": "CLHR.ISSUES"
+          },
+          "prerequisites": [
+            "CLHR.LOOKUP_PERSON_TYPE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only resolve_payroll_relationship_type under its canonical Runs When condition and Lookup Node Dispatch. Resolve explicit mapping relationship-type proposals or requested options. Unchanged default rows already have canonical ID and marker and need no redundant call.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 25
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CLHR.LOOKUP_CLASSIFICATIONS",
+          "node_type": "step",
+          "sequence": 180,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CLHR.LOOKUP_PAYMENT_TYPES",
+            "failed": "CLHR.ISSUES"
+          },
+          "prerequisites": [
+            "CLHR.LOOKUP_RELATIONSHIP_TYPE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only find_element_classification_options under its canonical Runs When condition and Lookup Node Dispatch. Retrieve applicable selectable classification catalog pages without q, preserving independent selections.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 26
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CLHR.LOOKUP_PAYMENT_TYPES",
+          "node_type": "step",
+          "sequence": 190,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CLHR.LOOKUP_COMPONENT_GROUPS",
+            "failed": "CLHR.ISSUES"
+          },
+          "prerequisites": [
+            "CLHR.LOOKUP_CLASSIFICATIONS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only find_payment_type_options under its canonical Runs When condition and Lookup Node Dispatch. Retrieve applicable selectable payment catalog pages without q, retaining canonical PaymentTypeId.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 27
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CLHR.LOOKUP_COMPONENT_GROUPS",
+          "node_type": "step",
+          "sequence": 200,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CLHR.LOOKUP_BALANCE_DIMENSIONS",
+            "failed": "CLHR.ISSUES"
+          },
+          "prerequisites": [
+            "CLHR.LOOKUP_PAYMENT_TYPES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only find_component_group_options under its canonical Runs When condition and Lookup Node Dispatch. Retrieve applicable selectable component catalog pages without q, retaining canonical DeductionGroupId.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 28
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CLHR.LOOKUP_BALANCE_DIMENSIONS",
+          "node_type": "step",
+          "sequence": 210,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "passed": "CLHR.DEPENDENCIES",
+            "failed": "CLHR.ISSUES"
+          },
+          "prerequisites": [
+            "CLHR.LOOKUP_COMPONENT_GROUPS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only find_balance_dimension_options under its canonical Runs When condition and Lookup Node Dispatch. Retrieve applicable selectable dimension catalog pages without q, retaining DimensionUsageId and exact suffixes for the later design policy.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 29
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CLHR.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 300,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "CLHR.REQUIRED_INCLUSION",
+            "failed": "CLHR.ISSUES"
+          },
+          "prerequisites": [
+            "CLHR.LOOKUP_BALANCE_DIMENSIONS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate only dependencies applicable to the operation and requested sections, using the completed relevant resolver evidence. Successful Not Applicable lookup nodes make no request. An incomplete interactive proposal returns missing facts rather than inventing identities.",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 60
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CLHR.REQUIRED_INCLUSION",
+          "node_type": "step",
+          "sequence": 310,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "CLHR.DEFAULTS",
+            "failed": "CLHR.ISSUES"
+          },
+          "prerequisites": [
+            "CLHR.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Create only: apply the Required inclusion rule for returned protected-suffix Balance Dimensions before default Display Name initialization. Other operations pass without initializing their selections.",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 170
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CLHR.DEFAULTS",
+          "node_type": "step",
+          "sequence": 320,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "CLHR.DESIGN",
+            "failed": "CLHR.ISSUES"
+          },
+          "prerequisites": [
+            "CLHR.REQUIRED_INCLUSION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only the documented Create defaults whose conditions hold, including Display Names for protected rows already included by design; other operations preserve their existing resolved state.",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 9
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CLHR.DESIGN",
+          "node_type": "step",
+          "sequence": 330,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "CLHR.OUTPUT",
+            "failed": "CLHR.ISSUES"
+          },
+          "prerequisites": [
+            "CLHR.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply After resolution rules relevant to the operation, using completed lookup evidence and current proposed state. Do not apply Create initialization to Edit or require irrelevant collections for reads.",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 171
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CLHR.OUTPUT",
+          "node_type": "step",
+          "sequence": 340,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "CLHR.GATE",
+            "failed": "CLHR.ISSUES"
+          },
+          "prerequisites": [
+            "CLHR.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "After the selected operation's lookup, dependency, defaulting and design checks: evaluate OUTPUT groups and applicable supplied artifact checks.",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 12
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CLHR.GATE",
+          "node_type": "decision",
+          "sequence": 350,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "CLHR.DONE",
+            "failed": "CLHR.ISSUES"
+          },
+          "prerequisites": [
+            "CLHR.OUTPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return completed reads or validated proposals to the invoking workflow. For mutation preparation require consistent operation-specific registered BO, final supported scope and safe immutable artifact/approval handoff. This graph performs no write; the declared runbook/Data Loader owns artifact construction, approval and submission.",
+          "source": {
+            "file": "ora_error_handling.md",
             "anchor": "task-nodes",
             "line": 77
           },
@@ -291,22 +756,19 @@
           }
         },
         {
-          "id": "CLHR.ENFORCE_VERIFY_SCOPE",
-          "node_type": "step",
-          "sequence": 20,
-          "action_type": "design_enforcement",
+          "id": "CLHR.DONE",
+          "node_type": "terminal",
+          "sequence": 360,
+          "action_type": "terminal",
           "execution_route": "local",
-          "transitions": {
-            "allowed": "CLHR.VERIFY_DELETED",
-            "unsupported": "CLHR.ERROR"
-          },
+          "transitions": {},
           "prerequisites": [
-            "CLHR.SELECT_OPERATION"
+            "CLHR.GATE"
           ],
           "on_failure": "stop",
-          "applies_when": "Verify Delete only; read-only continuation after successful-load and original-target prerequisites",
+          "applies_when": "Return validated task-rule results, completed read facts or no-op as appropriate. Preparation readiness is not backend mutation success; a future loader acceptance is not completed success.",
           "source": {
-            "file": "ora_design_enforcement.md",
+            "file": "ora_error_handling.md",
             "anchor": "task-nodes",
             "line": 78
           },
@@ -316,48 +778,19 @@
           }
         },
         {
-          "id": "CLHR.VERIFY_DELETED",
+          "id": "CLHR.ISSUES",
           "node_type": "step",
-          "sequence": 21,
-          "action_type": "reference_lookup",
-          "execution_route": "fusion-rest",
-          "transitions": {
-            "absent": "CLHR.DELETE_CONFIRMED",
-            "present": "CLHR.DELETE_PRESENT",
-            "error": "CLHR.ERROR"
-          },
-          "prerequisites": [
-            "CLHR.ENFORCE_VERIFY_SCOPE"
-          ],
-          "on_failure": "stop",
-          "applies_when": "Explicit Verify Delete only; run verify_installed_legislation_deleted after the loader-status prerequisites",
-          "source": {
-            "file": "ora_reference_lookups.md",
-            "anchor": "task-nodes",
-            "line": 286
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "CLHR.ENFORCE_CREATE_SCOPE",
-          "node_type": "step",
-          "sequence": 50,
-          "action_type": "design_enforcement",
+          "sequence": 390,
+          "action_type": "error_handler",
           "execution_route": "local",
           "transitions": {
-            "allowed": "CLHR.RESOLVE_CREATE_LEGISLATION",
-            "unsupported": "CLHR.ERROR"
+            "reported": "CLHR.RETURN_ISSUES"
           },
-          "prerequisites": [
-            "CLHR.SELECT_OPERATION"
-          ],
+          "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Create selection and Legislation Rules preparation only; declared GETs, no Delete BO reuse or direct mutations",
+          "applies_when": "Classify and disclose the reached missing, unsupported, failed or approval-blocked condition; preserve accepted state, partial evidence and a safe resume action.",
           "source": {
-            "file": "ora_design_enforcement.md",
+            "file": "ora_error_handling.md",
             "anchor": "task-nodes",
             "line": 79
           },
@@ -367,226 +800,17 @@
           }
         },
         {
-          "id": "CLHR.RESOLVE_CREATE_LEGISLATION",
-          "node_type": "decision",
-          "sequence": 51,
-          "action_type": "reference_lookup",
-          "execution_route": "fusion-rest",
-          "transitions": {
-            "selected": "CLHR.RESOLVE_CREATE_RULE_OPTIONS",
-            "choice_required": "CLHR.CREATE_SELECTION_REQUIRED",
-            "unavailable": "CLHR.CLASSIFY_UNAVAILABLE",
-            "error": "CLHR.ERROR"
-          },
-          "prerequisites": [
-            "CLHR.ENFORCE_CREATE_SCOPE"
-          ],
-          "on_failure": "stop",
-          "applies_when": "Run resolve_available_legislation_for_create first; establish one shared selection or return choices",
-          "source": {
-            "file": "ora_reference_lookups.md",
-            "anchor": "task-nodes",
-            "line": 287
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "CLHR.CLASSIFY_UNAVAILABLE",
-          "node_type": "decision",
-          "sequence": 52,
-          "action_type": "reference_lookup",
-          "execution_route": "fusion-rest",
-          "transitions": {
-            "classified": "CLHR.CREATE_UNAVAILABLE",
-            "error": "CLHR.ERROR"
-          },
-          "prerequisites": [
-            "CLHR.RESOLVE_CREATE_LEGISLATION"
-          ],
-          "on_failure": "stop",
-          "applies_when": "Run classify_unavailable_legislation only for a target absent from complete available results; classify installed versus unavailable",
-          "source": {
-            "file": "ora_reference_lookups.md",
-            "anchor": "task-nodes",
-            "line": 288
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "CLHR.RESOLVE_CREATE_RULE_OPTIONS",
-          "node_type": "step",
-          "sequence": 53,
-          "action_type": "reference_lookup",
-          "execution_route": "fusion-rest",
-          "transitions": {
-            "resolved": "CLHR.RESOLVE_CREATE_CURRENCY",
-            "error": "CLHR.ERROR"
-          },
-          "prerequisites": [
-            "CLHR.RESOLVE_CREATE_LEGISLATION"
-          ],
-          "on_failure": "stop",
-          "applies_when": "For normal preparation run resolve_payroll_relationship_rule and resolve_deduction_card_tru_rule; options-only runs only requested rule resolvers or skips this node with resolved; collect choices and missing/invalid flags, no defaults",
-          "source": {
-            "file": "ora_reference_lookups.md",
-            "anchor": "task-nodes",
-            "line": 289
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "CLHR.RESOLVE_CREATE_CURRENCY",
-          "node_type": "step",
-          "sequence": 54,
-          "action_type": "reference_lookup",
-          "execution_route": "fusion-rest",
-          "transitions": {
-            "resolved": "CLHR.RESOLVE_CREATE_MAPPINGS",
-            "error": "CLHR.ERROR"
-          },
-          "prerequisites": [
-            "CLHR.RESOLVE_CREATE_RULE_OPTIONS"
-          ],
-          "on_failure": "stop",
-          "applies_when": "For normal preparation use resolve_default_currency when currency omitted or resolve_currency_override when supplied; options-only runs just resolve_currency_override if currency was requested, otherwise skip with resolved",
-          "source": {
-            "file": "ora_reference_lookups.md",
-            "anchor": "task-nodes",
-            "line": 290
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "CLHR.RESOLVE_CREATE_MAPPINGS",
-          "node_type": "step",
-          "sequence": 55,
-          "action_type": "reference_lookup",
-          "execution_route": "fusion-rest",
-          "transitions": {
-            "resolved": "CLHR.CREATE_OPTION_REQUEST",
-            "error": "CLHR.ERROR"
-          },
-          "prerequisites": [
-            "CLHR.RESOLVE_CREATE_CURRENCY"
-          ],
-          "on_failure": "stop",
-          "applies_when": "For normal preparation resolve needed default rows/crosswalk and live edited-row options; options-only runs only requested person/relationship LOVs without default mappings, otherwise skips with resolved; preserve ordered pairs and read-only ProcessInRun",
-          "source": {
-            "file": "ora_reference_lookups.md",
-            "anchor": "task-nodes",
-            "line": 291
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "CLHR.CREATE_OPTION_REQUEST",
-          "node_type": "decision",
-          "sequence": 56,
-          "action_type": "evaluate_result",
+          "id": "CLHR.RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 400,
+          "action_type": "terminal",
           "execution_route": "local",
-          "transitions": {
-            "choices_requested": "CLHR.CREATE_OPTIONS_RETURNED",
-            "continue": "CLHR.CREATE_DEFAULTS"
-          },
-          "prerequisites": [
-            "CLHR.RESOLVE_CREATE_MAPPINGS"
-          ],
+          "transitions": {},
+          "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "If requested_options is nonempty, return its resolved choices and ask for the desired selection without applying omission defaults; otherwise continue preparation",
+          "applies_when": "Return MISSING, UNSUPPORTED or FAILED as supported by the recorded issue; do not perform a fallback or imply completion.",
           "source": {
-            "file": "ora_input_validation.md",
-            "anchor": "task-nodes",
-            "line": 108
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "CLHR.CREATE_DEFAULTS",
-          "node_type": "step",
-          "sequence": 63,
-          "action_type": "apply_default",
-          "execution_route": "local",
-          "transitions": {
-            "applied": "CLHR.VALIDATE_CREATE_RULE_INPUTS",
-            "unchanged": "CLHR.VALIDATE_CREATE_RULE_INPUTS",
-            "invalid": "CLHR.ERROR"
-          },
-          "prerequisites": [
-            "CLHR.CREATE_OPTION_REQUEST"
-          ],
-          "on_failure": "stop",
-          "applies_when": "Apply only omitted Create values from resolved candidates; preserve invalid explicit values for validation, edited rows and explicit empty replacement; never default date or TRU rule",
-          "source": {
-            "file": "ora_defaulting_rules.md",
-            "anchor": "task-nodes",
-            "line": 39
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "CLHR.VALIDATE_CREATE_RULE_INPUTS",
-          "node_type": "step",
-          "sequence": 64,
-          "action_type": "validate_input",
-          "execution_route": "local",
-          "transitions": {
-            "valid": "CLHR.ENFORCE_CREATE_DESIGN",
-            "missing": "CLHR.CREATE_INPUT_REQUIRED",
-            "invalid": "CLHR.ERROR"
-          },
-          "prerequisites": [
-            "CLHR.CREATE_DEFAULTS"
-          ],
-          "on_failure": "stop",
-          "applies_when": "Validate required date and TRU choice, resolved explicit options and final paired-row output; report only missing or invalid business inputs",
-          "source": {
-            "file": "ora_input_validation.md",
-            "anchor": "task-nodes",
-            "line": 107
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "CLHR.ENFORCE_CREATE_DESIGN",
-          "node_type": "step",
-          "sequence": 65,
-          "action_type": "design_enforcement",
-          "execution_route": "local",
-          "transitions": {
-            "prepared": "CLHR.CREATE_DATA_PREPARED",
-            "blocked": "CLHR.ERROR"
-          },
-          "prerequisites": [
-            "CLHR.VALIDATE_CREATE_RULE_INPUTS"
-          ],
-          "on_failure": "stop",
-          "applies_when": "Enforce shared identity, validated logical mapping and default disclosure; stop at prepared data because Create BO integration is deferred",
-          "source": {
-            "file": "ora_design_enforcement.md",
+            "file": "ora_error_handling.md",
             "anchor": "task-nodes",
             "line": 80
           },
@@ -596,239 +820,19 @@
           }
         },
         {
-          "id": "CLHR.ERROR",
-          "node_type": "step",
-          "sequence": 900,
-          "action_type": "error_handler",
+          "id": "CLHR.RELEASE_BLOCKED",
+          "node_type": "terminal",
+          "sequence": 410,
+          "action_type": "terminal",
           "execution_route": "local",
-          "transitions": {
-            "reported": "RETURN_ISSUES"
-          },
+          "transitions": {},
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "A preceding node failed or rejected the request; classify and disclose its recorded reason",
+          "applies_when": "Return task unavailable for a known earlier release or blocked for missing/invalid/failed release verification, with the exact safe failure class and next action. No task-specific operation, inferred lookup, waiver or readiness override bypasses the resource-owned task eligibility requirement.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 97
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "CLHR.COMPLETE",
-          "node_type": "terminal",
-          "sequence": 1000,
-          "action_type": "terminal",
-          "execution_route": "local",
-          "transitions": {},
-          "prerequisites": [
-            "CLHR.SEARCH"
-          ],
-          "on_failure": "continue",
-          "applies_when": "Search completed consistently; preserve MATCHES, MULTIPLE_MATCHES, or NO_MATCHES without any mutation",
-          "source": {
-            "file": "ora_error_handling.md",
-            "anchor": "task-nodes",
-            "line": 98
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "CLHR.DELETE_READY",
-          "node_type": "terminal",
-          "sequence": 1001,
-          "action_type": "terminal",
-          "execution_route": "local",
-          "transitions": {},
-          "prerequisites": [
-            "CLHR.ENFORCE_DELETE_DESIGN"
-          ],
-          "on_failure": "continue",
-          "applies_when": "Delete rules passed; return selected code and contract values for preparation, or validated final-artifact evidence to Task Hook; this is neither upload approval nor a completed deletion",
-          "source": {
-            "file": "ora_error_handling.md",
-            "anchor": "task-nodes",
-            "line": 99
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "CLHR.DELETE_CONFIRMED",
-          "node_type": "terminal",
-          "sequence": 1002,
-          "action_type": "terminal",
-          "execution_route": "local",
-          "transitions": {},
-          "prerequisites": [
-            "CLHR.VERIFY_DELETED"
-          ],
-          "on_failure": "continue",
-          "applies_when": "Successful load followed by complete consistent lookup with absent outcome; return DELETE_CONFIRMED in the confirmed environment/access context",
-          "source": {
-            "file": "ora_error_handling.md",
-            "anchor": "task-nodes",
-            "line": 100
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "CLHR.DELETE_PRESENT",
-          "node_type": "terminal",
-          "sequence": 1003,
-          "action_type": "terminal",
-          "execution_route": "local",
-          "transitions": {},
-          "prerequisites": [
-            "CLHR.VERIFY_DELETED"
-          ],
-          "on_failure": "continue",
-          "applies_when": "Verification returned present; report DELETE_NOT_CONFIRMED and do not submit another deletion",
-          "source": {
-            "file": "ora_error_handling.md",
-            "anchor": "task-nodes",
-            "line": 101
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "CLHR.CREATE_SELECTION_REQUIRED",
-          "node_type": "terminal",
-          "sequence": 1051,
-          "action_type": "terminal",
-          "execution_route": "local",
-          "transitions": {},
-          "prerequisites": [
-            "CLHR.RESOLVE_CREATE_LEGISLATION"
-          ],
-          "on_failure": "continue",
-          "applies_when": "Available choices returned; await one legislation and restart eligibility; no dependent lookup or mutation",
-          "source": {
-            "file": "ora_error_handling.md",
-            "anchor": "task-nodes",
-            "line": 103
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "CLHR.CREATE_UNAVAILABLE",
-          "node_type": "terminal",
-          "sequence": 1052,
-          "action_type": "terminal",
-          "execution_route": "local",
-          "transitions": {},
-          "prerequisites": [
-            "CLHR.CLASSIFY_UNAVAILABLE"
-          ],
-          "on_failure": "continue",
-          "applies_when": "Explain ALREADY_EXISTS or LEGISLATION_UNAVAILABLE from complete evidence; no implicit Edit or Create",
-          "source": {
-            "file": "ora_error_handling.md",
-            "anchor": "task-nodes",
-            "line": 104
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "CLHR.CREATE_OPTIONS_RETURNED",
-          "node_type": "terminal",
-          "sequence": 1056,
-          "action_type": "terminal",
-          "execution_route": "local",
-          "transitions": {},
-          "prerequisites": [
-            "CLHR.CREATE_OPTION_REQUEST"
-          ],
-          "on_failure": "continue",
-          "applies_when": "Display requested live options and ask the intended selection; no omission default applied for that choice, no claim that preparation is complete",
-          "source": {
-            "file": "ora_error_handling.md",
-            "anchor": "task-nodes",
-            "line": 107
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "CLHR.CREATE_INPUT_REQUIRED",
-          "node_type": "terminal",
-          "sequence": 1064,
-          "action_type": "terminal",
-          "execution_route": "local",
-          "transitions": {},
-          "prerequisites": [
-            "CLHR.VALIDATE_CREATE_RULE_INPUTS"
-          ],
-          "on_failure": "continue",
-          "applies_when": "Ask only missing required business values with relevant choices; retain shared selection and resume Create validation with current evidence",
-          "source": {
-            "file": "ora_error_handling.md",
-            "anchor": "task-nodes",
-            "line": 105
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "CLHR.CREATE_DATA_PREPARED",
-          "node_type": "terminal",
-          "sequence": 1065,
-          "action_type": "terminal",
-          "execution_route": "local",
-          "transitions": {},
-          "prerequisites": [
-            "CLHR.ENFORCE_CREATE_DESIGN"
-          ],
-          "on_failure": "continue",
-          "applies_when": "Validated Legislation Rules data and logical action parameters prepared; disclose defaults and CREATE_BO_CONTRACT_PENDING; no DAT or Fusion write",
-          "source": {
-            "file": "ora_error_handling.md",
-            "anchor": "task-nodes",
-            "line": 106
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "RETURN_ISSUES",
-          "node_type": "terminal",
-          "sequence": 1099,
-          "action_type": "terminal",
-          "execution_route": "local",
-          "transitions": {},
-          "prerequisites": [],
-          "on_failure": "continue",
-          "applies_when": "CLHR.ERROR reported the blocker; no claim of completed Search, upload, or deletion",
-          "source": {
-            "file": "ora_error_handling.md",
-            "anchor": "task-nodes",
-            "line": 102
+            "line": 81
           },
           "readiness": {
             "status": "ready",

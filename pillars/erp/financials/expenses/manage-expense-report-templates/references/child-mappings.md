@@ -1,7 +1,6 @@
 # Child mapping import contract
 
-Read for populated Expense Type Itemizations rows. The current workbook has
-three sheets and the candidate builder accepts a top-level `itemizations` array
+Read for populated Expense Type Itemizations rows. The candidate builder accepts a top-level `itemizations` array
 in a v1.5 design. Use every populated mapping row; never silently omit an
 unsupported intent.
 
@@ -60,14 +59,11 @@ duplicate requested relationships are rejected.
 
 ## Projects, accounts, and tax
 
-Project Expenditure Mappings are not part of the current workbook or v1.5
-execution design. Every imported expense type has Projects disabled, no default
-project expenditure type, and no project receipt requirement. Expense Type
-Account is required for each created type and maps to Segment1 with the BU primary
-ledger resolved automatically; omitted edit accounts are preserved.
-The builder writes `TaxClassificationCode` and `TaxProductCategoryCode` blank.
-Do not add a project-mapping array, direct ledger/segment fields, or tax fields
-to bypass those defaults.
+Use the [Projects contract](project-type-contract.md) for the type-level
+controls and project-unit exception additions. Expense Type Account is required for each
+created type and maps to Segment1 with the BU primary ledger resolved
+automatically. Omitted edit accounts and tax values are preserved. New types
+use blank tax values when omitted.
 
 ## Evidence, review and execution
 
@@ -75,7 +71,10 @@ The builder verifies the fresh archive's child headers and XML paths itself.
 Changed itemization CSVs appear in preview `delta.mappings`, including field
 changes and row hashes. Unchanged members remain byte-identical, including
 parent CSVs for itemization-only requests. Preserve unrelated rows in changed
-members and all card/policy members.
+members. The [corporate-card contract](corporate-card-contract.md)
+defines when a card mapping member can change.
+The [expense policy assignment contract](meals-policy-assignment-contract.md)
+defines policy relationship additions and end-date changes.
 
 The existing CSV review and Core Data Loader approval/import route applies to
 the combined parent/child ZIP. If all requested target-existing relationships

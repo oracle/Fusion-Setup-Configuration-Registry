@@ -246,3 +246,28 @@ Do not include response-only attributes, identity, ETag, or unchanged fields.
 | Delete | DELETE | Fresh metadata-returned item link | Available only when current metadata advertises DELETE and zero usage/`InUseFlag=false` is proven; separate approval, then confirm the item is absent. |
 | Validate Status Code | GET | `/fscmRestApi/resources/latest/commonLookups/ACTIVE_INACTIVE?expand=lookupCodes` | Query current enabled/effective values; map returned `LookupCode`, not display meaning. |
 | Verify create/update/inactivation | GET | `/reviewPeriods/{ReviewPeriodId}?fields=*` | Compare requested fields, unchanged protected fields, status, and returned concurrency state after one write. |
+
+## Mutation execution boundary
+
+The endpoint tables describe domain payload and verification contracts only.
+Supported writes require `core.data-loader` under
+[the Goal Management execution boundary](../../../goal-management-common/rest-execution.md).
+`goal_management_rest_executor.py:execute` rejects direct writes, including old
+approvals. Preserve existing object checks and fresh verification in the loader
+handoff; block unsupported operations. Read-only POST searches and provider-owned
+HDL/FSM/ESS/Common handoffs retain their existing routes.
+
+
+## Local Lookups
+
+| Resolver | Runs When | Source Values | Match Rule | Values to Fill | If No Match or Many Matches |
+|---|---|---|---|---|---|
+| resolve_controlled_next_task | Before any Run Book task mutation, including loader validation | Approved parent plan and fingerprint, resolved task queue and current task statuses supplied by the Goal Management execution control | Use goal-management-common/scripts/plan_guided_next_actions.py::resolve_controlled_next_task; require allowed control for this exact task, skill path and sequence as the earliest incomplete applicable task | Approved plan fingerprint, exact task identity, sequence, execution-control fingerprint | Block and return to the existing parent next-task resolver; never invent or skip task state |
+
+## Shared reference execution requirement
+
+Apply [Review Period and Goal Plan reference resolution](../../../goal-management-common/goal-object-reference-resolution.md)
+at the LOOKUPS node for every selected transport. Use the shared adapter to
+resolve supplied meanings and IDs, bind the final captured rows, and repeat
+reference reads during approval refresh. This also applies to supported child
+operations; retain all existing owner business rules and identity checks.

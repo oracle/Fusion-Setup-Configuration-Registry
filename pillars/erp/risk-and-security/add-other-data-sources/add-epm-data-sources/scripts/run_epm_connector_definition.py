@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 from openapi_response_schema_validator import validate_openapi_response_schemas
 from connector_artifacts import (
     artifact_path, new_preview_directory, publish_current_pointer, write_new_text,
+    read_artifact_text, artifact_client_path,
 )
 
 
@@ -281,7 +282,7 @@ def main() -> int:
             print(json.dumps({"approvalRequired": True, "target": args.target_url.rstrip("/"), "method": "POST", "path": POST_PATH, "approvalState": str(state_path), "digest": digest, "artifacts": artifacts}, ensure_ascii=False, indent=2))
             return 0
         args.approval_state = artifact_path(args.project_root, args.approval_state)
-        state = json.loads(args.approval_state.read_text(encoding="utf-8"))
+        state = json.loads(read_artifact_text(args.approval_state, args.project_root))
         verify_approval(state, args.approve_digest, args.project_root)
         require_approved_rest_target(Path(args.properties), state["target"])
         client = Path(__file__).resolve().parents[6] / "core/fusion-api/rest-api-client/scripts/fusion_rmc_rest_client.py"
@@ -289,7 +290,7 @@ def main() -> int:
         write_new_text(body_path, json.dumps(state["payload"], ensure_ascii=False) + "\n", args.project_root)
         with tempfile.NamedTemporaryFile(mode="w", suffix=".json", prefix="epm-connector-response-", delete=False, encoding="utf-8") as response:
             response_path = response.name
-        command = [sys.executable, str(client), POST_PATH, "--method", "POST", "--body-file", str(body_path), "--output", response_path, "--properties", args.properties]
+        command = [sys.executable, str(client), POST_PATH, "--method", "POST", "--body-file", artifact_client_path(body_path, args.project_root), "--output", response_path, "--properties", args.properties]
         try:
             # Recheck the selected connection immediately before dispatch.
             require_approved_rest_target(Path(args.properties), state["target"])

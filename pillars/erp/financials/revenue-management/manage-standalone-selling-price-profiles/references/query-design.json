@@ -1,0 +1,1913 @@
+{
+  "status": "Proposed read design; no implemented service or runtime permission inferred.",
+  "roles": [
+    {
+      "BO ID": "BO-df4561809002",
+      "VO": "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.flex.fmvTemplate.view.fmvTemplateDFFVO",
+      "Role": "same-row flexfield facet",
+      "Logical key candidates": "",
+      "Joined reference keys excluded": "",
+      "Limits": [
+        null,
+        null,
+        "Fold configured authorized segments into parent/facet field descriptors. Do not expose as independent repeated child solely because a view link exists."
+      ]
+    },
+    {
+      "BO ID": "BO-eebd6c0b9b3d",
+      "VO": "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.flex.fmvTemplateAssignments.view.fmvTemplateAssignmentsDFFVO",
+      "Role": "same-row flexfield facet",
+      "Logical key candidates": "",
+      "Joined reference keys excluded": "",
+      "Limits": [
+        null,
+        null,
+        "Fold configured authorized segments into parent/facet field descriptors. Do not expose as independent repeated child solely because a view link exists."
+      ]
+    },
+    {
+      "BO ID": "BO-09a9145e3e3c",
+      "VO": "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.flex.fmvTemplatePriceAssignments.view.fmvTemplatePriceAssignmentsDFFVO",
+      "Role": "same-row flexfield facet",
+      "Logical key candidates": "",
+      "Joined reference keys excluded": "",
+      "Limits": [
+        null,
+        null,
+        "Fold configured authorized segments into parent/facet field descriptors. Do not expose as independent repeated child solely because a view link exists."
+      ]
+    },
+    {
+      "BO ID": "BO-a9733f9e1b3e",
+      "VO": "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.FMVTemplateAssignmentPriceAssignmentsUIVO",
+      "Role": "owned assignment-level price assignment projection",
+      "Logical key candidates": [
+        {
+          "field_id": "AT-f63c18930963",
+          "vo_attribute": "PriceAssignmentId",
+          "eo_attribute": "PriceAssignmentId",
+          "entity_usage": "FMVTemplatePriceAssignmentsE1",
+          "source": [
+            {
+              "path": "fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/FMVTemplateAssignmentPriceAssignmentsUIVO.xml",
+              "line": 204,
+              "sha256": "b78d08a52c8dce64f719978af2da4d595a8af02c6da1d369cb98426bb9007153",
+              "kind": "native source",
+              "label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S",
+              "enclosing_view_label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S"
+            },
+            {
+              "path": "fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/model/entity/FMVTemplatePriceAssignmentsEO.xml",
+              "line": 31,
+              "sha256": "b7fc36c9e4fa4e2fede427fe52020410881d7b90c297afa3afaa3aea436c0b61",
+              "kind": "native source",
+              "label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S",
+              "enclosing_view_label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S"
+            }
+          ]
+        }
+      ],
+      "Joined reference keys excluded": [
+        {
+          "field_id": "AT-bfac80f4ca3f",
+          "vo_attribute": "TemplateId1",
+          "eo_attribute": "TemplateId",
+          "entity_usage": "TemplateEO",
+          "source": [
+            {
+              "path": "fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/FMVTemplateAssignmentPriceAssignmentsUIVO.xml",
+              "line": 284,
+              "sha256": "b78d08a52c8dce64f719978af2da4d595a8af02c6da1d369cb98426bb9007153",
+              "kind": "native source",
+              "label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S",
+              "enclosing_view_label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S"
+            },
+            {
+              "path": "fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/model/entity/TemplateEO.xml",
+              "line": 35,
+              "sha256": "8b000237114b58f42ee5f25405eee31066d9cd12877c78c7d71c42f531464bba",
+              "kind": "native source",
+              "label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S",
+              "enclosing_view_label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S"
+            }
+          ]
+        }
+      ],
+      "Limits": [
+        "Source ASSIGNMENT_TYPE=I and parent link (TemplateId,TemplateAssignmentId)->(TemplateId,ParentId). Preserve both parent keys and subtype scope.",
+        "Primary EO key projection and same identity group are distinct from complete row/join uniqueness, variant filters, effective mutability, field/operator exposure, read adapter and authorization.",
+        "Projection kind/primary identity reconciled; exact dynamic scope, correlation exceptions, adapter/policy and lifecycle conditions remain explicit design work."
+      ]
+    },
+    {
+      "BO ID": "BO-ca808273e3e0",
+      "VO": "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.FMVTemplateParamVO",
+      "Role": "UI query parameter cache carrier",
+      "Logical key candidates": [],
+      "Joined reference keys excluded": [],
+      "Limits": [
+        "No EO; MaxFetchSize0 and all four fields nonpersistent, despite default model IsQueriable=true. initQueryParameterVO executes an empty rowset and creates/inserts a cache row. These parameter slots are not a stored setup query root.",
+        "Primary EO key projection and same identity group are distinct from complete row/join uniqueness, variant filters, effective mutability, field/operator exposure, read adapter and authorization.",
+        "Projection kind/primary identity reconciled; exact dynamic scope, correlation exceptions, adapter/policy and lifecycle conditions remain explicit design work."
+      ]
+    },
+    {
+      "BO ID": "BO-385b74ae8b96",
+      "VO": "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.FMVTemplatePriceAssignmentsUIVO",
+      "Role": "owned template-level price assignment projection",
+      "Logical key candidates": [
+        {
+          "field_id": "AT-ed3d88160fab",
+          "vo_attribute": "PriceAssignmentId",
+          "eo_attribute": "PriceAssignmentId",
+          "entity_usage": "FMVTemplatePriceAssignmentsE1",
+          "source": [
+            {
+              "path": "fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/FMVTemplatePriceAssignmentsUIVO.xml",
+              "line": 249,
+              "sha256": "4ba8862bf69b30a7c3cd4882765e995391cde7155e841c5e1f383fd3e8c85601",
+              "kind": "native source",
+              "label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S",
+              "enclosing_view_label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S"
+            },
+            {
+              "path": "fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/model/entity/FMVTemplatePriceAssignmentsEO.xml",
+              "line": 31,
+              "sha256": "b7fc36c9e4fa4e2fede427fe52020410881d7b90c297afa3afaa3aea436c0b61",
+              "kind": "native source",
+              "label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S",
+              "enclosing_view_label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S"
+            }
+          ]
+        }
+      ],
+      "Joined reference keys excluded": [
+        {
+          "field_id": "AT-305b4214b848",
+          "vo_attribute": "TemplateId1",
+          "eo_attribute": "TemplateId",
+          "entity_usage": "TemplateEO",
+          "source": [
+            {
+              "path": "fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/FMVTemplatePriceAssignmentsUIVO.xml",
+              "line": 362,
+              "sha256": "4ba8862bf69b30a7c3cd4882765e995391cde7155e841c5e1f383fd3e8c85601",
+              "kind": "native source",
+              "label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S",
+              "enclosing_view_label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S"
+            },
+            {
+              "path": "fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/model/entity/TemplateEO.xml",
+              "line": 35,
+              "sha256": "8b000237114b58f42ee5f25405eee31066d9cd12877c78c7d71c42f531464bba",
+              "kind": "native source",
+              "label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S",
+              "enclosing_view_label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S"
+            }
+          ]
+        }
+      ],
+      "Limits": [
+        "Parent TemplateId and source ASSIGNMENT_TYPE=T. Do not merge this collection with assignment-level I rows merely because they use the same primary price-assignment EO.",
+        "Primary EO key projection and same identity group are distinct from complete row/join uniqueness, variant filters, effective mutability, field/operator exposure, read adapter and authorization.",
+        "Projection kind/primary identity reconciled; exact dynamic scope, correlation exceptions, adapter/policy and lifecycle conditions remain explicit design work."
+      ]
+    },
+    {
+      "BO ID": "BO-967faea2a3e3",
+      "VO": "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.FMVTemplateUIVO",
+      "Role": "owned setup root projection",
+      "Logical key candidates": [
+        {
+          "field_id": "AT-2512c601ca46",
+          "vo_attribute": "TemplateId",
+          "eo_attribute": "TemplateId",
+          "entity_usage": "TemplateEO",
+          "source": [
+            {
+              "path": "fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/FMVTemplateUIVO.xml",
+              "line": 622,
+              "sha256": "0aaedfbc435a7a434507c74ee61473e087f8f32366490cfc0c9ce832c3d51d42",
+              "kind": "native source",
+              "label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S",
+              "enclosing_view_label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S"
+            },
+            {
+              "path": "fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/model/entity/TemplateEO.xml",
+              "line": 35,
+              "sha256": "8b000237114b58f42ee5f25405eee31066d9cd12877c78c7d71c42f531464bba",
+              "kind": "native source",
+              "label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S",
+              "enclosing_view_label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S"
+            }
+          ]
+        }
+      ],
+      "Joined reference keys excluded": [],
+      "Limits": [
+        "Primary template/profile identity; preserve source name/description ordering independently of stable tie-breaker design.",
+        "Primary EO key projection and same identity group are distinct from complete row/join uniqueness, variant filters, effective mutability, field/operator exposure, read adapter and authorization.",
+        "Projection kind/primary identity reconciled; exact dynamic scope, correlation exceptions, adapter/policy and lifecycle conditions remain explicit design work."
+      ]
+    },
+    {
+      "BO ID": "BO-a3a0978b13cc",
+      "VO": "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.PriceSegmentAssignsUIVO",
+      "Role": "pricing-dimension assignment reference projection",
+      "Logical key candidates": [
+        {
+          "field_id": "AT-0a61a3376717",
+          "vo_attribute": "SegmentsAssignmentId",
+          "eo_attribute": "SegmentsAssignmentId",
+          "entity_usage": "PriceSegmentAssignsEO",
+          "source": [
+            {
+              "path": "fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/PriceSegmentAssignsUIVO.xml",
+              "line": 1813,
+              "sha256": "87a8824d3471a6ca38e73b60807ed0f62ab862f218762c241da6dc500a8a29d2",
+              "kind": "native source",
+              "label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S",
+              "enclosing_view_label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S"
+            },
+            {
+              "path": "fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/priceManagement/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/priceManagement/model/entity/PriceSegmentAssignsEO.xml",
+              "line": 34,
+              "sha256": "f60c5933bdd3f38638be5d71dd1f6e06d94a938d42099c80746a32d9f5052961",
+              "kind": "native source",
+              "label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S",
+              "enclosing_view_label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S"
+            }
+          ]
+        }
+      ],
+      "Joined reference keys excluded": [],
+      "Limits": [
+        "Explicit source WHERE requires StructureInstanceNumber=:bindSIN and DimensionAssignmentId=:bindDAI. TemplateAM derives both from the current template, then changes labels and LOV-switcher/cache values. This is referenced dimension configuration, not template-owned pricing-assignment storage.",
+        "Primary EO key projection and same identity group are distinct from complete row/join uniqueness, variant filters, effective mutability, field/operator exposure, read adapter and authorization.",
+        "Projection kind/primary identity reconciled; exact dynamic scope, correlation exceptions, adapter/policy and lifecycle conditions remain explicit design work."
+      ]
+    },
+    {
+      "BO ID": "BO-8bdb762b419b",
+      "VO": "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.TemplateAssignmentsUIVO",
+      "Role": "owned profile assignment projection",
+      "Logical key candidates": [
+        {
+          "field_id": "AT-51665720e13e",
+          "vo_attribute": "TemplateAssignmentId",
+          "eo_attribute": "TemplateAssignmentId",
+          "entity_usage": "TemplateAssignmentsEO",
+          "source": [
+            {
+              "path": "fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/TemplateAssignmentsUIVO.xml",
+              "line": 709,
+              "sha256": "38249710bedccba968fe7ec593b15d70ca56b8679105f3adb99e8c89fecbf746",
+              "kind": "native source",
+              "label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S",
+              "enclosing_view_label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S"
+            },
+            {
+              "path": "fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/model/entity/TemplateAssignmentsEO.xml",
+              "line": 62,
+              "sha256": "a6c02b698b2fda47c5d54eeb345f8fc6dd47ecc51aa7ba1033fc252202d3c2ec",
+              "kind": "native source",
+              "label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S",
+              "enclosing_view_label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S"
+            }
+          ]
+        }
+      ],
+      "Joined reference keys excluded": [
+        {
+          "field_id": "AT-93ff642bbb62",
+          "vo_attribute": "MemoLineSeqId",
+          "eo_attribute": "MemoLineSeqId",
+          "entity_usage": "MemoLinePEO",
+          "source": [
+            {
+              "path": "fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/TemplateAssignmentsUIVO.xml",
+              "line": 908,
+              "sha256": "38249710bedccba968fe7ec593b15d70ca56b8679105f3adb99e8c89fecbf746",
+              "kind": "native source",
+              "label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S",
+              "enclosing_view_label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S"
+            },
+            {
+              "path": "fusionapps/fin/components/receivables/ar/publicEntity/src/oracle/apps/financials/receivables/publicEntity/MemoLinePEO.xml",
+              "line": 693,
+              "sha256": "9548c275f4f51fd069b2451eeab40212ca9a1b9b71f42e186347ee8a6b2bae4f",
+              "kind": "native source",
+              "label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S",
+              "enclosing_view_label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S"
+            }
+          ]
+        },
+        {
+          "field_id": "AT-129e4c0bd279",
+          "vo_attribute": "ItemGroupId",
+          "eo_attribute": "ItemGroupId",
+          "entity_usage": "ItemGroupPEO",
+          "source": [
+            {
+              "path": "fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/TemplateAssignmentsUIVO.xml",
+              "line": 923,
+              "sha256": "38249710bedccba968fe7ec593b15d70ca56b8679105f3adb99e8c89fecbf746",
+              "kind": "native source",
+              "label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S",
+              "enclosing_view_label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S"
+            },
+            {
+              "path": "fusionapps/fin/components/receivables/vrm/sharedSetup/publicEntity/src/oracle/apps/financials/revenueManagement/sharedSetup/publicEntity/ItemGroupPEO.xml",
+              "line": 20,
+              "sha256": "cc6eca3f2b777e07fc0842888dd4ae50f567b877febd1008a07eefde26ff6376",
+              "kind": "native source",
+              "label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S",
+              "enclosing_view_label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S"
+            }
+          ]
+        },
+        {
+          "field_id": "AT-fdfcb6de20e8",
+          "vo_attribute": "InventoryItemId",
+          "eo_attribute": "InventoryItemId",
+          "entity_usage": "ItemPEO",
+          "source": [
+            {
+              "path": "fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/TemplateAssignmentsUIVO.xml",
+              "line": 930,
+              "sha256": "38249710bedccba968fe7ec593b15d70ca56b8679105f3adb99e8c89fecbf746",
+              "kind": "native source",
+              "label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S",
+              "enclosing_view_label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S"
+            },
+            {
+              "path": "fusionapps/scm/components/productManagement/productModel/items/publicEntity/src/oracle/apps/scm/productModel/items/publicEntity/ItemPEO.xml",
+              "line": 20,
+              "sha256": "f8ce5c42023c45282fb8947ad9b9ef23b152f997a2fcfe6ba2d5590a8ae20b76",
+              "kind": "native source",
+              "label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S",
+              "enclosing_view_label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S"
+            }
+          ]
+        },
+        {
+          "field_id": "AT-274ff9f625db",
+          "vo_attribute": "OrganizationId",
+          "eo_attribute": "OrganizationId",
+          "entity_usage": "ItemPEO",
+          "source": [
+            {
+              "path": "fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/TemplateAssignmentsUIVO.xml",
+              "line": 945,
+              "sha256": "38249710bedccba968fe7ec593b15d70ca56b8679105f3adb99e8c89fecbf746",
+              "kind": "native source",
+              "label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S",
+              "enclosing_view_label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S"
+            },
+            {
+              "path": "fusionapps/scm/components/productManagement/productModel/items/publicEntity/src/oracle/apps/scm/productModel/items/publicEntity/ItemPEO.xml",
+              "line": 30,
+              "sha256": "f8ce5c42023c45282fb8947ad9b9ef23b152f997a2fcfe6ba2d5590a8ae20b76",
+              "kind": "native source",
+              "label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S",
+              "enclosing_view_label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S"
+            }
+          ]
+        },
+        {
+          "field_id": "AT-5008cc597655",
+          "vo_attribute": "FromPriceEffPeriodId",
+          "eo_attribute": "PriceEffPeriodId",
+          "entity_usage": "FromPeriodEO",
+          "source": [
+            {
+              "path": "fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/TemplateAssignmentsUIVO.xml",
+              "line": 967,
+              "sha256": "38249710bedccba968fe7ec593b15d70ca56b8679105f3adb99e8c89fecbf746",
+              "kind": "native source",
+              "label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S",
+              "enclosing_view_label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S"
+            },
+            {
+              "path": "fusionapps/fin/components/receivables/vrm/sharedSetup/publicEntity/src/oracle/apps/financials/revenueManagement/sharedSetup/publicEntity/PriceEffPeriodPEO.xml",
+              "line": 31,
+              "sha256": "81d2053be42c9d74e14b8ec642ec3e32c825a029a8eee1bf6d433a677148147f",
+              "kind": "native source",
+              "label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S",
+              "enclosing_view_label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S"
+            }
+          ]
+        },
+        {
+          "field_id": "AT-0b9a22556c3f",
+          "vo_attribute": "ToPriceEffPeriodId",
+          "eo_attribute": "PriceEffPeriodId",
+          "entity_usage": "ToPeriodPEO",
+          "source": [
+            {
+              "path": "fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/TemplateAssignmentsUIVO.xml",
+              "line": 989,
+              "sha256": "38249710bedccba968fe7ec593b15d70ca56b8679105f3adb99e8c89fecbf746",
+              "kind": "native source",
+              "label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S",
+              "enclosing_view_label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S"
+            },
+            {
+              "path": "fusionapps/fin/components/receivables/vrm/sharedSetup/publicEntity/src/oracle/apps/financials/revenueManagement/sharedSetup/publicEntity/PriceEffPeriodPEO.xml",
+              "line": 31,
+              "sha256": "81d2053be42c9d74e14b8ec642ec3e32c825a029a8eee1bf6d433a677148147f",
+              "kind": "native source",
+              "label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S",
+              "enclosing_view_label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S"
+            }
+          ]
+        },
+        {
+          "field_id": "AT-256a7e2c8ff4",
+          "vo_attribute": "PerfObligationTemplateId",
+          "eo_attribute": "PerfObligationTemplateId",
+          "entity_usage": "PerfObligTemplateEO",
+          "source": [
+            {
+              "path": "fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/TemplateAssignmentsUIVO.xml",
+              "line": 1184,
+              "sha256": "38249710bedccba968fe7ec593b15d70ca56b8679105f3adb99e8c89fecbf746",
+              "kind": "native source",
+              "label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S",
+              "enclosing_view_label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S"
+            },
+            {
+              "path": "fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/model/entity/PerfObligTemplateEO.xml",
+              "line": 21,
+              "sha256": "eecfce9bcebc6e4c360e9e43660fb78c5f66b016911b89a094e25a0fcc20dbb0",
+              "kind": "native source",
+              "label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S",
+              "enclosing_view_label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S"
+            }
+          ]
+        }
+      ],
+      "Limits": [
+        "Parent TemplateId. Item, item-group, memo-line, obligation-template and period joins are references; retain source ITEM_TYPE-dependent joins and required FromPeriod versus optional ToPeriod scope.",
+        "Primary EO key projection and same identity group are distinct from complete row/join uniqueness, variant filters, effective mutability, field/operator exposure, read adapter and authorization.",
+        "Projection kind/primary identity reconciled; exact dynamic scope, correlation exceptions, adapter/policy and lifecycle conditions remain explicit design work."
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "Parent BO": "BO-967faea2a3e3",
+      "Child BO": "BO-8bdb762b419b",
+      "View link": "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.link.FMVTemplateUIVOToTemplateAssignmentsUIVO",
+      "AM source instance": "FMVTemplateUI1",
+      "AM destination instance": "TemplateAssignmentsUI1",
+      "Ends, key mappings and cardinality": [
+        {
+          "name": "Template",
+          "owner": "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.FMVTemplateUIVO",
+          "cardinality": "1",
+          "source": "true",
+          "attributes": [
+            "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.FMVTemplateUIVO.TemplateId"
+          ],
+          "evidence": {
+            "path": "fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/link/FMVTemplateUIVOToTemplateAssignmentsUIVO.xml",
+            "line": 13,
+            "sha256": "452624dbf1e11af350d13839e8664137cb72161a7623002a3956a31cf76951de",
+            "kind": "native source",
+            "label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S",
+            "enclosing_view_label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S"
+          }
+        },
+        {
+          "name": "TemplateAssignments",
+          "owner": "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.TemplateAssignmentsUIVO",
+          "cardinality": "-1",
+          "source": "false",
+          "attributes": [
+            "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.TemplateAssignmentsUIVO.TemplateId"
+          ],
+          "evidence": {
+            "path": "fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/link/FMVTemplateUIVOToTemplateAssignmentsUIVO.xml",
+            "line": 29,
+            "sha256": "452624dbf1e11af350d13839e8664137cb72161a7623002a3956a31cf76951de",
+            "kind": "native source",
+            "label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S",
+            "enclosing_view_label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S"
+          }
+        }
+      ],
+      "Ownership limit": "ADF relation; separately verify owned/reference classification, physical FK and scoped read authorization."
+    },
+    {
+      "Parent BO": "BO-967faea2a3e3",
+      "Child BO": "BO-385b74ae8b96",
+      "View link": "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.link.FMVTemplateUIVOToFMVTemplatePriceAssignmentsUIVO",
+      "AM source instance": "FMVTemplateUI1",
+      "AM destination instance": "FMVTemplatePriceAssignmentsUI1",
+      "Ends, key mappings and cardinality": [
+        {
+          "name": "FMVTemplate",
+          "owner": "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.FMVTemplateUIVO",
+          "cardinality": "1",
+          "source": "true",
+          "attributes": [
+            "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.FMVTemplateUIVO.TemplateId"
+          ],
+          "evidence": {
+            "path": "fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/link/FMVTemplateUIVOToFMVTemplatePriceAssignmentsUIVO.xml",
+            "line": 12,
+            "sha256": "f07698b809ef83afa212044e40577381965a9499a7e2ce556c31392388ffd42c",
+            "kind": "native source",
+            "label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S",
+            "enclosing_view_label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S"
+          }
+        },
+        {
+          "name": "FMVTemplatePriceAssignments",
+          "owner": "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.FMVTemplatePriceAssignmentsUIVO",
+          "cardinality": "-1",
+          "source": "false",
+          "attributes": [
+            "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.FMVTemplatePriceAssignmentsUIVO.TemplateId"
+          ],
+          "evidence": {
+            "path": "fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/link/FMVTemplateUIVOToFMVTemplatePriceAssignmentsUIVO.xml",
+            "line": 28,
+            "sha256": "f07698b809ef83afa212044e40577381965a9499a7e2ce556c31392388ffd42c",
+            "kind": "native source",
+            "label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S",
+            "enclosing_view_label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S"
+          }
+        }
+      ],
+      "Ownership limit": "ADF relation; separately verify owned/reference classification, physical FK and scoped read authorization."
+    },
+    {
+      "Parent BO": "BO-8bdb762b419b",
+      "Child BO": "BO-a9733f9e1b3e",
+      "View link": "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.link.TemplateAssignmentsUIVOToFMVTemplateAssignmentPriceAssignmentsUIVO",
+      "AM source instance": "TemplateAssignmentsUI1",
+      "AM destination instance": "FMVTemplateAssignmentPriceAssignmentsUI1",
+      "Ends, key mappings and cardinality": [
+        {
+          "name": "FMVTemplate",
+          "owner": "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.TemplateAssignmentsUIVO",
+          "cardinality": "1",
+          "source": "true",
+          "attributes": [
+            "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.TemplateAssignmentsUIVO.TemplateId",
+            "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.TemplateAssignmentsUIVO.TemplateAssignmentId"
+          ],
+          "evidence": {
+            "path": "fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/link/TemplateAssignmentsUIVOToFMVTemplateAssignmentPriceAssignmentsUIVO.xml",
+            "line": 12,
+            "sha256": "ceb3d7e7dae8a244707acf0f839a81fe6209363dbca01848f13c7944a8659197",
+            "kind": "native source",
+            "label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S",
+            "enclosing_view_label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S"
+          }
+        },
+        {
+          "name": "FMVTemplateAssignmentPriceAssignments",
+          "owner": "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.FMVTemplateAssignmentPriceAssignmentsUIVO",
+          "cardinality": "-1",
+          "source": "false",
+          "attributes": [
+            "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.FMVTemplateAssignmentPriceAssignmentsUIVO.TemplateId",
+            "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.FMVTemplateAssignmentPriceAssignmentsUIVO.ParentId"
+          ],
+          "evidence": {
+            "path": "fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/link/TemplateAssignmentsUIVOToFMVTemplateAssignmentPriceAssignmentsUIVO.xml",
+            "line": 29,
+            "sha256": "ceb3d7e7dae8a244707acf0f839a81fe6209363dbca01848f13c7944a8659197",
+            "kind": "native source",
+            "label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S",
+            "enclosing_view_label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S"
+          }
+        }
+      ],
+      "Ownership limit": "ADF relation; separately verify owned/reference classification, physical FK and scoped read authorization."
+    },
+    {
+      "Parent BO": "BO-967faea2a3e3",
+      "Child BO": "BO-df4561809002",
+      "View link": "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.link.flex.FMVTemplateUIVOToFmvTemplateDFFVO",
+      "AM source instance": "FMVTemplateUI1",
+      "AM destination instance": "fmvTemplateDFF1",
+      "Ends, key mappings and cardinality": [
+        {
+          "name": "FMVTemplateU",
+          "owner": "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.FMVTemplateUIVO",
+          "cardinality": "1",
+          "source": "true",
+          "attributes": [
+            "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.FMVTemplateUIVO.TemplateId"
+          ],
+          "evidence": {
+            "path": "fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/link/flex/FMVTemplateUIVOToFmvTemplateDFFVO.xml",
+            "line": 12,
+            "sha256": "857fbba8390fa5284260eadf6a8e7016f31a82613669e94b19850dd7ce00bf46",
+            "kind": "native source",
+            "label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S",
+            "enclosing_view_label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S"
+          }
+        },
+        {
+          "name": "fmvTemplateDFF",
+          "owner": "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.flex.fmvTemplate.view.fmvTemplateDFFVO",
+          "cardinality": "1",
+          "source": "false",
+          "attributes": [
+            "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.flex.fmvTemplate.view.fmvTemplateDFFVO.TemplateId"
+          ],
+          "evidence": {
+            "path": "fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/link/flex/FMVTemplateUIVOToFmvTemplateDFFVO.xml",
+            "line": 27,
+            "sha256": "857fbba8390fa5284260eadf6a8e7016f31a82613669e94b19850dd7ce00bf46",
+            "kind": "native source",
+            "label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S",
+            "enclosing_view_label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S"
+          }
+        }
+      ],
+      "Ownership limit": "ADF relation; separately verify owned/reference classification, physical FK and scoped read authorization."
+    },
+    {
+      "Parent BO": "BO-8bdb762b419b",
+      "Child BO": "BO-eebd6c0b9b3d",
+      "View link": "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.link.flex.TemplateAssignmentsUIVOtoFmvTemplateAssignmentsDFFVO",
+      "AM source instance": "TemplateAssignmentsUI1",
+      "AM destination instance": "fmvTemplateAssignmentsDFF1",
+      "Ends, key mappings and cardinality": [
+        {
+          "name": "TemplateAssignmentsU",
+          "owner": "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.TemplateAssignmentsUIVO",
+          "cardinality": "1",
+          "source": "true",
+          "attributes": [
+            "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.TemplateAssignmentsUIVO.TemplateAssignmentId"
+          ],
+          "evidence": {
+            "path": "fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/link/flex/TemplateAssignmentsUIVOtoFmvTemplateAssignmentsDFFVO.xml",
+            "line": 12,
+            "sha256": "d92acb69a56f812b5df561d3dadbfa123d5de8bed87de16a76264c66cebb9c95",
+            "kind": "native source",
+            "label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S",
+            "enclosing_view_label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S"
+          }
+        },
+        {
+          "name": "TemplateAssignmentsDFF",
+          "owner": "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.flex.fmvTemplateAssignments.view.fmvTemplateAssignmentsDFFVO",
+          "cardinality": "1",
+          "source": "false",
+          "attributes": [
+            "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.flex.fmvTemplateAssignments.view.fmvTemplateAssignmentsDFFVO.TemplateAssignmentId"
+          ],
+          "evidence": {
+            "path": "fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/link/flex/TemplateAssignmentsUIVOtoFmvTemplateAssignmentsDFFVO.xml",
+            "line": 27,
+            "sha256": "d92acb69a56f812b5df561d3dadbfa123d5de8bed87de16a76264c66cebb9c95",
+            "kind": "native source",
+            "label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S",
+            "enclosing_view_label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S"
+          }
+        }
+      ],
+      "Ownership limit": "ADF relation; separately verify owned/reference classification, physical FK and scoped read authorization."
+    },
+    {
+      "Parent BO": "BO-385b74ae8b96",
+      "Child BO": "BO-09a9145e3e3c",
+      "View link": "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.link.flex.FMVTemplatePriceAssignmentsUIVOtoFMVTemplatePriceAssignmentsDFFVO",
+      "AM source instance": "FMVTemplatePriceAssignmentsUI1",
+      "AM destination instance": "fmvTemplatePriceAssignmentsDFF1",
+      "Ends, key mappings and cardinality": [
+        {
+          "name": "FMVTemplatePriceAssignmentsU",
+          "owner": "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.FMVTemplatePriceAssignmentsUIVO",
+          "cardinality": "1",
+          "source": "true",
+          "attributes": [
+            "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.FMVTemplatePriceAssignmentsUIVO.PriceAssignmentId"
+          ],
+          "evidence": {
+            "path": "fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/link/flex/FMVTemplatePriceAssignmentsUIVOtoFMVTemplatePriceAssignmentsDFFVO.xml",
+            "line": 12,
+            "sha256": "d41e3d02caba4fb00c234394eb69e7c810c91a577a5df857fce2af8a94b40a44",
+            "kind": "native source",
+            "label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S",
+            "enclosing_view_label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S"
+          }
+        },
+        {
+          "name": "fmvTemplatePriceAssignmentsDFF",
+          "owner": "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.flex.fmvTemplatePriceAssignments.view.fmvTemplatePriceAssignmentsDFFVO",
+          "cardinality": "1",
+          "source": "false",
+          "attributes": [
+            "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.flex.fmvTemplatePriceAssignments.view.fmvTemplatePriceAssignmentsDFFVO.PriceAssignmentId"
+          ],
+          "evidence": {
+            "path": "fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/link/flex/FMVTemplatePriceAssignmentsUIVOtoFMVTemplatePriceAssignmentsDFFVO.xml",
+            "line": 27,
+            "sha256": "d41e3d02caba4fb00c234394eb69e7c810c91a577a5df857fce2af8a94b40a44",
+            "kind": "native source",
+            "label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S",
+            "enclosing_view_label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S"
+          }
+        }
+      ],
+      "Ownership limit": "ADF relation; separately verify owned/reference classification, physical FK and scoped read authorization."
+    },
+    {
+      "Parent BO": "BO-a9733f9e1b3e",
+      "Child BO": "BO-09a9145e3e3c",
+      "View link": "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.link.flex.FMVTemplateAssignmentPriceAssignmentsUIVOtoFMVTemplatePriceAssignmentsDFFVO",
+      "AM source instance": "FMVTemplateAssignmentPriceAssignmentsUI1",
+      "AM destination instance": "fmvTemplatePriceAssignmentsDFF2",
+      "Ends, key mappings and cardinality": [
+        {
+          "name": "FMVTemplateAssignmentPriceAssignmentsU",
+          "owner": "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.FMVTemplateAssignmentPriceAssignmentsUIVO",
+          "cardinality": "1",
+          "source": "true",
+          "attributes": [
+            "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.FMVTemplateAssignmentPriceAssignmentsUIVO.PriceAssignmentId"
+          ],
+          "evidence": {
+            "path": "fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/link/flex/FMVTemplateAssignmentPriceAssignmentsUIVOtoFMVTemplatePriceAssignmentsDFFVO.xml",
+            "line": 12,
+            "sha256": "3b7b0419c737142d867afda0b5e28687c6dba97610f1bbd89765c09303eb9026",
+            "kind": "native source",
+            "label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S",
+            "enclosing_view_label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S"
+          }
+        },
+        {
+          "name": "FMVTemplateAssignmentPriceAssignmentsDFF",
+          "owner": "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.flex.fmvTemplatePriceAssignments.view.fmvTemplatePriceAssignmentsDFFVO",
+          "cardinality": "1",
+          "source": "false",
+          "attributes": [
+            "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.flex.fmvTemplatePriceAssignments.view.fmvTemplatePriceAssignmentsDFFVO.PriceAssignmentId"
+          ],
+          "evidence": {
+            "path": "fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/link/flex/FMVTemplateAssignmentPriceAssignmentsUIVOtoFMVTemplatePriceAssignmentsDFFVO.xml",
+            "line": 27,
+            "sha256": "3b7b0419c737142d867afda0b5e28687c6dba97610f1bbd89765c09303eb9026",
+            "kind": "native source",
+            "label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S",
+            "enclosing_view_label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S"
+          }
+        }
+      ],
+      "Ownership limit": "ADF relation; separately verify owned/reference classification, physical FK and scoped read authorization."
+    }
+  ],
+  "examples": [
+    {
+      "Case / fixture": "Fixture",
+      "Input / expression": {
+        "P1": [
+          {
+            "id": "C11",
+            "a": "X",
+            "b": "N",
+            "n": null
+          },
+          {
+            "id": "C12",
+            "a": "Y",
+            "b": "M",
+            "n": 2
+          }
+        ],
+        "P2": [
+          {
+            "id": "C21",
+            "a": "X",
+            "b": "M",
+            "n": 3
+          }
+        ],
+        "P3": [],
+        "P4": [
+          {
+            "id": "C41",
+            "a": null,
+            "b": "M",
+            "n": null
+          }
+        ],
+        "P5": [
+          {
+            "id": "C51",
+            "a": "X",
+            "b": "M",
+            "n": 1
+          },
+          {
+            "id": "C52",
+            "a": "X",
+            "b": "M",
+            "n": 4
+          }
+        ]
+      },
+      "Expected identities / error": null,
+      "Independent design oracle": "Proposed adapter contract fixture design; synthetic data, not observed Fusion records. Substitute reviewed per-setup owned relation and typed fields before product execution.",
+      "Execution / applicability": "Not run against a product adapter; no adapter is asserted deployed. Fixture expected sets are manually specified design oracles. Product field/relation mappings and controlled fixture setup are acceptance prerequisites."
+    },
+    {
+      "Case / fixture": "Q-01",
+      "Input / expression": "any(a = X AND b = M)",
+      "Expected identities / error": {
+        "parents": [
+          "P2",
+          "P5"
+        ],
+        "children": null,
+        "pages": null
+      },
+      "Independent design oracle": "Same child must satisfy both; C11/C12 cannot jointly satisfy.",
+      "Execution / applicability": "Not run against a product adapter; no adapter is asserted deployed. Fixture expected sets are manually specified design oracles. Product field/relation mappings and controlled fixture setup are acceptance prerequisites."
+    },
+    {
+      "Case / fixture": "Q-02",
+      "Input / expression": "any(a = X) AND any(b = M)",
+      "Expected identities / error": {
+        "parents": [
+          "P1",
+          "P2",
+          "P5"
+        ],
+        "children": null,
+        "pages": null
+      },
+      "Independent design oracle": "Different child witnesses permitted.",
+      "Execution / applicability": "Not run against a product adapter; no adapter is asserted deployed. Fixture expected sets are manually specified design oracles. Product field/relation mappings and controlled fixture setup are acceptance prerequisites."
+    },
+    {
+      "Case / fixture": "Q-03",
+      "Input / expression": "none(a = X)",
+      "Expected identities / error": {
+        "parents": [
+          "P3",
+          "P4"
+        ],
+        "children": null,
+        "pages": null
+      },
+      "Independent design oracle": "No TRUE child; UNKNOWN does not witness EXISTS.",
+      "Execution / applicability": "Not run against a product adapter; no adapter is asserted deployed. Fixture expected sets are manually specified design oracles. Product field/relation mappings and controlled fixture setup are acceptance prerequisites."
+    },
+    {
+      "Case / fixture": "Q-04",
+      "Input / expression": "all(a = X)",
+      "Expected identities / error": {
+        "parents": [
+          "P2",
+          "P3",
+          "P5"
+        ],
+        "children": null,
+        "pages": null
+      },
+      "Independent design oracle": "Empty is true; UNKNOWN child is counterexample to ALL.",
+      "Execution / applicability": "Not run against a product adapter; no adapter is asserted deployed. Fixture expected sets are manually specified design oracles. Product field/relation mappings and controlled fixture setup are acceptance prerequisites."
+    },
+    {
+      "Case / fixture": "Q-05",
+      "Input / expression": "any(NOT(a = X))",
+      "Expected identities / error": {
+        "parents": [
+          "P1"
+        ],
+        "children": null,
+        "pages": null
+      },
+      "Independent design oracle": "NOT UNKNOWN remains UNKNOWN; null is not automatically included.",
+      "Execution / applicability": "Not run against a product adapter; no adapter is asserted deployed. Fixture expected sets are manually specified design oracles. Product field/relation mappings and controlled fixture setup are acceptance prerequisites."
+    },
+    {
+      "Case / fixture": "Q-06",
+      "Input / expression": "any(a IS NULL)",
+      "Expected identities / error": {
+        "parents": [
+          "P4"
+        ],
+        "children": null,
+        "pages": null
+      },
+      "Independent design oracle": "Null uses explicit operator.",
+      "Execution / applicability": "Not run against a product adapter; no adapter is asserted deployed. Fixture expected sets are manually specified design oracles. Product field/relation mappings and controlled fixture setup are acceptance prerequisites."
+    },
+    {
+      "Case / fixture": "Q-07",
+      "Input / expression": "any(n >= 2)",
+      "Expected identities / error": {
+        "parents": [
+          "P1",
+          "P2",
+          "P5"
+        ],
+        "children": null,
+        "pages": null
+      },
+      "Independent design oracle": "P5 appears once despite arbitrary matching child multiplicity.",
+      "Execution / applicability": "Not run against a product adapter; no adapter is asserted deployed. Fixture expected sets are manually specified design oracles. Product field/relation mappings and controlled fixture setup are acceptance prerequisites."
+    },
+    {
+      "Case / fixture": "Q-08",
+      "Input / expression": "any(a = X AND b = M); expand all authorized children",
+      "Expected identities / error": {
+        "parents": [
+          "P2",
+          "P5"
+        ],
+        "children": {
+          "P2": [
+            "C21"
+          ],
+          "P5": [
+            "C51",
+            "C52"
+          ]
+        },
+        "pages": null
+      },
+      "Independent design oracle": "Qualification and expansion are independent.",
+      "Execution / applicability": "Not run against a product adapter; no adapter is asserted deployed. Fixture expected sets are manually specified design oracles. Product field/relation mappings and controlled fixture setup are acceptance prerequisites."
+    },
+    {
+      "Case / fixture": "Q-09",
+      "Input / expression": "any(n >= 2); expand children with n >= 2",
+      "Expected identities / error": {
+        "parents": [
+          "P1",
+          "P2",
+          "P5"
+        ],
+        "children": {
+          "P1": [
+            "C12"
+          ],
+          "P2": [
+            "C21"
+          ],
+          "P5": [
+            "C52"
+          ]
+        },
+        "pages": null
+      },
+      "Independent design oracle": "Explicit expansion predicate prunes child rows.",
+      "Execution / applicability": "Not run against a product adapter; no adapter is asserted deployed. Fixture expected sets are manually specified design oracles. Product field/relation mappings and controlled fixture setup are acceptance prerequisites."
+    },
+    {
+      "Case / fixture": "Q-10",
+      "Input / expression": "any(a = X), authorized child scope hides C11",
+      "Expected identities / error": {
+        "parents": [
+          "P2",
+          "P5"
+        ],
+        "children": null,
+        "pages": null
+      },
+      "Independent design oracle": "Hidden child cannot qualify P1; counts use same child scope.",
+      "Execution / applicability": "Not run against a product adapter; no adapter is asserted deployed. Fixture expected sets are manually specified design oracles. Product field/relation mappings and controlled fixture setup are acceptance prerequisites."
+    },
+    {
+      "Case / fixture": "Q-11",
+      "Input / expression": "any(a = X), authorized parent scope hides P5",
+      "Expected identities / error": {
+        "parents": [
+          "P1",
+          "P2"
+        ],
+        "children": null,
+        "pages": null
+      },
+      "Independent design oracle": "Child-root/expansion cannot recover hidden parent or children.",
+      "Execution / applicability": "Not run against a product adapter; no adapter is asserted deployed. Fixture expected sets are manually specified design oracles. Product field/relation mappings and controlled fixture setup are acceptance prerequisites."
+    },
+    {
+      "Case / fixture": "Q-12",
+      "Input / expression": "root sort stable key ascending, page size 2",
+      "Expected identities / error": {
+        "parents": null,
+        "children": null,
+        "pages": [
+          [
+            "P1",
+            "P2"
+          ],
+          [
+            "P3",
+            "P4"
+          ],
+          [
+            "P5"
+          ]
+        ]
+      },
+      "Independent design oracle": "Opaque cursor binds caller, filters, metadata and ordering. Retry same state returns same identity order.",
+      "Execution / applicability": "Not run against a product adapter; no adapter is asserted deployed. Fixture expected sets are manually specified design oracles. Product field/relation mappings and controlled fixture setup are acceptance prerequisites."
+    },
+    {
+      "Case / fixture": "Q-N01",
+      "Input / expression": "EQ with JSON null or null in IN",
+      "Expected identities / error": "Reject invalid request; require isNull/isNotNull.",
+      "Independent design oracle": "Reject before broadening or executing unsupported query",
+      "Execution / applicability": "Not run against a product adapter; no adapter is asserted deployed. Fixture expected sets are manually specified design oracles. Product field/relation mappings and controlled fixture setup are acceptance prerequisites."
+    },
+    {
+      "Case / fixture": "Q-N02",
+      "Input / expression": "Unknown, unauthorized or nonqueryable field / unreviewed relation",
+      "Expected identities / error": "Reject before executing a broadened query; protected-field errors must not reveal existence.",
+      "Independent design oracle": "Reject before broadening or executing unsupported query",
+      "Execution / applicability": "Not run against a product adapter; no adapter is asserted deployed. Fixture expected sets are manually specified design oracles. Product field/relation mappings and controlled fixture setup are acceptance prerequisites."
+    },
+    {
+      "Case / fixture": "Q-N03",
+      "Input / expression": "Cursor reused with different caller, context, filter or metadata version",
+      "Expected identities / error": "Reject cursor; no silent new query.",
+      "Independent design oracle": "Reject before broadening or executing unsupported query",
+      "Execution / applicability": "Not run against a product adapter; no adapter is asserted deployed. Fixture expected sets are manually specified design oracles. Product field/relation mappings and controlled fixture setup are acceptance prerequisites."
+    },
+    {
+      "Case / fixture": "Q-N04",
+      "Input / expression": "Text value contains quote, percent, underscore or SQL-looking payload",
+      "Expected identities / error": "Treat as bound literal according to explicit operator; no statement concatenation or extra rows.",
+      "Independent design oracle": "Reject before broadening or executing unsupported query",
+      "Execution / applicability": "Not run against a product adapter; no adapter is asserted deployed. Fixture expected sets are manually specified design oracles. Product field/relation mappings and controlled fixture setup are acceptance prerequisites."
+    },
+    {
+      "Case / fixture": "Q-N05",
+      "Input / expression": "Manual EBS task queried as Fusion BO",
+      "Expected identities / error": "MANUAL_EXTERNAL_TASK; no fabricated Fusion data or EBS connector invocation.",
+      "Independent design oracle": "Reject before broadening or executing unsupported query",
+      "Execution / applicability": "Not run against a product adapter; no adapter is asserted deployed. Fixture expected sets are manually specified design oracles. Product field/relation mappings and controlled fixture setup are acceptance prerequisites."
+    }
+  ],
+  "context": [
+    {
+      "Context axis": "principal",
+      "Proposed enforcement contract": "Authenticated caller/delegated subject; no client override or elevated service-account substitution."
+    },
+    {
+      "Context axis": "application_policy_context",
+      "Proposed enforcement contract": "Registered hosting adapter context; not selected by request and never inferred from a file path alone."
+    },
+    {
+      "Context axis": "task_parameters",
+      "Proposed enforcement contract": "Immutable source task context and wrapper arguments from v15/v17, independent of user filters."
+    },
+    {
+      "Context axis": "enterprise_partition",
+      "Proposed enforcement contract": "Source application session initializer/data-source context; no task SeedApplicationId as tenant ID."
+    },
+    {
+      "Context axis": "edition_seed",
+      "Proposed enforcement contract": "Use source application logical objects and effective session edition/seed context. No physical base-table/seed-set override or stripping of source predicates."
+    },
+    {
+      "Context axis": "locale_translation",
+      "Proposed enforcement contract": "Root locale views preserve their source session-language behavior. Translation-child requests require explicit translation-read capability, authorized parent and registered application-enabled locale policy; caller cannot widen session/global locale or invent all-language access."
+    },
+    {
+      "Context axis": "set_ledger_BU",
+      "Proposed enforcement contract": "Only source/application policy defines applicable axes. Preserve complete registered keys and set/ledger/BU context where required; no invented filter on an unrelated global BO."
+    },
+    {
+      "Context axis": "caches_and_cursors",
+      "Proposed enforcement contract": "Partition by caller/delegation, source/context/policy and metadata version. Never cache effective grants by setup alone. No raw hidden key, customer predicate value or credentials in cursor/log output."
+    }
+  ],
+  "providers": [
+    {
+      "Proposed logical provider": "TaskCapabilityProvider",
+      "Required contract": "Evaluate exact new per-setup get/describe resource in registered facade policy context. Shared source taskflow permission alone is insufficient; no automatic migration of generic flow grants."
+    },
+    {
+      "Proposed logical provider": "SourceResourceAuthorizationProvider",
+      "Required contract": "Evaluate server-registered source application stripe, resource type, exact resource name/action and matcher class under the authenticated/delegated caller. No cross-stripe OR, admin service-account substitution or permission-set-name membership test."
+    },
+    {
+      "Proposed logical provider": "ApplicationRowPolicyProvider",
+      "Required contract": "Return DENY, EMPTY or versioned registered scoped plan; preserve source data security and explicit fixed/parent context. Absent context never means global."
+    },
+    {
+      "Proposed logical provider": "FieldAndFlexMetadataPolicyProvider",
+      "Required contract": "Return authorized field/context/segment IDs, types and READ/FILTER/SORT capabilities for metadata version and effective caller. Hidden UI controls are not evidence of permission. Unknown/runtime-unresolved fields are unavailable."
+    },
+    {
+      "Proposed logical provider": "ReferencePolicyProvider",
+      "Required contract": "Resolve only registered reference uses from authorized source identities; distinguish stored-reference reads from selectable LOV candidates; apply target resource/row/field restrictions without arbitrary fallback."
+    },
+    {
+      "Proposed logical provider": "ApplicationReadContextFactory",
+      "Required contract": "Open clean caller-bound source context with authenticated enterprise/edition/seed-set/session locale. Preserve source VL language and edition predicates. Do not accept a client seed-set, identity, stripe, raw bind dictionary or role. Release/reset context on every exit; no business DML/commit."
+    },
+    {
+      "Proposed logical provider": "AuthorizationVersionProvider",
+      "Required contract": "Bind metadata/caches/cursors to principal/delegation, task/BO, row/context scope and effective policy version. Reauthorize each request/page; reject stale contexts and recheck version before egress where supported."
+    }
+  ],
+  "bindPlans": [
+    {
+      "cell": "Bind Read Plans v17!A2",
+      "BO ID": "BO-967faea2a3e3",
+      "Source VO": "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.FMVTemplateUIVO",
+      "Bind name": "bindName",
+      "Declared type/kind": "{\"Name\": \"bindName\", \"Kind\": \"viewcriteria\", \"Type\": \"java.lang.String\"}",
+      "Proposed read-plan kind": "NAMED_CRITERION_NOT_REUSED_BY_PUBLIC_FILTER_AST",
+      "Input/context source": "No public bind-name dictionary. User filters address authorized field IDs; planner creates fresh typed bind data for their explicit AST operators.",
+      "Exact criterion targets/operators/types": "[{\"owner_vo\": \"oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.FMVTemplateUIVO\", \"attribute\": \"Name\", \"operator\": \"STARTSWITH\", \"criteria_path\": [\"FMVTemplateUIVOCriteria\"], \"effective_target_datatype\": \"java.lang.String\", \"bind_declared_type\": \"java.lang.String\", \"target_definition_evidence\": [{\"path\": \"fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/FMVTemplateUIVO.xml\", \"line\": 479, \"sha256\": \"0aaedfbc435a7a434507c74ee61473e087f8f32366490cfc0c9ce832c3d51d42\", \"kind\": \"native source\", \"label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\", \"enclosing_view_label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\"}, {\"path\": \"fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/model/entity/TemplateEO.xml\", \"line\": 279, \"sha256\": \"8b000237114b58f42ee5f25405eee31066d9cd12877c78c7d71c42f531464bba\", \"kind\": \"native source\", \"label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\", \"enclosing_view_label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\"}], \"source\": {\"path\": \"fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/FMVTemplateUIVO.xml\", \"line\": 1034, \"sha256\": \"0aaedfbc435a7a434507c74ee61473e087f8f32366490cfc0c9ce832c3d51d42\", \"kind\": \"native source\", \"label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\", \"enclosing_view_label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\"}}]"
+    },
+    {
+      "cell": "Bind Read Plans v17!A3",
+      "BO ID": "BO-967faea2a3e3",
+      "Source VO": "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.FMVTemplateUIVO",
+      "Bind name": "bindFMVRepType",
+      "Declared type/kind": "{\"Name\": \"bindFMVRepType\", \"Kind\": \"viewcriteria\", \"Type\": \"java.lang.String\"}",
+      "Proposed read-plan kind": "NAMED_CRITERION_NOT_REUSED_BY_PUBLIC_FILTER_AST",
+      "Input/context source": "No public bind-name dictionary. User filters address authorized field IDs; planner creates fresh typed bind data for their explicit AST operators.",
+      "Exact criterion targets/operators/types": "[{\"owner_vo\": \"oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.FMVTemplateUIVO\", \"attribute\": \"FmvRepresentationType\", \"operator\": \"=\", \"criteria_path\": [\"FMVTemplateUIVOCriteria\"], \"effective_target_datatype\": \"java.lang.String\", \"bind_declared_type\": \"java.lang.String\", \"target_definition_evidence\": [{\"path\": \"fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/FMVTemplateUIVO.xml\", \"line\": 495, \"sha256\": \"0aaedfbc435a7a434507c74ee61473e087f8f32366490cfc0c9ce832c3d51d42\", \"kind\": \"native source\", \"label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\", \"enclosing_view_label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\"}, {\"path\": \"fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/model/entity/TemplateEO.xml\", \"line\": 310, \"sha256\": \"8b000237114b58f42ee5f25405eee31066d9cd12877c78c7d71c42f531464bba\", \"kind\": \"native source\", \"label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\", \"enclosing_view_label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\"}], \"source\": {\"path\": \"fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/FMVTemplateUIVO.xml\", \"line\": 1103, \"sha256\": \"0aaedfbc435a7a434507c74ee61473e087f8f32366490cfc0c9ce832c3d51d42\", \"kind\": \"native source\", \"label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\", \"enclosing_view_label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\"}}]"
+    },
+    {
+      "cell": "Bind Read Plans v17!A4",
+      "BO ID": "BO-967faea2a3e3",
+      "Source VO": "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.FMVTemplateUIVO",
+      "Bind name": "bindDescription",
+      "Declared type/kind": "{\"Name\": \"bindDescription\", \"Kind\": \"viewcriteria\", \"Type\": \"java.lang.String\"}",
+      "Proposed read-plan kind": "NAMED_CRITERION_NOT_REUSED_BY_PUBLIC_FILTER_AST",
+      "Input/context source": "No public bind-name dictionary. User filters address authorized field IDs; planner creates fresh typed bind data for their explicit AST operators.",
+      "Exact criterion targets/operators/types": "[{\"owner_vo\": \"oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.FMVTemplateUIVO\", \"attribute\": \"Description\", \"operator\": \"STARTSWITH\", \"criteria_path\": [\"FMVTemplateUIVOCriteria\"], \"effective_target_datatype\": \"java.lang.String\", \"bind_declared_type\": \"java.lang.String\", \"target_definition_evidence\": [{\"path\": \"fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/FMVTemplateUIVO.xml\", \"line\": 722, \"sha256\": \"0aaedfbc435a7a434507c74ee61473e087f8f32366490cfc0c9ce832c3d51d42\", \"kind\": \"native source\", \"label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\", \"enclosing_view_label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\"}, {\"path\": \"fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/model/entity/TemplateEO.xml\", \"line\": 298, \"sha256\": \"8b000237114b58f42ee5f25405eee31066d9cd12877c78c7d71c42f531464bba\", \"kind\": \"native source\", \"label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\", \"enclosing_view_label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\"}], \"source\": {\"path\": \"fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/FMVTemplateUIVO.xml\", \"line\": 1131, \"sha256\": \"0aaedfbc435a7a434507c74ee61473e087f8f32366490cfc0c9ce832c3d51d42\", \"kind\": \"native source\", \"label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\", \"enclosing_view_label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\"}}]"
+    },
+    {
+      "cell": "Bind Read Plans v17!A5",
+      "BO ID": "BO-967faea2a3e3",
+      "Source VO": "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.FMVTemplateUIVO",
+      "Bind name": "bindElementType",
+      "Declared type/kind": "{\"Name\": \"bindElementType\", \"Kind\": \"viewcriteria\", \"Type\": \"java.lang.String\"}",
+      "Proposed read-plan kind": "NAMED_CRITERION_NOT_REUSED_BY_PUBLIC_FILTER_AST",
+      "Input/context source": "No public bind-name dictionary. User filters address authorized field IDs; planner creates fresh typed bind data for their explicit AST operators.",
+      "Exact criterion targets/operators/types": "[{\"owner_vo\": \"oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.FMVTemplateUIVO\", \"attribute\": \"TransElementType\", \"operator\": \"=\", \"criteria_path\": [\"FMVTemplateUIVOCriteria\"], \"effective_target_datatype\": \"java.lang.String\", \"bind_declared_type\": \"java.lang.String\", \"target_definition_evidence\": [{\"path\": \"fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/FMVTemplateUIVO.xml\", \"line\": 737, \"sha256\": \"0aaedfbc435a7a434507c74ee61473e087f8f32366490cfc0c9ce832c3d51d42\", \"kind\": \"native source\", \"label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\", \"enclosing_view_label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\"}, {\"path\": \"fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/model/entity/TemplateEO.xml\", \"line\": 363, \"sha256\": \"8b000237114b58f42ee5f25405eee31066d9cd12877c78c7d71c42f531464bba\", \"kind\": \"native source\", \"label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\", \"enclosing_view_label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\"}], \"source\": {\"path\": \"fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/FMVTemplateUIVO.xml\", \"line\": 1200, \"sha256\": \"0aaedfbc435a7a434507c74ee61473e087f8f32366490cfc0c9ce832c3d51d42\", \"kind\": \"native source\", \"label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\", \"enclosing_view_label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\"}}]"
+    },
+    {
+      "cell": "Bind Read Plans v17!A6",
+      "BO ID": "BO-a3a0978b13cc",
+      "Source VO": "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.PriceSegmentAssignsUIVO",
+      "Bind name": "bindSIN",
+      "Declared type/kind": "{\"Name\": \"bindSIN\", \"Kind\": \"where\", \"Type\": \"java.lang.Long\"}",
+      "Proposed read-plan kind": "AUTHORIZED_PROFILE_DERIVED_CONTEXT",
+      "Input/context source": "authorizedPriceProfile.StructureInstanceNumber",
+      "Exact criterion targets/operators/types": "[]"
+    },
+    {
+      "cell": "Bind Read Plans v17!A7",
+      "BO ID": "BO-a3a0978b13cc",
+      "Source VO": "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.PriceSegmentAssignsUIVO",
+      "Bind name": "bindDAI",
+      "Declared type/kind": "{\"Name\": \"bindDAI\", \"Kind\": \"where\", \"Type\": \"java.lang.Long\"}",
+      "Proposed read-plan kind": "AUTHORIZED_PROFILE_DERIVED_CONTEXT",
+      "Input/context source": "authorizedPriceProfile.DimensionAssignmentId",
+      "Exact criterion targets/operators/types": "[]"
+    },
+    {
+      "cell": "Bind Read Plans v17!A8",
+      "BO ID": "BO-8bdb762b419b",
+      "Source VO": "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.TemplateAssignmentsUIVO",
+      "Bind name": "bindItemTypeId",
+      "Declared type/kind": "{\"Name\": \"bindItemTypeId\", \"Kind\": \"viewcriteria\", \"Type\": \"java.lang.Long\"}",
+      "Proposed read-plan kind": "NAMED_CRITERION_NOT_REUSED_BY_PUBLIC_FILTER_AST",
+      "Input/context source": "No public bind-name dictionary. User filters address authorized field IDs; planner creates fresh typed bind data for their explicit AST operators.",
+      "Exact criterion targets/operators/types": "[{\"owner_vo\": \"oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.TemplateAssignmentsUIVO\", \"attribute\": \"ItemTypeId\", \"operator\": \"=\", \"criteria_path\": [\"checkForOverlappedAssignment\"], \"effective_target_datatype\": \"java.lang.Long\", \"bind_declared_type\": \"java.lang.Long\", \"target_definition_evidence\": [{\"path\": \"fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/TemplateAssignmentsUIVO.xml\", \"line\": 650, \"sha256\": \"38249710bedccba968fe7ec593b15d70ca56b8679105f3adb99e8c89fecbf746\", \"kind\": \"native source\", \"label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\", \"enclosing_view_label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\"}, {\"path\": \"fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/model/entity/TemplateAssignmentsEO.xml\", \"line\": 111, \"sha256\": \"a6c02b698b2fda47c5d54eeb345f8fc6dd47ecc51aa7ba1033fc252202d3c2ec\", \"kind\": \"native source\", \"label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\", \"enclosing_view_label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\"}], \"source\": {\"path\": \"fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/TemplateAssignmentsUIVO.xml\", \"line\": 1316, \"sha256\": \"38249710bedccba968fe7ec593b15d70ca56b8679105f3adb99e8c89fecbf746\", \"kind\": \"native source\", \"label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\", \"enclosing_view_label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\"}}]"
+    },
+    {
+      "cell": "Bind Read Plans v17!A9",
+      "BO ID": "BO-8bdb762b419b",
+      "Source VO": "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.TemplateAssignmentsUIVO",
+      "Bind name": "bindItemType",
+      "Declared type/kind": "{\"Name\": \"bindItemType\", \"Kind\": \"viewcriteria\", \"Type\": \"java.lang.String\"}",
+      "Proposed read-plan kind": "NAMED_CRITERION_NOT_REUSED_BY_PUBLIC_FILTER_AST",
+      "Input/context source": "No public bind-name dictionary. User filters address authorized field IDs; planner creates fresh typed bind data for their explicit AST operators.",
+      "Exact criterion targets/operators/types": "[{\"owner_vo\": \"oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.TemplateAssignmentsUIVO\", \"attribute\": \"ItemType\", \"operator\": \"=\", \"criteria_path\": [\"checkForOverlappedAssignment\"], \"effective_target_datatype\": \"java.lang.String\", \"bind_declared_type\": \"java.lang.String\", \"target_definition_evidence\": [{\"path\": \"fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/TemplateAssignmentsUIVO.xml\", \"line\": 630, \"sha256\": \"38249710bedccba968fe7ec593b15d70ca56b8679105f3adb99e8c89fecbf746\", \"kind\": \"native source\", \"label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\", \"enclosing_view_label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\"}, {\"path\": \"fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/model/entity/TemplateAssignmentsEO.xml\", \"line\": 97, \"sha256\": \"a6c02b698b2fda47c5d54eeb345f8fc6dd47ecc51aa7ba1033fc252202d3c2ec\", \"kind\": \"native source\", \"label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\", \"enclosing_view_label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\"}], \"source\": {\"path\": \"fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/TemplateAssignmentsUIVO.xml\", \"line\": 1306, \"sha256\": \"38249710bedccba968fe7ec593b15d70ca56b8679105f3adb99e8c89fecbf746\", \"kind\": \"native source\", \"label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\", \"enclosing_view_label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\"}}, {\"owner_vo\": \"oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.TemplateAssignmentsUIVO\", \"attribute\": \"ItemType\", \"operator\": \"=\", \"criteria_path\": [\"filterAssignmentsByItemTypeAndName\"], \"effective_target_datatype\": \"java.lang.String\", \"bind_declared_type\": \"java.lang.String\", \"target_definition_evidence\": [{\"path\": \"fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/TemplateAssignmentsUIVO.xml\", \"line\": 630, \"sha256\": \"38249710bedccba968fe7ec593b15d70ca56b8679105f3adb99e8c89fecbf746\", \"kind\": \"native source\", \"label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\", \"enclosing_view_label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\"}, {\"path\": \"fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/model/entity/TemplateAssignmentsEO.xml\", \"line\": 97, \"sha256\": \"a6c02b698b2fda47c5d54eeb345f8fc6dd47ecc51aa7ba1033fc252202d3c2ec\", \"kind\": \"native source\", \"label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\", \"enclosing_view_label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\"}], \"source\": {\"path\": \"fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/TemplateAssignmentsUIVO.xml\", \"line\": 1365, \"sha256\": \"38249710bedccba968fe7ec593b15d70ca56b8679105f3adb99e8c89fecbf746\", \"kind\": \"native source\", \"label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\", \"enclosing_view_label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\"}}]"
+    },
+    {
+      "cell": "Bind Read Plans v17!A10",
+      "BO ID": "BO-8bdb762b419b",
+      "Source VO": "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.TemplateAssignmentsUIVO",
+      "Bind name": "bindStartDate",
+      "Declared type/kind": "{\"Name\": \"bindStartDate\", \"Kind\": \"viewcriteria\", \"Type\": \"java.sql.Date\"}",
+      "Proposed read-plan kind": "NO_STATIC_CONSUMER_OR_PUBLIC_BIND_API",
+      "Input/context source": "No client input. Any required imperative/framework definition must be explicitly traced before reusing this legacy slot. Ordinary field-AST filters do not activate an undocumented legacy bind.",
+      "Exact criterion targets/operators/types": "[]"
+    },
+    {
+      "cell": "Bind Read Plans v17!A11",
+      "BO ID": "BO-8bdb762b419b",
+      "Source VO": "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.TemplateAssignmentsUIVO",
+      "Bind name": "bindEndDate",
+      "Declared type/kind": "{\"Name\": \"bindEndDate\", \"Kind\": \"viewcriteria\", \"Type\": \"java.sql.Date\"}",
+      "Proposed read-plan kind": "NO_STATIC_CONSUMER_OR_PUBLIC_BIND_API",
+      "Input/context source": "No client input. Any required imperative/framework definition must be explicitly traced before reusing this legacy slot. Ordinary field-AST filters do not activate an undocumented legacy bind.",
+      "Exact criterion targets/operators/types": "[]"
+    },
+    {
+      "cell": "Bind Read Plans v17!A12",
+      "BO ID": "BO-8bdb762b419b",
+      "Source VO": "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.TemplateAssignmentsUIVO",
+      "Bind name": "bindItemNumber",
+      "Declared type/kind": "{\"Name\": \"bindItemNumber\", \"Kind\": \"viewcriteria\", \"Type\": \"java.lang.String\"}",
+      "Proposed read-plan kind": "NAMED_CRITERION_NOT_REUSED_BY_PUBLIC_FILTER_AST",
+      "Input/context source": "No public bind-name dictionary. User filters address authorized field IDs; planner creates fresh typed bind data for their explicit AST operators.",
+      "Exact criterion targets/operators/types": "[{\"owner_vo\": \"oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.TemplateAssignmentsUIVO\", \"attribute\": \"ItemNumber\", \"operator\": \"=\", \"criteria_path\": [\"filterAssignmentsByItemTypeAndName\"], \"effective_target_datatype\": \"java.lang.String\", \"bind_declared_type\": \"java.lang.String\", \"target_definition_evidence\": [{\"path\": \"fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/TemplateAssignmentsUIVO.xml\", \"line\": 937, \"sha256\": \"38249710bedccba968fe7ec593b15d70ca56b8679105f3adb99e8c89fecbf746\", \"kind\": \"native source\", \"label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\", \"enclosing_view_label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\"}, {\"path\": \"fusionapps/scm/components/productManagement/productModel/items/publicEntity/src/oracle/apps/scm/productModel/items/publicEntity/ItemPEO.xml\", \"line\": 3175, \"sha256\": \"f8ce5c42023c45282fb8947ad9b9ef23b152f997a2fcfe6ba2d5590a8ae20b76\", \"kind\": \"native source\", \"label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\", \"enclosing_view_label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\"}], \"source\": {\"path\": \"fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/TemplateAssignmentsUIVO.xml\", \"line\": 1389, \"sha256\": \"38249710bedccba968fe7ec593b15d70ca56b8679105f3adb99e8c89fecbf746\", \"kind\": \"native source\", \"label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\", \"enclosing_view_label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\"}}]"
+    },
+    {
+      "cell": "Bind Read Plans v17!A13",
+      "BO ID": "BO-8bdb762b419b",
+      "Source VO": "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.TemplateAssignmentsUIVO",
+      "Bind name": "bindItemGroupName",
+      "Declared type/kind": "{\"Name\": \"bindItemGroupName\", \"Kind\": \"viewcriteria\", \"Type\": \"java.lang.String\"}",
+      "Proposed read-plan kind": "NAMED_CRITERION_NOT_REUSED_BY_PUBLIC_FILTER_AST",
+      "Input/context source": "No public bind-name dictionary. User filters address authorized field IDs; planner creates fresh typed bind data for their explicit AST operators.",
+      "Exact criterion targets/operators/types": "[{\"owner_vo\": \"oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.TemplateAssignmentsUIVO\", \"attribute\": \"Name1\", \"operator\": \"=\", \"criteria_path\": [\"filterAssignmentsByItemTypeAndName\"], \"effective_target_datatype\": \"java.lang.String\", \"bind_declared_type\": \"java.lang.String\", \"target_definition_evidence\": [{\"path\": \"fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/TemplateAssignmentsUIVO.xml\", \"line\": 916, \"sha256\": \"38249710bedccba968fe7ec593b15d70ca56b8679105f3adb99e8c89fecbf746\", \"kind\": \"native source\", \"label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\", \"enclosing_view_label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\"}, {\"path\": \"fusionapps/fin/components/receivables/vrm/sharedSetup/publicEntity/src/oracle/apps/financials/revenueManagement/sharedSetup/publicEntity/ItemGroupPEO.xml\", \"line\": 35, \"sha256\": \"cc6eca3f2b777e07fc0842888dd4ae50f567b877febd1008a07eefde26ff6376\", \"kind\": \"native source\", \"label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\", \"enclosing_view_label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\"}], \"source\": {\"path\": \"fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/TemplateAssignmentsUIVO.xml\", \"line\": 1381, \"sha256\": \"38249710bedccba968fe7ec593b15d70ca56b8679105f3adb99e8c89fecbf746\", \"kind\": \"native source\", \"label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\", \"enclosing_view_label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\"}}]"
+    },
+    {
+      "cell": "Bind Read Plans v17!A14",
+      "BO ID": "BO-8bdb762b419b",
+      "Source VO": "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.TemplateAssignmentsUIVO",
+      "Bind name": "bindMemoLineName",
+      "Declared type/kind": "{\"Name\": \"bindMemoLineName\", \"Kind\": \"viewcriteria\", \"Type\": \"java.lang.String\"}",
+      "Proposed read-plan kind": "NAMED_CRITERION_NOT_REUSED_BY_PUBLIC_FILTER_AST",
+      "Input/context source": "No public bind-name dictionary. User filters address authorized field IDs; planner creates fresh typed bind data for their explicit AST operators.",
+      "Exact criterion targets/operators/types": "[{\"owner_vo\": \"oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.TemplateAssignmentsUIVO\", \"attribute\": \"Name\", \"operator\": \"=\", \"criteria_path\": [\"filterAssignmentsByItemTypeAndName\"], \"effective_target_datatype\": \"java.lang.String\", \"bind_declared_type\": \"java.lang.String\", \"target_definition_evidence\": [{\"path\": \"fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/TemplateAssignmentsUIVO.xml\", \"line\": 894, \"sha256\": \"38249710bedccba968fe7ec593b15d70ca56b8679105f3adb99e8c89fecbf746\", \"kind\": \"native source\", \"label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\", \"enclosing_view_label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\"}, {\"path\": \"fusionapps/fin/components/receivables/ar/publicEntity/src/oracle/apps/financials/receivables/publicEntity/MemoLinePEO.xml\", \"line\": 633, \"sha256\": \"9548c275f4f51fd069b2451eeab40212ca9a1b9b71f42e186347ee8a6b2bae4f\", \"kind\": \"native source\", \"label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\", \"enclosing_view_label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\"}], \"source\": {\"path\": \"fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/TemplateAssignmentsUIVO.xml\", \"line\": 1373, \"sha256\": \"38249710bedccba968fe7ec593b15d70ca56b8679105f3adb99e8c89fecbf746\", \"kind\": \"native source\", \"label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\", \"enclosing_view_label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\"}}]"
+    },
+    {
+      "cell": "Bind Read Plans v17!A15",
+      "BO ID": "BO-8bdb762b419b",
+      "Source VO": "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.TemplateAssignmentsUIVO",
+      "Bind name": "bindPerfObligTempl",
+      "Declared type/kind": "{\"Name\": \"bindPerfObligTempl\", \"Kind\": \"viewcriteria\", \"Type\": \"java.lang.String\"}",
+      "Proposed read-plan kind": "NAMED_CRITERION_NOT_REUSED_BY_PUBLIC_FILTER_AST",
+      "Input/context source": "No public bind-name dictionary. User filters address authorized field IDs; planner creates fresh typed bind data for their explicit AST operators.",
+      "Exact criterion targets/operators/types": "[{\"owner_vo\": \"oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.TemplateAssignmentsUIVO\", \"attribute\": \"PerfObligTemplName\", \"operator\": \"=\", \"criteria_path\": [\"filterAssignmentsByItemTypeAndName\"], \"effective_target_datatype\": \"java.lang.String\", \"bind_declared_type\": \"java.lang.String\", \"target_definition_evidence\": [{\"path\": \"fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/TemplateAssignmentsUIVO.xml\", \"line\": 1169, \"sha256\": \"38249710bedccba968fe7ec593b15d70ca56b8679105f3adb99e8c89fecbf746\", \"kind\": \"native source\", \"label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\", \"enclosing_view_label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\"}, {\"path\": \"fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/model/entity/PerfObligTemplateEO.xml\", \"line\": 48, \"sha256\": \"eecfce9bcebc6e4c360e9e43660fb78c5f66b016911b89a094e25a0fcc20dbb0\", \"kind\": \"native source\", \"label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\", \"enclosing_view_label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\"}], \"source\": {\"path\": \"fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/TemplateAssignmentsUIVO.xml\", \"line\": 1397, \"sha256\": \"38249710bedccba968fe7ec593b15d70ca56b8679105f3adb99e8c89fecbf746\", \"kind\": \"native source\", \"label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\", \"enclosing_view_label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\"}}]"
+    },
+    {
+      "cell": "Bind Read Plans v17!A16",
+      "BO ID": "BO-8bdb762b419b",
+      "Source VO": "oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.TemplateAssignmentsUIVO",
+      "Bind name": "bindModified",
+      "Declared type/kind": "{\"Name\": \"bindModified\", \"Kind\": \"viewcriteria\", \"Type\": \"java.lang.String\"}",
+      "Proposed read-plan kind": "NAMED_CRITERION_NOT_REUSED_BY_PUBLIC_FILTER_AST",
+      "Input/context source": "No public bind-name dictionary. User filters address authorized field IDs; planner creates fresh typed bind data for their explicit AST operators.",
+      "Exact criterion targets/operators/types": "[{\"owner_vo\": \"oracle.apps.financials.revenueManagement.revenueComplianceSetup.templates.uiModel.view.TemplateAssignmentsUIVO\", \"attribute\": \"Modified\", \"operator\": \"=\", \"criteria_path\": [\"filterByModifiedAttribute\"], \"effective_target_datatype\": \"java.lang.String\", \"bind_declared_type\": \"java.lang.String\", \"target_definition_evidence\": [{\"path\": \"fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/TemplateAssignmentsUIVO.xml\", \"line\": 1200, \"sha256\": \"38249710bedccba968fe7ec593b15d70ca56b8679105f3adb99e8c89fecbf746\", \"kind\": \"native source\", \"label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\", \"enclosing_view_label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\"}], \"source\": {\"path\": \"fusionapps/fin/components/receivables/vrm/revenueComplianceSetup/templates/model/src/oracle/apps/financials/revenueManagement/revenueComplianceSetup/templates/uiModel/view/TemplateAssignmentsUIVO.xml\", \"line\": 1434, \"sha256\": \"38249710bedccba968fe7ec593b15d70ca56b8679105f3adb99e8c89fecbf746\", \"kind\": \"native source\", \"label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\", \"enclosing_view_label\": \"FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261126.1200.S\"}}]"
+    }
+  ],
+  "attributeGaps": [
+    {
+      "Kind": "Rule target not in registered field projections",
+      "ID": "NR-20a98e2d34d1",
+      "Boundary": "Retained in rule/EO catalogs; no query field invented."
+    },
+    {
+      "Kind": "Rule target not in registered field projections",
+      "ID": "NR-3eed10bc3dde",
+      "Boundary": "Retained in rule/EO catalogs; no query field invented."
+    },
+    {
+      "Kind": "Rule target not in registered field projections",
+      "ID": "NR-67b82726a48e",
+      "Boundary": "Retained in rule/EO catalogs; no query field invented."
+    },
+    {
+      "Kind": "Rule target not in registered field projections",
+      "ID": "NR-982421ddd8f0",
+      "Boundary": "Retained in rule/EO catalogs; no query field invented."
+    },
+    {
+      "Kind": "Rule target not in registered field projections",
+      "ID": "NR-c9f92f612506",
+      "Boundary": "Retained in rule/EO catalogs; no query field invented."
+    },
+    {
+      "Kind": "Rule target not in registered field projections",
+      "ID": "NR-22f89146969d",
+      "Boundary": "Retained in rule/EO catalogs; no query field invented."
+    },
+    {
+      "Kind": "Rule target not in registered field projections",
+      "ID": "NR-c63de6cb9a47",
+      "Boundary": "Retained in rule/EO catalogs; no query field invented."
+    },
+    {
+      "Kind": "Rule target not in registered field projections",
+      "ID": "NR-4dce7a81b975",
+      "Boundary": "Retained in rule/EO catalogs; no query field invented."
+    },
+    {
+      "Kind": "Rule target not in registered field projections",
+      "ID": "NR-12d30f5932b3",
+      "Boundary": "Retained in rule/EO catalogs; no query field invented."
+    },
+    {
+      "Kind": "Rule target not in registered field projections",
+      "ID": "NR-89c4505380f0",
+      "Boundary": "Retained in rule/EO catalogs; no query field invented."
+    },
+    {
+      "Kind": "Rule target not in registered field projections",
+      "ID": "NR-06b6574109f0",
+      "Boundary": "Retained in rule/EO catalogs; no query field invented."
+    },
+    {
+      "Kind": "Rule target not in registered field projections",
+      "ID": "NR-c4d50ee5bb76",
+      "Boundary": "Retained in rule/EO catalogs; no query field invented."
+    },
+    {
+      "Kind": "Rule target not in registered field projections",
+      "ID": "NR-179245e8336f",
+      "Boundary": "Retained in rule/EO catalogs; no query field invented."
+    },
+    {
+      "Kind": "Rule target not in registered field projections",
+      "ID": "NR-ee954f934e67",
+      "Boundary": "Retained in rule/EO catalogs; no query field invented."
+    },
+    {
+      "Kind": "Rule target not in registered field projections",
+      "ID": "NR-e65b5cad9d00",
+      "Boundary": "Retained in rule/EO catalogs; no query field invented."
+    },
+    {
+      "Kind": "Rule target not in registered field projections",
+      "ID": "NR-ba3ae5bf8784",
+      "Boundary": "Retained in rule/EO catalogs; no query field invented."
+    },
+    {
+      "Kind": "Rule target not in registered field projections",
+      "ID": "NR-d30e5478a15e",
+      "Boundary": "Retained in rule/EO catalogs; no query field invented."
+    },
+    {
+      "Kind": "Rule target not in registered field projections",
+      "ID": "NR-0150ac9253fe",
+      "Boundary": "Retained in rule/EO catalogs; no query field invented."
+    },
+    {
+      "Kind": "Rule target not in registered field projections",
+      "ID": "NR-0a863c38c5ab",
+      "Boundary": "Retained in rule/EO catalogs; no query field invented."
+    },
+    {
+      "Kind": "Rule target not in registered field projections",
+      "ID": "NR-1f1ae1359919",
+      "Boundary": "Retained in rule/EO catalogs; no query field invented."
+    },
+    {
+      "Kind": "Rule target not in registered field projections",
+      "ID": "NR-fe6eb9d737f4",
+      "Boundary": "Retained in rule/EO catalogs; no query field invented."
+    },
+    {
+      "Kind": "Attribute-specific test closure",
+      "ID": "All scoped attributes",
+      "Boundary": "Strategy/chapter links do not prove positive/negative/boundary test coverage or execution."
+    }
+  ],
+  "requestSchema": {
+    "Root": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$id": "urn:vrm:proposed-setup-query:search:0.2.0",
+      "title": "Proposed setup query facade search request",
+      "description": "Design contract only. Catalog authorization, field types/operators, hierarchy ownership, scope and resource budgets require server validation in addition to this schema.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "metadataVersion",
+        "boId"
+      ],
+      "properties": {
+        "metadataVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "boId": {
+          "$ref": "#/$defs/id"
+        },
+        "filter": {
+          "$ref": "#/$defs/filter"
+        },
+        "projection": {
+          "$ref": "#/$defs/projection"
+        },
+        "sort": {
+          "$ref": "#/$defs/sort"
+        },
+        "page": {
+          "$ref": "#/$defs/page"
+        },
+        "expand": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "$ref": "#/$defs/expand"
+          }
+        },
+        "includeTotalCount": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[A-Za-z0-9_.:-]+$"
+    },
+    "literal": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "const": "string"
+            },
+            "value": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "const": "integer"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "^-?(0|[1-9][0-9]*)$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "const": "decimal"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "const": "boolean"
+            },
+            "value": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "const": "date"
+            },
+            "value": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "const": "datetime"
+            },
+            "value": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "value"
+          ],
+          "properties": {
+            "type": {
+              "const": "localDatetime"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?$"
+            }
+          }
+        }
+      ]
+    },
+    "filter": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "items"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "and",
+                "or"
+              ]
+            },
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 50,
+              "items": {
+                "$ref": "#/$defs/filter"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "item"
+          ],
+          "properties": {
+            "kind": {
+              "const": "not"
+            },
+            "item": {
+              "$ref": "#/$defs/filter"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "relationId",
+            "quantifier",
+            "filter"
+          ],
+          "properties": {
+            "kind": {
+              "const": "child"
+            },
+            "relationId": {
+              "$ref": "#/$defs/id"
+            },
+            "quantifier": {
+              "enum": [
+                "any",
+                "all",
+                "none"
+              ]
+            },
+            "filter": {
+              "$ref": "#/$defs/filter"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "fieldId",
+            "op",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "const": "predicate"
+            },
+            "fieldId": {
+              "$ref": "#/$defs/id"
+            },
+            "op": {
+              "enum": [
+                "eq",
+                "ne",
+                "gt",
+                "ge",
+                "lt",
+                "le",
+                "startsWith",
+                "contains",
+                "endsWith"
+              ]
+            },
+            "value": {
+              "$ref": "#/$defs/literal"
+            },
+            "caseMode": {
+              "enum": [
+                "SOURCE_DEFAULT",
+                "SENSITIVE",
+                "INSENSITIVE"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "fieldId",
+            "op",
+            "values"
+          ],
+          "properties": {
+            "kind": {
+              "const": "predicate"
+            },
+            "fieldId": {
+              "$ref": "#/$defs/id"
+            },
+            "op": {
+              "enum": [
+                "in",
+                "notIn"
+              ]
+            },
+            "values": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 100,
+              "items": {
+                "$ref": "#/$defs/literal"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "fieldId",
+            "op",
+            "lower",
+            "upper"
+          ],
+          "properties": {
+            "kind": {
+              "const": "predicate"
+            },
+            "fieldId": {
+              "$ref": "#/$defs/id"
+            },
+            "op": {
+              "const": "between"
+            },
+            "lower": {
+              "$ref": "#/$defs/literal"
+            },
+            "upper": {
+              "$ref": "#/$defs/literal"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "fieldId",
+            "op"
+          ],
+          "properties": {
+            "kind": {
+              "const": "predicate"
+            },
+            "fieldId": {
+              "$ref": "#/$defs/id"
+            },
+            "op": {
+              "enum": [
+                "isNull",
+                "isNotNull"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "projection": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 200,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/id"
+      }
+    },
+    "sort": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fieldId",
+          "direction",
+          "nulls"
+        ],
+        "properties": {
+          "fieldId": {
+            "$ref": "#/$defs/id"
+          },
+          "direction": {
+            "enum": [
+              "ASC",
+              "DESC"
+            ]
+          },
+          "nulls": {
+            "enum": [
+              "FIRST",
+              "LAST"
+            ]
+          }
+        }
+      }
+    },
+    "page": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "default": 50
+        },
+        "cursor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8192
+        }
+      }
+    },
+    "expand": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "relationId"
+      ],
+      "properties": {
+        "relationId": {
+          "$ref": "#/$defs/id"
+        },
+        "filter": {
+          "$ref": "#/$defs/filter"
+        },
+        "projection": {
+          "$ref": "#/$defs/projection"
+        },
+        "sort": {
+          "$ref": "#/$defs/sort"
+        },
+        "page": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            },
+            "cursor": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 8192
+            }
+          }
+        },
+        "expand": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "$ref": "#/$defs/expand"
+          }
+        }
+      }
+    }
+  },
+  "securityRules": [
+    {
+      "Contract ID": "READ20-LOOKUP-ANON",
+      "Kind": "trusted session classification",
+      "Source fact": "LookupRestUtils.isAnonymousUser returns Y when application session or session user is absent; otherwise it returns Y/N from ApplUser.isAnonymousUser. Four lookup LOV VOs use this static helper for transient IsAnonymousUser.",
+      "Proposed design decision": "Never accept IsAnonymousUser as a caller-supplied filter/context. Missing application session is anonymous in this helper; authentication and endpoint permission remain independent.",
+      "Remaining source design": "Exception/session attachment and actual hosting endpoint caller identity remain framework integration concerns."
+    },
+    {
+      "Contract ID": "READ20-LOOKUP-PREDICATE",
+      "Kind": "lookup LOV base predicates",
+      "Source fact": "The four captured REST lookup LOV definitions contain base DeclarativeWhereClause branches for ANON or (AUTH and IsAnonymousUser=N). Standard additionally fixes ViewApplicationId=0, Common=3 and SetEnabled=2; Generic has no such fixed discriminator in that clause. The sibling lookup Types VOs are different definitions: three contain only their discriminator in the captured base clause; Generic has no captured DeclarativeWhereClause. They must not be assigned the LOV predicate by name similarity.",
+      "Proposed design decision": "Preserve this selection-route base predicate independently of optional finder criteria/user filters. SECURE is not an accepted branch of this specific LOV base clause. This does not prove SECURE lookups are inaccessible through separately authorized type/code or maintenance routes.",
+      "Remaining source design": "Endpoint exposure/permission and each code/child resource still need their own route evidence. Base declarative facts are captured, not a live REST execution."
+    },
+    {
+      "Contract ID": "READ20-ROW-DEFAULT",
+      "Kind": "ADF boolean expression interpretation",
+      "Source fact": "Pinned ViewCriteriaRow constructor initializes mConjunction=0; getConjunctionValue maps OR to0 and AND to1. The lookup branch rows omit their own Conjunction, while both items inside the AUTH row specify AND. Thus the interpreted LOV predicate is ANON OR (AUTH AND nonanonymous), combined with the explicit discriminator through its nested AND.",
+      "Proposed design decision": "Keep the complete criteria tree and framework default evidence; do not flatten all items into AND or expose base predicate removal through a finder.",
+      "Remaining source design": "This is static interpretation; generated Oracle SQL has not been executed or compared here."
+    },
+    {
+      "Contract ID": "READ20-LOOKUP-CUSTOM",
+      "Kind": "standard lookup cascading criteria",
+      "Source fact": "StandardLookupLOVVOImpl overrides getCriteriaItemClause only for LookupCode in a query criterion whose name ends with BusinessEditorCascadingChildListFilter or BusinessEditorSetidCascadingChildListFilter; other cases delegate to OA. bindParametersForCollection calls CascadingLookupsSupport.ensureNullBindsForCascadingLookupsVCsIfApplied then delegates. getRowMatchFromViewCriteria returns null. Common/SetEnabled/Generic captured ComponentClass is OAViewObjectImpl, not hypothetical sibling custom classes.",
+      "Proposed design decision": "Keep cascading candidate selection distinct from general setup browsing. Do not infer in-memory filtering from the getRowMatch override or discard the base SQL predicate.",
+      "Remaining source design": "Cascading SQL fragment/helper contracts remain separate; this revision does not interpret their full semantics."
+    },
+    {
+      "Contract ID": "READ20-VALUE-ACTIVATION",
+      "Kind": "runtime value security activation",
+      "Source fact": "FlexfieldValueViewObjectImpl.executeQueryForCollection invokes isQueryBlocked first. Under root or immediate RuntimeRestServiceDsAM, missing/empty collection parameters, missing Bind_ValueSetCode or unresolved security object block the query by appending (1=3). Outside that AM, isQueryBlocked returns false. isAutoSecured returns true on the presence of a Bind_FinderContext named parameter, regardless of its value. In that branch, missing ValueSetCode uses (1=2); otherwise it resolves the DS clause. A nonnull clause is ANDed with existing value-selection clause.",
+      "Proposed design decision": "Bind_FinderContext, root AM and value-set identity are trusted registered route context, never public switches. Separate runtime selection semantics from maintenance browsing; the presence of SecurityEnabledFlag alone does not establish activation for a maintenance query. Preserve blocked-query empty results rather than fallback global results.",
+      "Remaining source design": "Actual task accessor/AM/criteria activation must be reconciled for each registered read adapter; no blanket security inheritance claimed for the maintenance UI."
+    },
+    {
+      "Contract ID": "READ20-VALUE-OBJECT",
+      "Kind": "configured object lookup and predicate provider",
+      "Source fact": "fetchDSObjectName executes a prepared query selecting data_security_object_name from fnd_vs_value_sets where value_set_code=? and security_enabled_flag=Y, binds the code, and reads the first result. _getDSObjectName uses a value-set-code cache; on uncached fetch Throwable it logs when enabled and returns/caches null. getDSWhereClause returns null for no object, else calls OAViewObjectImpl.getDSWhereClause with FNDDS__read__ plus object; the exact string recipe is verified from BootstrapMethods.",
+      "Proposed design decision": "Preserve trusted value-set-code resolution and distinguish not configured, failed resolution and a policy predicate. Proposed facade denies unresolved required authorization rather than treating fetch errors as proof that security is disabled. Do not expose SQL, predicate text, object name or arbitrary FinderContext overrides to the user.",
+      "Remaining source design": "Cache invalidation and DataSecurityAMImpl predicate implementation remain unreviewed; no assumption about grant freshness or effective caller grants."
+    },
+    {
+      "Contract ID": "READ20-VALUE-LAYERING",
+      "Kind": "actual value accessor class chain",
+      "Source fact": "Maintenance uiModel.ValueSetValueVO uses OAViewObjectImpl directly. Its independent character value accessor references CharacterValueSetValuePVO, which extends BaseValueSetValuePVO; that base component is BaseValueSetValuePVOImpl extending FlexfieldValueViewObjectImpl. BaseValueSetValuePVOImpl.prepareRowSetForQuery normalizes related-value binds then delegates; its unrelated criteria delegate to the superclass. Its own RelatedValues/UseRelatedValues handling is distinct from the security provider.",
+      "Proposed design decision": "Keep maintenance rows and independent-value LOV reference instances distinct, including authorized parent/independent value-set IDs. Source inheritance locates a hook but not its route activation. Null-related-value sentinel preparation is not a public query default.",
+      "Remaining source design": "Exact route parameter values/applied criteria and related-value fragment recipes remain separate contracts."
+    },
+    {
+      "Contract ID": "READ20-KFF-INHERITANCE",
+      "Kind": "KFF superclass query composition",
+      "Source fact": "The captured FlexfieldViewObjectImpl extends OAViewObjectImpl and declares no buildWhereClause override. KFFViewObjectImpl therefore reaches OAViewObjectImpl.buildWhereClause through its Flexfield superclass before appending its own clauses. The earlier KFF secured=false finding skips only the KFF-specific branch; OA flexfield-master composition and other scopes are separate.",
+      "Proposed design decision": "Retain inherited composition in account-reference design. Do not translate KFF secured=false to an unrestricted account query or remove ledger/COA/reference conditions.",
+      "Remaining source design": "Task account context, flexfield-master applicability and actual source policy decisions remain to be mapped; no runtime or full account security closure asserted."
+    }
+  ]
+}

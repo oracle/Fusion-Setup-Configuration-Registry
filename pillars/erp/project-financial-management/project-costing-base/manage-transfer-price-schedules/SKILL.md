@@ -19,7 +19,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "ERP project financial management pillar team"
-version: "0.1.0"
+version: "0.1.2"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -85,7 +85,7 @@ applicability:
   countries:
     - "All"
   fusion_releases:
-    - "Current Oracle Fusion Cloud release"
+    - "26.10 maintenance"
 side_effects:
   - "Reads the selected sandbox's setup data and reference lists through declared FSCR services."
   - "Prepares native FSM packages; submits configuration changes only through core.data-loader after its immutable-artifact approval."
@@ -183,6 +183,15 @@ Read the task-node execution guide returned by the planner before the registry a
 Use `core.runbook` for durable task context and normal Task Hook evaluation, and `core.data-loader` for every import. Before submission, confirm exact task identity and current CSV eligibility, fresh absence, typed rules, enabled amount codes, applicable organization context, native schema and all design checks. Present the exact target, create operation, full header/line values, supplied/defaulted distinctions, preserved baseline and immutable package SHA-256. Obtain the Loader's artifact-specific runtime approval. A design decision or this skill's generation never approves an upload or import.
 
 Resolve required references through `ora-resource/ora_reference_lookups.md`. Never pick a first ambiguous name, assume a failed read means absence, create prerequisites automatically or replace the selected route. Organization-specific lines are held if their native technical reference context is not established. New-record natural-language defaults are materialized explicitly; they never authorize resetting an existing record.
+
+Use the installed `core/data-loader/SKILL.md` with the native archive and exact
+project/environment/task context. Evaluate task rules on its final immutable
+upload artifact before preview; let the Loader persist and verify its artifact,
+preflight envelope and Task Hook evidence. Use its single artifact-specific
+approval without a duplicate task approval or retained-process requirement.
+After approval, follow its saved-artifact verification without rereading the
+original source, repeating lookups or rerunning task rules. Missing or changed
+protected artifacts or context require fresh validation and approval.
 
 ## Native Package
 

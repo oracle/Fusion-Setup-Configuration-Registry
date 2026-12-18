@@ -7,7 +7,7 @@
 | PJF_RATE_SCHEDULE.csv.RateScheduleName | Rate Schedule Name |
 | PJF_RATE_SCHEDULE.csv.Description | Rate Schedule Description |
 | PJF_RATE_SCHEDULE.csv.ScheduleType | Schedule Type |
-| PJF_RATE_SCHEDULE.csv.SetCode | Reference Data Set |
+| PJF_RATE_SCHEDULE.csv.SetCode | Project Rates Set (reference data set) |
 | PJF_RATE_SCHEDULE.csv.SetCode1 | Job Set when Schedule Type is Job |
 | PJF_RATE_SCHEDULE.csv.CurrencyCode | Currency |
 | PJF_RATE_SCHEDULE_TRANSLATION.csv.PJF_RATE_SCHEDULE.RateScheduleName | Parent Rate Schedule Name for the translation |
@@ -15,7 +15,7 @@
 | PJF_RATE_SCHEDULE_TRANSLATION.csv.Language | Translation Language |
 | PJF_RATE_SCHEDULE_TRANSLATION.csv.SourceLang | Translation Source Language |
 | PJF_RATE_SCHEDULE_TRANSLATION.csv.Description | Translated Description |
-| PJF_RATE_SCHEDULE_LINE.csv.EmailAddress | Person work email resolved with PersonNumber when Schedule Type is Person; required by the observed FSM import contract for this target |
+| PJF_RATE_SCHEDULE_LINE.csv.EmailAddress | Canonical Person Email ID when Schedule Type is Person. Email alone is sufficient user-supplied identity and the observed FSM import requires EmailAddress |
 | PJF_RATE_SCHEDULE_LINE.csv.JobCode | Person Job Code when Schedule Type is Person |
 | PJF_RATE_SCHEDULE_LINE.csv.PersonJobName | Person Job Name when Schedule Type is Person |
 | PJF_RATE_SCHEDULE_LINE.csv.SetCode | Person Job Set Code when Schedule Type is Person |
@@ -35,7 +35,7 @@
 | PJF_RATE_SCHEDULE_LINE.csv.MarkupPercentage | Markup Percentage for the applicable rate-line type |
 | PJF_RATE_SCHEDULE_LINE.csv.Rate | Rate Amount |
 | PJF_RATE_SCHEDULE_LINE.csv.RateUnit | Rate Unit of Measure code resolved from supplied UOM name/code through resolve_rate_uom, or the applicable subtype derivation/default |
-| PJF_RATE_SCHEDULE_LINE.csv.PersonNumber | Person identity by supplied person number or resolved Person display name when Schedule Type is Person; serialize with EmailAddress for the observed FSM import contract |
+| PJF_RATE_SCHEDULE_LINE.csv.PersonNumber | Directory-derived Person Number for the existing FSM CSV mapping. Any user-supplied Person Number is optional and used for consistency checking |
 | PJF_RATE_SCHEDULE_LINE.csv.EffectiveStartDate | Person Effective Start Date |
 | PJF_RATE_SCHEDULE_LINE.csv.EffectiveEndDate | Person Effective End Date |
 | PJF_RATE_SCHEDULE_LINE.csv.EffectiveStartDate1 | Person Job Effective Start Date |
@@ -54,11 +54,11 @@
 
 Resolve the intent table before validation. The source-proven aliases distinguish person job, job-schedule job, person organization, nonlabor organization and resource-class organization. Date pairs 0–5 identify reference slices; StartDateActive/EndDateActive identify rate-line dates. Accept resolvable multilingual/natural-language input; serialize only the canonical code or display name documented by ora_reference_lookups.md.
 
-For Person input by display name, run `resolve_person_identity` before resolved-line validation and populate `PersonNumber` and `EmailAddress` from the unique `publicWorkers` match. The name is lookup input, not a CSV `PersonName` column; `Name` remains the Person Organization column. Do not require manually supplied PersonNumber or EmailAddress when name resolution succeeds. The FSM import observed on CPTCXCSQY returned `JBO-27035: Attribute Email is required` for a Person line without EmailAddress, and `PJF_FSM_DUPL_PERSON_EMAIL` for a shared WorkEmail. Therefore a blank or non-unique WorkEmail blocks the affected package until a supported unique identity is supplied.
+For Person input, run `resolve_person_identity` before resolved-line validation. Accept Person Email ID alone or a display name when email is omitted. Use the resolver's canonical CSV fields after a successful match. Keep `Name` as the Person Organization column.
 
 For supplied UOM intent, `resolve_rate_uom` owns name/code resolution. Apply subtype defaults only when the UOM is omitted; retain Nonlabor expenditure-type UOM derivation and compare any explicit Nonlabor UOM to that derived code instead of silently replacing either value. CSV `RateUnit` contains the resolved code, not a class code or display meaning. A successful reference GET does not prove a REST payload field writable.
 
-Missing LOV authority or unverified eligibility parity is REFERENCE_UNRESOLVED, Warning, blocking=false. Preserve the supplied proven representation, disclose skipped checks and continue all supported checks and preview without waiver. This does not convert known invalidity, actual ambiguity, failed supported reads or missing mutation approval/capability into warnings.
+Apply the [reference resolution policy](ora_reference_lookups.md#resolution-policy). The raw create check requires the business selections. Resolved validation requires the canonical header codes before an FSM ZIP or preview. An omitted update value inherits the verified baseline value.
 
 ## Validation Phase Contract
 
@@ -76,8 +76,9 @@ For an existing-line update, merge the explicit delta onto the independently ver
 | Requirement Group | Accepted Fields | If Missing | How to Resolve | Applies When | Resolver |
 |---|---|---|---|---|---|
 | Operation | create, update, copy, end_date, delete, validate, export, import | Block | Supply explicit intent | Every request |  |
-| Header identity | ProjectRatesSetCode/CSV SetCode, RateScheduleName, ScheduleType | Block missing name/set; new omitted type uses ora_defaulting_rules.md | Resolve supplied intent to one scoped identity; no exact-English requirement | Every write | find_rate_schedule |
-| Header values | CurrencyCode; JobSetCode when resolved type is JOB | Block create for missing currency or Job Set | Resolve the supplied job set; preserve existing values on update | Create/update | resolve_rate_references |
+| Header identity | ProjectRatesSetCode/PJF_RATE_SCHEDULE.csv.SetCode, RateScheduleName, ScheduleType | Block missing name/set; new omitted type uses ora_defaulting_rules.md | Run resolve_project_rates_set before matching the canonical schedule identity | Every write | find_rate_schedule |
+| Header currency | PJF_RATE_SCHEDULE.csv.CurrencyCode | Block create or copy if effective currency is unresolved | Resolve supplied currency; inherit the verified baseline for an omitted update or copy value | Create/update/copy | resolve_rate_schedule_currency |
+| Header Job Set | JobSetCode/PJF_RATE_SCHEDULE.csv.SetCode1 for Job | Block when the effective Job Set is missing | Resolve supplied Job Set or preserve the verified baseline where omission inherits it | Job create/update/copy | resolve_job_set_identity |
 | Optional header values | Description and discovered DFFs only when supplied | Do not block or ask for Description/DFFs | Preserve omitted update fields; validate supplied DFFs against the selected request contract | Create/update |  |
 | Lines | Subtype identity and amount contract below; StartDateActive after defaulting; optional EndDateActive; resolved RateUnit for CSV | Preserve omitted group; missing date on a new line uses ora_defaulting_rules.md | Supply explicit line diff; validate resolved line values at RATE.VALIDATE_LINES | Line change | resolve_rate_lines |
 | Route/target | TargetEnvironment, REST discovery, current baseline, optional FSM template | Block | Discover/select route before preview | Every write | verify_rate_route |
@@ -89,7 +90,7 @@ For an existing-line update, merge the explicit delta onto the independently ver
 | Applies When | Result | Next Action | Resolver |
 |---|---|---|---|
 | Selected route is REST and covers operation and all fields | direct_writable_rest capability | Hand off to selected Data Loader adapter before REST preview | verify_rate_route |
-| Selected route is FSM and exact package contract proven | fsm_csv | Build FSM preview even if REST capability also exists; never switch after approval | verify_rate_route |
+| Selected route is FSM and the task supports CSV export/import | fsm_csv | Use the selected task-level export workflow. Apply RATE.CHECK_TEMPLATE_RESULT and RATE.TEMPLATE before preparing the package or preview. Preserve the selected route after approval. | verify_rate_route |
 | Job schedule | Conditional | Require one current job set and jobs from it | resolve_rate_references |
 | Person/nonlabor/resource-class detail supplied | Conditional | Enforce dependent key hierarchy and precedence | resolve_rate_lines |
 | Used schedule/line mutation or delete | Conditional | Require zero-conflict use evidence | resolve_rate_use |
@@ -153,7 +154,7 @@ Treat request schemas as specific to the operation, endpoint, schedule subtype, 
 
 The normal candidate for a new Resource Class schedule is a header followed by a child rate. The following examples illustrate the separation only; they are not target-validated payloads or authorization to submit. Discover required alternatives before filling the final preview.
 
-Header candidate:
+Header candidate with illustrative codes. Use the codes returned by the header resolvers in a live payload:
 
 ```json
 {
@@ -192,4 +193,4 @@ Checked 2026-09-16 against Oracle Fusion Cloud Project Management 26C:
 |---|---|---|---|---|---|---|---|
 | RATE.VALIDATE_INPUT | step | 1 | validate_input | valid->RATE.APPLY_DEFAULTS;warning->RATE.APPLY_DEFAULTS;invalid->RATE.RETURN_ISSUES | none | stop | Raw phase only per Validation Phase Contract; never demand defaultable or reference-derived values before their nodes |
 | RATE.VALIDATE_LINES | step | 5 | validate_input | valid->RATE.ROUTE_OPERATION;warning->RATE.ROUTE_OPERATION;invalid->RATE.RETURN_ISSUES | RATE.RESOLVE_LINES | stop | Validate resolved header/subtype/amount/date values; defaults and references precede this gate |
-| RATE.ROUTE_OPERATION | decision | 6 | evaluate_result | supported->RATE.RESOLVE_DEPENDENCIES;warning->RATE.RESOLVE_DEPENDENCIES;unsupported->RATE.RETURN_REFUSAL;invalid->RATE.RETURN_ISSUES | RATE.VALIDATE_LINES | stop | After supported checks; missing LOV authority alone is warning, not unsupported operation |
+| RATE.ROUTE_OPERATION | decision | 6 | evaluate_result | supported->RATE.CHECK_TEMPLATE_RESULT;warning->RATE.CHECK_TEMPLATE_RESULT;unsupported->RATE.RETURN_REFUSAL;invalid->RATE.RETURN_ISSUES | RATE.VALIDATE_LINES | stop | After supported checks; missing LOV authority alone is warning, not unsupported operation |

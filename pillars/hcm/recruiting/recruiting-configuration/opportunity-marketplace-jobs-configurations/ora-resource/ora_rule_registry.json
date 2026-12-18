@@ -23,7 +23,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 47
+            "line": 48
           },
           "readiness": {
             "status": "ready",
@@ -44,11 +44,11 @@
             "JC.VALIDATE_REQUEST"
           ],
           "on_failure": "stop",
-          "applies_when": "A new Job Configuration passed input validation",
+          "applies_when": "A new Job Configuration passed input validation; export the current task and, when locations are supplied or copied, Geography Hierarchies as read-only reference evidence",
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 41
+            "line": 43
           },
           "readiness": {
             "status": "ready",
@@ -72,11 +72,11 @@
             "JC.EXPORT_CURRENT"
           ],
           "on_failure": "stop",
-          "applies_when": "A new Job Configuration has a fresh export and supplied reference values",
+          "applies_when": "A new Job Configuration has its fresh task export and, for supplied or copied locations, a fresh same-environment Geography Hierarchies export",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 42
+            "line": 227
           },
           "readiness": {
             "status": "ready",
@@ -101,7 +101,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 48
+            "line": 49
           },
           "readiness": {
             "status": "ready",
@@ -127,7 +127,7 @@
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 25
+            "line": 33
           },
           "readiness": {
             "status": "ready",
@@ -152,7 +152,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 43
+            "line": 46
           },
           "readiness": {
             "status": "ready",
@@ -178,7 +178,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 56
+            "line": 58
           },
           "readiness": {
             "status": "ready",
@@ -200,7 +200,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 57
+            "line": 59
           },
           "readiness": {
             "status": "ready",
@@ -220,7 +220,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 58
+            "line": 60
           },
           "readiness": {
             "status": "ready",

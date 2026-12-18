@@ -1,21 +1,32 @@
 # Manage Regulatory Bodies Defaulting Rules
 
-Apply defaults only after validation and dependency resolution. Preserve valid
-explicit values unless this table marks the value as non-overridable.
+Always apply `ClassificationName=Regulatory Body` to the `Organization` and
+`OrgUnitClassification` rows before required-field validation and source
+preparation. This task default is fixed: fill an omitted name and replace a
+blank or conflicting supplied name with `Regulatory Body`, disclosing any replacement.
+Do not ask for `ClassificationCode`, derive a code, or perform a classification
+reference lookup. Use the name alone; omit `ClassificationCode` from generated
+DAT metadata, or leave its column blank when the current template retains it.
+Validate the name-based source through `core.data-loader`. If live metadata
+does not support that source, report a catalog/metadata gap without requesting
+a classification code, inventing a value, or bypassing Core.
 
 | Field and section | Default | Applies when | User override | Failure behavior |
 |---|---|---|---|---|
-| `ClassificationName` in `Organization` | Value returned by the `REGBOD` organization classifications LOV query | An Organization row is authored | No | Stop if the query does not return exactly one nonblank value. |
-| `ClassificationName` in `OrgUnitClassification` | Same LOV-returned value | An OrgUnitClassification row is authored | No | Stop if the query does not return exactly one nonblank value. |
-| `ClassificationCode` in all DAT rows | Blank | Create or update | No | Do not populate the attribute. |
-| `LocationCode` and `LocationSetCode` in `Organization` | Explicit supplied code pair, otherwise `locationsLov` response `LocationCode` and `SetCode` | Create or update when location is supplied or required | Explicit complete code pair only | Stop on partial input or a non-unique/missing effective-dated name lookup. |
-| `Status` in `OrgUnitClassification` | `A` | Status is omitted | Yes | Preserve a supplied valid value; stop if it is invalid. |
+| `ClassificationName` in `Organization` | `Regulatory Body` | Organization row is authored | No | Apply this fixed name before required-field validation; disclose replacement of conflicting input. |
+| `ClassificationName` in `OrgUnitClassification` | `Regulatory Body` | Classification association is authored | No | Apply the same fixed name; never request a classification code. |
+| `ClassificationCode` in both sections | Omitted; blank only when the template retains the column | Every generated source | No | Do not request, derive, or populate a classification code. |
+| `LocationCode` and `LocationSetCode` | Complete explicit pair, otherwise location LOV `LocationCode` and `SetCode` | Create or update | Explicit complete pair only | Preserve explicit codes; derive only from one exact effective-dated match. |
+| `Status` in `OrgUnitClassification` | `A` | Status omitted | Yes | Preserve a supplied valid value; stop if it is invalid. |
 
-Never request `ClassificationCode` or `ClassificationName` from the user or let
-an imported value change them. Derive only `ClassificationName` from the
-required LOV result; keep `ClassificationCode` blank in DAT. Do not default
-effective dates, names, identifiers, or optional EFF values: resolve them from
-current metadata or require the necessary business input.
+Do not default effective dates, organization names, identifiers, or optional EFF values.
+Task location names are lookup-only and are never DAT substitutes for location codes.
+For a location LOV HTTP 403, retain non-error `unverified_forbidden` and
+continue independent checks under [reference resolution](ora_reference_lookups.md#reference-lov-http-403).
+Do not guess missing location codes or bypass mandatory source/key validation.
 
-Task Location Name and Location Set Name are input-only lookup values. Never
-emit them as substitutes for `LocationCode` or `LocationSetCode` in DAT.
+## Task Nodes
+
+| Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
+|---|---|---|---|---|---|---|---|
+| BEN_REGBOD.APPLY_DEFAULTS | decision | 30 | apply_default | valid->BEN_REGBOD.ENFORCE_DESIGN;invalid->BEN_REGBOD.HANDLE_ISSUE | BEN_REGBOD.CHECK_DEPENDENCIES | stop | Always apply fixed ClassificationName=Regulatory Body in both applicable rows without requesting ClassificationCode before source validation; apply the other documented defaults and resolved values; never default or invent an organization Name |

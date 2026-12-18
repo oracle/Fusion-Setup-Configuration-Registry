@@ -17,6 +17,7 @@ Defines the final blocking gates before routing.
 
 | Rule ID | Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
 |---|---|---|---|---|---|---|
+| CLASSIFICATION_NAME | Every mutation, before preview and submission | Blocking |  | Any emitted Organization, OrgUnitClassification, or OrgInformation row omits ClassificationName or its value is not `Worker Union` | Rebuild the source with `ClassificationName=Worker Union` in every included row; block if live metadata does not support it | Source rebuild |
 | IDENTITY | Every request | Blocking | find_manage_worker_unions | Identity is absent, ambiguous, or duplicated | Supply one exact unique identity | Input fix |
 | CLASSIFICATION | A mutation is requested | Blocking | resolve_worker_union_components | The Organization or `ORA_PER_UNION` classification row is unsupported or incomplete | Correct the component mapping | Input fix |
 | EFF_PARENT | OrgInformation is supplied | Blocking | resolve_worker_union_classification | One effective `ORA_PER_UNION` classification parent is not resolved | Resolve the classification parent | Lookup fix |

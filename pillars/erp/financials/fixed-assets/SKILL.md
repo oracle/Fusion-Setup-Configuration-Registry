@@ -10,7 +10,7 @@ functional_area_code: "FIN_FIXED_ASSETS_DEPLOYED"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "ERP financials pillar team"
-version: "0.1.8"
+version: "0.1.12"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -92,6 +92,11 @@ required_setup_tasks:
   - "FA_MANAGE_BONUS_RULE"
   - "FA_MANAGE_CEILING"
   - "ORA_FA_MANAGE_ASSET_PRICE_INDEXES"
+  - "ORA_FA_MANAGE_ASSET_CATEGORY_ALIAS"
+  - "ORA_FA_MANAGE_ASSET_KEY_ALIAS"
+  - "ORA_FA_MANAGE_ASSET_LOCATION_ALIAS"
+  - "FA_MANAGE_DISTRIBUTION_SET"
+  - "FA_MANAGE_CASH_GENERATING_UNITS"
 applicability:
   industries:
     - "All"
@@ -101,7 +106,6 @@ applicability:
     - "Current Oracle Fusion Cloud release"
 side_effects: []
 required_privileges: []
-
 ---
 
 # Fixed Assets Implementation Guidance
@@ -142,7 +146,11 @@ prerequisites and route missing setup through its owning task's approval workflo
 12. [Manage Bonus Rules](manage-bonus-rules/SKILL.md) (`FA_MANAGE_BONUS_RULE`)
 13. [Manage Ceilings](manage-ceilings/SKILL.md) (`FA_MANAGE_CEILING`)
 14. [Manage Asset Price Indexes](manage-asset-price-indexes/SKILL.md) (`ORA_FA_MANAGE_ASSET_PRICE_INDEXES`)
-
+15. [Manage Asset Category Aliases](manage-asset-category-aliases/SKILL.md) (`ORA_FA_MANAGE_ASSET_CATEGORY_ALIAS`)
+16. [Manage Asset Key Aliases](manage-asset-key-aliases/SKILL.md) (`ORA_FA_MANAGE_ASSET_KEY_ALIAS`)
+17. [Manage Asset Location Aliases](manage-asset-location-aliases/SKILL.md) (`ORA_FA_MANAGE_ASSET_LOCATION_ALIAS`)
+18. [Manage Asset Distribution Sets](manage-asset-distribution-sets/SKILL.md) (`FA_MANAGE_DISTRIBUTION_SET`)
+19. [Manage Cash Generating Units](manage-cash-generating-units/SKILL.md) (`FA_MANAGE_CASH_GENERATING_UNITS`)
 
 ## Inputs
 
@@ -201,17 +209,18 @@ environment, or operation.
 
 Validate exact task/target, successful completion, expected CSV headers and
 complete data scope first. Evaluate each application/DFF scope independently.
-If that scope has no configuration rows or no applicable enabled segments,
-and no context or values were supplied for it, return NO_CONFIGURED_DFF for
-that scope: use an empty field map, leave only its DFF fields blank and continue
+If that scope has no configuration rows, return NO_CONFIGURED_DFF even when
+context or segment values were supplied. Also return NO_CONFIGURED_DFF when
+there are no applicable enabled segments and no context or values were supplied.
+For that scope, use an empty field map, leave new-record DFF fields blank and continue
 validating the other scopes. Rows for other DFFs do not make this scope configured.
 A wholly empty complete data export satisfies this rule for every applicable
 scope. Do not require a nonexistent definition row or repeat the export.
 Enabled segments in an unselected context do not become requirements; required
 global segments still apply to every owning record. Blank business-data values
 and a template-only, failed, malformed, partial or unavailable definition export
-cannot establish no configured DFF. Supplied DFF input without a definition
-mapping remains unverified.
+cannot establish no configured DFF. In a configured scope, supplied DFF input
+without a definition mapping remains unverified.
 
 This outcome describes exported configuration, not absence of a seeded DFF
 registration. Apply the shared export workflow's eligibility and authorization
@@ -219,9 +228,10 @@ checks, then handle input for each owning record as follows:
 
 | DFF outcome | Action |
 | --- | --- |
+| Verified scope has no configuration rows | Continue with NO_CONFIGURED_DFF. For tasks other than Manage Ceilings, show any supplied context/segment values as **Not applied — no DFF configuration** in the existing design preview; do not guess storage columns or create definitions. Leave new-record DFF fields blank and preserve existing DFF values on updates. For Manage Ceilings, omit unconfigured additional-information fields and supplied values from user-facing previews and results; retain the unapplied input only in internal evidence. Other tasks record the unapplied input in evidence and final results. Never claim it was saved or verified. No separate approval gate is added. |
 | Optional segments are configured | Offer applicable business prompts together once during intake, identifying the context and owning record. Reuse supplied answers or an earlier skip; omitted or skipped optional values do not block creation. Do not reopen intake during immutable-ZIP validation. |
 | Required segments are configured | Recover supplied values first, then ask together for missing required business values, including hidden required segments. Block readiness until validated. Required globals apply with blank context; unselected contexts add no requirements. |
-| A context or segment value is supplied | Resolve its enabled definition and validate mapping, datatype/format and the child task’s supported value-set rules, including for optional values. Unmapped input is not an empty configuration. |
+| A context or segment value is supplied in a configured scope | Resolve its enabled definition and validate mapping, datatype/format and the child task’s supported value-set rules, including for optional values. A missing requested field in an otherwise configured scope is not an empty configuration. |
 | Identity or mapping is ambiguous or conflicting, or a parent is missing with matching child definitions | Return unverified for the affected scope, even without selected enabled segments; do not classify inconsistent definitions as empty. |
 
 Each child task retains its DFF codes, regional-context gates, record ownership

@@ -1,0 +1,559 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:oracle:fscr:application-tax-options:catalog:task-profile:v1",
+  "title": "Application Tax Options test catalog task profile",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "task",
+    "catalogId",
+    "sources",
+    "policies",
+    "coverage",
+    "cases"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "fscr-fsm-task-test-catalog-v1"
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "code",
+        "offering",
+        "functionalArea"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "offering": {
+          "type": "string",
+          "minLength": 1
+        },
+        "functionalArea": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "catalogId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "policies": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "completeDispositionRequired",
+        "allowedDispositions",
+        "designConfirmationToken",
+        "importApprovalToken",
+        "liveMutationRequiresApproval",
+        "automaticRetryAllowed"
+      ],
+      "properties": {
+        "completeDispositionRequired": {
+          "const": true
+        },
+        "allowedDispositions": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "passed",
+              "failed",
+              "blocked",
+              "not_applicable"
+            ]
+          }
+        },
+        "designConfirmationToken": {
+          "const": "confirm"
+        },
+        "importApprovalToken": {
+          "const": "approve"
+        },
+        "liveMutationRequiresApproval": {
+          "const": true
+        },
+        "automaticRetryAllowed": {
+          "const": false
+        },
+        "operationCompatibilityRequired": {
+          "type": "boolean"
+        },
+        "baselinePatternCoverageRequired": {
+          "type": "boolean"
+        },
+        "repairMaxAttempts": {
+          "const": 3
+        },
+        "freshExportAfterMutation": {
+          "const": true
+        },
+        "freshExportAfterCleanup": {
+          "const": true
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "caseCount",
+        "variantCount",
+        "areas",
+        "executionClasses"
+      ],
+      "properties": {
+        "caseCount": {
+          "type": "integer"
+        },
+        "variantCount": {
+          "type": "integer"
+        },
+        "areas": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "executionClasses": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "baselinePatternCoverage": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/baselinePatternCoverage"
+      }
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/case"
+      }
+    }
+  },
+  "$defs": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "title",
+        "location",
+        "status"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "enum": [
+            "generated-standard",
+            "confluence",
+            "developer",
+            "repository"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "location": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "confirmed",
+            "generated",
+            "candidate"
+          ]
+        }
+      }
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "area",
+        "scenarioType",
+        "title",
+        "validationFocus",
+        "applicability",
+        "sourceIds",
+        "variants"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+        },
+        "area": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scenarioType": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "validationFocus": {
+          "type": "string",
+          "minLength": 1
+        },
+        "applicability": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "reasons"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "applicable",
+                "conditional",
+                "not_applicable"
+              ]
+            },
+            "reasons": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "sourceIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "variants": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/variant"
+          }
+        }
+      }
+    },
+    "variant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "input",
+        "expectedBehavior",
+        "executionClass",
+        "fixtureStrategy",
+        "preconditions",
+        "requiredEvidence",
+        "mutation",
+        "rollbackRequired",
+        "automation"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "input": {
+          "type": "string",
+          "minLength": 1
+        },
+        "inputMode": {
+          "enum": [
+            "customer_prompt",
+            "fixture_instruction",
+            "normalized_operation"
+          ]
+        },
+        "promptId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+        },
+        "promptSource": {
+          "enum": [
+            "recorded",
+            "builder_generated",
+            "developer",
+            "confluence",
+            "normalized_from_evidence"
+          ]
+        },
+        "expectedBehavior": {
+          "type": "string",
+          "minLength": 1
+        },
+        "executionClass": {
+          "enum": [
+            "static",
+            "offline",
+            "live-readonly",
+            "live-mutation"
+          ]
+        },
+        "fixtureStrategy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "driverId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "realisticPromptTemplate": {
+          "type": "string",
+          "minLength": 1
+        },
+        "followUpScript": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/followUp"
+          }
+        },
+        "expectedStoppingRule": {
+          "type": "string",
+          "minLength": 1
+        },
+        "coverageTags": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "requestedOperations": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "create",
+              "update",
+              "end-date"
+            ]
+          }
+        },
+        "baselinePatternIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9-]*$"
+          }
+        },
+        "dependsOn": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+          }
+        },
+        "freshBaselineRequired": {
+          "type": "boolean"
+        },
+        "liveSequenceGroup": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cleanup": {
+          "$ref": "#/$defs/cleanup"
+        },
+        "expectedCandidateAssertions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "expectedPersistedStateAssertions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "preconditions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "requiredEvidence": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "mutation": {
+          "type": "boolean"
+        },
+        "rollbackRequired": {
+          "type": "boolean"
+        },
+        "automation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "blockers"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "ready",
+                "conditional",
+                "blocked"
+              ]
+            },
+            "blockers": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "baselinePatternCoverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "patternId",
+        "applicability",
+        "variantIds",
+        "reason"
+      ],
+      "properties": {
+        "patternId": {
+          "type": "string",
+          "pattern": "^[A-Z0-9][A-Z0-9-]*$"
+        },
+        "applicability": {
+          "enum": [
+            "applicable",
+            "not_applicable"
+          ]
+        },
+        "variantIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+          }
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "followUp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "question",
+        "answer",
+        "purpose"
+      ],
+      "properties": {
+        "question": {
+          "type": "string",
+          "minLength": 1
+        },
+        "answer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1
+        },
+        "intentionalNegative": {
+          "type": "boolean"
+        }
+      }
+    },
+    "cleanup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "strategy",
+        "required",
+        "supported",
+        "evidence"
+      ],
+      "properties": {
+        "strategy": {
+          "enum": [
+            "none",
+            "reverse-update",
+            "delete",
+            "end-date",
+            "approved-retained-state",
+            "unsupported"
+          ]
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "supported": {
+          "type": "boolean"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

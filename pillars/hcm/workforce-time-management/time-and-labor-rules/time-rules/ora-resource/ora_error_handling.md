@@ -6,9 +6,10 @@ Source: Requested Time Rule and prerequisite Time Rule Template matching, propos
 
 | Situation | What Should Happen | Next Action |
 |---|---|---|
+| Mandatory Restriction Gate blocks an update, field clear or deletion | Report blocked status, the exact source file and heading plus rule or field label, requested effect, and documented supported alternatives. Retain all requested changes and identify those not prepared or executed. For unresolved permission or evidence, report the specific gap. Do not report success or retry through another route; return to the gate only after a supported revised request or the required evidence is available. | Correct the request to a documented supported alternative; do not waive the restriction |
 | Required normalized behavior is missing | Stop before lookup | Obtain and validate the missing requirement |
-| RuleName or RuleType is omitted but a plain-language creation request contains both a condition and intended outcome | Do not block the baseline lookup | Derive and display a proposed RuleName and provisional RuleType; resolve and confirm them before package generation |
-| Neither a normalized identity nor sufficient plain-language creation intent is available | Stop before lookup | Obtain a rule name and rule type, or a condition and intended outcome from which a draft can be derived |
+| A creation, update or delete request has no explicit name, or its name is null, empty or whitespace-only | Stop the mutation workflow; input validation failure | Ask the user for the rule name and retain other supplied details. Never infer, generate, default or copy the name; search and read-only reuse remain available |
+| RuleType is omitted for creation or update but a rule name is explicitly provided | Resolve type separately | Use the request and verified baseline or template evidence to resolve RuleType; never use missing type as a reason to invent a name |
 | Current export is missing, stale, unreadable, or internally inconsistent | Stop without creating anything | Refresh all five objects and rerun lookup |
 | Multiple exact matches exist | Block automatic selection | Present all candidates and require user selection |
 | A derivable same-family predecessor exists | Do not silently update | Use it internally to propose complete business values and defaults, default to Create new, and invite changes; verify the supporting template before package preparation |
@@ -43,7 +44,7 @@ Source: Requested Time Rule and prerequisite Time Rule Template matching, propos
 | Input | A requirement is invalid or incomplete | Correct it before lookup |
 | Package encoding | A CSV contains a BOM or a file-specific first header cannot be parsed exactly | Rebuild the complete package as UTF-8 without BOM and revalidate it before seeking retry authorization |
 | Package shape | A CSV data row has a different parsed field count from its header | Rebuild the complete package with exact header-width rows and revalidate it before seeking approval |
-| Lookup | A match is missing, ambiguous, or cannot be evaluated | Refresh the source or obtain user selection only for multiple exact matches |
+| Lookup | A match is missing, ambiguous, or cannot be evaluated | Preserve the failure and stop; never treat export or lookup failure as no candidates or authorization to create |
 | Decision required | A meaningful business input or output remains unresolved after field-level resolution | Disclose that business setting and its candidate values; obtain a focused user choice |
 | Template lookup | A template match is missing, ambiguous, partial, or cannot be evaluated | Refresh the source, obtain user selection, or prepare a complete joint proposal |
 | Candidate disclosure | Candidate template evidence is incomplete | Refresh the source or identify the exact missing evidence before requesting a selection |
@@ -101,28 +102,49 @@ Source: Requested Time Rule and prerequisite Time Rule Template matching, propos
 | An approved Time Rules asynchronous submission fails, times out, is partial or uncertain, or fails read-back verification | Do not report final success, retry the submission automatically, or offer parent continuation |
 | No exactly one current active documented parent workflow establishes this task as a prerequisite | Do not show a dependent-workflow message or resume prompt; end with the verified standalone result |
 
+## Template Field Resolution Errors
+
+| Situation | What Should Happen | Next Action |
+|---|---|---|
+| Field identity or evidence needed to establish supported input/output behavior is missing, stale or conflicting | Stop before package generation; classify input validation or catalog mismatch according to the evidence | Identify the exact missing field identity or behavior evidence. Missing requiredness or default metadata alone is not a blocker for confirmed supported values. Do not invent a live lookup route |
+| A required value is unresolved, a value or reference is invalid, or an input, output or severity is unsupported | Stop before package generation; classify input validation | Identify the field and supported choices or constraints; correct the value and rerun validation |
+| Compatible input or output values remain ambiguous | Stop before package generation; classify input validation | Show candidate differences and obtain a focused confirmation; retain a safe resume stage at RESOLVE_FIELD_CHOICES only while template, metadata and policy fingerprints remain unchanged |
+| Template, metadata, policy or relevant candidate evidence changes after resolution | Stop before package generation; classify input validation | Invalidate affected suggestions and decisions and any affected archive or approval. Restart the declared workflow to rederive fields and revalidate; do not use stale selections |
+
+Persist redacted blocked diagnostics and the safe resume stage through the
+existing project skill-run record when this skill is executed. Include stage,
+failure class, field, message, evidence references and recommended action.
+
 ## Task Nodes
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| TIMERULE.TEMPLATE_APPROVAL_GATE | decision | 7 | execution_gate | approved->TIMERULE.TEMPLATE_CREATION_HANDOFF_READY;missing->TIMERULE.TEMPLATE_APPROVAL_REQUIRED;rejected->TIMERULE.TEMPLATE_APPROVAL_DECLINED;changed->TIMERULE.TEMPLATE_APPROVAL_STALE | TIMERULE.TEMPLATE_COMPLETE_SUMMARY | stop | The Complete Summary is displayed for a complete joint Time Rule Template and Time Rule proposal |
-| TIMERULE.REUSE_READY | terminal | 11 | terminal | none | TIMERULE.FIND_MATCH | stop | Exactly one verified exact Time Rule match exists |
-| TIMERULE.SELECTION_REQUIRED | terminal | 12 | terminal | none | none | stop | Multiple exact Time Rule candidates exist |
-| TIMERULE.TEMPLATE_SELECTION_REQUIRED | terminal | 13 | terminal | none | none | stop | Multiple fully compatible or partial-only template candidates require user direction |
-| TIMERULE.TEMPLATE_CREATION_HANDOFF_READY | terminal | 14 | terminal | none | TIMERULE.TEMPLATE_APPROVAL_GATE | stop | The exact joint proposal is approved; invoke the separate Time Rule Templates task first, verify it, then rerun this Time Rules workflow |
-| TIMERULE.CREATION_HANDOFF_READY | terminal | 15 | terminal | none | TIMERULE.RULE_COMPLETE_SUMMARY | stop | The Complete Summary is displayed and the verified template and validated immutable FSM CSV ZIP are ready for the provider-owned Data Loader approval preview and import |
-| TIMERULE.INPUT_ERROR | terminal | 16 | terminal | none | TIMERULE.VALIDATE_REQUIREMENTS | stop | Input validation fails |
-| TIMERULE.LOOKUP_ERROR | terminal | 17 | terminal | none | TIMERULE.FIND_MATCH | stop | Time Rule export lookup fails |
-| TIMERULE.TEMPLATE_LOOKUP_ERROR | terminal | 18 | terminal | none | TIMERULE.FIND_TEMPLATE | stop | Time Rule Template export lookup fails |
-| TIMERULE.TEMPLATE_PROPOSAL_ERROR | terminal | 19 | terminal | none | TIMERULE.PREPARE_TEMPLATE_PROPOSAL | stop | The joint proposal is incomplete |
+| TIMERULE.FIELD_METADATA_ERROR | terminal | 41 | terminal | none | none | stop | Field identity or evidence needed to establish supported behavior is unavailable; blank requiredness or default metadata alone does not select this error |
+| TIMERULE.FIELD_VALIDATION_ERROR | terminal | 42 | terminal | none | none | stop | Required values, references, field membership, type or allowed output values fail validation; no package generation |
+| TIMERULE.FIELD_SELECTION_REQUIRED | terminal | 43 | terminal | none | none | stop | Input or output ambiguity confirmation is pending; no package generation |
+| TIMERULE.FIELD_RESOLUTION_STALE | terminal | 44 | terminal | none | none | stop | Template, metadata, policy or relevant candidate evidence changed; invalidate affected resolutions before restarting |
+| TIMERULE.TEMPLATE_APPROVAL_GATE | decision | 11 | execution_gate | approved->TIMERULE.TEMPLATE_CREATION_HANDOFF_READY;missing->TIMERULE.TEMPLATE_APPROVAL_REQUIRED;rejected->TIMERULE.TEMPLATE_APPROVAL_DECLINED;changed->TIMERULE.TEMPLATE_APPROVAL_STALE | TIMERULE.TEMPLATE_COMPLETE_SUMMARY | stop | The Complete Summary is displayed for a complete joint Time Rule Template and Time Rule proposal |
+| TIMERULE.REUSE_READY | terminal | 13 | terminal | none | TIMERULE.VERIFY_REUSE | stop | User chose a specific existing Time Rule and its suitability was verified; return its saved definition without modification or import |
+| TIMERULE.SELECTION_REQUIRED | terminal | 14 | terminal | none | none | stop | Multiple exact Time Rule candidates exist |
+| TIMERULE.TEMPLATE_SELECTION_REQUIRED | terminal | 15 | terminal | none | none | stop | Multiple fully compatible or partial-only template candidates require user direction |
+| TIMERULE.TEMPLATE_CREATION_HANDOFF_READY | terminal | 16 | terminal | none | TIMERULE.TEMPLATE_APPROVAL_GATE | stop | The exact joint proposal is approved; invoke the separate Time Rule Templates task first, verify it, then rerun this Time Rules workflow |
+| TIMERULE.CREATION_HANDOFF_READY | terminal | 34 | terminal | none | TIMERULE.RULE_COMPLETE_SUMMARY | stop | The Complete Summary is displayed and the verified template and validated immutable FSM CSV ZIP are ready for the provider-owned Data Loader approval preview and import |
+| TIMERULE.INPUT_ERROR | terminal | 17 | terminal | none | TIMERULE.VALIDATE_REQUIREMENTS | stop | Input validation fails |
+| TIMERULE.LOOKUP_ERROR | terminal | 18 | terminal | none | TIMERULE.FIND_MATCH | stop | Time Rule export lookup fails |
+| TIMERULE.TEMPLATE_LOOKUP_ERROR | terminal | 19 | terminal | none | TIMERULE.FIND_TEMPLATE | stop | Time Rule Template export lookup fails |
+| TIMERULE.TEMPLATE_PROPOSAL_ERROR | terminal | 20 | terminal | none | TIMERULE.PREPARE_TEMPLATE_PROPOSAL | stop | The joint proposal is incomplete |
 | TIMERULE.TEMPLATE_CANDIDATE_DISCLOSURE_REQUIRED | terminal | 24 | terminal | none | TIMERULE.PRESENT_TEMPLATE_CANDIDATES | stop | Candidate template evidence must be disclosed before user selection |
-| TIMERULE.TEMPLATE_APPROVAL_REQUIRED | terminal | 20 | terminal | none | TIMERULE.TEMPLATE_APPROVAL_GATE | stop | Explicit approval for the exact joint proposal is missing |
-| TIMERULE.TEMPLATE_APPROVAL_DECLINED | terminal | 21 | terminal | none | TIMERULE.TEMPLATE_APPROVAL_GATE | stop | The user rejected the joint proposal |
-| TIMERULE.TEMPLATE_APPROVAL_STALE | terminal | 22 | terminal | none | TIMERULE.TEMPLATE_APPROVAL_GATE | stop | The proposal or target environment changed after approval |
-| TIMERULE.DEPENDENCY_ERROR | terminal | 23 | terminal | none | TIMERULE.CREATE_DEPENDENCY | stop | Conditional Time Rule creation cannot proceed |
+| TIMERULE.TEMPLATE_APPROVAL_REQUIRED | terminal | 21 | terminal | none | TIMERULE.TEMPLATE_APPROVAL_GATE | stop | Explicit approval for the exact joint proposal is missing |
+| TIMERULE.TEMPLATE_APPROVAL_DECLINED | terminal | 22 | terminal | none | TIMERULE.TEMPLATE_APPROVAL_GATE | stop | The user rejected the joint proposal |
+| TIMERULE.TEMPLATE_APPROVAL_STALE | terminal | 23 | terminal | none | TIMERULE.TEMPLATE_APPROVAL_GATE | stop | The proposal or target environment changed after approval |
+| TIMERULE.DEPENDENCY_ERROR | terminal | 35 | terminal | none | TIMERULE.CREATE_DEPENDENCY | stop | Conditional Time Rule creation cannot proceed |
 | TIMERULE.EXPORT_READY | terminal | 26 | terminal | none | TIMERULE.EXPORT_MONITOR | stop | Terminal export success, persisted result ZIP, and ZIP validation all passed |
 | TIMERULE.EXPORT_ERROR | terminal | 27 | terminal | none | none | stop | Export monitoring reached failure, timeout, missing result, unusable ZIP, partial status, or uncertainty |
-| TIMERULE.FINAL_COMPLETION_ERROR | terminal | 29 | terminal | none | none | stop | Task-authorized status monitoring reached failure, timeout, partial success, uncertainty, or read-back mismatch |
-| TIMERULE.FINAL_COMPLETION_SUCCESS | terminal | 30 | terminal | none | TIMERULE.FINAL_COMPLETION | stop | Terminal success status and authoritative read-back verification passed for a standalone Time Rules flow |
-| TIMERULE.FINAL_COMPLETION_PARENT_RESUME | terminal | 31 | terminal | none | TIMERULE.FINAL_COMPLETION | stop | The prerequisite is verified and ready to resume exactly one active documented parent workflow; present the resume prompt and do not start the parent |
-| TIMERULE.PARENT_CONTEXT_REQUIRED | terminal | 32 | terminal | none | TIMERULE.FINAL_COMPLETION | stop | Parent workflow context is multiple, conflicting, stale, incomplete, or undocumented |
+| TIMERULE.FINAL_COMPLETION_ERROR | terminal | 37 | terminal | none | none | stop | Task-authorized status monitoring reached failure, timeout, partial success, uncertainty, or read-back mismatch |
+| TIMERULE.FINAL_COMPLETION_SUCCESS | terminal | 38 | terminal | none | TIMERULE.FINAL_COMPLETION | stop | Terminal success status and authoritative read-back verification passed for a standalone Time Rules flow |
+| TIMERULE.FINAL_COMPLETION_PARENT_RESUME | terminal | 39 | terminal | none | TIMERULE.FINAL_COMPLETION | stop | The prerequisite is verified and ready to resume exactly one active documented parent workflow; present the resume prompt and do not start the parent |
+| TIMERULE.PARENT_CONTEXT_REQUIRED | terminal | 40 | terminal | none | TIMERULE.FINAL_COMPLETION | stop | Parent workflow context is multiple, conflicting, stale, incomplete, or undocumented |
+| TIMERULE.CHOICE_REQUIRED | terminal | 45 | terminal | none | TIMERULE.CHOOSE_REUSE_OR_CREATE | stop | The reuse/create choice or candidate selection is pending, or selected reuse is incompatible; show reasons and offer another candidate or creation |
+| TIMERULE.SEARCH_INPUT_REQUIRED | terminal | 46 | terminal | none | none | stop | Search lacks meaningful input or reuse suitability needs details; ask one focused question and preserve evidence |
+| TIMERULE.SEARCH_ERROR | terminal | 47 | terminal | none | none | stop | Candidate search or selected-rule verification failed; persist lookup diagnostics and stop without preparing an import |
+| TIMERULE.DELETE_ROUTE_REQUIRED | terminal | 48 | terminal | none | TIMERULE.VALIDATE_REQUIREMENTS | stop | A delete request has an explicit nonblank name. Name validation does not authorize deletion; stop before mutation because these resources declare no delete execution route. Report the approval/workflow blocker and request the supported delete contract; never reuse the create/update import route |

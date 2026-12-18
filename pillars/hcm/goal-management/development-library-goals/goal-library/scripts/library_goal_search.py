@@ -5,11 +5,15 @@ from __future__ import annotations
 
 import argparse
 import json
-import sys
 from pathlib import Path
+from runpy import run_path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "goal-management-common/scripts"))
-from library_goal_search_contract import build_search_payload
+load_repo_module = run_path(str(
+    Path(__file__).resolve().parents[3] / "goal-management-common/scripts/repository_module.py"
+))["load_repo_module"]
+build_search_payload = load_repo_module(
+    "pillars/hcm/goal-management/goal-management-common/scripts/library_goal_search_contract.py"
+).build_search_payload
 
 
 def main() -> int:

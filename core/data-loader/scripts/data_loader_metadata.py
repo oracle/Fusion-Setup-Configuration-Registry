@@ -668,7 +668,13 @@ def _request_bytes(
                 return response.read()
         except urllib.error.HTTPError as exc:
             response_body = exc.read()
-            if exc.code in refresh_http_statuses and attempt == 0 and not auth.explicit_access_token:
+            # Missing token ownership information must not authorize refresh.
+            # Managed sessions declare this field with an empty value.
+            missing = object()
+            explicit_token = getattr(auth, "explicit_access_token", missing)
+            has_explicit_token = explicit_token is not missing and bool(explicit_token)
+            can_refresh = explicit_token is not missing and not has_explicit_token
+            if exc.code in refresh_http_statuses and attempt == 0 and can_refresh:
                 continue
             secrets = auth.secrets() + extra_secrets
             try:
@@ -681,7 +687,7 @@ def _request_bytes(
             else:
                 parsed = redact_sensitive(parsed, secrets)
             message = f"HTTP request failed with status {exc.code}."
-            if auth.explicit_access_token and exc.code in {401, 403}:
+            if has_explicit_token and exc.code in {401, 403}:
                 message += (
                     " The caller-provided access token was rejected; no login or retry was attempted."
                     " Reauthenticate or check permissions before starting a new attempt."

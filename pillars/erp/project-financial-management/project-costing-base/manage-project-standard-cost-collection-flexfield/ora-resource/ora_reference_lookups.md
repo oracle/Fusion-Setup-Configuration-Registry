@@ -84,15 +84,33 @@ update does not certify root-registration creation or full-system inventory.
 
 [26D migration eligibility](https://docs.oracle.com/en/cloud/saas/applications-common/26d/oaext/how-flexfields-work-with-oracle-application-cloud-architecture.html)
 requires Deployed or Deployed to Sandbox. Save persists metadata but can leave
-Edited state. Inspect completed receipts and downloaded rows, not initiation
-messages. A header-only completed export is insufficient current-state
-evidence; report the deployment-eligibility cause when independently known,
-otherwise retain it as a possible reason. Do not repeat saves or deploy an
-unknown current configuration merely to manufacture a baseline. Resume only
-after the owning configured-state/deployment workflow has reconciled it.
+Edited state. Inspect the completed data-export receipt, downloaded rows and
+matching process log when available. Keep the process ID, effective criteria,
+archive hash and row counts. A template with no rows is expected.
+
+For a completed data export with no exact parent, qualify its definition
+status using only the exact parent query in the sibling
+[PJC Definition Read Procedure](../../manage-project-costing-descriptive-flexfields/ora-resource/ora_reference_lookups.md#pjc-definition-read-procedure).
+Bind it to application 10036 and code PROJECTS_STD_COST_COLLECTION. Use the
+existing public REST client after its target describe confirms the lookup.
+Read the status from the matching definition only when the target returns it.
+This does not select the sibling's child lookups or its preparation workflow.
+
+- For a verified Edited definition, report the export eligibility issue. If
+  the saved configuration is already verified, use the existing separately
+  approved targeted deployment workflow and obtain a fresh data export after
+  terminal deployment.
+- For a verified Deployed or Deployed to Sandbox definition, report an export
+  selection discrepancy and retain the bound evidence for FSM investigation.
+- If the definition status is unavailable, report it as unresolved. A
+  deployment-job response with no submitted request does not establish the
+  current definition status.
+
+A definition read cannot resolve a missing segment or replace the native
+baseline. Do not deploy unknown current configuration to obtain an export.
 
 ## Task Nodes
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| SCCF.BASELINE | decision | 2 | reference_lookup | resolved->SCCF.DEFAULTS;unresolved->SCCF.ISSUES | SCCF.INPUT | stop | Resolve current state with find_standard_cost_collection_baseline; for an existing user-defined change also run resolve_standard_cost_collection_existing_slot and its applicable value-set resolver; retain operation-scoped evidence and every inapplicable branch reason |
+| SCCF.BASELINE | decision | 2 | reference_lookup | resolved->SCCF.DEFAULTS;unresolved->SCCF.ISSUES | SCCF.INPUT | stop | Resolve current state with find_standard_cost_collection_baseline; when a completed data export omits the parent apply Export Eligibility Diagnosis. For an existing user-defined change with a resolved baseline, run resolve_standard_cost_collection_existing_slot and its applicable value-set resolver. Retain operation-scoped evidence and every inapplicable branch reason |

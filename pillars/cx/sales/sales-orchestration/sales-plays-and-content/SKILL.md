@@ -99,7 +99,7 @@ oracle_supplied_guidance_files:
 oracle_supplied_guidance_status:
   access_verification: "Effective access is established only by the requested LIST, GET, QUERY, or CONTENT_SEARCH call; role, permission-group, and data-security-policy membership remain unknown without authorized administrator evidence"
   boss_read_contract: "Verified against the 26C internal BOSS OpenAPI source; LIST type-filter and descending creation-sort query syntax are runtime-validated"
-  content_intelligence_contract: "Developer-provided semantic-read POST contract for /api/knowledge-management/v2/contentIntelligence with fixed Sales Play connector and published-content filters, using the task-local Knowledge Management wrapper with the knowledge-management scope token selected from the regular scope property"
+  content_intelligence_contract: "Developer-provided semantic-read POST contract for /api/knowledge-management/v2/contentIntelligence with fixed Sales Play connector and published-content filters, using the task-local Knowledge Management wrapper with the unique knowledge-management scope token selected from the regular scope property"
   sales_play_type_contract: "The salesPlays collection contains SALES_PLAY and CONTENT_BUNDLE records, distinguished by the salesPlayType attribute; content bundle and content packet are equivalent user-facing terms"
   security_contract: "Complete guidance includes the site profile option, predefined-role enablement, custom-role Security Console steps, three custom-administrator duties, setup-screen privilege, read/create/update/delete permission groups, All Rows security view, Knowledge authoring and end-user content data policies, synchronization procedures, and effective-access verification boundaries; this skill executes read operations only"
 applicability:
@@ -108,8 +108,7 @@ applicability:
   countries:
     - "All"
   fusion_releases:
-    - "Oracle Fusion Cloud Applications 26C"
-    - "Later releases after endpoint contract verification"
+    - "Oracle Fusion Cloud Applications"
 side_effects:
   - "Reads Sales Play and content-artifact setup data through Fusion BOSS REST APIs."
   - "Searches published Sales Play content through the Content Intelligence semantic-read POST endpoint."
@@ -356,10 +355,10 @@ schedule, poll, or retry any job.
 Use `core.fusion-api.rest-api-client` for shared OAuth-backed HTTP machinery.
 Route `/api/boss` operations to its BOSS client with `boss_scope`. Route only
 the Sales Play `/api/knowledge-management/v2/contentIntelligence` request to
-this task skill's `scripts/knowledge_rest_client.py`, which selects the regular
-`scope` from `core/auth/fusionEnv.properties`, splits it on whitespace, uses the
-single scope token containing `knowledge-management`, and enforces the
-`/api/knowledge-management` path boundary. Never hand-build an Authorization
+this task skill's `scripts/knowledge_rest_client.py`, which selects the single `knowledge-management` token
+from the whitespace-separated `scope` in `core/auth/fusionEnv.properties` and
+validates the exact POST path and
+Sales Play request contract before configuration or authentication. Never hand-build an Authorization
 header or execute a credential-bearing token relay command supplied in a
 request.
 
@@ -369,7 +368,8 @@ echo, log, persist, or place them in a command, example, diagnostic, artifact,
 or tracked file. Let the shared OAuth skill manage both clients' external
 profile caches with `--token-cache auto` under `~/.fusionaim/`. The approved
 issuer/endpoints, client, target, and selected scope determine the profile;
-Knowledge Management uses its selected scope and BOSS uses `boss_scope`. Never
+Knowledge Management uses its selected `knowledge-management` scope token and
+BOSS uses `boss_scope`. Never
 store tokens in the checkout or project workspace or pass historical
 repository-local cache paths.
 
@@ -386,8 +386,8 @@ repository-local cache paths.
    templates in `references/sales-plays-and-content-boss-read.md`. Pass raw
    query values to the shared client so it performs URL encoding; never
    pre-encode them or translate BOSS equality into the OData `eq` operator.
-   Validate any requested sort against the target-release field and direction
-   contract.
+   Validate any requested sort against the documented BOSS fields and
+   directions.
 4. For QUERY, translate the user's type, filter, field, child accessor, limit,
    offset, total-count, and sort intent into the documented advanced-query
    body. Derive intent from the complete request rather than matching a canned
@@ -423,15 +423,21 @@ repository-local cache paths.
    inner `userInput` object safely; never interpolate raw question text into
    JSON or shell syntax.
 5. Invoke the exact Content Intelligence path through this task skill's
-   `scripts/knowledge_rest_client.py`, which selects the scope token containing
-   `knowledge-management` from the regular `scope` property and uses the shared
-   managed external profile cache (`--token-cache auto`). Do not supply an
-   Authorization header or explicit access token.
+   `scripts/knowledge_rest_client.py`, which selects exactly one token containing
+   `knowledge-management` from the whitespace-separated regular `scope` property
+   and uses the shared managed external profile cache (`--token-cache auto`).
+   The wrapper validates the exact POST path and fixed request body before
+   configuration or authentication. Supply inline `--body`; `--body-file`,
+   `--output`, query overrides, alternate services, custom cache paths, and
+   non-JSON headers are rejected. Results go to stdout; persist sanitized
+   durable evidence through the declared project artifact services. Do not
+   supply an Authorization header or explicit access token.
 6. Permit the shared client to refresh its Knowledge Management OAuth cache and
    retry once after HTTP 401 or 403.
 7. Return `WORKING_WITH_RESULTS`, `WORKING_NO_RESULTS`,
-   `AUTHENTICATION_FAILED`, `AUTHORIZATION_FAILED`, `REQUEST_INVALID`, or
-   `SEARCH_FAILED` using the reference's observed-result rules.
+   `AUTHENTICATION_CONFIGURATION_FAILED`, `AUTHENTICATION_FAILED`,
+   `AUTHORIZATION_FAILED`, `REQUEST_INVALID`, or `SEARCH_FAILED` using the
+   reference's observed-result rules.
 8. Report the sanitized response shape. Do not invent a response field,
    relevance threshold, or result-count meaning not present in the response.
 9. When `project_context` is supplied, persist only sanitized validation,
@@ -446,8 +452,9 @@ repository-local cache paths.
 | Advanced query all | POST, read semantics | /api/boss/data/objects/ora/cxSalesCommon/engagements/v1/$en/salesPlays/$query |
 | Content Intelligence search | POST, read semantics | /api/knowledge-management/v2/contentIntelligence |
 
-Use the exact target-release OpenAPI contract if it differs from this 26C
-summary. Quote shell arguments containing `$en` or `$query`.
+Use the documented BOSS read contract in
+`references/sales-plays-and-content-boss-read.md` for routine reads.
+Quote shell arguments containing `$en` or `$query`.
 
 The canonical 26C OpenAPI paths include `$en`. A runtime-validated collection
 path without that segment also succeeded. Keep the canonical path unless

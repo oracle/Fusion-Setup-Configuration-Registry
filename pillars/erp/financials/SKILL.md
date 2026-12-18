@@ -103,6 +103,9 @@ pillars/erp/financials/{functional-area-slug}/
 
 When a requested functional-area skill is not present under this offering, use the setup catalog below to identify the matching functional area and report the missing skill as a prerequisite for the skill owner to provide. Resume that area's guidance after the skill is available.
 
+Route spreadsheet-based workflow rule requests through the
+[Application Extensions skill](application-extensions/SKILL.md).
+
 ## Inputs
 
 - `implementation_objective`

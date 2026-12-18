@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "rows": [
+    {"rowId": "S1", "resource": "supplier", "target": {"number": "SYNTH-S1"}, "changes": {"description": {"action": "replace", "value": "Synthetic training supplier description"}}},
+    {"rowId": "S2", "resource": "supplier", "target": {"number": "SYNTH-S2"}, "changes": {"description": {"action": "replace", "value": "Synthetic training supplier description"}}},
+    {"rowId": "C1", "resource": "classroom", "target": {"number": "SYNTH-C1"}, "changes": {"description": {"action": "replace", "value": "Synthetic classroom instructions"}}},
+    {"rowId": "C2", "resource": "classroom", "target": {"number": "SYNTH-C2"}, "changes": {"description": {"action": "replace", "value": "Synthetic classroom instructions"}}},
+    {"rowId": "I1", "resource": "instructor", "target": {"number": "SYNTH-I1"}, "changes": {"supplier": {"action": "replace", "value": "SYNTH-S1"}}},
+    {"rowId": "I2", "resource": "instructor", "target": {"number": "SYNTH-I2"}, "changes": {"supplier": {"action": "replace", "value": "SYNTH-S1"}}}
+  ]
+}

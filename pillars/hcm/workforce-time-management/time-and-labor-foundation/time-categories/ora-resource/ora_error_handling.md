@@ -10,6 +10,7 @@
 
 | Situation | What Should Happen |
 |---|---|
+| Mandatory Restriction Gate blocks an update, field clear or deletion | Report blocked status, the exact source file and heading plus rule or field label, requested effect, and documented supported alternatives. Retain all requested changes and identify those not prepared or executed. For unresolved permission or evidence, report the specific gap. Do not report success or retry through another route; return to the gate only after a supported revised request or the required evidence is available. |
 | Name is blank or not unique | Identify the Name validation failure and stop before preview. |
 | Current Name is missing, absent from the fresh export, or matches multiple exported rows | Stop before preview and require one exact existing Time Category Name. |
 | The requirement cannot establish the included entries, attributes, values, unit of measure, logic, or business purpose | Ask only for the missing business clarification and stop before adding conditions. |

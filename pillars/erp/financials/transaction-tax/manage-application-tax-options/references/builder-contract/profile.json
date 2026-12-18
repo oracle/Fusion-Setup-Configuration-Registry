@@ -1,0 +1,24 @@
+{
+  "profileVersion": 1,
+  "profileId": "application-tax-options-builder-contract-v1",
+  "taskCode": "ZX_MANAGE_APPLICATION_TAX_OPTIONS",
+  "scope": "Explicit task-owned schema selection using existing public --schema option; current base has optional classification. Other constraints unchanged.",
+  "schemas": {
+    "adapter": {
+      "upstreamSchema": "references/fsm-task-adapter-v1.schema.json",
+      "upstreamSha256": "6a12d0a3d7dde93c03376e7c845011f2b21a266b6fbcb6a003fbcd722188bc78",
+      "schema": "references/builder-contract/adapter.schema.json",
+      "sha256": "00a27a8e72545e6830b013b45589418492818dda8307987dba0d08c64e337b2a",
+      "id": "urn:oracle:fscr:application-tax-options:adapter:task-profile:v1",
+      "title": "Application Tax Options adapter task profile"
+    },
+    "catalog": {
+      "upstreamSchema": "references/fsm-task-test-catalog-v1.schema.json",
+      "upstreamSha256": "6eb7f283e834135d4cd27e51190be672ae354e1695915ffaae94f6d305b94731",
+      "schema": "references/builder-contract/catalog.schema.json",
+      "sha256": "725958b85cdda08ea5ba065743c9699be2860285638f400085eae5afdbf450af",
+      "id": "urn:oracle:fscr:application-tax-options:catalog:task-profile:v1",
+      "title": "Application Tax Options test catalog task profile"
+    }
+  }
+}

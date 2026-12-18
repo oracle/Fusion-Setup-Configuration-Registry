@@ -12,4 +12,4 @@ No default is documented for Category, ElementStartDate, ElementName, currency, 
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| ELE.APPLY_DEFAULTS | step | 2 | apply_default | applied->ELE.CHECK_DEPENDENCIES;unchanged->ELE.CHECK_DEPENDENCIES | ELE.VALIDATE_INPUT | stop | Normalize omitted optional secondary classification to empty without changing a supplied value. |
+| ELE.APPLY_DEFAULTS | step | 4 | apply_default | applied->ELE.CHECK_DEPENDENCIES;unchanged->ELE.CHECK_DEPENDENCIES | ELE.VALIDATE_INPUT | stop | Normalize omitted optional secondary classification to empty without changing a supplied value. |

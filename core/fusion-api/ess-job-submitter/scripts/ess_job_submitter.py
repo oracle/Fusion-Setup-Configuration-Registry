@@ -16,6 +16,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -93,6 +94,14 @@ class EssHttpResult:
     status: int
     headers: dict[str, str]
     body: dict[str, Any]
+
+
+class EssPollingError(RuntimeError):
+    def __init__(self, request_id: int, submitted: bool, exc: Exception):
+        super().__init__(f"Could not determine the status of ESS request {request_id}.")
+        self.request_id = request_id
+        self.submitted = submitted
+        self.error = exc
 
 
 def build_url(props: dict[str, str], resource_path: str, query_params: dict[str, str] | None = None) -> str:
@@ -312,17 +321,25 @@ def wait_for_job_request(
     poll_interval: int,
     fields: list[str] | None = None,
     timeout: int = 60,
+    refresh_token: Callable[[], str] | None = None,
 ) -> dict[str, Any]:
     deadline = time.time() + wait_seconds
     last_status: dict[str, Any] | None = None
     while True:
-        last_status = get_job_request(
-            props,
-            access_token,
-            request_id,
-            fields=fields,
-            timeout=timeout,
-        ).body
+        try:
+            last_status = get_job_request(
+                props,
+                access_token,
+                request_id,
+                fields=fields,
+                timeout=timeout,
+            ).body
+        except FusionHttpError as exc:
+            if exc.status_code not in {401, 403} or refresh_token is None:
+                raise
+            access_token = refresh_token()
+            refresh_token = None
+            continue
         if is_terminal_status(last_status):
             return last_status
         if wait_seconds <= 0 or time.time() >= deadline:
@@ -491,20 +508,29 @@ def write_result(result: dict[str, Any], output_path: str | None) -> None:
 
 def build_failure_result(props: dict[str, str], exc: Exception) -> dict[str, Any]:
     """Return a redacted durable result when submission cannot produce a normal result."""
+    polling_failed = isinstance(exc, EssPollingError)
+    request_id = exc.request_id if polling_failed else None
+    submitted = exc.submitted if polling_failed else False
+    error = exc.error if polling_failed else exc
+    message = (
+        f"ESS status collection failed for request {request_id} ({type(error).__name__})."
+        if polling_failed
+        else f"ESS submitter failed before a request ID was available ({type(error).__name__})."
+    )
     return {
         "execution_result": {
-            "submitted": False,
-            "requestId": None,
+            "submitted": submitted,
+            "requestId": request_id,
             "terminal": False,
-            "success": False,
+            "success": None if polling_failed else False,
             "status": None,
             "status_payload": None,
             "submit_response": None,
             "location": None,
         },
         "diagnostics": {
-            "failure_class": "fusion_api_error" if isinstance(exc, FusionHttpError) else "transport_or_environment",
-            "message": f"ESS submitter failed before a request ID was available ({type(exc).__name__}).",
+            "failure_class": "fusion_api_error" if isinstance(error, FusionHttpError) else "transport_or_environment",
+            "message": message,
             "wait_seconds": None,
             "poll_interval": None,
             "timed_out_waiting": False,
@@ -512,13 +538,19 @@ def build_failure_result(props: dict[str, str], exc: Exception) -> dict[str, Any
         "audit_summary": {
             "environment": props.get("environment"),
             "rest_host": urllib.parse.urlparse(props.get("restBaseUrl", "")).netloc,
-            "requestId": None,
-            "submitted": False,
+            "requestId": request_id,
+            "submitted": submitted,
         },
     }
 
 
-def run_with_token(props: dict[str, str], access_token: str, args: argparse.Namespace) -> dict[str, Any]:
+def run_with_token(
+    props: dict[str, str],
+    access_token: str,
+    args: argparse.Namespace,
+    *,
+    refresh_token: Callable[[], str] | None = None,
+) -> dict[str, Any]:
     if args.find_recent_job_definition:
         if not args.since_minutes or args.since_minutes <= 0:
             raise ValueError("--find-recent-job-definition requires a positive --since-minutes value")
@@ -579,15 +611,19 @@ def run_with_token(props: dict[str, str], access_token: str, args: argparse.Name
     status = None
     if not args.submit_only:
         fields = None if args.full_status else list(DEFAULT_STATUS_FIELDS)
-        status = wait_for_job_request(
-            props,
-            access_token,
-            request_id,
-            wait_seconds=args.wait_seconds,
-            poll_interval=args.poll_interval,
-            fields=fields,
-            timeout=args.timeout,
-        )
+        try:
+            status = wait_for_job_request(
+                props,
+                access_token,
+                request_id,
+                wait_seconds=args.wait_seconds,
+                poll_interval=args.poll_interval,
+                fields=fields,
+                timeout=args.timeout,
+                refresh_token=refresh_token,
+            )
+        except Exception as exc:
+            raise EssPollingError(request_id, submitted, exc) from exc
 
     return build_result(
         props=props,
@@ -604,19 +640,25 @@ def run_with_token(props: dict[str, str], access_token: str, args: argparse.Name
 def main() -> int:
     args = parse_args()
     props: dict[str, str] = {}
+
+    def refresh_token() -> str:
+        print("Cached access token was rejected by Fusion. Running login flow again.", file=sys.stderr)
+        return get_token(props, args, force_login=True)
+
     try:
         props = read_properties(Path(args.properties))
         require_props(props, ["environment", "restBaseUrl"])
         access_token = get_token(props, args)
-        result = run_with_token(props, access_token, args)
+        result = run_with_token(
+            props, access_token, args,
+            refresh_token=None if args.access_token else refresh_token,
+        )
     except FusionHttpError as exc:
-        if exc.status_code not in {401, 403} or args.access_token:
+        if not args.find_recent_job_definition or exc.status_code not in {401, 403} or args.access_token:
             write_result(build_failure_result(props, exc), args.output)
             return 1
         try:
-            print("Cached access token was rejected by Fusion. Running login flow again.", file=sys.stderr)
-            access_token = get_token(props, args, force_login=True)
-            result = run_with_token(props, access_token, args)
+            result = run_with_token(props, refresh_token(), args)
         except Exception as retry_exc:
             write_result(build_failure_result(props, retry_exc), args.output)
             return 1

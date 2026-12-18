@@ -1,0 +1,109 @@
+{
+  "schemaVersion": "1.0",
+  "profiles": {
+    "supplier": {
+      "resource": "learningTrainingSuppliers",
+      "worksheet": "Training Suppliers",
+      "outputFile": "Learning_Training_Suppliers_Input.xlsx",
+      "fields": [
+        {
+          "key": "supplierName",
+          "label": "Supplier Name *",
+          "classification": "required",
+          "valueType": "string",
+          "targetAttribute": "trainingSupplierTitle"
+        },
+        {
+          "key": "description",
+          "label": "Description",
+          "classification": "optional",
+          "valueType": "string",
+          "targetAttribute": "trainingSupplierDescription"
+        },
+        {
+          "key": "contact",
+          "label": "Contact",
+          "classification": "optional",
+          "valueType": "reference",
+          "resolver": "resolve_contact_person",
+          "targetAttribute": "contactPersonId"
+        }
+      ]
+    },
+    "classroom": {
+      "resource": "learningClassrooms",
+      "worksheet": "Classrooms",
+      "outputFile": "Learning_Classrooms_Input.xlsx",
+      "fields": [
+        {
+          "key": "title",
+          "label": "Title *",
+          "classification": "required",
+          "valueType": "string",
+          "targetAttribute": "classroomTitle"
+        },
+        {
+          "key": "description",
+          "label": "Description *",
+          "classification": "required",
+          "valueType": "string",
+          "targetAttribute": "classroomDescription"
+        },
+        {
+          "key": "location",
+          "label": "Location *",
+          "classification": "required",
+          "valueType": "reference",
+          "resolver": "resolve_classroom_location",
+          "targetAttribute": "locationId"
+        },
+        {
+          "key": "capacity",
+          "label": "Capacity",
+          "classification": "optional",
+          "valueType": "whole-number",
+          "targetAttribute": "classroomCapacity"
+        },
+        {
+          "key": "contact",
+          "label": "Contact",
+          "classification": "optional",
+          "valueType": "reference",
+          "resolver": "resolve_classroom_contact",
+          "targetAttribute": "contactPersonId"
+        },
+        {
+          "key": "trainingSupplier",
+          "label": "Training Supplier",
+          "classification": "optional",
+          "valueType": "reference",
+          "resolver": "resolve_classroom_supplier",
+          "targetAttribute": "trainingSupplierId"
+        }
+      ]
+    },
+    "instructor": {
+      "resource": "learningInstructors",
+      "worksheet": "Instructors",
+      "outputFile": "Learning_Instructors_Input.xlsx",
+      "fields": [
+        {
+          "key": "person",
+          "label": "Person *",
+          "classification": "required",
+          "valueType": "reference",
+          "resolver": "resolve_instructor_person",
+          "targetAttribute": "personId"
+        },
+        {
+          "key": "trainingSupplier",
+          "label": "Training Supplier",
+          "classification": "optional",
+          "valueType": "reference",
+          "resolver": "resolve_instructor_supplier",
+          "targetAttribute": "trainingSupplierId"
+        }
+      ]
+    }
+  }
+}

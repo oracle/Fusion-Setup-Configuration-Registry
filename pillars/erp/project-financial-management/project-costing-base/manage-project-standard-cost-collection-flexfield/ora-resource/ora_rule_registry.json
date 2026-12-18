@@ -23,7 +23,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 324
+            "line": 344
           },
           "readiness": {
             "status": "ready",
@@ -44,11 +44,11 @@
             "SCCF.INPUT"
           ],
           "on_failure": "stop",
-          "applies_when": "Resolve current state with find_standard_cost_collection_baseline; for an existing user-defined change also run resolve_standard_cost_collection_existing_slot and its applicable value-set resolver; retain operation-scoped evidence and every inapplicable branch reason",
+          "applies_when": "Resolve current state with find_standard_cost_collection_baseline; when a completed data export omits the parent apply Export Eligibility Diagnosis. For an existing user-defined change with a resolved baseline, run resolve_standard_cost_collection_existing_slot and its applicable value-set resolver. Retain operation-scoped evidence and every inapplicable branch reason",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 98
+            "line": 116
           },
           "readiness": {
             "status": "ready",

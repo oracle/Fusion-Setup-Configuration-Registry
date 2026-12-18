@@ -1,0 +1,457 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "ORA_ATTRIBUTE_DEFAULTING_RULES",
+      "task_name": "Attribute Defaulting Rules",
+      "start_node": "ADR.VALIDATE_INPUT",
+      "nodes": [
+        {
+          "id": "ADR.VALIDATE_INPUT",
+          "node_type": "decision",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "ADR.RESOLVE_REFERENCES",
+            "invalid": "ADR.HANDLE_ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Validate intent before discovery; preserve all requested fields. During preparation select the exact artifact object and apply only its rule or mapping-set section contract",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 69
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ADR.RESOLVE_REFERENCES",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "ADR.SELECT_VALUE_BRANCH",
+            "blocked": "ADR.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "ADR.VALIDATE_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve common metadata,identity,priorities,type/status and condition sources; defer value branches",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 91
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ADR.SELECT_VALUE_BRANCH",
+          "node_type": "decision",
+          "sequence": 25,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "copy": "ADR.RESOLVE_COPY",
+            "constant": "ADR.RESOLVE_CONSTANT",
+            "mapping_set": "ADR.RESOLVE_MAPPING_SET",
+            "not_required": "ADR.VALIDATE_ENTERPRISE_VALUES",
+            "blocked": "ADR.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "ADR.RESOLVE_REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply entity-class policy to requested/retained/preferred type; not_required only for scoped reads/deletes",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 70
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ADR.RESOLVE_COPY",
+          "node_type": "decision",
+          "sequence": 26,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "ADR.VALIDATE_ENTERPRISE_VALUES",
+            "blocked": "ADR.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "ADR.SELECT_VALUE_BRANCH"
+          ],
+          "on_failure": "stop",
+          "applies_when": "ORA_COPY: resolve one compatible physical source pair",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 92
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ADR.RESOLVE_CONSTANT",
+          "node_type": "decision",
+          "sequence": 27,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "ADR.VALIDATE_ENTERPRISE_VALUES",
+            "blocked": "ADR.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "ADR.SELECT_VALUE_BRANCH"
+          ],
+          "on_failure": "stop",
+          "applies_when": "ORA_CONSTANT: resolve target binding,domain and representation; delegate enterprise values centrally",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 93
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ADR.RESOLVE_MAPPING_SET",
+          "node_type": "decision",
+          "sequence": 28,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "ADR.VALIDATE_ENTERPRISE_VALUES",
+            "blocked": "ADR.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "ADR.SELECT_VALUE_BRANCH"
+          ],
+          "on_failure": "stop",
+          "applies_when": "ORA_MAPPING_SET: inspect target rules first, then resolve_mapping_set,resolve_mapping_inputs,resolve_mapping_flavor,resolve_mapping_values in order; return reuse, missing-value or new-set evidence; never write",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 94
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ADR.VALIDATE_ENTERPRISE_VALUES",
+          "node_type": "decision",
+          "sequence": 30,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "validated": "ADR.VALIDATE_BOUND_VALUES",
+            "blocked": "ADR.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "ADR.SELECT_VALUE_BRANCH"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require selected branch success or not-required read/delete; apply aliases and central final-value checks",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 95
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ADR.VALIDATE_BOUND_VALUES",
+          "node_type": "decision",
+          "sequence": 40,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "validated": "ADR.CONDITION_PREFLIGHT",
+            "blocked": "ADR.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "ADR.VALIDATE_ENTERPRISE_VALUES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validate generic-bound values in final create/update state; skip mutation-only checks otherwise",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 96
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ADR.CONDITION_PREFLIGHT",
+          "node_type": "decision",
+          "sequence": 50,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "ADR.VALIDATE_CONDITION",
+            "blocked": "ADR.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "ADR.VALIDATE_BOUND_VALUES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Check changed nonempty Condition; preserve verified omitted/clear/unconditional intent",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 71
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ADR.VALIDATE_CONDITION",
+          "node_type": "decision",
+          "sequence": 60,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "validated": "ADR.CHECK_DEPENDENCIES",
+            "blocked": "ADR.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "ADR.CONDITION_PREFLIGHT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validate complete changed expression; preserve verified omitted/clear/unconditional semantics",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 97
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ADR.CHECK_DEPENDENCIES",
+          "node_type": "decision",
+          "sequence": 70,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "ADR.APPLY_DEFAULTS",
+            "blocked": "ADR.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "ADR.VALIDATE_CONDITION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Check applicable dependencies; retain design on blocked execution",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 55
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ADR.APPLY_DEFAULTS",
+          "node_type": "decision",
+          "sequence": 80,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "ADR.ENFORCE_DESIGN",
+            "blocked": "ADR.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "ADR.CHECK_DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply eligible defaults; preserve explicit values and update omissions",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 44
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ADR.ENFORCE_DESIGN",
+          "node_type": "decision",
+          "sequence": 90,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "read_ready": "ADR.DONE_READ",
+            "mutation_ready": "ADR.EXECUTION_GATE",
+            "blocked": "ADR.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "ADR.APPLY_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Enforce applicable policy and final-state gates; readiness is not approval",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 72
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ADR.EXECUTION_GATE",
+          "node_type": "decision",
+          "sequence": 100,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "handoff_ready": "ADR.DONE_MUTATION",
+            "blocked": "ADR.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "ADR.ENFORCE_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require artifact,active binding and owning loader preview/approval; never submit here",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 63
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ADR.DONE_READ",
+          "node_type": "terminal",
+          "sequence": 110,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "ADR.ENFORCE_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return scoped read/design result and continuation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 64
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ADR.DONE_MUTATION",
+          "node_type": "terminal",
+          "sequence": 120,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "ADR.EXECUTION_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return approved preparation evidence to loader; no task-graph mutation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 65
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ADR.HANDLE_ERROR",
+          "node_type": "step",
+          "sequence": 900,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "classified": "ADR.RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Classify blockers; retain verified partial results",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 66
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "ADR.RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 910,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "ADR.HANDLE_ERROR"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return issues,missing evidence and safe resume point",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 67
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

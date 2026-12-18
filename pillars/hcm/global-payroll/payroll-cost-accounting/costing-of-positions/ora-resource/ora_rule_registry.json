@@ -5,8 +5,57 @@
     {
       "task_code": "PAY_MANAGE_POSITION_COSTING",
       "task_name": "Costing of Positions",
-      "start_node": "PCP.VALIDATE_INPUT",
+      "start_node": "PCP.LOOKUP_RELEASE",
       "nodes": [
+        {
+          "id": "PCP.LOOKUP_RELEASE",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PCP.CHECK_RELEASE",
+            "blocked": "PCP.RELEASE_BLOCKED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every task operation; execute only find_target_environment_release, not task-specific costing, metadata, or reference lookups",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 92
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PCP.CHECK_RELEASE",
+          "node_type": "decision",
+          "sequence": 2,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "supported": "PCP.VALIDATE_INPUT",
+            "unsupported": "PCP.RELEASE_BLOCKED",
+            "blocked": "PCP.RELEASE_BLOCKED"
+          },
+          "prerequisites": [
+            "PCP.LOOKUP_RELEASE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every task operation; evaluate only minimum-release eligibility, not later costing design rules",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 67
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
         {
           "id": "PCP.VALIDATE_INPUT",
           "node_type": "decision",
@@ -17,13 +66,15 @@
             "valid": "PCP.SEARCH_LDG",
             "invalid": "PCP.HANDLE_ERROR"
           },
-          "prerequisites": [],
+          "prerequisites": [
+            "PCP.CHECK_RELEASE"
+          ],
           "on_failure": "stop",
-          "applies_when": "Extract and validate the operation and user-facing criteria locally before lookups. Default an omitted search/as-of date to today's active-session calendar date without confirmation. For End Date, valid still requires a Position identity clue, an LDG clue, an explicit allocation effective date, and a separate explicit requested EffectiveEndDate. If any is missing or ambiguous, take the invalid path before authentication, token refresh, lookup, REST or Data Loader calls, template or metadata checks, or history, future-record, account, or interval validation. Resolve PositionCode and LDG ID internally; do not ask for or display them.",
+          "applies_when": "Extract and validate the operation and user-facing criteria locally before lookups. Default an omitted search/as-of date to today's active-session calendar date without confirmation. For End Date, valid still requires a Position identity clue, an LDG clue, an explicit allocation effective date, and a separate explicit requested EffectiveEndDate. If any is missing or ambiguous, take the invalid path before authentication, token refresh, lookup, REST or Data Loader calls, template or metadata checks, or history, future-record, account, or interval validation. Resolve PositionCode and LDG ID internally; do not ask for or display them. Apply the conversational and additional-input Field Validation rules; keep possible segment labels pending for existing runtime resolution, exclude non-task selectors from lookups, and continue when existing required inputs are valid.",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 71
+            "line": 74
           },
           "readiness": {
             "status": "ready",
@@ -51,7 +102,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 91
+            "line": 93
           },
           "readiness": {
             "status": "ready",
@@ -73,7 +124,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 68
+            "line": 75
           },
           "readiness": {
             "status": "ready",
@@ -99,7 +150,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 92
+            "line": 94
           },
           "readiness": {
             "status": "ready",
@@ -125,7 +176,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 93
+            "line": 95
           },
           "readiness": {
             "status": "ready",
@@ -152,7 +203,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 94
+            "line": 96
           },
           "readiness": {
             "status": "ready",
@@ -174,7 +225,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 69
+            "line": 76
           },
           "readiness": {
             "status": "ready",
@@ -203,7 +254,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 95
+            "line": 97
           },
           "readiness": {
             "status": "ready",
@@ -229,7 +280,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 96
+            "line": 98
           },
           "readiness": {
             "status": "ready",
@@ -256,7 +307,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 97
+            "line": 99
           },
           "readiness": {
             "status": "ready",
@@ -282,7 +333,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 98
+            "line": 100
           },
           "readiness": {
             "status": "ready",
@@ -365,7 +416,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 55
+            "line": 68
           },
           "readiness": {
             "status": "ready",
@@ -390,7 +441,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 99
+            "line": 101
           },
           "readiness": {
             "status": "ready",
@@ -412,7 +463,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 72
+            "line": 79
           },
           "readiness": {
             "status": "ready",
@@ -438,7 +489,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 70
+            "line": 77
           },
           "readiness": {
             "status": "ready",
@@ -466,7 +517,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 72
+            "line": 75
           },
           "readiness": {
             "status": "ready",
@@ -488,7 +539,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 71
+            "line": 78
           },
           "readiness": {
             "status": "ready",
@@ -513,7 +564,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 100
+            "line": 102
           },
           "readiness": {
             "status": "ready",
@@ -535,7 +586,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 73
+            "line": 80
           },
           "readiness": {
             "status": "ready",
@@ -561,7 +612,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 74
+            "line": 81
           },
           "readiness": {
             "status": "ready",
@@ -589,7 +640,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 73
+            "line": 76
           },
           "readiness": {
             "status": "ready",
@@ -611,7 +662,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 75
+            "line": 82
           },
           "readiness": {
             "status": "ready",
@@ -636,7 +687,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 101
+            "line": 103
           },
           "readiness": {
             "status": "ready",
@@ -658,7 +709,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 76
+            "line": 83
           },
           "readiness": {
             "status": "ready",
@@ -684,7 +735,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 77
+            "line": 84
           },
           "readiness": {
             "status": "ready",
@@ -712,7 +763,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 74
+            "line": 77
           },
           "readiness": {
             "status": "ready",
@@ -734,7 +785,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 78
+            "line": 85
           },
           "readiness": {
             "status": "ready",
@@ -759,7 +810,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 102
+            "line": 104
           },
           "readiness": {
             "status": "ready",
@@ -781,7 +832,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 79
+            "line": 86
           },
           "readiness": {
             "status": "ready",
@@ -807,7 +858,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 80
+            "line": 87
           },
           "readiness": {
             "status": "ready",
@@ -835,7 +886,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 75
+            "line": 78
           },
           "readiness": {
             "status": "ready",
@@ -857,7 +908,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 81
+            "line": 88
           },
           "readiness": {
             "status": "ready",
@@ -882,7 +933,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 103
+            "line": 105
           },
           "readiness": {
             "status": "ready",
@@ -904,7 +955,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 82
+            "line": 89
           },
           "readiness": {
             "status": "ready",
@@ -930,7 +981,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 83
+            "line": 90
           },
           "readiness": {
             "status": "ready",
@@ -958,7 +1009,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 76
+            "line": 79
           },
           "readiness": {
             "status": "ready",
@@ -980,7 +1031,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 84
+            "line": 91
           },
           "readiness": {
             "status": "ready",
@@ -1005,7 +1056,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 104
+            "line": 106
           },
           "readiness": {
             "status": "ready",
@@ -1027,7 +1078,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 85
+            "line": 92
           },
           "readiness": {
             "status": "ready",
@@ -1049,7 +1100,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 86
+            "line": 93
           },
           "readiness": {
             "status": "ready",
@@ -1071,7 +1122,27 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 87
+            "line": 94
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PCP.RELEASE_BLOCKED",
+          "node_type": "terminal",
+          "sequence": 300,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Release eligibility failed; disclose unavailable with detected and required versions for a lower release, or blocked with the actual failure class for missing, invalid, or failed verification; no task-specific operation is authorized",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 74
           },
           "readiness": {
             "status": "ready",

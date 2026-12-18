@@ -1,7 +1,7 @@
 ---
 skill_id: "erp.financials.expenses.manage-corporate-card-programs"
 name: "Manage Corporate Card Programs Setup Task Guidance"
-description: "Prepares an offline CREATE FSM package for Corporate Card Programs from supplied template, baseline and normalized input files; does not execute Fusion operations."
+description: "Assesses EBS corporate card program CSV or Fusion workbook input and guides reviewed CREATE through shared FSM export, package preparation and approved core Data Loader submission. Unmapped EBS behavior requires a decision; status and verification are separately requested."
 layer: "pillar"
 pillar: "ERP"
 offering: "Financials"
@@ -16,26 +16,39 @@ csv_export_import_supported_flag: "Y"
 dataloader_import_mode: "FSM"
 businessObject: ""
 source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
-type: "planning"
-execution_mode: "assisted"
+type: "orchestration"
+execution_mode: "hybrid"
 owner_team: "ERP financials pillar team"
-version: "0.1.13"
+version: "0.2.7"
 inputs:
   - "implementation_objective"
   - "project_context"
   - "setup_task_scope"
-  - "externally_supplied_blank_template_and_completed_baseline"
+  - "fusion_environment_context"
+  - "template_and_current_baseline_or_authorized_acquisition"
   - "normalized_create_design_json"
+  - "optional_ebs_program_csv_and_source_bound_migration_decisions"
   - "expected_process_environment"
+  - "optional_administrator_capture_and_mapping_dependency_readback"
 outputs:
   - "setup_task_plan"
   - "offline_fsm_package"
   - "offline_preparation_report"
+  - "ebs_field_assessment_and_reviewed_create_design"
+  - "ebs_reference_choices_and_dependency_verification"
+  - "data_load_execution_result"
+  - "setup_verification_result"
   - "validation_checkpoints"
   - "skill_run_record"
   - "token_usage_record"
-depends_on: []
+depends_on:
+  - "shared.setup-export.task-level-export"
+  - "core.data-loader"
+  - "erp.financials.expenses.manage-corporate-card-expense-types-mapping"
 uses_core:
+  - "core.auth.fusion-oauth-authentication"
+  - "core.fusion-api.rest-api-client"
+  - "core.data-loader"
   - "core.project-mgmt.artifact-version-manager"
   - "core.project-mgmt.artifact-registry-manager"
   - "core.project-mgmt.project-state-manager"
@@ -84,88 +97,152 @@ applicability:
   fusion_releases:
     - "Current Oracle Fusion Cloud release"
 side_effects:
+  - "EBS intake assesses locally; explicit project output writes a new assessment and, only when resolved, CREATE JSON. Dry-run writes nothing."
   - "Writes a new local FSM ZIP only when --output is supplied without --dry-run; refuses overwrite."
-required_privileges: []
+  - "Creates approved FSM export jobs through shared task-level export."
+  - "Reads target references through the core REST client."
+  - "Uploads and initiates an approved CREATE through core Data Loader."
+required_privileges:
+  - "When an administrator is supplied, HCM worker/name read access with independently verified coverage of the importer name scope is required."
+  - "Target access to the task, reference data and FSM CSV exports."
+  - "UCM upload and Data Loader initiation privileges for the selected task."
 ---
 
-# Manage Corporate Card Programs — Offline Preparation
+# Manage Corporate Card Programs
 
 ## Purpose
 
-This version prepares an offline CREATE package for one Travel program with an
-optional company-account row and optional upload-rule row. Company payments are
-COMPANY or BOTH; issuer/site references must already exist. See the
-[CREATE contract](references/create-contract.md) for supported fields.
+Create one new Travel corporate card program, optionally with one company
+account and one upload rule, using existing issuer/site references. Supported
+company payment choices are COMPANY and BOTH. The bounded field and operation
+contract is [CREATE contract](references/create-contract.md).
 
-The output is always `prepared_offline`, `importReady=false` and
-`importAuthorized=false`. It is not a live setup workflow or a certification for
-any environment or release. This skill performs no login, reference GET, export,
-import, polling or Data Loader submission. Shared export-client repairs are not
-runtime prerequisites for this offline capability.
+For a request to create the program **in Fusion**, follow the
+[live setup workflow](references/live-setup-workflow.md). It selects shared
+export, core REST and Data Loader services explicitly. For a package-only
+request, run only the local preparation steps below. Neither a ready rule plan
+nor a prepared ZIP constitutes import approval or proof of successful setup.
 
-## Required inputs
+## Authentication and supervised execution
 
-Supply a blank task template ZIP, a completed unfiltered baseline ZIP, normalized
-CREATE design JSON and the expected `ProcessEnv`. Acquire and sanitize the ZIPs
-outside this skill through an independently supported process. Do not invoke an
-export or repair a shared client to satisfy missing input here. Return the full
-list of missing inputs and stop. See [external input boundary](references/export-response-recovery.md).
+Use the existing core authentication service with fresh login for every live
+session. The export adapter always passes `force_login=True`, including when
+`--force-login` is omitted; it exposes no cached-token or explicit-token mode.
+Use the same fresh-login requirement for the selected REST-client and Data
+Loader handoffs. A service that cannot honor it blocks that live step.
 
-The ZIPs must identify this task, the same caller-supplied environment and the
-same release, and match [the supported headers](references/package-headers.json).
-No environment name or release number is hard-coded as an execution target.
-Header differences fail closed; compatibility with arbitrary releases is not
-implied. The helper checks embedded metadata, not the trustworthiness or freshness
-of the supplied files. Preserve acquisition provenance in the project workspace.
+The task preserves the selected configuration and never retries an export POST.
+Only read-only 401/403 failures may obtain one new core-authenticated token and
+repeat the read. Core owns OAuth, secure cache writes and transport; this task
+never reads, copies, decodes or manages tokens. Core may write its normal cache,
+but no live route in this task may reuse it across sessions.
 
-## Offline workflow
+The intended account is confirmed by the human during each fresh sign-in, under
+[the supervised execution contract](references/live-setup-workflow.md). Record
+that as manual evidence, not automated subject verification. This skill supports
+supervised setup and QA; unattended or multi-user execution is outside scope.
+This restriction avoids the inherited cache-reuse identity gap for this task;
+it does not repair core authentication or qualify other skills' cached routes.
 
-1. Read [input validation](ora-resource/ora_input_validation.md) and the CREATE
-   contract. Normalize business choices to the documented JSON `operation` and
-   `rows` structure. Workbook parsing is not implemented by this helper.
-2. Read [defaulting rules](ora-resource/ora_defaulting_rules.md). Derive file
-   format only for a supported exact brand when an upload row is requested and
-   format is blank; preserve explicit input. Skip blank optional values while
-   retaining physical CSV columns. Required and conditional values still block.
-3. Run `scripts/prepare_fsm_package.py --template <template.zip> --baseline
+## Inputs and scope
+
+Use the active project selected by `router.implementation-router`. Bind the
+user-selected environment through core authentication configuration; never copy
+a host, account, release or test fixture from a previous run. Collect the business
+values from [the customer workbook](references/workbook-intake.md) using
+`scripts/workbook_intake.py`, or accept the same reviewed CREATE JSON. Resolve
+applicable target references and review the normalized business choices. Preserve
+cell provenance, literal text and leading zeros. Unknown headers or ambiguous
+business mappings block; do not infer a different Data Loader business object.
+
+For EBS CSV, first follow [EBS migration intake](references/ebs-migration-intake.md)
+using `scripts/ebs_intake.py`. It classifies every source column, preserves
+source values and provenance, and requests source-bound mapping/exclusion
+decisions. Present its `requiredInputs` questions for missing company-account
+values and report-template choices; reuse recorded user answers and retain
+template selections in the reviewed `dependencyContext`. A selected template
+does not resolve automatic itemization or prove target eligibility.
+Do not send raw EBS CSV to Data Loader. Only an unblocked reviewed
+`design.json` enters the existing CREATE workflow. Intake readiness is local;
+target reference verification, fresh baseline checks and import approval still
+apply. Use [EBS reference resolution](references/ebs-reference-resolution.md) for
+administrator service lookup and template/itemization discovery. Required unsupported behavior blocks; never infer consent to exclude it.
+
+Use a blank template and completed unfiltered baseline for this exact task,
+environment and release. The live workflow acquires them through the declared
+shared service; package-only mode requires supplied artifacts and provenance.
+Different headers fail closed. Release independence means no hardcoded target;
+it does not imply compatibility with every future template.
+
+## Preflight checks
+
+Before local preparation or external execution, confirm the initialized active
+project, selected environment and principal, requested CREATE scope, exact catalog
+task and CSV support, required privileges, and all mandatory or conditional
+workbook values. Resolve applicable references through the declared workflow;
+require same-target template/baseline provenance, exact headers and no duplicate
+program. Do not treat a failed lookup as an absent reference.
+
+Before writing local inputs, candidates or reports, validate each new artifact
+path through core.project-mgmt.artifact-registry-manager under the active project.
+Reject traversal, symlinked paths and existing outputs; source files must be the
+explicitly selected workbook/design/exports. The export adapter separately checks
+its initialized project, receipt and exports-directory containment. Keep
+credentials out of every artifact. Before live operations, apply the owning
+export or Data Loader approval gate, artifact-integrity and Run Book checks in
+[the live workflow](references/live-setup-workflow.md). A failed preflight stops
+that operation and records its classified diagnostic without a mutation retry.
+
+## Local package preparation
+
+1. Apply [input validation](ora-resource/ora_input_validation.md),
+   [defaulting](ora-resource/ora_defaulting_rules.md), and the CREATE contract.
+   Derive an omitted upload format from the supported brand only when an upload
+   row is requested. Preserve explicit values. Skip optional blanks while keeping
+   the physical CSV columns; required and conditional blanks still block.
+2. Run `scripts/prepare_fsm_package.py --template <template.zip> --baseline
    <baseline.zip> --input <design.json> --environment <expected-ProcessEnv>
-   --dry-run`. This checks exact members/headers, task identity, metadata,
-   supported fields, parent links and duplicate names in the supplied baseline.
-4. After a successful dry-run, use the same arguments with `--output <new.zip>`
-   in the active project's artifacts folder. Existing output files are refused.
-5. Preserve the preparation report and provenance. Report the package as offline
-   only; baseline duplicate checking does not establish current target state.
+   --dry-run`. Use the actual FSM ProcessEnv, not an assumed OAuth profile name.
+3. On success, run the same arguments with `--output <new.zip>` in the active
+   project's artifacts folder. The helper refuses overwrite and validates
+   inventory, ordered headers, task/environment/release, parent links and baseline
+   duplicate names. Its `prepared_offline`, `importReady=false` and
+   `importAuthorized=false` correctly describe this intermediate artifact.
+4. For live setup, continue to the selected core Data Loader workflow. The helper
+   does not set approval or manufacture Task Hook evidence.
 
-## Reference material and execution boundary
+## Execution, approval and verification
 
-The remaining ora-resource files document domain constraints and downstream
-requirements: [references](ora-resource/ora_reference_lookups.md),
-[dependencies](ora-resource/ora_dependency_readiness.md),
-[design](ora-resource/ora_design_enforcement.md), and
-[errors](ora-resource/ora_error_handling.md). Their API descriptions and compiled
-registry are design/reference material, not an external execution route selected
-by this offline skill. Do not execute their live lookup nodes here or mark their
-requirements satisfied from offline validation alone.
+Read [live setup workflow](references/live-setup-workflow.md) before any external
+operation. It owns acquisition prerequisites, the supported service handoffs,
+export approval boundaries, submission, separately requested status inspection,
+and fresh-export read-back. Use the six ora-resource files as the task-specific
+validation rules, including [reference lookups](ora-resource/ora_reference_lookups.md)
+and [design enforcement](ora-resource/ora_design_enforcement.md). Their rule
+registry is a validation plan; it never directly executes an import.
 
-A later, separate implementation workflow must independently select supported
-core/shared services, check current identities, privileges, references and
-baseline freshness, and complete Data Loader/Task Hook validation and approval.
-This contribution does not supply or certify that workflow. Never substitute a
-browser, SQL, direct REST call or local helper to complete it.
+Core Data Loader owns exact-artifact validation and approval. Return its accepted
+initiation report unchanged and stop; do not automatically poll. A later explicit
+status/verification request selects the verification phase. Compare the requested
+values and protected pre-existing rows with `scripts/verify_fsm_setup.py` after
+acquiring a fresh same-target export. A passing comparison proves only the checked
+values at that export time; record load outcome and comparison separately.
 
 ## Errors and persistence
 
-Local validation failures stop preparation without a package. An output conflict
-must not overwrite the existing file. Report the stage and actionable diagnostic;
-no automatic network retries or external job recovery apply. See
-[blocker handling](references/blocker-resolution.md).
+Follow [export recovery](references/export-response-recovery.md) and
+[blocker handling](references/blocker-resolution.md). Classify input validation,
+catalog mismatch, auth/authz, transport/environment, Fusion API, process timeout,
+process failed, artifact persistence and approval blockers. Never retry an
+uncertain export or load POST automatically. Preserve known external IDs and
+partial successes; a recording failure never authorizes resubmission.
 
-Keep supplied exports in the active project's untracked exports directory and
-outputs in its artifacts directory. Do not store tokens, credentials, encrypted
-passwords or customer rows in reusable skill files. Supplied exports must already
-be sanitized; this helper is not a credential-sanitization service. Record the
-skill run and token-usage estimate through the declared project services.
+Keep authorized setup exports in the active project's untracked exports folder
+and redacted results in its artifacts folder. Core services own authentication,
+secret handling and transport; never write credentials into project artifacts.
+Record skill runs and token usage through the declared project services. Preserve
+core Data Loader's authoritative report and internal-artifact retention contract.
 
 Owner: ERP financials pillar team. Reviewers: Expenses SME/Pillar Development
-Lead and FSCR A-Team/core reviewer. Offline tests and package ownership checks
-are required; live qualification is outside this version's supported scope.
+Lead and FSCR A-Team/core reviewer. Local tests qualify local logic only. Live QA
+must identify the tested revision, target, fixture, load outcome and read-back.

@@ -11,6 +11,7 @@ These are public functional references, not a Data Loader implementation contrac
 | User topic | Offer this official Oracle reference |
 | --- | --- |
 | Create a Career Site; site name, code, language, template, activation | [Create a Career Site](https://docs.oracle.com/en/cloud/saas/talent-management/faimh/create-a-career-site.html) |
+| First Career Site sequence and site ordering | [Manage Multiple Career Sites](https://docs.oracle.com/en/cloud/saas/talent-management/faimh/manage-multiple-career-sites.html) — Oracle documents sequence `1` for the first site and `2` for the second. This describes site ordering; it does not assert that a starter site is seeded or that the REST service supplies a default sequence. |
 | Who can access Career Sites Configuration; quick-action access and delegated administration | [Access to Career Site Administration](https://docs.oracle.com/en/cloud/saas/readiness/hcm/25b/recr-25b/25B-recruiting-wn-f36985.htm) |
 | General Career Site administration; filters, links, layouts, and site configuration | [Configure a Career Site](https://docs.oracle.com/en/cloud/saas/talent-management/faimh/configure-a-career-site.html) |
 | Cookie banner, policy, consent choices, and preferences | [Configure Cookie Consent on the Career Site](https://docs.oracle.com/en/cloud/saas/talent-management/faimh/configure-cookie-consent-on-the-career-site.html) |

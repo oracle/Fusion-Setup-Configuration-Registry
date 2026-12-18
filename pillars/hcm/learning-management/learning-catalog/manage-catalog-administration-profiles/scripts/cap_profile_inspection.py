@@ -11,6 +11,7 @@ import time
 from urllib.parse import quote
 
 import cap_read
+import cap_metadata_summary
 import cap_workflow as workflow
 
 CHILDREN = ("contributorCriteria", "contributorPersonList", "contentDefaults", "certificates")
@@ -20,12 +21,22 @@ PROCESS_FIELDS = tuple(PROCESS_FIELD_TYPES)
 # Version1: Redwood uses row.criteriaId in contributorCriteria item URLs.
 # This is a resource-specific identity, not an inference from required/inCreate.
 # ora_reference_lookups.md carries the source and execution contract.
-CHILD_IDENTITY_CONTRACTS = {"contributorCriteria": {"version": 1, "fields": {"criteriaId": "string"}}}
+CHILD_IDENTITY_CONTRACTS = {
+    "contributorCriteria": {"version": 1, "fields": {"criteriaId": "string"}},
+    "contentDefaults": {"version": 1, "fields": {"contentDefaultId": "string"}},
+    "certificates": {"version": 1, "fields": {"certificateId": "string"}},
+}
 
 
 def parent_key(row, number):
+    # Current targets may advertise the number-only RowFinder key. Consume
+    # only the actual response key; never strip a date or synthesize today's.
+    if not isinstance(number, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,1999}", number):
+        raise ValueError("Unsafe canonical profile number")
     context = row.get("@context")
     key = context.get("key") if isinstance(context, dict) else None
+    if key == number:
+        return quote(key, safe=""), None
     if not isinstance(key, str) or not key.endswith("," + number):
         raise ValueError("Canonical CAP key absent or mismatched")
     effective = key[:-(len(number) + 1)]
@@ -168,6 +179,7 @@ def inspect_profile(request, *, get=None, clock=time.monotonic):
         raise ValueError("Profile field type mismatch")
     output = {**result_envelope(request, result), "status": "observed", "profile": public,
         "unavailable_fields": [f for f in (*workflow.DISPLAY_FIELDS, *PROCESS_FIELDS) if f not in public]}
+    output['metadata'] = {'root': cap_metadata_summary.summarize(root), 'children': {}}
     try:
         key, effective = parent_key(row, number)
     except (ValueError, TypeError):
@@ -181,6 +193,7 @@ def inspect_profile(request, *, get=None, clock=time.monotonic):
         path = workflow.ROOT_PATH + "/" + key + "/child/" + child
         try:
             description = cap_read.resource_description(get(request, path + "/describe", {}, remaining()), child)
+            output['metadata']['children'][child] = cap_metadata_summary.summarize(description)
             output["children"][child] = count_child(request, path, description, remaining,
                                                     get=get, clock=clock, resource=child)
         except (ValueError, OSError, TimeoutError):

@@ -10,7 +10,7 @@ functional_area_code: "ORA_BENEFITS_RATES"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "HCM benefits configuration pillar team"
-version: "0.2.0"
+version: "0.2.1"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -89,6 +89,16 @@ required_privileges: []
 ---
 
 # Benefits Rates Implementation Guidance
+
+## Shared Benefits Knowledge
+
+For requirements, design or validation guidance, read the applicable checks in
+[Benefits base practices](../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/benefits-base-practices.md) and use the
+[Benefits reference index](../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/reference.md) for Oracle sources.
+Select practices relevant to this task; record findings with their IDs and
+supporting evidence in the task's existing output when applicable. Shared
+knowledge is advisory: retain this skill's implemented scope, validation,
+execution route and approval gates. Placeholder capabilities remain unsupported.
 
 ## Purpose
 

@@ -1,0 +1,15 @@
+{
+  "parent_skill_path": "pillars/hcm/benefits-configuration/benefits-eligibility/eligibility-profiles",
+  "task_code": "ORA_IRC_EMP_CAMP_ELIGIBILITY_PROFILE",
+  "task_name": "Manage Predefined Audience Criteria",
+  "usage_code": "ORA_EMP_COMMUNICATION",
+  "usage_label": "Employee Communications",
+  "assignment_code": "APS",
+  "assignment_label": "Specific assignment",
+  "profile_type_code": "PRTP",
+  "profile_type_label": "Participant",
+  "operation": "Communicate Eligibility Plan Copy import",
+  "import_prefix": "COMM_ELIG_",
+  "archive_name": "communicate_eligibility.zip",
+  "duplicate_name_message": "The eligibility profile name you entered is already in use. The name must be unique within the enterprise"
+}

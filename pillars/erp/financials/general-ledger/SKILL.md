@@ -87,6 +87,17 @@ required_setup_tasks:
   - "GL_MANAGE_REPORTING_CURRENCIES"
   - "GL_MANAGE_LEDGER_SETS"
   - "GL_MANAGE_JOURNAL_CATEGORIES"
+  - "GL_MANAGE_JOURNAL_SOURCES"
+  - "GL_CREATE_REVALUATION_DEFINITION"
+  - "GL_MANAGE_AUTOMATIC_POSTING_CRITERIA_SETS"
+  - "GL_MANAGE_STATISTICAL_UNITS_OF_MEASURE"
+  - "GL_MANAGE_SUSPENSE_ACCOUNTS"
+  - "GL_MANAGE_ACCOUNTING_AND_REPORTING_SEQUENCES"
+  - "GL_MANAGE_HISTORICAL_RATES"
+  - "GL_MANAGE_JOURNAL_REVERSAL_CRITERIA_SETS"
+  - "ORA_GL_MANAGE_ACCOUNTING_AUTOMATION"
+  - "ORA_GL_MANAGE_CLEARING_ACCOUNTS_RECONCILIATION"
+  - "GL_MANAGE_GENERAL_LEDGER_LOOKUPS"
 applicability:
   industries:
     - "All"
@@ -117,17 +128,29 @@ Use this functional-area skill after Financials scope is confirmed and the proje
 ## Setup Tasks
 
 1. [Manage Primary Ledgers](manage-primary-ledgers/SKILL.md) (`GL_MANAGE_PRIMARY_LEDGERS`)
-2. [Specify Ledger Options — Primary Ledger Context](specify-ledger-options-primary-ledger/SKILL.md) (`GL_SPECIFY_LEDGER_OPTIONS`)
+2. [Specify Ledger Options](specify-ledger-options/SKILL.md) (`GL_SPECIFY_LEDGER_OPTIONS`)
 3. [Manage Secondary Ledgers](manage-secondary-ledgers/SKILL.md) (`GL_MANAGE_SECONDARY_LEDGERS`)
-4. [Specify Ledger Options — Secondary Ledger Context](specify-ledger-options-secondary-ledger/SKILL.md) (`GL_SPECIFY_LEDGER_OPTIONS`)
-5. [Complete Primary to Secondary Ledger Mapping](complete-primary-to-secondary-ledger-mapping/SKILL.md) (`GL_COMPLETE_PRIMARY_TO_SECONDARY_LEDGER_MAPPING`)
-6. [Review and Submit Accounting Configuration](review-and-submit-accounting-configuration/SKILL.md) (`GL_REVIEW_AND_SUBMIT_ACCOUNTING_CONFIGURATION`)
-7. [Assign Balancing Segment Values to Ledger](assign-balancing-segment-values-to-ledger/SKILL.md) (`GL_ASSIGN_BALANCING_SEGMENT_VALUES_TO_LEDGER`)
-8. [Assign Balancing Segment Values to Legal Entities](assign-balancing-segment-values-to-legal-entities/SKILL.md) (`GL_ASSIGN_BALANCING_SEGMENT_VALUES_TO_LEGAL_ENTITIES`)
-9. [Assign Legal Entities](assign-legal-entities/SKILL.md) (`GL_ASSIGN_LEGAL_ENTITIES`)
-10. [Manage Reporting Currencies](manage-reporting-currencies/SKILL.md) (`GL_MANAGE_REPORTING_CURRENCIES`)
-11. [Manage Ledger Sets](manage-ledger-sets/SKILL.md) (`GL_MANAGE_LEDGER_SETS`)
-12. [Manage Journal Categories](manage-journal-categories/SKILL.md) (`GL_MANAGE_JOURNAL_CATEGORIES`)
+4. [Complete Primary to Secondary Ledger Mapping](complete-primary-to-secondary-ledger-mapping/SKILL.md) (`GL_COMPLETE_PRIMARY_TO_SECONDARY_LEDGER_MAPPING`)
+5. [Review and Submit Accounting Configuration](review-and-submit-accounting-configuration/SKILL.md) (`GL_REVIEW_AND_SUBMIT_ACCOUNTING_CONFIGURATION`)
+6. [Assign Balancing Segment Values to Ledger](assign-balancing-segment-values-to-ledger/SKILL.md) (`GL_ASSIGN_BALANCING_SEGMENT_VALUES_TO_LEDGER`)
+7. [Assign Balancing Segment Values to Legal Entities](assign-balancing-segment-values-to-legal-entities/SKILL.md) (`GL_ASSIGN_BALANCING_SEGMENT_VALUES_TO_LEGAL_ENTITIES`)
+8. [Assign Legal Entities](assign-legal-entities/SKILL.md) (`GL_ASSIGN_LEGAL_ENTITIES`)
+9. [Manage Reporting Currencies](manage-reporting-currencies/SKILL.md) (`GL_MANAGE_REPORTING_CURRENCIES`)
+10. [Manage Ledger Sets](manage-ledger-sets/SKILL.md) (`GL_MANAGE_LEDGER_SETS`)
+11. [Manage Journal Categories](manage-journal-categories/SKILL.md) (`GL_MANAGE_JOURNAL_CATEGORIES`)
+12. [Manage Journal Sources](manage-journal-sources/SKILL.md) (`GL_MANAGE_JOURNAL_SOURCES`)
+13. [Manage Revaluations](manage-revaluations/SKILL.md) (`GL_CREATE_REVALUATION_DEFINITION`)
+14. [Manage AutoPost Criteria Sets](manage-autopost-criteria-sets/SKILL.md) (`GL_MANAGE_AUTOMATIC_POSTING_CRITERIA_SETS`)
+15. [Manage Suspense Accounts](manage-suspense-accounts/SKILL.md) (`GL_MANAGE_SUSPENSE_ACCOUNTS`)
+16. [Manage Statistical Units of Measure](manage-statistical-units-of-measure/SKILL.md) (`GL_MANAGE_STATISTICAL_UNITS_OF_MEASURE`)
+17. [Manage Accounting and Reporting Sequences](manage-accounting-and-reporting-sequences/SKILL.md) (`GL_MANAGE_ACCOUNTING_AND_REPORTING_SEQUENCES`)
+18. [Manage Historical Rates](manage-historical-rates/SKILL.md) (`GL_MANAGE_HISTORICAL_RATES`)
+19. [Manage Journal Reversal Criteria Sets](manage-journal-reversal-criteria-sets/SKILL.md) (`GL_MANAGE_JOURNAL_REVERSAL_CRITERIA_SETS`)
+20. [Manage Accounting Automation](manage-accounting-automation/SKILL.md) (`ORA_GL_MANAGE_ACCOUNTING_AUTOMATION`)
+21. [Manage Clearing Accounts Reconciliation](manage-clearing-accounts-reconciliation/SKILL.md) (`ORA_GL_MANAGE_CLEARING_ACCOUNTS_RECONCILIATION`)
+22. [Manage General Ledger Lookup Values](manage-general-ledger-lookup-values/SKILL.md) (`GL_MANAGE_GENERAL_LEDGER_LOOKUPS`)
+
+Use the same Specify Ledger Options skill after each primary or secondary ledger is created; its target ledger category selects the applicable rules.
 
 ## Inputs
 

@@ -91,6 +91,9 @@ required_setup_tasks:
   - "ORA_FUN_MANAGE_INVENTORY_ORGANIZATION_DATA_ACCESS_FOR_USERS"
   - "ORA_RCS_MANAGE_SCM_COMMON_LOOKUPS"
   - "ORA_RCS_MANAGE_DEFAULT_EXPENDITURE_TYPES_LOOKUPS"
+  - "ORA_RCS_COPY_INVENTORY_ORGANIZATIONS"
+  - "ORA_RCS_ASSOCIATE_FABOOK_WITH_INVENTORY_ORGANIZATION"
+  - "ORA_RCS_ASSOCIATE_SUPPLIER_W_MFG_ORG"
 applicability:
   industries:
     - "All"
@@ -134,6 +137,22 @@ Use this functional-area skill after Manufacturing and Supply Chain Materials Ma
 12. [Manage Inventory Organization Data Access for Users](manage-inventory-organization-data-access-for-users.md) (`ORA_FUN_MANAGE_INVENTORY_ORGANIZATION_DATA_ACCESS_FOR_USERS`)
 13. [Manage SCM Common Lookups](manage-scm-common-lookups.md) (`ORA_RCS_MANAGE_SCM_COMMON_LOOKUPS`)
 14. [Manage Default Expenditure Types Lookups](manage-default-expenditure-types-lookups.md) (`ORA_RCS_MANAGE_DEFAULT_EXPENDITURE_TYPES_LOOKUPS`)
+15. [Copy Inventory Organizations](copy-inventory-organizations/SKILL.md) (`ORA_RCS_COPY_INVENTORY_ORGANIZATIONS`)
+
+16. [Associate Fixed Asset Books with Inventory Organizations](associate-fixed-asset-books-with-inventory-organizations.md) (`ORA_RCS_ASSOCIATE_FABOOK_WITH_INVENTORY_ORGANIZATION`)
+17. [Associate Supplier with Contract Manufacturing Plant](associate-supplier-with-contract-manufacturing-plant.md) (`ORA_RCS_ASSOCIATE_SUPPLIER_W_MFG_ORG`)
+
+The two association task files above route association requests and explicit
+inventory-organization creation requests to the
+existing [Manage Inventory Organizations skill](manage-inventory-organizations/SKILL.md).
+Preserve each original FSM task name, code, and Facilities context when
+delegating. Creation requests use its registered `inventoryOrganizations` business
+object, creation rules, duplicate and reference checks, design validation, and
+Data Loader approval workflow. The [shared task-scoped registry](ora-resource/ora_rule_registry.json)
+provides validation under each originating task's exact code and name; select
+only that task's rows. Confirm support for the requested association before preparation;
+if support is absent, stop with a capability gap. Generic organization checks
+do not establish association-specific validation.
 
 ## Inputs
 

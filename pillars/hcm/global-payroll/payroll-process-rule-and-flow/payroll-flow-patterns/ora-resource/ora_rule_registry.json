@@ -5,8 +5,58 @@
     {
       "task_code": "PAY_MANAGE_PAYROLL_FLOW_PATTERNS",
       "task_name": "Payroll Flow Patterns",
-      "start_node": "PFP.VALIDATE_INPUT",
+      "start_node": "PFP.LOOKUP_RELEASE",
       "nodes": [
+        {
+          "id": "PFP.LOOKUP_RELEASE",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PFP.CHECK_RELEASE",
+            "blocked": "PFP.RETURN_ISSUES",
+            "failure": "PFP.RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every task operation; execute only find_target_environment_release as read-only release eligibility preflight",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 181
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PFP.CHECK_RELEASE",
+          "node_type": "decision",
+          "sequence": 2,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "supported": "PFP.VALIDATE_INPUT",
+            "unsupported": "PFP.RETURN_ISSUES",
+            "blocked": "PFP.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "PFP.LOOKUP_RELEASE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every task operation; evaluate only minimum-release eligibility, not later pattern design rules",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 109
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
         {
           "id": "PFP.VALIDATE_INPUT",
           "node_type": "decision",
@@ -18,13 +68,15 @@
             "missing": "PFP.HANDLE_ERROR",
             "invalid": "PFP.HANDLE_ERROR"
           },
-          "prerequisites": [],
+          "prerequisites": [
+            "PFP.CHECK_RELEASE"
+          ],
           "on_failure": "stop",
-          "applies_when": "Every Payroll Flow Patterns request before lookup, dependency resolution, or artifact preparation",
+          "applies_when": "Every Payroll Flow Patterns request before lookup, dependency resolution, or artifact preparation; validate each requested object-operation pair and omit unrequested or empty child objects from payloads and DAT, including sections originating from header-only sample worksheets; apply Existing-Record Mutation Contract and Operation Routing for requested maintenance components; never apply CREATE defaults to existing records; task additions require exact prompt flow-name binding through ProcessTasks and all DATs for the requested load belong to one core Data Loader ZIP under Task Addition Flow Name and Common ZIP Contract; enforce the DAT RestAction transport contract for every emitted object and operation before preview; validate all-task-parameter promotion through the confirmed resolver binding without a repeated mapping question; require resolved nonblank anchors before workbook population and validate captured addition anchors against the ordered plan before approval under Mandatory Anchor Pipeline; enforce ProcessTasks local record key on every prepared and captured ProcessTasks row and reject missing or duplicate keys across the load before approval; before approval validate prepared and captured ProcessTasks.taskSequence under Prepared and captured ProcessTasks.taskSequence, after the owning post-sequencing assignment",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 112
+            "line": 310
           },
           "readiness": {
             "status": "ready",
@@ -47,11 +99,11 @@
             "PFP.VALIDATE_INPUT"
           ],
           "on_failure": "stop",
-          "applies_when": "Resolve current ProcessFlows metadata and every read-only pattern lookup applicable to the requested operation",
+          "applies_when": "Resolve metadata for the selected business object and applicable read-only lookups; for DeleteFlowTask deletions invoke resolve_existing_flow_task_deletion_context and require every requested existing-task identity before DAT preparation; for ProcessTasks additions to new or existing flows resolve applicable LDG and each added task baseTaskId; select ProcessFlows separately for new Flow and FlowParameter creation. Resolve existing-flow identity and the complete task inventory for existing-flow additions; apply the scoped single-addition route when eligible, otherwise require complete hierarchy; new-flow additions use the documented planned boundaries, never a fabricated existing hierarchy. For existing-flow additions outside the scoped single-addition route retrieve the complete hierarchy for the deterministic planner; do not derive node IDs or treat earlier prepared records as created tasks; for requested FlowChecklist changes apply resolve_flow_checklist_by_task, then applicable owner-type and owner lookups without creating unrelated objects; resolve existing task-parameter identities and data through resolve_flow_task_parameters when requested; for ProcessFlows UPDATE/DELETE resolve every requested component through resolve_existing_process_flow_component and related parameter/checklist resolvers; do not treat names or temporary IDs as existing identities; for additions map the exact prompt flow name through ProcessTasks metadata; flow IDs needed for existing hierarchy reads are not DAT values; validate the full selected DAT set for one ZIP; resolve supplied task Activity/Category and Task Group/Sub Category selections through resolve_flow_task_category and resolve_flow_task_subcategory as applicable; requests to add all task parameters as flow parameters must invoke resolve_flow_task_parameters and apply its confirmed task-to-flow binding without asking for mapping confirmation",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 130
+            "line": 182
           },
           "readiness": {
             "status": "ready",
@@ -72,11 +124,11 @@
             "PFP.RESOLVE_REFERENCES"
           ],
           "on_failure": "stop",
-          "applies_when": "After applicable read-only lookups and ProcessFlows metadata resolution",
+          "applies_when": "After applicable read-only lookups and selected-object metadata resolution; For ProcessTasks additions to an existing flow, apply the scoped single-addition handoff when eligible; otherwise after resolving flow/LDG/base-task identity and complete hierarchy invoke the local planner under Deterministic Planner Handoff and require a successful ordered plan; apply Backend Task-Order Contract instead of blocking or asking for capability evidence, with the owning taskSequence assignment and validation required before preview; for DeleteFlowTask deletions require existing_flow_task_deletion_context and current DeleteFlowTask metadata before DAT handoff; do not invoke the addition planner for deletion-only requests; other operations retain their existing checks; requested checklist changes require existing_flow_checklist_identity and applicable flow_checklist_owner_type and flow_checklist_owner dependencies; require existing_flow_task_parameters for requested existing task-parameter operations; ProcessFlows maintenance requires existing_process_flow_component and current operation-specific schema/loader agreement; for additions require metadata-supported prompt flow-name binding and common-ZIP compatibility; for a new flow with tasks apply the developer-confirmed backend processing-order contract under Deterministic Planner Handoff without requiring repeated processing-order evidence; do not require numeric flow-ID resolution for DAT; require applicable flow_task_category and flow_task_subcategory reference resolutions only when those selections are supplied; before planner normalization apply Missing Insertion Anchor Policy from ora_design_enforcement.md to omitted anchors using the complete existing hierarchy; enforce Mandatory Anchor Pipeline before workbook population for every addition, including new-flow planned boundary lines; do not fabricate an existing hierarchy for a new flow",
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 57
+            "line": 146
           },
           "readiness": {
             "status": "ready",
@@ -98,11 +150,11 @@
             "PFP.CHECK_DEPENDENCIES"
           ],
           "on_failure": "stop",
-          "applies_when": "Apply only documented defaults after required inputs and dependencies are resolved",
+          "applies_when": "Apply only documented defaults after required inputs and dependencies are resolved; for task additions assign ProcessTasks.taskSequence after final sequencing and before source population under Standard Defaults",
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 45
+            "line": 70
           },
           "readiness": {
             "status": "ready",
@@ -123,11 +175,11 @@
             "PFP.APPLY_DEFAULTS"
           ],
           "on_failure": "stop",
-          "applies_when": "Before a ProcessFlows Data Loader preview or import artifact is treated as ready",
+          "applies_when": "Before a ProcessFlows or ProcessTasks Data Loader artifact is treated as ready; require object-operation and empty-object validation. For task additions require the valid ordered plan under Backend Task-Order Contract in ora_dependency_readiness.md or the scoped single-addition line under Single Addition with Confirmed Existing Anchors, exact returned node names and one operation record per requested task; no ID-based staging; enforce Existing-Record Mutation Contract without applying CREATE-only defaults to UPDATE/DELETE; require ProcessTasks exact flow-name addition binding and one ZIP for the selected DAT set; verify automatic anchor selection and required clarification follow Missing Insertion Anchor Policy; reject blank or mismatched captured task anchors against the ordered plan under Mandatory Anchor Pipeline before approval; require passed Prepared and captured ProcessTasks.taskSequence validation for the current final addition-line order before preview or approval",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 76
+            "line": 110
           },
           "readiness": {
             "status": "ready",
@@ -148,11 +200,11 @@
             "PFP.ENFORCE_DESIGN"
           ],
           "on_failure": "stop",
-          "applies_when": "After validation, reference resolution, dependencies, defaults, and design enforcement; this gate hands an approved preview candidate to core.data-loader and does not itself perform a Fusion write",
+          "applies_when": "After validation, reference resolution, dependencies, defaults, and design enforcement, including passed object-operation and empty-object checks; this gate hands an approved preview candidate to core.data-loader and does not itself perform a Fusion write",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 68
+            "line": 132
           },
           "readiness": {
             "status": "ready",
@@ -174,7 +226,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 69
+            "line": 133
           },
           "readiness": {
             "status": "ready",
@@ -194,7 +246,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 70
+            "line": 134
           },
           "readiness": {
             "status": "ready",
@@ -212,11 +264,11 @@
             "PFP.EXECUTION_GATE"
           ],
           "on_failure": "stop",
-          "applies_when": "The task-local requirements are complete and the request is ready to enter the separate core.data-loader preview and approval workflow",
+          "applies_when": "Task-local requirements are complete and the artifact is ready for the separate core.data-loader preview and approval workflow; multiple ProcessTasks additions remain records in the same artifact. This terminal does not submit or monitor a load",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 71
+            "line": 135
           },
           "readiness": {
             "status": "ready",

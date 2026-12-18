@@ -1,0 +1,284 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "XLE_MANAGE_LEGAL_ENTITY_FINANCIAL_INFORMATION",
+      "task_name": "Manage Legal Entity Financial Information",
+      "start_node": "LEFI.INPUT",
+      "nodes": [
+        {
+          "id": "LEFI.INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "LEFI.PARENT",
+            "empty": "LEFI.EMPTY",
+            "invalid": "RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "All requested task validation",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 50
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LEFI.PARENT",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "LEFI.FIELD_CONTRACT",
+            "missing": "RETURN_ISSUES",
+            "ambiguous": "RETURN_ISSUES",
+            "failed": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "LEFI.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Each selected row after input validation",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 91
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LEFI.FIELD_CONTRACT",
+          "node_type": "step",
+          "sequence": 22,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "resolved": "LEFI.VALUE_SET",
+            "blocked": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "LEFI.PARENT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve requested fields with resolve_financial_field_contract; accept an explicit compatible source-backed mapping from design enforcement when sufficient",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 92
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LEFI.VALUE_SET",
+          "node_type": "step",
+          "sequence": 24,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "LEFI.REFERENCE_VALUE",
+            "not_required": "LEFI.REFERENCE_VALUE",
+            "failed": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "LEFI.FIELD_CONTRACT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "resolve_financial_value_set for requested configured segments; conditional skip is recorded",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 93
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LEFI.REFERENCE_VALUE",
+          "node_type": "step",
+          "sequence": 26,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "LEFI.DEPENDENCIES",
+            "not_required": "LEFI.DEPENDENCIES",
+            "failed": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "LEFI.VALUE_SET"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve configured reference values to their native codes or IDs; record FORMAT and compatible source-backed skips",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 94
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LEFI.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "satisfied": "LEFI.DEFAULTS",
+            "blocked": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "LEFI.REFERENCE_VALUE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolved parent, mandatory native country context, field contract and requested conditional dependencies",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 35
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LEFI.DEFAULTS",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "preserved": "LEFI.DESIGN",
+            "unverified": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "LEFI.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validated financial-only change intent",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 36
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LEFI.DESIGN",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "LEFI.VALIDATED",
+            "blocked": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "LEFI.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Before returning financial validation results",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 64
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LEFI.VALIDATED",
+          "node_type": "terminal",
+          "sequence": 60,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "LEFI.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "All applicable task checks passed; return to caller for preview and approval",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 60
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "LEFI.EMPTY",
+          "node_type": "terminal",
+          "sequence": 70,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "LEFI.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Zero submitted data rows; return no-op without upload",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 61
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "A declared failure transition is reached; return issues without upload",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 62
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

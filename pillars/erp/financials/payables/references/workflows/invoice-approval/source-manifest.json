@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "workflowName": "FinApInvoiceApproval",
+  "files": [
+    {
+      "path": "dependent-objects/enterprise-context.md",
+      "sha256": "0d0e6b98fcc1c8e1ff672f49ab1ba012ad1af7a5f8824e7b9dc8d13ded650b48",
+      "authority": "reference data; validate applicability against selected template"
+    },
+    {
+      "path": "dependent-objects/invoice-creator.md",
+      "sha256": "2f4f598a8c1520e96bb3fd8d04a49faa327a4b0838ff9a788a7424aa1e36c0c7",
+      "authority": "reference data; validate applicability against selected template"
+    },
+    {
+      "path": "dependent-objects/invoice-requester.md",
+      "sha256": "b923bb889d104471c44a841ae3efec3290d74b55c39e10b1f22216ba4b7cdf45",
+      "authority": "reference data; validate applicability against selected template"
+    },
+    {
+      "path": "dependent-objects/project-classification.md",
+      "sha256": "5bf8311450453d666aa6a177b2a5c04d833b98d0f62e1ef5025d68217a25a679",
+      "authority": "reference data; validate applicability against selected template"
+    },
+    {
+      "path": "dependent-objects/project-task.md",
+      "sha256": "1a45000271357ec093a5e6351341bb0939fa560e54b6e2c8483bd0456951592e",
+      "authority": "reference data; validate applicability against selected template"
+    },
+    {
+      "path": "dependent-objects/project-team-member.md",
+      "sha256": "404e73eaf6836fababa159f6b9b82f0c1f7a1e38424d30d1c4177d3a8df877b0",
+      "authority": "reference data; validate applicability against selected template"
+    },
+    {
+      "path": "dependent-objects/purchase-order-header.md",
+      "sha256": "29946a46fb5653d3c245ec0fe95017a3208ef65a60f046150085ab6ebaf9c260",
+      "authority": "reference data; validate applicability against selected template"
+    },
+    {
+      "path": "dependent-objects/purchase-order-line.md",
+      "sha256": "c38b0adb17c15b585f60a68e6bdbef237103d4fc0330de8367e904e365edeeda",
+      "authority": "reference data; validate applicability against selected template"
+    },
+    {
+      "path": "dependent-objects/purchase-order-schedule.md",
+      "sha256": "2a41b4526923cd13a86c31da0270b8b7e16d149afb320288e81f3d373971b673",
+      "authority": "reference data; validate applicability against selected template"
+    },
+    {
+      "path": "dependent-objects/supplier-flexfields.md",
+      "sha256": "88de9c663bfe2c4edc53a1268975ac42dd13d31c0174480da772b426bf67df19",
+      "authority": "reference data; validate applicability against selected template"
+    },
+    {
+      "path": "dependent-objects/supplier-site-flexfields.md",
+      "sha256": "ea44fa2eff1bec641b14488c8470b59da1228bcd6b9c68491049bae28f134e02",
+      "authority": "reference data; validate applicability against selected template"
+    },
+    {
+      "path": "dependent-objects/workflow-submitter.md",
+      "sha256": "3ea14f9fc39e6b999d4760289112428eb816b8cade48b004584ea129e1f5f82a",
+      "authority": "reference data; validate applicability against selected template"
+    },
+    {
+      "path": "flexfields/dff.md",
+      "sha256": "fc48b59d5c25f97f5b746c239e458c7bf0bbf92c2b02d459519cdeac2de6be46",
+      "authority": "reference data; validate applicability against selected template"
+    },
+    {
+      "path": "flexfields/kff.md",
+      "sha256": "61e06725640c8e84f3e2f543876b1e182c8418149179baad0a4f3d7c294d7cf9",
+      "authority": "reference data; validate applicability against selected template"
+    },
+    {
+      "path": "object-attribute-metadata/associations.md",
+      "sha256": "843323604a28ce4e6399217e4b0bccce62c29b59304d39f8de58eda8c67d73c3",
+      "authority": "reference data; validate applicability against selected template"
+    },
+    {
+      "path": "object-attribute-metadata/attributes/cost-center-total.md",
+      "sha256": "6dbe6814b30ee0c9aeb0b90e1436271d122ee8e99be08abc4782bd18b4f17e01",
+      "authority": "reference data; validate applicability against selected template"
+    },
+    {
+      "path": "object-attribute-metadata/attributes/invoice-distribution.md",
+      "sha256": "997d2ef78f014d940406e1a9bffe7da2c604a82de99b0c8d9dd71ec5a559e3f8",
+      "authority": "reference data; validate applicability against selected template"
+    },
+    {
+      "path": "object-attribute-metadata/attributes/invoice-header.md",
+      "sha256": "5ce40743cee98eea67ee3a9c4cd7f55b1e5612cd47ec2e0ecd659cc175546d59",
+      "authority": "reference data; validate applicability against selected template"
+    },
+    {
+      "path": "object-attribute-metadata/attributes/invoice-holds.md",
+      "sha256": "bcf8ef7c10e7c8cbe10d7e4b14f42b6560738e7c75451fae4a364a3ef73ba748",
+      "authority": "reference data; validate applicability against selected template"
+    },
+    {
+      "path": "object-attribute-metadata/attributes/invoice-line.md",
+      "sha256": "0e78cbd135aaee2f9cb5f0b35122fc300febf7558076ef7e7efb469fd40d8b15",
+      "authority": "reference data; validate applicability against selected template"
+    },
+    {
+      "path": "object-attribute-metadata/objects.md",
+      "sha256": "384211f4d65fbd9c44223c195a0b879a67975dc9a08c2205147e553503aedae1",
+      "authority": "reference data; validate applicability against selected template"
+    },
+    {
+      "path": "test-cases/initiate-invoice-approval.sql",
+      "authority": "reference test helper only; not an authorized execution route; requires separately approved internal test-database workflow",
+      "sha256": "f9d38edbd37b8a507fdb788778aeb156ce3ed13211c8f824ff35707bf7acafac"
+    },
+    {
+      "path": "policy-interpretation.md",
+      "sha256": "a06f73c93c35f283165332129fa22e6aadf5657070fe3936fbd4908bb7fbb1b1",
+      "authority": "reference data; validate applicability against selected template"
+    },
+    {
+      "path": "nlp-policy-patterns.md",
+      "sha256": "f302c3c20942395308f1e9d33634d62a72126e961eae530fdf20937db8038dc2",
+      "authority": "Policy authoring guidance; verify bindings against the selected template."
+    },
+    {
+      "path": "workflow-exceptions.md",
+      "sha256": "ff98bd2468309ad4928bace84d765cc09708b6244f7373867c02934b7f378155",
+      "authority": "Source interface inspection only; not native or tenant certification"
+    }
+  ],
+  "pathBase": "workflow-directory"
+}

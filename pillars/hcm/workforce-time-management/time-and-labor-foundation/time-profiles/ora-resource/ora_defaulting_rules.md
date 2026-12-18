@@ -10,6 +10,7 @@ inactive commented defaults are never defaults.
 
 | Field | Default Value | Applies When | Override User Value? | Resolver |
 |---|---|---|---|---|
+| Explicit field-clear intent | No default | Input validation has accepted an explicit clear under its Field Validation contract; preserve #NULL in the provider-bound input. Treat this state separately from omission, incomplete input and current-value preservation, including when another default row would otherwise apply | No; never overwrite accepted clear intent | |
 | ProductArea | TIME_PROFILE | Every Worker Time Profile create or duplicate | No |  |
 | profileProperties.Type | TIME_PROFILE | Every Worker Time Profile create or duplicate | No |  |
 | Start Date / effectiveOf | Current date in the target Fusion environment, represented for a date-effective create as RangeStartDate={current YYYY-MM-DD date} | Create does not supply Start Date; duplicate must still receive a valid new date through normal create validation. Do not add RangeMode for a create | No |  |
@@ -60,6 +61,7 @@ inactive commented defaults are never defaults.
 | Existing profileProperties IDs and effective dates | An existing profileProperties record is updated or corrected | Include SetupOptionValId, EffectiveStartDate, and EffectiveEndDate as mandatory DAT columns; retain the verified IDs, populate TimeProfileId with the same value as SetupProfileId, and serialize both effective-date values as YYYY-MM-DD | preserved |
 | Existing calendar-event ID and effective dates | An existing calendarEventPayrollElements record is updated or corrected | Include SetupProfileExtraInformationId, EffectiveStartDate, and EffectiveEndDate as mandatory DAT columns; serialize both effective-date values as YYYY-MM-DD | preserved |
 | Date-effective effectiveOf | A date-effective child DAT row is prepared | For create, use RangeStartDate={YYYY-MM-DD}. For update or PATCH, use RangeMode=UPDATE;RangeStartDate={YYYY-MM-DD}. RangeMode is a component of this value, not a separate DAT field | not_required |
+| Delete Changes effectiveOf | An eligible existing profileProperties history row is deleted | Set RestAction to DELETE and effectiveOf to RangeMode=DELETE_CHANGES;RangeStartDate={selected EffectiveStartDate}. Never apply this rule to a row classified internally as the initial/base row. | not_required |
 | profileAssignments effective context | A profile assignment row is included | Do not add effectiveOf because profileAssignments does not declare that attribute | not_required |
 | Sample identifiers, values, names, dates, codes, and Entered flags | Any source-pack example is considered for reuse | Apply no default | not_required |
 | Geofencing validation mode and radius 100 | Commented-out source defaults are considered | Apply no default because the declarations are inactive | not_required |

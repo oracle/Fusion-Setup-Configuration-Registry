@@ -1,0 +1,337 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "ZX_MANAGE_TAX_STATUSES",
+      "task_name": "Manage Tax Statuses",
+      "start_node": "MTS.INPUT",
+      "nodes": [
+        {
+          "id": "MTS.INPUT",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "MTS.REGIME_LOOKUP",
+            "invalid": "MTS.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Validate identity, name, date, owner route, exact template members/headers, and row widths; require same-run regime, subscription/owner, and status BOSS checks before candidate construction. Resolve the exact parent Tax under regime and owner before Status lookup.",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 58
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MTS.REGIME_LOOKUP",
+          "node_type": "step",
+          "sequence": 2,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "found": "MTS.SUBSCRIPTION",
+            "not_found": "MTS.ERROR",
+            "blocked": "MTS.ERROR"
+          },
+          "prerequisites": [
+            "MTS.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve the regime resource and exact searchable `code` field through current TaxSetup OpenAPI using the shared BOSS contract client; require one exact match, retain its interval, and complete pagination in the same workflow run as dependent reads.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 112
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MTS.SUBSCRIPTION",
+          "node_type": "step",
+          "sequence": 3,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "allowed": "MTS.PARENT_TAX",
+            "unresolved": "MTS.ERROR",
+            "missing": "MTS.ERROR",
+            "mismatch": "MTS.ERROR"
+          },
+          "prerequisites": [
+            "MTS.REGIME_LOOKUP"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve the subscription resource and required owner/date fields through current TaxSetup OpenAPI in the same assisted BOSS metadata read pass; verify subscription, owner eligibility, and date containment with complete pagination.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 115
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MTS.PARENT_TAX",
+          "node_type": "step",
+          "sequence": 4,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "found": "MTS.STATUS_LOOKUP",
+            "missing": "MTS.ERROR",
+            "mismatch": "MTS.ERROR",
+            "ambiguous": "MTS.ERROR"
+          },
+          "prerequisites": [
+            "MTS.SUBSCRIPTION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve the parent Tax by its exact searchable code through current TaxSetup OpenAPI; verify returned `taxRegime.code` and `contentOwner.id` against the requested regime and selected owner before Status lookup.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 113
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MTS.STATUS_LOOKUP",
+          "node_type": "step",
+          "sequence": 5,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "absent": "MTS.BU_LOOKUP",
+            "exists": "MTS.BU_LOOKUP",
+            "ambiguous": "MTS.ERROR",
+            "incomplete": "MTS.ERROR"
+          },
+          "prerequisites": [
+            "MTS.PARENT_TAX"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Search exact status key and paginate fully. Absence selects create; one exact existing match selects the restricted update path. Continue through the owner check before defaults; GCO takes its not-applicable outcome. Multiple matches or unresolved response mapping block.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 114
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MTS.BU_LOOKUP",
+          "node_type": "step",
+          "sequence": 6,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "found": "MTS.DEFAULT",
+            "not_applicable": "MTS.DEFAULT",
+            "blocked": "MTS.ERROR"
+          },
+          "prerequisites": [
+            "MTS.SUBSCRIPTION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "For OU/BU ownership, resolve EnterpriseId and first-party profile ID using the exact BU name via approved REST lookup; never substitute BusinessUnitId. For GCO, keep BU/party owner fields empty; apply the subscription's global-owner mapping.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 116
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MTS.DEFAULT",
+          "node_type": "step",
+          "sequence": 7,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "done": "MTS.DESIGN",
+            "blocked": "MTS.ERROR"
+          },
+          "prerequisites": [
+            "MTS.BU_LOOKUP"
+          ],
+          "on_failure": "stop",
+          "applies_when": "For creates, preserve every supplied CSV business value except `RecordTypeCode`, which is always overwritten with hard-coded `USER_DEFINED`; default only omitted TaxStatusName to TaxStatusCode, Language and SourceLang to US, and DefaultStatusFlag to N. A populated DefaultStatusFlag=Y is explicit user direction; do not replace it with N. For an exact existing status, preserve existing values including the exact existing TaxStatusName from the same-run lookup and change only permitted business update fields; always serialize RecordTypeCode as USER_DEFINED even when the export contains another value. Block if the name is unavailable and do not apply create defaults. When the resolved DefaultStatusFlag is Y, use corresponding status EffectiveFrom/EffectiveTo for omitted default-flag dates. Validate dates against regime and subscription evidence.",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 35
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MTS.DESIGN",
+          "node_type": "step",
+          "sequence": 8,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "MTS.DEPENDENCY",
+            "blocked": "MTS.ERROR"
+          },
+          "prerequisites": [
+            "MTS.DEFAULT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Enforce task identity, owner relation, status key, date/default controls, and field-specific create/update disposition; require fresh exact regime, regime-subscription, and status BOSS reads under the same workflow run, date containment within regime/subscription effectivity, and BU first-party profile mapping plus EnterpriseId resolution where applicable. Require parent-Tax verification before Status creation.",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 33
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MTS.DEPENDENCY",
+          "node_type": "step",
+          "sequence": 9,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "MTS.GATE",
+            "blocked": "MTS.ERROR"
+          },
+          "prerequisites": [
+            "MTS.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Confirm exact regime, status composite, regime subscription, allowed GCO/BU/LE owner, and date containment within regime and subscription intervals. Require fresh regime/status/subscription reads with the same workflow run ID and first-party BU ID mapping before candidate construction; otherwise return a specific blocker.",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 32
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MTS.GATE",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "MTS.SUCCESS",
+            "blocked": "MTS.ERROR"
+          },
+          "prerequisites": [
+            "MTS.DEPENDENCY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Candidate is locally validated; Data Loader/Run Book binding and readiness remain execution gates, with unresolved behavior visibly TBD; an explicit create request supplies the load authorization",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 33
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MTS.ERROR",
+          "node_type": "step",
+          "sequence": 11,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "handled": "MTS.ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Any task-local check or external loader result reports a blocker",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 34
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MTS.SUCCESS",
+          "node_type": "terminal",
+          "sequence": 12,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "MTS.GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validated candidate is ready for the governed Data Loader path; no Fusion action occurs here",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 35
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MTS.ISSUES",
+          "node_type": "terminal",
+          "sequence": 13,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return specific unresolved or failed checks and stop the affected action",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 36
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

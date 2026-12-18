@@ -22,7 +22,6 @@ depends_on:
   - "shared.project-intake.scope-definition"
   - "shared.implementation-planning.offering-task-map-builder"
 uses_core:
-  - "core.fusion-dev.pillar-skill-gen"
   - "core.project-mgmt.project-state-manager"
 persists_project_state: true
 token_usage_tracking:
@@ -73,7 +72,7 @@ Coordinates implementation work for offering `Global Payroll` (`ORA_GLOBAL_PAYRO
 
 ## Routing Responsibility
 
-Use `core.fusion-dev.pillar-skill-gen` to create functional-area child skills registered under this offering in the effective catalog.
+Route implementation work to the existing functional-area and setup-task skills registered under this offering in the effective catalog. Use `shared.implementation-planning.offering-task-map-builder` to map the in-scope tasks to their implementation guidance. If required guidance is missing, report that gap before continuing the affected handoff.
 
 ## Functional Areas From Effective Catalog
 

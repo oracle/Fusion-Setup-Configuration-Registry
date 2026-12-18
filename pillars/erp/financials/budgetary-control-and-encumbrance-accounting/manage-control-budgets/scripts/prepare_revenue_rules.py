@@ -19,7 +19,7 @@ Both type selections are explicit business meanings. Each lookupCode must be
 resolved from ORA_XCC_REVENUE_LIMIT_TYPE by the active resolver; this helper
 checks presence, not remote membership. Source metadata must contain exact
 GL_BALANCING and GL_ACCOUNT labels, as arrays or bracketed comma-separated
-BOSS label-token strings. Missing filters default to All except
+legacy label-token strings. Missing filters default to All except
 those labeled segments, which require Specific user values.
 Source sequenceNumber values must be positive, unique integers or integer strings.
 Source conditions and Detail groups use ascending numeric sequenceNumber order;
@@ -115,7 +115,7 @@ def _csv_number(value: Any) -> str:
 
 
 def _sequence_number(value: Any) -> int | None:
-    """Normalize BOSS ordering metadata without deriving it from column names."""
+    """Normalize source ordering metadata without deriving it from column names."""
     if isinstance(value, bool):
         return None
     if isinstance(value, str):
@@ -134,7 +134,7 @@ def _sequence_number(value: Any) -> int | None:
 
 
 def _segment_labels(value: Any) -> list[str] | None:
-    """Accept normalized arrays or the BOSS bracketed label-token format."""
+    """Accept normalized arrays or the legacy bracketed label-token format."""
     if isinstance(value, list):
         return list(value) if all(_text(label) for label in value) else None
     if not isinstance(value, str):
@@ -373,6 +373,8 @@ def _source(rule: Mapping[str, Any], checks: _Checks) -> tuple[dict[str, Any], l
             if not isinstance(item, dict):
                 metadata_errors.append(f"COA segment {index + 1} must be an object.")
                 continue
+            if item.get("enabledFlag") in (False, "N"):
+                metadata_errors.append(f"COA segment {index + 1} is explicitly disabled.")
             sequence = _sequence_number(item.get("sequenceNumber"))
             sequence_issue = None
             if sequence is None:
@@ -398,7 +400,7 @@ def _source(rule: Mapping[str, Any], checks: _Checks) -> tuple[dict[str, Any], l
             labels = _segment_labels(item.get("segmentLabels"))
             if labels is None:
                 metadata_errors.append(f"COA segment {index + 1} requires a segmentLabels array "
-                                       "or bracketed BOSS label-token string.")
+                                       "or bracketed legacy label-token string.")
             elif len(set(labels)) != len(labels):
                 metadata_errors.append(f"COA segment {index + 1} contains duplicate labels.")
             by_column[column] = {**item, "segmentLabels": labels, "sequenceNumber": sequence}

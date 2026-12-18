@@ -11,6 +11,7 @@ import copy
 import json
 import math
 import os
+import cap_platform as platform_support
 from pathlib import Path
 import re
 import signal
@@ -50,24 +51,28 @@ def _read_via_workflow(request, remaining_seconds):
     timeout = min(180, remaining_seconds)
     if timeout <= 0:
         raise TimeoutError("Processing observation deadline reached")
+    process = None
     try:
-        process = subprocess.Popen(command, cwd=cap_workflow.REPO,
+        process = platform_support.popen(command, cwd=cap_workflow.REPO,
                                    stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                    stderr=subprocess.PIPE, text=True,
                                    start_new_session=True)
         try:
             stdout, _ = process.communicate(json.dumps(request), timeout=timeout)
         except subprocess.TimeoutExpired:
-            try:
-                os.killpg(process.pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
-            process.communicate()
+            platform_support.kill_tree(process)
+            if platform_support.WINDOWS:
+                process.communicate(timeout=5)
+            else:
+                process.communicate()
             raise TimeoutError("Declared read workflow exceeded its deadline") from None
     except TimeoutError:
         raise
     except OSError:
         raise ReadUnavailable("Declared read workflow could not be started") from None
+    finally:
+        if process is not None:
+            platform_support.close_process(process)
     if process.returncode != 0:
         raise ReadUnavailable("Declared read readiness or GET failed")
     try:
@@ -125,7 +130,7 @@ def _observation(result, request, elapsed):
 
 
 def observe_processing(request, *, max_samples=1, timeout_seconds=300,
-                       interval_seconds=15, read=None, clock=None, sleep=None):
+                       interval_seconds=15, read=None, clock=None, sleep=None, cancelled=None):
     """Observe one exact CAP number with finite count, interval and wall time.
 
     ``read(request, remaining_seconds)`` is injectable for offline tests only.
@@ -136,6 +141,8 @@ def observe_processing(request, *, max_samples=1, timeout_seconds=300,
     """
     _validate_request(request)
     _validate_bounds(max_samples, timeout_seconds, interval_seconds)
+    if cancelled is not None and not callable(cancelled):
+        raise ValueError("Cancellation must be a callable stop signal")
     read = _read_via_workflow if read is None else read
     clock = time.monotonic if clock is None else clock
     sleep = time.sleep if sleep is None else sleep
@@ -144,6 +151,9 @@ def observe_processing(request, *, max_samples=1, timeout_seconds=300,
     attempts = 0
     status, reason = "unverified", "not_observed"
     for index in range(max_samples):
+        if cancelled is not None and cancelled():
+            status, reason = "cancelled", "requested_stop"
+            break
         remaining = timeout_seconds - (clock() - started)
         if remaining <= 0:
             status, reason = "timed_out", "deadline"

@@ -1,0 +1,495 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "PJF_MANAGE_EVENT_TYPES",
+      "task_name": "Manage Event Types",
+      "start_node": "EVT.INPUT",
+      "nodes": [
+        {
+          "id": "EVT.INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "EVT.REFERENCES",
+            "issues": "EVT.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every task request",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 14
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "EVT.REFERENCES",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "EVT.REF.BASELINE",
+            "not_applicable": "EVT.REF.BASELINE",
+            "issues": "EVT.ERROR"
+          },
+          "prerequisites": [
+            "EVT.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every request: use only find_event_type_by_exact_name for the event-type identity GET; apply its create-uniqueness or existing-parent discovery condition",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 14
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "EVT.REF.BASELINE",
+          "node_type": "step",
+          "sequence": 21,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "resolved": "EVT.DESIGN.CHILD_ADDITION",
+            "not_applicable": "EVT.DESIGN.CHILD_ADDITION",
+            "issues": "EVT.ERROR"
+          },
+          "prerequisites": [
+            "EVT.REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every request: evaluate the approved owner-produced snapshot for read_event_type_complete_state for every create collision check, compare-first, update or completion verification; return existing child-key facts for the design-owned addition check; otherwise use not_applicable",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 15
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "EVT.DESIGN.CHILD_ADDITION",
+          "node_type": "step",
+          "sequence": 22,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "EVT.REF.CATEGORY",
+            "issues": "EVT.ERROR"
+          },
+          "prerequisites": [
+            "EVT.REF.BASELINE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "After baseline, evaluate only these design rules in order: Hardcoded seeded event-type protection, Create name collision, Explicit addition of an existing tax-association key. Evaluate each only when its Applies When condition holds, using existing identity/baseline facts without another lookup; defer all remaining rules to EVT.DESIGN",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 21
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "EVT.REF.CATEGORY",
+          "node_type": "step",
+          "sequence": 23,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "EVT.REF.BU",
+            "not_applicable": "EVT.REF.BU",
+            "issues": "EVT.ERROR"
+          },
+          "prerequisites": [
+            "EVT.DESIGN.CHILD_ADDITION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every request: use only resolve_event_type_revenue_category for the category GET when creating a parent or explicitly validating its category; otherwise use not_applicable",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 16
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "EVT.REF.BU",
+          "node_type": "step",
+          "sequence": 24,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "resolved": "EVT.REF.TAX_CODE",
+            "not_applicable": "EVT.REF.TAX_CODE",
+            "issues": "EVT.ERROR"
+          },
+          "prerequisites": [
+            "EVT.REF.CATEGORY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every request: evaluate only the approved BU implementation snapshot component of verify_event_type_tax_references when a tax association is requested; otherwise use not_applicable",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 17
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "EVT.REF.TAX_CODE",
+          "node_type": "step",
+          "sequence": 25,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "EVT.REF.INVOICE_METHODS",
+            "not_applicable": "EVT.REF.INVOICE_METHODS",
+            "issues": "EVT.ERROR"
+          },
+          "prerequisites": [
+            "EVT.REF.BU"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every request: use only the output-tax-classification GET component of verify_event_type_tax_references when a requested tax association has a nonblank code; otherwise use not_applicable without a tax-code GET",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 18
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "EVT.REF.INVOICE_METHODS",
+          "node_type": "step",
+          "sequence": 26,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "resolved": "EVT.REF.REVENUE_METHODS",
+            "native_enforced": "EVT.REF.REVENUE_METHODS",
+            "not_applicable": "EVT.REF.REVENUE_METHODS",
+            "issues": "EVT.ERROR"
+          },
+          "prerequisites": [
+            "EVT.REF.TAX_CODE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every request: evaluate only the invoice-method component of verify_event_type_usage from an approved snapshot or the bounded native_enforced contract when the selected protected existing-setting delta requires configurator coverage; otherwise use not_applicable",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 19
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "EVT.REF.REVENUE_METHODS",
+          "node_type": "step",
+          "sequence": 27,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "resolved": "EVT.REF.EXTENSIONS",
+            "native_enforced": "EVT.REF.EXTENSIONS",
+            "not_applicable": "EVT.REF.EXTENSIONS",
+            "issues": "EVT.ERROR"
+          },
+          "prerequisites": [
+            "EVT.REF.INVOICE_METHODS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every request: evaluate only the revenue-method component of verify_event_type_usage from an approved snapshot or the bounded native_enforced contract when the selected protected existing-setting delta requires configurator coverage; otherwise use not_applicable",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 20
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "EVT.REF.EXTENSIONS",
+          "node_type": "step",
+          "sequence": 28,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "resolved": "EVT.REF.BILLING_EVENTS",
+            "native_enforced": "EVT.REF.BILLING_EVENTS",
+            "not_applicable": "EVT.REF.BILLING_EVENTS",
+            "issues": "EVT.ERROR"
+          },
+          "prerequisites": [
+            "EVT.REF.REVENUE_METHODS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every request: evaluate only the billing-extension component of verify_event_type_usage from approved evidence or the bounded normal-operation native_enforced contract for every existing-parent update, including description/date maintenance; otherwise use not_applicable",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 21
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "EVT.REF.BILLING_EVENTS",
+          "node_type": "step",
+          "sequence": 29,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "resolved": "EVT.REF.LANGUAGES",
+            "native_enforced": "EVT.REF.LANGUAGES",
+            "not_applicable": "EVT.REF.LANGUAGES",
+            "issues": "EVT.ERROR"
+          },
+          "prerequisites": [
+            "EVT.REF.EXTENSIONS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every request: evaluate only completed owner-produced billing-event GET evidence or the bounded native_enforced contract of verify_event_type_usage when the selected protected existing-setting delta requires billing/item-event evidence; otherwise use not_applicable",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 22
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "EVT.REF.LANGUAGES",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "EVT.DEFAULTS",
+            "not_applicable": "EVT.DEFAULTS",
+            "issues": "EVT.ERROR"
+          },
+          "prerequisites": [
+            "EVT.REF.BILLING_EVENTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every request: use only verify_event_type_languages for the installed-language GET for explicit new or changed language-code input; unchanged full-baseline pass-through uses not_applicable",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 23
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "EVT.DEFAULTS",
+          "node_type": "step",
+          "sequence": 31,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "resolved": "EVT.DEPENDENCIES",
+            "issues": "EVT.ERROR"
+          },
+          "prerequisites": [
+            "EVT.REF.LANGUAGES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate only channel-qualified defaults after references",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 11
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "EVT.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 41,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "EVT.DESIGN",
+            "issues": "EVT.ERROR"
+          },
+          "prerequisites": [
+            "EVT.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Before a configuration proposal can reach preview",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 10
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "EVT.DESIGN",
+          "node_type": "step",
+          "sequence": 51,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "EVT.GATE",
+            "issues": "EVT.ERROR"
+          },
+          "prerequisites": [
+            "EVT.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "All proposed configuration changes: evaluate only the remaining design rules; seed protection, create collision and explicit existing-child addition were already evaluated by EVT.DESIGN.CHILD_ADDITION",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 22
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "EVT.GATE",
+          "node_type": "step",
+          "sequence": 61,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "EVT.RULES_RETURNED",
+            "blocked": "EVT.ERROR"
+          },
+          "prerequisites": [
+            "EVT.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return task-rule results to the invoking workflow; this node submits nothing",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 11
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "EVT.RULES_RETURNED",
+          "node_type": "terminal",
+          "sequence": 71,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "EVT.GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return task-rule evaluation only; no business-success or write claim",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 12
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "EVT.ERROR",
+          "node_type": "step",
+          "sequence": 81,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "reported": "EVT.REFUSED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Any failed task rule or incomplete contract",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 13
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "EVT.REFUSED",
+          "node_type": "terminal",
+          "sequence": 91,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "EVT.ERROR"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return blockers and one safe next action",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 14
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

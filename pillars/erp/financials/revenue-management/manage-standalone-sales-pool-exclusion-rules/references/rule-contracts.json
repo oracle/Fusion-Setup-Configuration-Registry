@@ -1,0 +1,1444 @@
+{
+  "NR-3a8522e78ecb": {
+    "target": "OperationName",
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.QueryCriteriaEO",
+    "kind": "ListValidationBean",
+    "conditions": [],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "OperationName: must match VO_USAGE domain CriteriaOperationsTypeLookupValueVVO.LookupCode. Preserve null/seed/data-loader condition and exact declaration.",
+    "predicate_spec": null,
+    "oracle_state": "Concrete predicate vectors not yet derived; implementation/provider/context-specific fixture design required",
+    "case_ids": [],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction"
+    ]
+  },
+  "NR-d29819a8c1a8": {
+    "target": "CriteriaType",
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.QueryCriteriaEO",
+    "kind": "ListValidationBean",
+    "conditions": [],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "CriteriaType: must match LITERAL domain ['GROUP', 'ITEM']. Preserve null/seed/data-loader condition and exact declaration.",
+    "predicate_spec": {
+      "kind": "literal string list",
+      "values": [
+        "GROUP",
+        "ITEM"
+      ],
+      "inverse": false,
+      "comparison": "Modern JboListValidator compares nonnull entry/input toString with String.compareTo==0; no trim in this method. Inputs below are already normalized strings."
+    },
+    "oracle_state": "Source-derived nonnull predicate vectors defined; activation/mode/integration closure remains open",
+    "case_ids": [
+      "RT75-d29819a8c1a8-01",
+      "RT75-d29819a8c1a8-02",
+      "RT75-d29819a8c1a8-03",
+      "RT75-d29819a8c1a8-04",
+      "RT75-d29819a8c1a8-05",
+      "RT75-d29819a8c1a8-06"
+    ],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction"
+    ]
+  },
+  "NR-931df7b5eccb": {
+    "target": "ParentType",
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.QueryCriteriaEO",
+    "kind": "ListValidationBean",
+    "conditions": [],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "ParentType: must match LITERAL domain ['QUERY', 'GROUP']. Preserve null/seed/data-loader condition and exact declaration.",
+    "predicate_spec": {
+      "kind": "literal string list",
+      "values": [
+        "QUERY",
+        "GROUP"
+      ],
+      "inverse": false,
+      "comparison": "Modern JboListValidator compares nonnull entry/input toString with String.compareTo==0; no trim in this method. Inputs below are already normalized strings."
+    },
+    "oracle_state": "Source-derived nonnull predicate vectors defined; activation/mode/integration closure remains open",
+    "case_ids": [
+      "RT75-931df7b5eccb-01",
+      "RT75-931df7b5eccb-02",
+      "RT75-931df7b5eccb-03",
+      "RT75-931df7b5eccb-04",
+      "RT75-931df7b5eccb-05",
+      "RT75-931df7b5eccb-06"
+    ],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction"
+    ]
+  },
+  "NR-f3c289fc4206": {
+    "target": "LhsleftOperandType",
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.QueryCriteriaEO",
+    "kind": "ListValidationBean",
+    "conditions": [],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "LhsleftOperandType: must match LITERAL domain ['NUMBER', 'DATE', 'STRING']. Preserve null/seed/data-loader condition and exact declaration.",
+    "predicate_spec": {
+      "kind": "literal string list",
+      "values": [
+        "NUMBER",
+        "DATE",
+        "STRING"
+      ],
+      "inverse": false,
+      "comparison": "Modern JboListValidator compares nonnull entry/input toString with String.compareTo==0; no trim in this method. Inputs below are already normalized strings."
+    },
+    "oracle_state": "Source-derived nonnull predicate vectors defined; activation/mode/integration closure remains open",
+    "case_ids": [
+      "RT75-f3c289fc4206-01",
+      "RT75-f3c289fc4206-02",
+      "RT75-f3c289fc4206-03",
+      "RT75-f3c289fc4206-04",
+      "RT75-f3c289fc4206-05",
+      "RT75-f3c289fc4206-06",
+      "RT75-f3c289fc4206-07"
+    ],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction"
+    ]
+  },
+  "NR-3ac06d3bd148": {
+    "target": "QueryId",
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.QueryBindParameterEO",
+    "kind": "ExistsValidationBean",
+    "conditions": [],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "Require source-declared related entity existence: operand=EO, association=oracle.apps.atk.queryBuilder.protectedModel.entity.association.QueryEOToQueryBindParameterEO, inverse=false; inspect association key ends and conditions.",
+    "predicate_spec": null,
+    "oracle_state": "Concrete predicate vectors not yet derived; implementation/provider/context-specific fixture design required",
+    "case_ids": [],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction"
+    ]
+  },
+  "NR-11c2f025ed37": {
+    "target": "AttributeId",
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.QueryBindParameterEO",
+    "kind": "ExistsValidationBean",
+    "conditions": [],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "Require source-declared related entity existence: operand=EO, association=oracle.apps.atk.queryBuilder.protectedModel.entity.association.ContextAttributeEOToQueryBindParameterEO, inverse=false; inspect association key ends and conditions.",
+    "predicate_spec": null,
+    "oracle_state": "Concrete predicate vectors not yet derived; implementation/provider/context-specific fixture design required",
+    "case_ids": [],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction"
+    ]
+  },
+  "NR-5f494db3ea03": {
+    "target": "BindParamName",
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.QueryBindParameterEO",
+    "kind": "RegExpValidationBean",
+    "conditions": [],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "BindParamName: whole-input Java Matcher.matches against pattern [A-Z0-9a-z_]+ with inverse=false; contextual flags/pattern follow FW-REGEX-01. No substring/SQL LIKE or implicit mandatory inference.",
+    "predicate_spec": {
+      "kind": "regex",
+      "pattern": "[A-Z0-9a-z_]+",
+      "flags": 0,
+      "flags_declaration": "",
+      "escape_sensitive": false,
+      "boundary": "Declared XML pattern text is supplied exactly, without collapsing backslashes. Effective loaded/contextual pattern/flags must be qualified before applying these results to an actual UI path."
+    },
+    "oracle_state": "Source-derived validator-stage vectors defined; effective parameters/escape/aggregate inclusion/activation/mode/integration remain open",
+    "case_ids": [
+      "RT76-5f494db3ea03-01",
+      "RT76-5f494db3ea03-02",
+      "RT76-5f494db3ea03-03",
+      "RT76-5f494db3ea03-04",
+      "RT76-5f494db3ea03-05",
+      "RT76-5f494db3ea03-06",
+      "RT76-5f494db3ea03-07",
+      "RT76-5f494db3ea03-08",
+      "RT76-5f494db3ea03-09",
+      "RT76-5f494db3ea03-10",
+      "RT76-5f494db3ea03-11",
+      "RT76-5f494db3ea03-12",
+      "RT76-5f494db3ea03-13",
+      "RT76-5f494db3ea03-14",
+      "RT76-5f494db3ea03-15",
+      "RT76-5f494db3ea03-16",
+      "RT76-5f494db3ea03-17",
+      "RT76-5f494db3ea03-18",
+      "RT76-5f494db3ea03-19",
+      "RT76-5f494db3ea03-20",
+      "RT76-5f494db3ea03-21",
+      "RT76-5f494db3ea03-22",
+      "RT76-5f494db3ea03-23"
+    ],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction",
+      "Regex: qualify effective pattern/flags and any escaping transformation. Mandatory: helper methods alone do not enforce required storage. Precision: confirm effective type/precision/scale and storage byte/character constraints."
+    ]
+  },
+  "NR-1027ebf504bd": {
+    "target": "ResultId",
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.QueryResultEO",
+    "kind": "ExistsValidationBean",
+    "conditions": [],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "Require source-declared related entity existence: operand=EO, association=oracle.apps.atk.queryBuilder.protectedModel.entity.association.ContextResultEOToQueryResultEO, inverse=false; inspect association key ends and conditions.",
+    "predicate_spec": null,
+    "oracle_state": "Concrete predicate vectors not yet derived; implementation/provider/context-specific fixture design required",
+    "case_ids": [],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction"
+    ]
+  },
+  "NR-7b8a2ac81dfd": {
+    "target": "AttributeReferenceId",
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.QueryResultEO",
+    "kind": "ExistsValidationBean",
+    "conditions": [],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "Require source-declared related entity existence: operand=EO, association=oracle.apps.atk.queryBuilder.protectedModel.entity.association.EntityAttributeReferenceEOToQueryResultEO, inverse=false; inspect association key ends and conditions.",
+    "predicate_spec": null,
+    "oracle_state": "Concrete predicate vectors not yet derived; implementation/provider/context-specific fixture design required",
+    "case_ids": [],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction"
+    ]
+  },
+  "NR-fb48d5fe698e": {
+    "target": "ResultName",
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.ContextResultEO",
+    "kind": "RegExpValidationBean",
+    "conditions": [],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "ResultName: whole-input Java Matcher.matches against pattern [A-Z0-9a-z_]+ with inverse=false; contextual flags/pattern follow FW-REGEX-01. No substring/SQL LIKE or implicit mandatory inference.",
+    "predicate_spec": {
+      "kind": "regex",
+      "pattern": "[A-Z0-9a-z_]+",
+      "flags": 0,
+      "flags_declaration": "",
+      "escape_sensitive": false,
+      "boundary": "Declared XML pattern text is supplied exactly, without collapsing backslashes. Effective loaded/contextual pattern/flags must be qualified before applying these results to an actual UI path."
+    },
+    "oracle_state": "Source-derived validator-stage vectors defined; effective parameters/escape/aggregate inclusion/activation/mode/integration remain open",
+    "case_ids": [
+      "RT76-fb48d5fe698e-01",
+      "RT76-fb48d5fe698e-02",
+      "RT76-fb48d5fe698e-03",
+      "RT76-fb48d5fe698e-04",
+      "RT76-fb48d5fe698e-05",
+      "RT76-fb48d5fe698e-06",
+      "RT76-fb48d5fe698e-07",
+      "RT76-fb48d5fe698e-08",
+      "RT76-fb48d5fe698e-09",
+      "RT76-fb48d5fe698e-10",
+      "RT76-fb48d5fe698e-11",
+      "RT76-fb48d5fe698e-12",
+      "RT76-fb48d5fe698e-13",
+      "RT76-fb48d5fe698e-14",
+      "RT76-fb48d5fe698e-15",
+      "RT76-fb48d5fe698e-16",
+      "RT76-fb48d5fe698e-17",
+      "RT76-fb48d5fe698e-18",
+      "RT76-fb48d5fe698e-19",
+      "RT76-fb48d5fe698e-20",
+      "RT76-fb48d5fe698e-21",
+      "RT76-fb48d5fe698e-22",
+      "RT76-fb48d5fe698e-23"
+    ],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction",
+      "Regex: qualify effective pattern/flags and any escaping transformation. Mandatory: helper methods alone do not enforce required storage. Precision: confirm effective type/precision/scale and storage byte/character constraints."
+    ]
+  },
+  "NR-3a0e3982bb27": {
+    "target": "DataTypeCode",
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.ContextResultEO",
+    "kind": "ListValidationBean",
+    "conditions": [],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "DataTypeCode: must match LITERAL domain ['NUMBER', 'DATE', 'STRING']. Preserve null/seed/data-loader condition and exact declaration.",
+    "predicate_spec": {
+      "kind": "literal string list",
+      "values": [
+        "NUMBER",
+        "DATE",
+        "STRING"
+      ],
+      "inverse": false,
+      "comparison": "Modern JboListValidator compares nonnull entry/input toString with String.compareTo==0; no trim in this method. Inputs below are already normalized strings."
+    },
+    "oracle_state": "Source-derived nonnull predicate vectors defined; activation/mode/integration closure remains open",
+    "case_ids": [
+      "RT75-3a0e3982bb27-01",
+      "RT75-3a0e3982bb27-02",
+      "RT75-3a0e3982bb27-03",
+      "RT75-3a0e3982bb27-04",
+      "RT75-3a0e3982bb27-05",
+      "RT75-3a0e3982bb27-06",
+      "RT75-3a0e3982bb27-07"
+    ],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction"
+    ]
+  },
+  "NR-328e1171ded2": {
+    "target": [
+      "ContextId",
+      "ResultName"
+    ],
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.ContextResultEO",
+    "kind": "UniqueKeyValidationBean",
+    "conditions": [],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "Enforce unique key ContextResultEOAlternateKey with attributes ['oracle.apps.atk.queryBuilder.protectedModel.entity.ContextResultEO.ContextId', 'oracle.apps.atk.queryBuilder.protectedModel.entity.ContextResultEO.ResultName']; validation trigger attributes=['ContextId', 'ResultName']. This is model validation, not inferred DB DDL.",
+    "predicate_spec": null,
+    "oracle_state": "Concrete predicate vectors not yet derived; implementation/provider/context-specific fixture design required",
+    "case_ids": [],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction"
+    ]
+  },
+  "NR-a0397d099f1a": {
+    "target": [
+      "ContextId",
+      "ResultUserName"
+    ],
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.ContextResultEO",
+    "kind": "UniqueKeyValidationBean",
+    "conditions": [],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "Enforce unique key UniqueContextResultUserNameAlternateKey with attributes ['oracle.apps.atk.queryBuilder.protectedModel.entity.ContextResultEO.ContextId', 'oracle.apps.atk.queryBuilder.protectedModel.entity.ContextResultEO.ResultUserName']; validation trigger attributes=['ContextId', 'ResultUserName']. This is model validation, not inferred DB DDL.",
+    "predicate_spec": null,
+    "oracle_state": "Concrete predicate vectors not yet derived; implementation/provider/context-specific fixture design required",
+    "case_ids": [],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction"
+    ]
+  },
+  "NR-c1cec17a8a46": {
+    "target": [
+      "FlexValuesetId",
+      "DataTypeCode"
+    ],
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.ContextResultEO",
+    "kind": "MethodValidationBean",
+    "conditions": [
+      {
+        "attributes": {},
+        "expression": "if(FlexValuesetId==null){\n\treturn false;\n}\nelse{\n\treturn true;\n}"
+      }
+    ],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "Invoke validateValueSet for ['FlexValuesetId', 'DataTypeCode']; exact implementation/callee analysis required.",
+    "predicate_spec": null,
+    "oracle_state": "Concrete predicate vectors not yet derived; implementation/provider/context-specific fixture design required",
+    "case_ids": [],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction"
+    ]
+  },
+  "NR-92fc95b8cd2e": {
+    "target": "QueryName",
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.QueryEO",
+    "kind": "RegExpValidationBean",
+    "conditions": [],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "QueryName: whole-input Java Matcher.matches against pattern [A-Z0-9a-z_]+ with inverse=false; contextual flags/pattern follow FW-REGEX-01. No substring/SQL LIKE or implicit mandatory inference.",
+    "predicate_spec": {
+      "kind": "regex",
+      "pattern": "[A-Z0-9a-z_]+",
+      "flags": 0,
+      "flags_declaration": "",
+      "escape_sensitive": false,
+      "boundary": "Declared XML pattern text is supplied exactly, without collapsing backslashes. Effective loaded/contextual pattern/flags must be qualified before applying these results to an actual UI path."
+    },
+    "oracle_state": "Source-derived validator-stage vectors defined; effective parameters/escape/aggregate inclusion/activation/mode/integration remain open",
+    "case_ids": [
+      "RT76-92fc95b8cd2e-01",
+      "RT76-92fc95b8cd2e-02",
+      "RT76-92fc95b8cd2e-03",
+      "RT76-92fc95b8cd2e-04",
+      "RT76-92fc95b8cd2e-05",
+      "RT76-92fc95b8cd2e-06",
+      "RT76-92fc95b8cd2e-07",
+      "RT76-92fc95b8cd2e-08",
+      "RT76-92fc95b8cd2e-09",
+      "RT76-92fc95b8cd2e-10",
+      "RT76-92fc95b8cd2e-11",
+      "RT76-92fc95b8cd2e-12",
+      "RT76-92fc95b8cd2e-13",
+      "RT76-92fc95b8cd2e-14",
+      "RT76-92fc95b8cd2e-15",
+      "RT76-92fc95b8cd2e-16",
+      "RT76-92fc95b8cd2e-17",
+      "RT76-92fc95b8cd2e-18",
+      "RT76-92fc95b8cd2e-19",
+      "RT76-92fc95b8cd2e-20",
+      "RT76-92fc95b8cd2e-21",
+      "RT76-92fc95b8cd2e-22",
+      "RT76-92fc95b8cd2e-23"
+    ],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction",
+      "Regex: qualify effective pattern/flags and any escaping transformation. Mandatory: helper methods alone do not enforce required storage. Precision: confirm effective type/precision/scale and storage byte/character constraints."
+    ]
+  },
+  "NR-e537464dc0f8": {
+    "target": "entity/row scope",
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.QueryEO",
+    "kind": "MethodValidationBean",
+    "conditions": [],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "Invoke validateSQLQuery for entity/row scope; exact implementation/callee analysis required.",
+    "predicate_spec": null,
+    "oracle_state": "Concrete predicate vectors not yet derived; implementation/provider/context-specific fixture design required",
+    "case_ids": [],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction"
+    ]
+  },
+  "NR-70303a5309e2": {
+    "target": "DataTypeCode",
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.ContextAttributeEO",
+    "kind": "ListValidationBean",
+    "conditions": [],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "DataTypeCode: must match LITERAL domain ['NUMBER', 'DATE', 'STRING']. Preserve null/seed/data-loader condition and exact declaration.",
+    "predicate_spec": {
+      "kind": "literal string list",
+      "values": [
+        "NUMBER",
+        "DATE",
+        "STRING"
+      ],
+      "inverse": false,
+      "comparison": "Modern JboListValidator compares nonnull entry/input toString with String.compareTo==0; no trim in this method. Inputs below are already normalized strings."
+    },
+    "oracle_state": "Source-derived nonnull predicate vectors defined; activation/mode/integration closure remains open",
+    "case_ids": [
+      "RT75-70303a5309e2-01",
+      "RT75-70303a5309e2-02",
+      "RT75-70303a5309e2-03",
+      "RT75-70303a5309e2-04",
+      "RT75-70303a5309e2-05",
+      "RT75-70303a5309e2-06",
+      "RT75-70303a5309e2-07"
+    ],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction"
+    ]
+  },
+  "NR-83e6159a1ddc": {
+    "target": "AttributeName",
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.ContextAttributeEO",
+    "kind": "RegExpValidationBean",
+    "conditions": [
+      {
+        "attributes": {},
+        "expression": "if(AttributeName!=null && AttributeName.length()!=0)\n\treturn true;\nelse\n\treturn false;"
+      }
+    ],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "AttributeName: whole-input Java Matcher.matches against pattern [A-Z0-9a-z_]+ with inverse=false; contextual flags/pattern follow FW-REGEX-01. No substring/SQL LIKE or implicit mandatory inference.",
+    "predicate_spec": {
+      "kind": "regex",
+      "pattern": "[A-Z0-9a-z_]+",
+      "flags": 0,
+      "flags_declaration": "",
+      "escape_sensitive": false,
+      "boundary": "Declared XML pattern text is supplied exactly, without collapsing backslashes. Effective loaded/contextual pattern/flags must be qualified before applying these results to an actual UI path."
+    },
+    "oracle_state": "Source-derived validator-stage vectors defined; effective parameters/escape/aggregate inclusion/activation/mode/integration remain open",
+    "case_ids": [
+      "RT76-83e6159a1ddc-01",
+      "RT76-83e6159a1ddc-02",
+      "RT76-83e6159a1ddc-03",
+      "RT76-83e6159a1ddc-04",
+      "RT76-83e6159a1ddc-05",
+      "RT76-83e6159a1ddc-06",
+      "RT76-83e6159a1ddc-07",
+      "RT76-83e6159a1ddc-08",
+      "RT76-83e6159a1ddc-09",
+      "RT76-83e6159a1ddc-10",
+      "RT76-83e6159a1ddc-11",
+      "RT76-83e6159a1ddc-12",
+      "RT76-83e6159a1ddc-13",
+      "RT76-83e6159a1ddc-14",
+      "RT76-83e6159a1ddc-15",
+      "RT76-83e6159a1ddc-16",
+      "RT76-83e6159a1ddc-17",
+      "RT76-83e6159a1ddc-18",
+      "RT76-83e6159a1ddc-19",
+      "RT76-83e6159a1ddc-20",
+      "RT76-83e6159a1ddc-21",
+      "RT76-83e6159a1ddc-22",
+      "RT76-83e6159a1ddc-23"
+    ],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction",
+      "Regex: qualify effective pattern/flags and any escaping transformation. Mandatory: helper methods alone do not enforce required storage. Precision: confirm effective type/precision/scale and storage byte/character constraints."
+    ]
+  },
+  "NR-0f7d0b28bf59": {
+    "target": [
+      "AttributeName",
+      "ContextId"
+    ],
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.ContextAttributeEO",
+    "kind": "UniqueKeyValidationBean",
+    "conditions": [],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "Enforce unique key ContextAttributeEOAlternateKey with attributes ['oracle.apps.atk.queryBuilder.protectedModel.entity.ContextAttributeEO.AttributeName', 'oracle.apps.atk.queryBuilder.protectedModel.entity.ContextAttributeEO.ContextId']; validation trigger attributes=['AttributeName', 'ContextId']. This is model validation, not inferred DB DDL.",
+    "predicate_spec": null,
+    "oracle_state": "Concrete predicate vectors not yet derived; implementation/provider/context-specific fixture design required",
+    "case_ids": [],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction"
+    ]
+  },
+  "NR-3911c5d47ac4": {
+    "target": [
+      "AttributeName",
+      "UserAttribName"
+    ],
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.ContextAttributeEO",
+    "kind": "UniqueKeyValidationBean",
+    "conditions": [],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "Enforce unique key UniqueContextAttibUserNameAlternateKey with attributes ['oracle.apps.atk.queryBuilder.protectedModel.entity.ContextAttributeEO.AttributeName', 'oracle.apps.atk.queryBuilder.protectedModel.entity.ContextAttributeEO.UserAttribName']; validation trigger attributes=['AttributeName', 'UserAttribName']. This is model validation, not inferred DB DDL.",
+    "predicate_spec": null,
+    "oracle_state": "Concrete predicate vectors not yet derived; implementation/provider/context-specific fixture design required",
+    "case_ids": [],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction"
+    ]
+  },
+  "NR-6c871a313a20": {
+    "target": [
+      "FlexValueSetId",
+      "DataTypeCode"
+    ],
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.ContextAttributeEO",
+    "kind": "MethodValidationBean",
+    "conditions": [
+      {
+        "attributes": {},
+        "expression": "if(FlexValueSetId==null){\n\treturn false;\n}\nelse{\n\treturn true;\n}"
+      }
+    ],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "Invoke validateValueSet for ['FlexValueSetId', 'DataTypeCode']; exact implementation/callee analysis required.",
+    "predicate_spec": null,
+    "oracle_state": "Concrete predicate vectors not yet derived; implementation/provider/context-specific fixture design required",
+    "case_ids": [],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction"
+    ]
+  },
+  "NR-73f9d151a941": {
+    "target": "ApplicationId",
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.ContextEO",
+    "kind": "ExistsValidationBean",
+    "conditions": [
+      {
+        "attributes": {},
+        "expression": "if(ApplicationId!=null && ApplicationId.toString().length()!=0)\n\treturn true;\nelse\n\treturn false;"
+      }
+    ],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "Require source-declared related entity existence: operand=VO_USAGE, association=None, inverse=false; inspect association key ends and conditions.",
+    "predicate_spec": null,
+    "oracle_state": "Concrete predicate vectors not yet derived; implementation/provider/context-specific fixture design required",
+    "case_ids": [],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction"
+    ]
+  },
+  "NR-3ba6defbbbed": {
+    "target": "ContextName",
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.ContextEO",
+    "kind": "RegExpValidationBean",
+    "conditions": [],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "ContextName: whole-input Java Matcher.matches against pattern [A-Z0-9a-z_]+ with inverse=false; contextual flags/pattern follow FW-REGEX-01. No substring/SQL LIKE or implicit mandatory inference.",
+    "predicate_spec": {
+      "kind": "regex",
+      "pattern": "[A-Z0-9a-z_]+",
+      "flags": 0,
+      "flags_declaration": "",
+      "escape_sensitive": false,
+      "boundary": "Declared XML pattern text is supplied exactly, without collapsing backslashes. Effective loaded/contextual pattern/flags must be qualified before applying these results to an actual UI path."
+    },
+    "oracle_state": "Source-derived validator-stage vectors defined; effective parameters/escape/aggregate inclusion/activation/mode/integration remain open",
+    "case_ids": [
+      "RT76-3ba6defbbbed-01",
+      "RT76-3ba6defbbbed-02",
+      "RT76-3ba6defbbbed-03",
+      "RT76-3ba6defbbbed-04",
+      "RT76-3ba6defbbbed-05",
+      "RT76-3ba6defbbbed-06",
+      "RT76-3ba6defbbbed-07",
+      "RT76-3ba6defbbbed-08",
+      "RT76-3ba6defbbbed-09",
+      "RT76-3ba6defbbbed-10",
+      "RT76-3ba6defbbbed-11",
+      "RT76-3ba6defbbbed-12",
+      "RT76-3ba6defbbbed-13",
+      "RT76-3ba6defbbbed-14",
+      "RT76-3ba6defbbbed-15",
+      "RT76-3ba6defbbbed-16",
+      "RT76-3ba6defbbbed-17",
+      "RT76-3ba6defbbbed-18",
+      "RT76-3ba6defbbbed-19",
+      "RT76-3ba6defbbbed-20",
+      "RT76-3ba6defbbbed-21",
+      "RT76-3ba6defbbbed-22",
+      "RT76-3ba6defbbbed-23"
+    ],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction",
+      "Regex: qualify effective pattern/flags and any escaping transformation. Mandatory: helper methods alone do not enforce required storage. Precision: confirm effective type/precision/scale and storage byte/character constraints."
+    ]
+  },
+  "NR-f460d47d00cd": {
+    "target": "MultiValueFlag",
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.ContextEO",
+    "kind": "ListValidationBean",
+    "conditions": [],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "MultiValueFlag: must match LITERAL domain ['Y', 'N']. Preserve null/seed/data-loader condition and exact declaration.",
+    "predicate_spec": {
+      "kind": "literal string list",
+      "values": [
+        "Y",
+        "N"
+      ],
+      "inverse": false,
+      "comparison": "Modern JboListValidator compares nonnull entry/input toString with String.compareTo==0; no trim in this method. Inputs below are already normalized strings."
+    },
+    "oracle_state": "Source-derived nonnull predicate vectors defined; activation/mode/integration closure remains open",
+    "case_ids": [
+      "RT75-f460d47d00cd-01",
+      "RT75-f460d47d00cd-02",
+      "RT75-f460d47d00cd-03",
+      "RT75-f460d47d00cd-04",
+      "RT75-f460d47d00cd-05",
+      "RT75-f460d47d00cd-06"
+    ],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction"
+    ]
+  },
+  "NR-d30fbc427c40": {
+    "target": "MultiRuleResultFlag",
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.ContextEO",
+    "kind": "ListValidationBean",
+    "conditions": [],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "MultiRuleResultFlag: must match LITERAL domain ['Y', 'N']. Preserve null/seed/data-loader condition and exact declaration.",
+    "predicate_spec": {
+      "kind": "literal string list",
+      "values": [
+        "Y",
+        "N"
+      ],
+      "inverse": false,
+      "comparison": "Modern JboListValidator compares nonnull entry/input toString with String.compareTo==0; no trim in this method. Inputs below are already normalized strings."
+    },
+    "oracle_state": "Source-derived nonnull predicate vectors defined; activation/mode/integration closure remains open",
+    "case_ids": [
+      "RT75-d30fbc427c40-01",
+      "RT75-d30fbc427c40-02",
+      "RT75-d30fbc427c40-03",
+      "RT75-d30fbc427c40-04",
+      "RT75-d30fbc427c40-05",
+      "RT75-d30fbc427c40-06"
+    ],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction"
+    ]
+  },
+  "NR-bfaf8998b460": {
+    "target": "UseDefaultFlag",
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.ContextEO",
+    "kind": "ListValidationBean",
+    "conditions": [],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "UseDefaultFlag: must match LITERAL domain ['Y', 'N']. Preserve null/seed/data-loader condition and exact declaration.",
+    "predicate_spec": {
+      "kind": "literal string list",
+      "values": [
+        "Y",
+        "N"
+      ],
+      "inverse": false,
+      "comparison": "Modern JboListValidator compares nonnull entry/input toString with String.compareTo==0; no trim in this method. Inputs below are already normalized strings."
+    },
+    "oracle_state": "Source-derived nonnull predicate vectors defined; activation/mode/integration closure remains open",
+    "case_ids": [
+      "RT75-bfaf8998b460-01",
+      "RT75-bfaf8998b460-02",
+      "RT75-bfaf8998b460-03",
+      "RT75-bfaf8998b460-04",
+      "RT75-bfaf8998b460-05",
+      "RT75-bfaf8998b460-06"
+    ],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction"
+    ]
+  },
+  "NR-d41832ed34e2": {
+    "target": "ContextTypeCode",
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.ContextEO",
+    "kind": "ListValidationBean",
+    "conditions": [],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "ContextTypeCode: must match LITERAL domain ['RULES', 'QUERY']. Preserve null/seed/data-loader condition and exact declaration.",
+    "predicate_spec": {
+      "kind": "literal string list",
+      "values": [
+        "RULES",
+        "QUERY"
+      ],
+      "inverse": false,
+      "comparison": "Modern JboListValidator compares nonnull entry/input toString with String.compareTo==0; no trim in this method. Inputs below are already normalized strings."
+    },
+    "oracle_state": "Source-derived nonnull predicate vectors defined; activation/mode/integration closure remains open",
+    "case_ids": [
+      "RT75-d41832ed34e2-01",
+      "RT75-d41832ed34e2-02",
+      "RT75-d41832ed34e2-03",
+      "RT75-d41832ed34e2-04",
+      "RT75-d41832ed34e2-05",
+      "RT75-d41832ed34e2-06"
+    ],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction"
+    ]
+  },
+  "NR-9aaf39484d00": {
+    "target": "IsDefaultRequiredFlag",
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.ContextEO",
+    "kind": "ListValidationBean",
+    "conditions": [],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "IsDefaultRequiredFlag: must match LITERAL domain ['Y', 'N']. Preserve null/seed/data-loader condition and exact declaration.",
+    "predicate_spec": {
+      "kind": "literal string list",
+      "values": [
+        "Y",
+        "N"
+      ],
+      "inverse": false,
+      "comparison": "Modern JboListValidator compares nonnull entry/input toString with String.compareTo==0; no trim in this method. Inputs below are already normalized strings."
+    },
+    "oracle_state": "Source-derived nonnull predicate vectors defined; activation/mode/integration closure remains open",
+    "case_ids": [
+      "RT75-9aaf39484d00-01",
+      "RT75-9aaf39484d00-02",
+      "RT75-9aaf39484d00-03",
+      "RT75-9aaf39484d00-04",
+      "RT75-9aaf39484d00-05",
+      "RT75-9aaf39484d00-06"
+    ],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction"
+    ]
+  },
+  "NR-304a1f1101f7": {
+    "target": [
+      "ContextName",
+      "ApplicationId"
+    ],
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.ContextEO",
+    "kind": "UniqueKeyValidationBean",
+    "conditions": [],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "Enforce unique key UniqueContextNameAlternateKey with attributes ['oracle.apps.atk.queryBuilder.protectedModel.entity.ContextEO.ContextName', 'oracle.apps.atk.queryBuilder.protectedModel.entity.ContextEO.ApplicationId']; validation trigger attributes=['ContextName', 'ApplicationId']. This is model validation, not inferred DB DDL.",
+    "predicate_spec": null,
+    "oracle_state": "Concrete predicate vectors not yet derived; implementation/provider/context-specific fixture design required",
+    "case_ids": [],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction"
+    ]
+  },
+  "NR-34ab54a1ffe4": {
+    "target": [
+      "ApplicationId",
+      "UserContextName"
+    ],
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.ContextEO",
+    "kind": "UniqueKeyValidationBean",
+    "conditions": [],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "Enforce unique key UniqueUserContextNameAlternateKey with attributes ['oracle.apps.atk.queryBuilder.protectedModel.entity.ContextEO.ApplicationId', 'oracle.apps.atk.queryBuilder.protectedModel.entity.ContextEO.UserContextName']; validation trigger attributes=['ApplicationId', 'UserContextName']. This is model validation, not inferred DB DDL.",
+    "predicate_spec": null,
+    "oracle_state": "Concrete predicate vectors not yet derived; implementation/provider/context-specific fixture design required",
+    "case_ids": [],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction"
+    ]
+  },
+  "NR-4148d2bf0296": {
+    "target": "EntityReferenceId",
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.EntityAttributeReferenceEO",
+    "kind": "ExistsValidationBean",
+    "conditions": [],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "Require source-declared related entity existence: operand=EO, association=oracle.apps.atk.queryBuilder.protectedModel.entity.association.EntityReferenceEOToEntityAttributeReferenceEO, inverse=false; inspect association key ends and conditions.",
+    "predicate_spec": null,
+    "oracle_state": "Concrete predicate vectors not yet derived; implementation/provider/context-specific fixture design required",
+    "case_ids": [],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction"
+    ]
+  },
+  "NR-03a339ceb264": {
+    "target": "DataTypeCode",
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.EntityAttributeReferenceEO",
+    "kind": "ListValidationBean",
+    "conditions": [],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "DataTypeCode: must match LITERAL domain ['NUMBER', 'DATE', 'STRING']. Preserve null/seed/data-loader condition and exact declaration.",
+    "predicate_spec": {
+      "kind": "literal string list",
+      "values": [
+        "NUMBER",
+        "DATE",
+        "STRING"
+      ],
+      "inverse": false,
+      "comparison": "Modern JboListValidator compares nonnull entry/input toString with String.compareTo==0; no trim in this method. Inputs below are already normalized strings."
+    },
+    "oracle_state": "Source-derived nonnull predicate vectors defined; activation/mode/integration closure remains open",
+    "case_ids": [
+      "RT75-03a339ceb264-01",
+      "RT75-03a339ceb264-02",
+      "RT75-03a339ceb264-03",
+      "RT75-03a339ceb264-04",
+      "RT75-03a339ceb264-05",
+      "RT75-03a339ceb264-06",
+      "RT75-03a339ceb264-07"
+    ],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction"
+    ]
+  },
+  "NR-223f2417d5f2": {
+    "target": "AttributeReferenceName",
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.EntityAttributeReferenceEO",
+    "kind": "RegExpValidationBean",
+    "conditions": [],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "AttributeReferenceName: whole-input Java Matcher.matches against pattern [A-Z0-9a-z_]+ with inverse=false; contextual flags/pattern follow FW-REGEX-01. No substring/SQL LIKE or implicit mandatory inference.",
+    "predicate_spec": {
+      "kind": "regex",
+      "pattern": "[A-Z0-9a-z_]+",
+      "flags": 0,
+      "flags_declaration": "",
+      "escape_sensitive": false,
+      "boundary": "Declared XML pattern text is supplied exactly, without collapsing backslashes. Effective loaded/contextual pattern/flags must be qualified before applying these results to an actual UI path."
+    },
+    "oracle_state": "Source-derived validator-stage vectors defined; effective parameters/escape/aggregate inclusion/activation/mode/integration remain open",
+    "case_ids": [
+      "RT76-223f2417d5f2-01",
+      "RT76-223f2417d5f2-02",
+      "RT76-223f2417d5f2-03",
+      "RT76-223f2417d5f2-04",
+      "RT76-223f2417d5f2-05",
+      "RT76-223f2417d5f2-06",
+      "RT76-223f2417d5f2-07",
+      "RT76-223f2417d5f2-08",
+      "RT76-223f2417d5f2-09",
+      "RT76-223f2417d5f2-10",
+      "RT76-223f2417d5f2-11",
+      "RT76-223f2417d5f2-12",
+      "RT76-223f2417d5f2-13",
+      "RT76-223f2417d5f2-14",
+      "RT76-223f2417d5f2-15",
+      "RT76-223f2417d5f2-16",
+      "RT76-223f2417d5f2-17",
+      "RT76-223f2417d5f2-18",
+      "RT76-223f2417d5f2-19",
+      "RT76-223f2417d5f2-20",
+      "RT76-223f2417d5f2-21",
+      "RT76-223f2417d5f2-22",
+      "RT76-223f2417d5f2-23"
+    ],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction",
+      "Regex: qualify effective pattern/flags and any escaping transformation. Mandatory: helper methods alone do not enforce required storage. Precision: confirm effective type/precision/scale and storage byte/character constraints."
+    ]
+  },
+  "NR-a3f1b6d2b145": {
+    "target": [
+      "AttributeReferenceName",
+      "EntityReferenceId"
+    ],
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.EntityAttributeReferenceEO",
+    "kind": "UniqueKeyValidationBean",
+    "conditions": [],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "Enforce unique key EntityAttributeReferenceEOAlternateKey with attributes ['oracle.apps.atk.queryBuilder.protectedModel.entity.EntityAttributeReferenceEO.AttributeReferenceName', 'oracle.apps.atk.queryBuilder.protectedModel.entity.EntityAttributeReferenceEO.EntityReferenceId']; validation trigger attributes=['AttributeReferenceName', 'EntityReferenceId']. This is model validation, not inferred DB DDL.",
+    "predicate_spec": null,
+    "oracle_state": "Concrete predicate vectors not yet derived; implementation/provider/context-specific fixture design required",
+    "case_ids": [],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction"
+    ]
+  },
+  "NR-0ea0f752992b": {
+    "target": [
+      "EntityReferenceId",
+      "AttributeRefUserName"
+    ],
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.EntityAttributeReferenceEO",
+    "kind": "UniqueKeyValidationBean",
+    "conditions": [],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "Enforce unique key UniqueUserNameAlternateKey with attributes ['oracle.apps.atk.queryBuilder.protectedModel.entity.EntityAttributeReferenceEO.EntityReferenceId', 'oracle.apps.atk.queryBuilder.protectedModel.entity.EntityAttributeReferenceEO.AttributeRefUserName']; validation trigger attributes=['EntityReferenceId', 'AttributeRefUserName']. This is model validation, not inferred DB DDL.",
+    "predicate_spec": null,
+    "oracle_state": "Concrete predicate vectors not yet derived; implementation/provider/context-specific fixture design required",
+    "case_ids": [],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction"
+    ]
+  },
+  "NR-1e408e04d732": {
+    "target": "ColumnName",
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.EntityAttributeReferenceEO",
+    "kind": "ListValidationBean",
+    "conditions": [],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "ColumnName: must match VO_USAGE domain ColumnVVO.ColumnName. Preserve null/seed/data-loader condition and exact declaration.",
+    "predicate_spec": null,
+    "oracle_state": "Concrete predicate vectors not yet derived; implementation/provider/context-specific fixture design required",
+    "case_ids": [],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction"
+    ]
+  },
+  "NR-f06981735681": {
+    "target": [
+      "DataTypeCode",
+      "FlexValueSetId"
+    ],
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.EntityAttributeReferenceEO",
+    "kind": "MethodValidationBean",
+    "conditions": [
+      {
+        "attributes": {},
+        "expression": "if(FlexValueSetId==null){\n\treturn false;\n}\nelse{\n\treturn true;\n}"
+      }
+    ],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "Invoke validateValueSet for ['DataTypeCode', 'FlexValueSetId']; exact implementation/callee analysis required.",
+    "predicate_spec": null,
+    "oracle_state": "Concrete predicate vectors not yet derived; implementation/provider/context-specific fixture design required",
+    "case_ids": [],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction"
+    ]
+  },
+  "NR-afe4ae240d21": {
+    "target": "EntityType",
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.EntityReferenceEO",
+    "kind": "ListValidationBean",
+    "conditions": [],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "EntityType: must match LITERAL domain ['TABLE', 'VIEW']. Preserve null/seed/data-loader condition and exact declaration.",
+    "predicate_spec": {
+      "kind": "literal string list",
+      "values": [
+        "TABLE",
+        "VIEW"
+      ],
+      "inverse": false,
+      "comparison": "Modern JboListValidator compares nonnull entry/input toString with String.compareTo==0; no trim in this method. Inputs below are already normalized strings."
+    },
+    "oracle_state": "Source-derived nonnull predicate vectors defined; activation/mode/integration closure remains open",
+    "case_ids": [
+      "RT75-afe4ae240d21-01",
+      "RT75-afe4ae240d21-02",
+      "RT75-afe4ae240d21-03",
+      "RT75-afe4ae240d21-04",
+      "RT75-afe4ae240d21-05",
+      "RT75-afe4ae240d21-06"
+    ],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction"
+    ]
+  },
+  "NR-8a29f423dfc9": {
+    "target": "AliasName",
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.EntityReferenceEO",
+    "kind": "RegExpValidationBean",
+    "conditions": [],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "AliasName: whole-input Java Matcher.matches against pattern [A-Z0-9a-z_]+ with inverse=false; contextual flags/pattern follow FW-REGEX-01. No substring/SQL LIKE or implicit mandatory inference.",
+    "predicate_spec": {
+      "kind": "regex",
+      "pattern": "[A-Z0-9a-z_]+",
+      "flags": 0,
+      "flags_declaration": "",
+      "escape_sensitive": false,
+      "boundary": "Declared XML pattern text is supplied exactly, without collapsing backslashes. Effective loaded/contextual pattern/flags must be qualified before applying these results to an actual UI path."
+    },
+    "oracle_state": "Source-derived validator-stage vectors defined; effective parameters/escape/aggregate inclusion/activation/mode/integration remain open",
+    "case_ids": [
+      "RT76-8a29f423dfc9-01",
+      "RT76-8a29f423dfc9-02",
+      "RT76-8a29f423dfc9-03",
+      "RT76-8a29f423dfc9-04",
+      "RT76-8a29f423dfc9-05",
+      "RT76-8a29f423dfc9-06",
+      "RT76-8a29f423dfc9-07",
+      "RT76-8a29f423dfc9-08",
+      "RT76-8a29f423dfc9-09",
+      "RT76-8a29f423dfc9-10",
+      "RT76-8a29f423dfc9-11",
+      "RT76-8a29f423dfc9-12",
+      "RT76-8a29f423dfc9-13",
+      "RT76-8a29f423dfc9-14",
+      "RT76-8a29f423dfc9-15",
+      "RT76-8a29f423dfc9-16",
+      "RT76-8a29f423dfc9-17",
+      "RT76-8a29f423dfc9-18",
+      "RT76-8a29f423dfc9-19",
+      "RT76-8a29f423dfc9-20",
+      "RT76-8a29f423dfc9-21",
+      "RT76-8a29f423dfc9-22",
+      "RT76-8a29f423dfc9-23"
+    ],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction",
+      "Regex: qualify effective pattern/flags and any escaping transformation. Mandatory: helper methods alone do not enforce required storage. Precision: confirm effective type/precision/scale and storage byte/character constraints."
+    ]
+  },
+  "NR-aa58bb4bb5da": {
+    "target": [
+      "AliasName",
+      "ContextId"
+    ],
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.EntityReferenceEO",
+    "kind": "UniqueKeyValidationBean",
+    "conditions": [],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "Enforce unique key EntityReferenceEOAlternateKey with attributes ['oracle.apps.atk.queryBuilder.protectedModel.entity.EntityReferenceEO.AliasName', 'oracle.apps.atk.queryBuilder.protectedModel.entity.EntityReferenceEO.ContextId']; validation trigger attributes=['AliasName', 'ContextId']. This is model validation, not inferred DB DDL.",
+    "predicate_spec": null,
+    "oracle_state": "Concrete predicate vectors not yet derived; implementation/provider/context-specific fixture design required",
+    "case_ids": [],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction"
+    ]
+  },
+  "NR-02e12093dcf2": {
+    "target": [
+      "ContextId",
+      "EntityUserName"
+    ],
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.EntityReferenceEO",
+    "kind": "UniqueKeyValidationBean",
+    "conditions": [],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "Enforce unique key UniqueEntityUserNameAlternateKey with attributes ['oracle.apps.atk.queryBuilder.protectedModel.entity.EntityReferenceEO.ContextId', 'oracle.apps.atk.queryBuilder.protectedModel.entity.EntityReferenceEO.EntityUserName']; validation trigger attributes=['ContextId', 'EntityUserName']. This is model validation, not inferred DB DDL.",
+    "predicate_spec": null,
+    "oracle_state": "Concrete predicate vectors not yet derived; implementation/provider/context-specific fixture design required",
+    "case_ids": [],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction"
+    ]
+  },
+  "NR-f6d451744798": {
+    "target": "entity/row scope",
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.EntityReferenceEO",
+    "kind": "MethodValidationBean",
+    "conditions": [],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "Invoke validateEntityInfo for entity/row scope; exact implementation/callee analysis required.",
+    "predicate_spec": null,
+    "oracle_state": "Concrete predicate vectors not yet derived; implementation/provider/context-specific fixture design required",
+    "case_ids": [],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction"
+    ]
+  },
+  "NR-fa53520cc6d7": {
+    "target": "AttributeId",
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.QueryGroupAttributeEO",
+    "kind": "PreDefinedValidationBean",
+    "conditions": [],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "Apply predefined Mandatory / subtype MANDATORY to AttributeId. Null/blank semantics are those of the bound validator, not an inferred trim rule.",
+    "predicate_spec": {
+      "kind": "mandatory-storage",
+      "boundary": "Separate JboMandatoryAttributesValidator storage-value branch: target included in mandatoryAttrs, isAll=true, entity/changed/hint gates permit check, no LOB bypass, and conversion yields the specified representation. The helper itself is not the null-rejecting implementation.",
+      "target_declaration": {
+        "tag": "Attribute",
+        "attributes": {
+          "Name": "AttributeId",
+          "IsNotNull": "true",
+          "Precision": "18",
+          "Scale": "0",
+          "ColumnName": "ATTRIBUTE_ID",
+          "Type": "java.lang.Long",
+          "ColumnType": "NUMBER",
+          "SQLType": "NUMERIC",
+          "TableName": "ATK_QB_QRY_GRP_ATTRIBUTES",
+          "PrimaryKey": "true"
+        },
+        "text": "",
+        "children": [
+          {
+            "tag": "DesignTime",
+            "attributes": {},
+            "text": "",
+            "children": [
+              {
+                "tag": "Attr",
+                "attributes": {
+                  "Name": "_DisplaySize",
+                  "Value": "22"
+                },
+                "text": "",
+                "children": []
+              }
+            ]
+          },
+          {
+            "tag": "TransientExpression",
+            "attributes": {},
+            "text": "oracle.jbo.server.uniqueid.UniqueIdHelper.getUniqueId(adf.object.unwrapObject());",
+            "children": []
+          },
+          {
+            "tag": "PreDefinedValidationBean",
+            "attributes": {
+              "Name": "AttributeId_Rule_0",
+              "ValName": "Mandatory",
+              "Subtype": "MANDATORY"
+            },
+            "text": "",
+            "children": []
+          }
+        ]
+      },
+      "target_source": {
+        "path": "fusionapps/atf/components/commonComp/atk/queryBuilder/protectedModel/src/oracle/apps/atk/queryBuilder/protectedModel/entity/QueryGroupAttributeEO.xml",
+        "line": 37,
+        "sha256": "724a4dd8e857c1b610dd603fb96eecb406f724ea5b5a210fe4b1fd1a738fb55f",
+        "kind": "native source",
+        "label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261127.1200.S",
+        "enclosing_view_label": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64_261127.1200.S"
+      }
+    },
+    "oracle_state": "Source-derived validator-stage vectors defined; effective parameters/escape/aggregate inclusion/activation/mode/integration remain open",
+    "case_ids": [
+      "RT76-fa53520cc6d7-01",
+      "RT76-fa53520cc6d7-02",
+      "RT76-fa53520cc6d7-03",
+      "RT76-fa53520cc6d7-04"
+    ],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction",
+      "Regex: qualify effective pattern/flags and any escaping transformation. Mandatory: helper methods alone do not enforce required storage. Precision: confirm effective type/precision/scale and storage byte/character constraints."
+    ]
+  },
+  "NR-ce8105ecbd05": {
+    "target": "MultiRuleResultFlag",
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.QueryGroupEO",
+    "kind": "ListValidationBean",
+    "conditions": [],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "MultiRuleResultFlag: must match LITERAL domain ['Y', 'N']. Preserve null/seed/data-loader condition and exact declaration.",
+    "predicate_spec": {
+      "kind": "literal string list",
+      "values": [
+        "Y",
+        "N"
+      ],
+      "inverse": false,
+      "comparison": "Modern JboListValidator compares nonnull entry/input toString with String.compareTo==0; no trim in this method. Inputs below are already normalized strings."
+    },
+    "oracle_state": "Source-derived nonnull predicate vectors defined; activation/mode/integration closure remains open",
+    "case_ids": [
+      "RT75-ce8105ecbd05-01",
+      "RT75-ce8105ecbd05-02",
+      "RT75-ce8105ecbd05-03",
+      "RT75-ce8105ecbd05-04",
+      "RT75-ce8105ecbd05-05",
+      "RT75-ce8105ecbd05-06"
+    ],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction"
+    ]
+  },
+  "NR-c26a5fda5972": {
+    "target": "UseDefaultResultFlag",
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.QueryGroupEO",
+    "kind": "ListValidationBean",
+    "conditions": [],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "UseDefaultResultFlag: must match LITERAL domain ['Y', 'N']. Preserve null/seed/data-loader condition and exact declaration.",
+    "predicate_spec": {
+      "kind": "literal string list",
+      "values": [
+        "Y",
+        "N"
+      ],
+      "inverse": false,
+      "comparison": "Modern JboListValidator compares nonnull entry/input toString with String.compareTo==0; no trim in this method. Inputs below are already normalized strings."
+    },
+    "oracle_state": "Source-derived nonnull predicate vectors defined; activation/mode/integration closure remains open",
+    "case_ids": [
+      "RT75-c26a5fda5972-01",
+      "RT75-c26a5fda5972-02",
+      "RT75-c26a5fda5972-03",
+      "RT75-c26a5fda5972-04",
+      "RT75-c26a5fda5972-05",
+      "RT75-c26a5fda5972-06"
+    ],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction"
+    ]
+  },
+  "NR-7e410ee62c3f": {
+    "target": "IsDefaultResultReqFlag",
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.QueryGroupEO",
+    "kind": "ListValidationBean",
+    "conditions": [],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "IsDefaultResultReqFlag: must match LITERAL domain ['Y', 'N']. Preserve null/seed/data-loader condition and exact declaration.",
+    "predicate_spec": {
+      "kind": "literal string list",
+      "values": [
+        "Y",
+        "N"
+      ],
+      "inverse": false,
+      "comparison": "Modern JboListValidator compares nonnull entry/input toString with String.compareTo==0; no trim in this method. Inputs below are already normalized strings."
+    },
+    "oracle_state": "Source-derived nonnull predicate vectors defined; activation/mode/integration closure remains open",
+    "case_ids": [
+      "RT75-7e410ee62c3f-01",
+      "RT75-7e410ee62c3f-02",
+      "RT75-7e410ee62c3f-03",
+      "RT75-7e410ee62c3f-04",
+      "RT75-7e410ee62c3f-05",
+      "RT75-7e410ee62c3f-06"
+    ],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction"
+    ]
+  },
+  "NR-407b57e1bcda": {
+    "target": "UseContextMetadata",
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.QueryGroupEO",
+    "kind": "ListValidationBean",
+    "conditions": [],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "UseContextMetadata: must match LITERAL domain ['Y', 'N']. Preserve null/seed/data-loader condition and exact declaration.",
+    "predicate_spec": {
+      "kind": "literal string list",
+      "values": [
+        "Y",
+        "N"
+      ],
+      "inverse": false,
+      "comparison": "Modern JboListValidator compares nonnull entry/input toString with String.compareTo==0; no trim in this method. Inputs below are already normalized strings."
+    },
+    "oracle_state": "Source-derived nonnull predicate vectors defined; activation/mode/integration closure remains open",
+    "case_ids": [
+      "RT75-407b57e1bcda-01",
+      "RT75-407b57e1bcda-02",
+      "RT75-407b57e1bcda-03",
+      "RT75-407b57e1bcda-04",
+      "RT75-407b57e1bcda-05",
+      "RT75-407b57e1bcda-06"
+    ],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction"
+    ]
+  },
+  "NR-a1407f905aa9": {
+    "target": [
+      "ContextId",
+      "QueryGroupName"
+    ],
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.QueryGroupEO",
+    "kind": "UniqueKeyValidationBean",
+    "conditions": [],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "Enforce unique key QueryGroupEOAlternateKey with attributes ['oracle.apps.atk.queryBuilder.protectedModel.entity.QueryGroupEO.ContextId', 'oracle.apps.atk.queryBuilder.protectedModel.entity.QueryGroupEO.QueryGroupName']; validation trigger attributes=['ContextId', 'QueryGroupName']. This is model validation, not inferred DB DDL.",
+    "predicate_spec": null,
+    "oracle_state": "Concrete predicate vectors not yet derived; implementation/provider/context-specific fixture design required",
+    "case_ids": [],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction"
+    ]
+  },
+  "NR-f1ca8e3cba0f": {
+    "target": [
+      "ContextId",
+      "QueryGroupUserName"
+    ],
+    "component": "oracle.apps.atk.queryBuilder.protectedModel.entity.QueryGroupEO",
+    "kind": "UniqueKeyValidationBean",
+    "conditions": [],
+    "mode_scope": "When owning validator is invoked; no explicit create/update restriction inferred. Exact seed/data-loader/state/mode guards are retained in conditions and implementation. Read-query filters do not inherit write validation.",
+    "predicate": "Enforce unique key UniqueUserNameAlternateKey with attributes ['oracle.apps.atk.queryBuilder.protectedModel.entity.QueryGroupEO.ContextId', 'oracle.apps.atk.queryBuilder.protectedModel.entity.QueryGroupEO.QueryGroupUserName']; validation trigger attributes=['ContextId', 'QueryGroupUserName']. This is model validation, not inferred DB DDL.",
+    "predicate_spec": null,
+    "oracle_state": "Concrete predicate vectors not yet derived; implementation/provider/context-specific fixture design required",
+    "case_ids": [],
+    "remaining": [
+      "Confirm exact effective class/overrides and validator invocation with guards true/false",
+      "Design create and update fixtures separately; record editability/dispatch gate when a mode cannot reach the validator",
+      "Complete null/blank/coercion, other validators, row/callee/default/LOV/context and final transaction expectations",
+      "Do not apply write validation as an automatic read filter/literal restriction"
+    ]
+  }
+}

@@ -1,10 +1,14 @@
 # Absence Plans Defaulting Rules
 
-Source guidance: [Absence Plans Minimal + LOVs](https://confluence.oraclecorp.com/confluence/pages/viewpage.action?pageId=21792518140) and [Absence Plan Setup - REST API Details](https://confluence.oraclecorp.com/confluence/display/FUSIONANC/Absence+Plan+Setup+-+REST+API+Details).
+The omitted parent create Status defaults to Active by FSCR policy. This is a preparation default, not a claim about the Fusion UI or server default. Validate it through the current status lookup, preserve explicit values, and disclose it in the immutable preview. Maintenance and child association statuses retain their existing rules.
+
+Defaulting guidance uses reviewed plan-creation captures and task-local field mappings, subject to the preparation-policy limits below.
 
 ## Defaulting Policy
 
-The source captures document values the client sent in six successful plan creations. They are source-backed preparation candidates, not proven server defaults. Captured policy values are examples only, not permission to fill missing decisions. Except for Pending setup status, an explicitly confirmed creation date, and the documented whole-unit rounding-precision default, require supplied policy values or explicit confirmation of the named setting and value. General permission to use defaults is not confirmation of statutory, pay, eligibility, or other policy decisions. The matching plan type and current template/describe support establish technical applicability only. Core data-loader then validates the live loader contract and business values in its own source review and immutable-preview workflow. Never overwrite an explicit requester value.
+The source captures document values the client sent in six successful plan creations. They are source-backed preparation candidates, not proven server defaults. Captured policy values are examples only, not permission to fill missing decisions. Except for Active setup status, the fixed Hours UOM and Assignment Processing Level for a new Compensatory plan, No rounding for a new Accrual plan, an explicitly confirmed creation date, and the documented whole-unit rounding-precision default, require supplied policy values or explicit confirmation of the named setting and value. General permission to use defaults is not confirmation of statutory, pay, eligibility, or other policy decisions. The matching plan type and current template/describe support establish technical applicability only. Core data-loader then validates the live loader contract and business values in its own source review and immutable-preview workflow. Never overwrite an explicit requester value.
+
+The parent create `requestedStatus` is the independently retained, lookup-resolved original Status choice (Active only when the requester omits it). Preparation fills an absent `AbsencePlanStatusCode` from that binding and rejects a conflicting or blank value. Never replace a supplied Active choice with Pending while assembling entitlement bands or payments. The model retains `planStatusIntents` for exact final DAT verification; these are internal evidence and never DAT columns.
 
 ## DAT Default Application Contract
 
@@ -18,9 +22,10 @@ Before preview, inspect the exact DAT member in the final ZIP. For each applied 
 
 | Field | Default Value | Applies When | Override User Value? | Resolver |
 |---|---|---|---|---|
-| AbsencePlanStatusCode | P | Create only: setup status is omitted and current metadata permits Pending; disclose it and require explicit activation before release. Never apply to maintenance | No | refresh_absence_plans_describe |
+| AbsencePlanStatusCode | Active | Create only: setup status is omitted and current metadata and ANC_SETUP_OBJ_STATUS lookup resolve Active uniquely; disclose it and include the resolved Active status in the immutable preview. Never apply to maintenance | No | resolve_absence_plan_common_lookup_name |
 | LegislationCode | No create default | Require supplied or explicitly confirmed jurisdiction for creation; the read-only US discovery default remains unchanged | No | resolve_absence_plan_legislation |
 | EffectiveStartDate / RangeStartDate | Current system date in YYYY-MM-DD format | A create request omits both values and the user explicitly confirms the proposed exact date | No; preserve a requester-supplied date |  |
+| RoundingRule | ORA_ANC_RND_NONE (No rounding) | New Accrual (`A`) parent create only, when omitted. Preserve explicit values, reject blanks, resolve the exact option through the current named lookup and disclose the default. Do not add RoundingPrecision for No rounding. | No | resolve_absence_plan_common_lookup_name |
 | RoundingPrecision | 0 | A requester selects Always round down, Always round up, or Standard rounding and omits Rounding Precision; `0` means whole plan-UOM units with no decimal places | No; preserve a requester-supplied precision | refresh_absence_plans_describe |
 | AccrualDefinitionType | M | Only when the policy supplies this value or the user explicitly confirms this named setting and value, it applies to the selected plan type, and the current contract permits it | No | resolve_absence_plan_default_profile |
 | AccrualMethodCode | I | Only when the policy supplies this value or the user explicitly confirms this named setting and value, it applies to the selected plan type, and the current contract permits it | No; an explicit method must be resolved and retained | resolve_absence_plan_default_profile |
@@ -43,7 +48,8 @@ Before preview, inspect the exact DAT member in the final ZIP. For each applied 
 | GTTransferLimitRule; TransferLimitRule | ORA_ANC_UNLIMITED | Only when the policy supplies this value or the user explicitly confirms this named setting and value, it applies to the selected plan type, and the current contract permits it | No | resolve_absence_plan_default_profile |
 | OverlapCode; RollBackwardEndRule; RollForwardStartRule | S | Only when the policy supplies this value or the user explicitly confirms this named setting and value, it applies to the selected plan type, and the current contract permits it | No | resolve_absence_plan_default_profile |
 | PeriodUOM | D | Only when the policy supplies this value or the user explicitly confirms this named setting and value, it applies to the selected plan type, and the current contract permits it | No | resolve_absence_plan_default_profile |
-| ProcessingLevelCode | A | Only when the policy supplies this value or the user explicitly confirms this named setting and value, it applies to the selected plan type, and the current contract permits it | No | resolve_absence_plan_default_profile |
+| AbsencePlanUOM | H (Hours) | New Compensatory (ORA_ANC_COMP) parent create only, when truly omitted and the current template/describe expose the field. This is a fixed UI setting; do not request a different choice. Disclose Hours in preview. Explicit unsupported or blank values fail. | No | resolve_absence_plan_common_lookup_name |
+| ProcessingLevelCode | A (Assignment) | New Compensatory (ORA_ANC_COMP) parent create only, when truly omitted and the current template/describe expose the field. This is a fixed UI setting; disclose Assignment in preview. Explicit unsupported or blank values fail. Other plan types retain the supplied-policy or explicit-confirmation rule. | No | resolve_absence_plan_common_lookup_name |
 | ProrationRule | N | Only when the policy supplies this value or the user explicitly confirms this named setting and value, it applies to the selected plan type, and the current contract permits it | No | resolve_absence_plan_default_profile |
 | RolloverLimitFlatAmount; TransferLimitFlatAmount | 0 | Only when the policy supplies this value or the user explicitly confirms this named setting and value, it applies to the selected plan type, and the current contract permits it | No | resolve_absence_plan_default_profile |
 | VestingPeriodUOM | C | Only when the policy supplies this value or the user explicitly confirms this named setting and value, it applies to the selected plan type, and the current contract permits it | No | resolve_absence_plan_default_profile |
@@ -89,12 +95,87 @@ When a parent UPDATE establishes a new future effective row and direct children 
 
 | Plan Type Code | Captured Examples Requiring Explicit Policy Decision | Applies When | Override User Value? | Resolver |
 |---|---|---|---|---|
-| A | AbsencePlanPeriodType C; AbsencePlanUOM H; AccrualVestingCode N; CarryOverRule ORA_ANC_NO_CARRYOVER; CeilingLimitRule N; PayRateFactor 100; RateDateRule ORA_ANC_ABS; RoundingRule ORA_ANC_RND_NONE | Examples only; include each field only when supplied or explicitly confirmed, applicable to the selected type, and current-contract-valid; never apply the profile as a bundle | No | resolve_absence_plan_default_profile |
+| A | AbsencePlanPeriodType C; AbsencePlanUOM H; AccrualVestingCode N; CarryOverRule ORA_ANC_NO_CARRYOVER; CeilingLimitRule N; PayRateFactor 100; RateDateRule ORA_ANC_ABS; RoundingRule ORA_ANC_RND_NONE | No rounding is the documented create default above; all other values are examples only; include each field only when supplied or explicitly confirmed, applicable to the selected type, and current-contract-valid; never apply the profile as a bundle | No | resolve_absence_plan_default_profile |
 | ORA_ANC_AGREE | AbsencePlanPeriodType AD; AbsencePlanUOM C; AccrualVestingCode ORA_ANC_NONE; CarryOverRule N; CeilingLimitRule ORA_ANC_NONE | Examples only; include each field only when supplied or explicitly confirmed, applicable to the selected type, and current-contract-valid; never apply the profile as a bundle | No | resolve_absence_plan_default_profile |
-| ORA_ANC_COMP | AbsencePlanPeriodType C; AbsencePlanUOM H; AccrualVestingCode ORA_ANC_NONE; CarryOverRule N; CeilingLimitRule ORA_ANC_NONE; PayRateFactor 100; RateDateRule ORA_ANC_ABS | Examples only; include each field only when supplied or explicitly confirmed, applicable to the selected type, and current-contract-valid; never apply the profile as a bundle | No | resolve_absence_plan_default_profile |
+| ORA_ANC_COMP | AbsencePlanPeriodType C; AccrualVestingCode ORA_ANC_NONE; CarryOverRule N; CeilingLimitRule ORA_ANC_NONE; PayRateFactor 100; RateDateRule ORA_ANC_ABS | UOM H and Processing Level A are the fixed create settings documented above. All values in this captured-example column still require supplied or explicitly confirmed policy, applicability and current-contract validation; never apply the profile as a bundle. | No | resolve_absence_plan_default_profile |
 | ORA_ANC_DON | AbsencePlanPeriodType C; AbsencePlanUOM H; AccrualVestingCode ORA_ANC_NONE; CarryOverRule N; CeilingLimitRule ORA_ANC_NONE; DonationType ORA_ANC_INDIVIDUAL | Examples only; include each field only when supplied or explicitly confirmed, applicable to the selected type, and current-contract-valid; never apply the profile as a bundle | No | resolve_absence_plan_default_profile |
 | N | AbsencePlanPeriodType C; AbsencePlanUOM H; AccrualVestingCode ORA_ANC_NONE; CarryOverRule N; CeilingLimitRule ORA_ANC_NONE | Examples only; include each field only when supplied or explicitly confirmed, applicable to the selected type, and current-contract-valid; never apply the profile as a bundle | No | resolve_absence_plan_default_profile |
 | Q | AbsencePlanPeriodType RB; AbsencePlanUOM H; AccrualVestingCode ORA_ANC_NONE; CarryOverRule N; CeilingLimitRule ORA_ANC_NONE; EnrollmentStartRule ASD; ManagerBalanceDisplay ORA_ANC_DONT_DISPLAY; WorkerBalanceDisplay ORA_ANC_DONT_DISPLAY; RollPeriodDurationAmount 345 | Examples only; include each field only when supplied or explicitly confirmed, applicable to the selected type, and current-contract-valid; never apply the profile as a bundle | No | resolve_absence_plan_default_profile |
+
+## Fixed Compensatory Controls (Bug 40220992)
+
+Compensatory plans use Hours (AbsencePlanUOM H) and Assignment
+(ProcessingLevelCode A). The user-confirmed Compensatory UI disables both
+controls; reviewed UI field/provider bindings corroborate create
+values H/A and the disabled expressions. These two settings are a narrow
+Compensatory exception to captured-policy defaulting, not a profile bundle.
+
+Fill only truly omitted controls for parent create, record one
+planDefaultIntents entry per applied value and copy it to Task Hook changes.
+Preserve explicit H/A. Reject any conflicting or blank requester value or
+planCreateDefaults value, even when an explicit valid row value would mask
+an invalid policy default. Never silently change Days or another UOM to Hours,
+or another Processing Level to Assignment. Explain the fixed setting before
+Data Loader preparation; the messages are owned by ora_error_handling.md.
+
+Do not apply these create defaults to maintenance. For a parent maintenance
+row that supplies either control, obtain the existing type from the verified
+plan identity and pass it as the offline input resolvedPlanTypeCode. This is
+validation evidence, never a DAT column or an extra mutation attribute.
+Unrelated identity-only maintenance receives neither context requirements
+for these controls nor create defaults. Do not repair legacy Days plans
+during an unrelated operation.
+
+## Explicit Compensatory Policy Defaults (Bug 40213380)
+
+When the requester supplies named settings and values with an instruction to
+use them when omitted, those settings are supplied policy decisions. Do not ask
+for confirmation of those same settings again. This differs from general
+permission to use unspecified defaults or treating a captured payload as policy.
+
+For an explicitly selected Compensatory plan create, pass these supplied policy
+settings in the offline preparer's top-level `planCreateDefaults` object. It
+accepts scalar policy attributes registered in the refreshed parent template;
+it is not a REST payload. The normal parent `values` always take precedence,
+including explicit `false`, zero, or a blank. A blank is never an omission;
+an invalid explicit value must fail validation rather than be repaired.
+The preparer rejects unknown or unregistered default fields before rendering,
+and rejects this object for maintenance, other plan types, or mixed operations.
+
+For the reported Compensatory case, the supplied no-ceiling setting is
+`CeilingLimitRule=ORA_ANC_NONE`. Validate Ceiling through
+`ORA_ANC_COMP_CEILING`, not the Accrual `ANC_CEIL_LMT` lookup. The Accrual
+no-ceiling code `N` is rejected for Compensatory and Donation plans, including
+when it is explicitly supplied; report the error and resolve the intended
+selection instead of silently changing the source. Other explicit ceiling
+choices still require the current type-specific lookup; offline validation
+does not establish their live validity.
+
+The regression fixture
+`tests/fixtures/compensatory-policy-defaults.json` under the offering contains
+the 60 supplied scalar policy settings for this bug, including the no-ceiling
+setting. It is synthetic test input, not current target metadata or a default
+profile to activate automatically. `AccrualPeriodFrequency=PM` may enter this
+object only as a supplied named policy decision; it never substitutes for an
+explicit repeating-period selection or its resolved relationship.
+
+Keep the requested Plan Name, selected Plan Type, target-resolved Legislation
+and Legislative Data Group, confirmed operation dates, independently resolved
+`requestedStatus`, and resolved DFF context in their existing intake paths.
+Never copy the example plan name, LDG ID, or `US` flex context into reusable
+defaults. The preparer excludes identity, jurisdiction, status, dates, calendar
+anchors and flexfield contexts from `planCreateDefaults`. Active remains the
+existing omitted-status default; the supplied US jurisdiction still needs its
+normal target resolution. Children retain their own preparation and validation.
+
+Every applied default is retained in `planDefaultIntents` with `rowIndex`,
+`path`, `before`, `after`, and a business-label `reason`. Copy these entries to
+the defaulting Task Hook's `changes`; they are model evidence, never DAT
+columns. Verify the exact DAT or final ZIP using the retained model. Verification
+rejects a default that is missing, blank or changed even when both the model's
+row and DAT were edited to match. Live template/describe freshness, applicable
+lookups, policy traceability and the existing immutable `core.data-loader`
+approval remain required; this offline preparation does not execute a load.
 
 ## Values That Must Not Be Defaulted From a Capture
 
@@ -116,4 +197,8 @@ When a parent UPDATE establishes a new future effective row and direct children 
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| AP.APPLY_DEFAULTS | step | 80 | apply_default | applied_or_not_needed->AP.ENFORCE_DESIGN;unresolved->AP.HANDLE_ISSUE | AP.REFRESH_DESCRIBE | stop | Apply every applicable omitted default to the normalized DAT value set after the current template and describe contract pass |
+| AP.APPLY_DEFAULTS | step | 80 | apply_default | applied_or_not_needed->AP.ENFORCE_DESIGN;unresolved->AP.HANDLE_ISSUE | AP.REFRESH_DESCRIBE | stop | Apply every applicable omitted default, including Compensatory fixed H/A controls, to the normalized DAT value set after the current template and describe contract pass; reject conflicting supplied controls or policy defaults rather than overwriting them |
+
+## Accrual Rounding Acceptance Evidence
+
+Live matrix and formula Accrual plan creates both failed without a Rounding Rule. A direct REST diagnostic returned `You must enter the RoundingRule attribute.` Adding No rounding yielded successful REST creation and two successful Data Loader creates, with independent parent, matrix-band and formula readback. Apply this default only to new Accrual parents; do not infer rounding defaults for other types or rewrite maintenance rows. This evidence proves setup creation, not employee accrual calculation.

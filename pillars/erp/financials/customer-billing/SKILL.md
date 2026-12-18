@@ -83,6 +83,9 @@ required_setup_tasks:
   - "AR_MANAGE_REMIT_TO_ADDRESSES"
   - "AR_MANAGE_AUTOACCOUNTING_RULES"
   - "AR_MANAGE_STANDARD_MEMO_LINES"
+  - "ORA_MANAGE_USER_DEFINED_RULES_FOR_RECEIVABLES"
+  - "AR_MANAGE_REVENUE_SCHEDULING_RULES"
+  - "AR_MANAGE_BALANCE_FORWARD_BILLING_CYCLES"
 applicability:
   industries:
     - "All"
@@ -119,6 +122,9 @@ Use this functional-area skill after Financials scope is confirmed and the proje
 5. [Manage Remit to Addresses](manage-remit-to-addresses/SKILL.md) (`AR_MANAGE_REMIT_TO_ADDRESSES`)
 6. [Manage AutoAccounting Rules](manage-autoaccounting-rules/SKILL.md) (`AR_MANAGE_AUTOACCOUNTING_RULES`)
 7. [Manage Standard Memo Lines](manage-standard-memo-lines/SKILL.md) (`AR_MANAGE_STANDARD_MEMO_LINES`)
+8. [Manage User-Defined Rules for Receivables](manage-user-defined-rules-for-receivables/SKILL.md) (`ORA_MANAGE_USER_DEFINED_RULES_FOR_RECEIVABLES`)
+9. [Manage Revenue Scheduling Rules](manage-revenue-scheduling-rules/SKILL.md) (`AR_MANAGE_REVENUE_SCHEDULING_RULES`)
+10. [Manage Balance Forward Billing Cycles](manage-balance-forward-billing-cycles/SKILL.md) (`AR_MANAGE_BALANCE_FORWARD_BILLING_CYCLES`)
 
 ## Customer Natural-Language Routing
 

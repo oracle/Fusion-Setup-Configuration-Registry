@@ -152,6 +152,11 @@ A task-local `scripts/task_adapter.py` owns only its workbook mapping, reference
 lookups, payload construction, and business-field verification. Do not add task
 rules to the shared runner.
 
+These six runners require independent private service-origin enrollment before
+target fingerprinting and every REST call. Follow the
+[temporary service-origin guard](references/service-origin-guard.md) prerequisite
+and Core ownership limits; a profile URL or preview checksum is not enrollment.
+
 ## Inputs
 
 - `implementation_objective`
@@ -231,11 +236,18 @@ owned by their declared Core services.
 
 ### Typed REST read failures
 
-`scripts/rest_client_status.py` delegates to the existing Core REST client and
-returns a small JSON error envelope based on its typed HTTP exception. The
+`scripts/rest_client_status.py` wraps public Core parsing, authentication and
+HTTP functions with Field Service recipient validation. Approved independently
+enrolled profiles can execute with the current Core client. The temporary
+client/retry loop is covered by the bounded `FS-ORIGIN-ARCH-001` exception in
+[service-origin-guard.md](references/service-origin-guard.md#temporary-architecture-exception-fs-origin-arch-001).
+It rechecks trust before token acquisition, renewal and each dispatch. It returns a small JSON error envelope
+based on Core's typed HTTP exception. The
 shared task runner treats only an authoritative numeric HTTP 404 as absence.
 Response-body text and authentication diagnostics cannot establish a creation
-baseline. The adapter adds no authentication, transport, or retry mechanism.
+baseline. Authentication and HTTP transport remain in Core. Origin-authorization
+errors stop the batch; approved read retries retain Core's one-renewal policy,
+and writes are never automatically retried.
 
 ### Immutable preview evidence
 

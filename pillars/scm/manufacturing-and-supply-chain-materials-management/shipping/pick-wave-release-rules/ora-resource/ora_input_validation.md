@@ -11,7 +11,7 @@ Source: Redwood Pick Wave Release Rules page and dynamic layout.
 ## Field Validation
 
 | Check | What Happens | Applies When | Resolver |
-|---|---|---|
+|---|---|---|---|
 | Checkbox flag normalization | Normalize Y, Yes, True, Checked, and selected to `true`. Normalize N, No, False, Unchecked, and blank to `false`. Preserve already-normalized lowercase `true` or `false`. | PriorReservationsFlag, IncludeAssignedLinesFlag, AutoPickConfirmFlag, AutoShipOnPickConfirmFlag, CreateShipmentsFlag, AppendShipmentsFlag, or AutomaticallyPackFlag is supplied | |
 | Active and range-date timestamp normalization | Normalize a supplied Start Date, End Date, From Requested Date, From Scheduled Ship Date, To Requested Date, or To Scheduled Ship Date to the BO timestamp format `YYYY-MM-DDTHH:MI:SS.sss+hh:mm`. For example, `9/9/26 12:00 AM` becomes `2026-09-09T00:00:00.000+00:00`. Do not serialize these values as Excel date serials, date-only values, or timestamps without milliseconds. | StartDateActive, EndDateActive, FromRequestedDate, FromScheduledShipDate, ToRequestedDate, or ToScheduledShipDate is supplied | |
 | Pick-from field omission | When Pick From Subinventory is null, blank, or not supplied, omit `PickFromSubinventory` and `PickFromLocator` from DAT `METADATA` and do not serialize empty placeholders. | Pick From Subinventory is not supplied | |

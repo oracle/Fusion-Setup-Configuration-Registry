@@ -19,7 +19,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "HCM workforce time management pillar team"
-version: "0.1.1"
+version: "0.1.2"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -90,6 +90,10 @@ required_privileges: []
 
 # Time Rule Sets Setup Task Guidance
 
+## Mandatory Restriction Gate
+
+Before task processing, read [Mandatory Restrictions](ora-resource/ora_design_enforcement.md) and its Restriction Sources. Apply that pre-execution gate to every requested update, field clear and deletion, including direct invocation, prepared-artifact handoff and resumed work. Recheck before preparation and execution when intent, target or evidence changes. Keep the existing graph, release-first order, declared evidence reads and provider approval ownership; passing this gate grants no additional operation or route. Follow its blocked-request disclosure without silently omitting any requested change.
+
 ## Purpose
 
 Provides task-specific setup planning, routing, export, import, and validation guidance for `Time Rule Sets` under `Time and Labor Rules`.
@@ -129,6 +133,57 @@ Use this skill when planning, sequencing, exporting, importing, or validating se
 2. Validate setup task data with `shared.validation.setup-data-validator`.
 3. Validate reference data with `shared.validation.reference-data-validator`.
 4. Import setup task data with `core.data-loader`.
+
+## Search, Suggest, and Choose
+
+Before preparing a new Rule Set, search using the information the user has
+provided, including a policy expressed in plain language. Obtain current Time
+Rule Sets and, when needed to understand member behavior, Time Rules through
+`shared.setup-export.task-level-export`. Use `find_rule_set_candidates` in
+`ora-resource/ora_reference_lookups.md`. Do not require a complete creation
+form before searching. Missing details are unknown, not mismatches, and
+creation defaults must not be used as search criteria.
+
+Suggest relevant existing sets, explain why they may fit, and show material
+differences and unknowns. Ask whether to reuse a selected existing set or create
+a new one. Multiple candidates do not block the option to create. If none is
+found, explain that no candidate was found using the supplied details and ask
+whether to proceed with creation; do not claim that a partial search proves no
+equivalent set exists.
+
+If the user chooses reuse, verify the selected set against their requirement,
+asking only for details needed to resolve suitability. Return the saved set
+without modifying it. If the user chooses creation, collect only missing
+creation details and continue the existing validation, dependency, preview,
+and import workflow, including supported missing Time Rule preparation.
+A similar existing set is advisory and does not prevent deliberate creation.
+The new set must still use a unique name; a conflicting name requires correction.
+The choice to create does not replace the exact Data Loader import approvals.
+
+For example, search a request for weekly maximum hours with an error outcome
+using those details. A candidate with a 40-hour threshold may be suggested, but
+40 is its setting, not an assumed user requirement. Disclose an unspecified
+threshold and ask for it when needed for reuse verification or creation.
+
+Persist candidate evidence and the user's choice with the existing task
+validation artifacts and normalized intent. Do not repeat the choice for an
+unchanged resumed request or its approved parent/member continuation. A material
+change to the requirement needs a refreshed search and choice. Explicit updates
+and existing-parent member-association requests retain their supported routes;
+this flow does not turn reuse into an update.
+
+## Effective Start Date Confirmation
+
+Do not default the effective start date to the current date. After the user
+chooses creation, or for an explicit update or member addition, collect the
+applicable effective start date if missing, present the exact date, and require
+explicit confirmation through `RULESET.CONFIRM_EFFECTIVE_DATE` before preparing
+an import. A supplied date alone is not confirmation. Record the confirmed date
+with the existing validation artifacts and show it in the Complete Summary.
+Preserve its confirmation for an unchanged resumed request and parent/member
+continuation; a changed date requires fresh confirmation and reapproval of any
+changed archive. Keep the existing Data Loader approvals. Initial candidate
+search still uses available information without requiring a date upfront.
 
 ## Approved New Rule Set Orchestration
 
@@ -206,6 +261,32 @@ never select, copy, or mutate an existing Rule Set row as a template.
 
 Validation failure is an approval blocker. Rebuild and validate a new archive;
 never relabel an invalid ZIP as approved.
+
+## Nested Rule Set Members
+
+An existing Time Rule Set can be added to another Rule Set through the same
+member-only FSM stage. Use `MemberType=RULESET` and the verified child name in
+`RuleSetName1`; leave `RuleName` blank. Resolve both Rule Sets by exact name in a
+fresh authoritative Time Rule Sets export and require committed unique IDs,
+matching rule types, compatible effective dates, and no existing relationship.
+Traverse all exported `RULESET` edges from the child to reject self, direct,
+and indirect cycles. An unresolved nested edge blocks preparation.
+For this assisted lookup, build an adjacency map keyed by committed exported
+`RuleSetUnqId`. Resolve each `RULESET` row's `RuleSetName1` to exactly one
+exported child; fail closed if an edge cannot be resolved. Starting at the
+requested child, traverse reachable children. Reject the proposed edge if the
+parent is reachable. Record the compared IDs, types, intervals, existing
+membership, and traversal result in the task-rule preview. No task-local script
+is required for this evaluation.
+
+For an existing parent, preserve its exported members and choose the next
+unused positive `ProcessingOrder`; do not reimport or overwrite the parent or
+its existing members. Build a member-only ZIP from normalized intent and the
+fresh `ORA_HWM_RULE_SET_MBR.csv` header plus unchanged metadata. Run the task
+lookup and input rules, validate the exact ZIP through `core.data-loader`,
+present its business summary and clickable package link, and obtain its own
+exact approval before upload. Verify the `RULESET` member and child name in a
+refreshed authoritative export after terminal import success.
 
 
 ## Inputs

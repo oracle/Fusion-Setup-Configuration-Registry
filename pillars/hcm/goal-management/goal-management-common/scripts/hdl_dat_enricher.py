@@ -224,6 +224,21 @@ def _prepare_file(filename: str, content: bytes, profile: str, context: dict[str
                 if row.get(field) and row[field] != value:
                     raise HdlDatValidationError(f"{key}: supplied {field} conflicts with requested semantic value.")
                 additions[field] = (value, "verified semantic mapping")
+        if operation == "create" and profile in {"goal_plan", "goal_plan_template_goal"} and item["object"] == "Goal":
+            from goal_business_rules import goal_edit_permission_mapping, resolve_goal_edit_permission
+            try:
+                field, codes = goal_edit_permission_mapping(context, "Goal")
+                requested = context.get("resolvedSemanticValues", {}).get(key, {})
+                desired = resolve_goal_edit_permission(requested)
+                if field in row:
+                    if row[field] not in codes.values():
+                        raise ValueError("Explicit goal edit permission must be a mapped boolean")
+                    if "AllowKeyAttrUpdateFlag" in requested and row[field] != codes[desired]:
+                        raise ValueError("Goal edit permission conflicts with requested value")
+                else:
+                    additions[field] = (codes[desired], "explicit intent" if "AllowKeyAttrUpdateFlag" in requested else "No (default): HR plan-goal create")
+            except ValueError as exc:
+                raise HdlDatValidationError(str(exc)) from exc
         if operation == "create" and key in create_locations:
             resolved_owner = (additions.get("SourceSystemOwner", (None,))[0]
                               if context.get("resolutionContract") else None)

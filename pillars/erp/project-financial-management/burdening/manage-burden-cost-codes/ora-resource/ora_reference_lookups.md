@@ -89,7 +89,7 @@ requirement for this Grants check and no UI fallback if REST is unavailable.
 Bind the actual client result to the selected HTTPS origin, exact task and current
 run, with response time including UTC offset, successful read/completeness and
 a sanitized evidence reference. Require a read after target selection and no
-later than evaluation; reacquire after target/run changes or session loss.
+later than evaluation; reacquire when fresh validation is required after target/run changes or invalidated approval state. A process restart alone does not replace the installed Loader's persisted-artifact verification.
 
 Insufficient caller-supplied evidence is not itself a completed lookup result.
 When valid current-run authority is unavailable, obtain it through the declared

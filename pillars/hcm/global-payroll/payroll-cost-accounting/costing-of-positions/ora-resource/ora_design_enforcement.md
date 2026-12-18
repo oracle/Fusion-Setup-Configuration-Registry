@@ -1,5 +1,17 @@
 # Position Costing Design Enforcement
 
+## Minimum Release Design Rules
+
+| Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
+|---|---|---|---|---|---|
+| Minimum-release eligibility is checked by PCP.CHECK_RELEASE | Blocker | find_target_environment_release | Current releaseVersion is missing, malformed, unverified for the exact target, or lower than 11.13.26.10.0 | Compare the five numeric components as an integer tuple against (11, 13, 26, 10, 0), inclusively; never compare version strings lexicographically. A lower release is unavailable; unknown or invalid evidence is blocked. Stop at PCP.RELEASE_BLOCKED before task input validation, costing or reference reads, metadata, sample generation, export, preparation, preview, approval, or import. No waiver, alternate route, or registry-readiness override may bypass eligibility. | No |
+
+## Minimum Release Lookup Requirements
+
+| Resolver | When Required | Values Needed | Source File |
+|---|---|---|---|
+| find_target_environment_release | Every task operation before task-specific reads or artifacts | Verified current target releaseVersion and target identity | ora_reference_lookups.md |
+
 ## Enforcement Order
 
 | Sequence | Step | What Must Happen |
@@ -52,4 +64,9 @@
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
+| PCP.CHECK_RELEASE | decision | 2 | design_enforcement | supported->PCP.VALIDATE_INPUT;unsupported->PCP.RELEASE_BLOCKED;blocked->PCP.RELEASE_BLOCKED | PCP.LOOKUP_RELEASE | stop | Every task operation; evaluate only minimum-release eligibility, not later costing design rules |
 | PCP.ENFORCE_DESIGN | decision | 50 | design_enforcement | query_only->PCP.VERIFY_QUERY;ready_create->PCP.HDL_GATE_CREATE;ready_update->PCP.HDL_GATE_UPDATE;ready_correct_merge->PCP.HDL_GATE_CORRECT_DELETE;ready_correct_delete->PCP.HDL_GATE_CORRECT_DELETE;ready_end_date->PCP.HDL_GATE_END_DATE;ready_zap->PCP.HDL_GATE_ZAP;blocked->PCP.HANDLE_ERROR | PCP.APPLY_DEFAULTS | stop | Select exactly one query, Create, Update, one-action Correct MERGE or physical DELETE, End Date, or Zap branch before package handoff. Missing Correct MERGE sequence input takes the blocked path and requests the value from the user. |
+
+## Minimum Release Enforcement Source
+
+- Developer instruction: all Payroll Cost Accounting tasks must be unavailable in environments below 11.13.26.10.0. Only release-discovery preflight may run before eligibility passes. Informational help may explain availability without executing the tasks.

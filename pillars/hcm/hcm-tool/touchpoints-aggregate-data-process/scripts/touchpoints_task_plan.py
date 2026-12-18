@@ -4,17 +4,27 @@ This module plans owner handoffs. It never authorizes or performs a Fusion write
 """
 from __future__ import annotations
 from touchpoints_feedback_profiles import KEY as FEEDBACK_PROFILES, prerequisite, profile_baseline
+from touchpoints_enablement import (
+    KEY as ENABLEMENT, baseline as enablement_baseline,
+    prerequisite as enablement_prerequisite, profile_administration_only,
+)
+from touchpoints_pulse_surveys import (
+    OWNER as SURVEY_OWNER, IDENTITY as SURVEY_IDENTITY, QUESTIONNAIRE,
+    intake as survey_intake, fallback as survey_fallback, verified as survey_verified,
+)
 
 BUILTINS = ("profiles", "checkins", "feedback", "surveys", "nudges", "readiness", "full", "daily")
 ROUTES = {"profiles": "profile-provider", "checkins": "data-loader", "feedback": "rest",
-          "surveys": "manual-ui", "nudges": "manual-ui", "readiness": "confirmation",
+          "surveys": "data-loader", "nudges": "manual-ui", "readiness": "confirmation",
           "full": "ess", "daily": "ess"}
 IDENTITIES = {
+    "surveys": SURVEY_IDENTITY,
     "checkins": ("ORA_MANAGE_CHECK_IN_TEMPLATES", "Check-In Templates", "Performance Management", "Check-in Template"),
     "feedback": ("ORA_HRA_FEEDBACK_TEMPLATES", "Feedback Templates", "Performance Management", "Requested Feedback Template"),
     "full": ("CUSTOM_AGGREGATE_ORACLE_TOUCHPOINTS_DATA", "Aggregate Oracle Touchpoints Data", "HCM Tool", "Touchpoints Aggregate Data Process"),
 }
 OWNERS = {
+    "surveys": SURVEY_OWNER,
     "profiles": "core.fusion-api.apps-common.profile-options",
     "checkins": "hcm.performance-management.check-in-template.check-in-templates",
     "feedback": "hcm.performance-management.requested-feedback-template.feedback-templates",
@@ -48,7 +58,7 @@ def dependent_tasks(state):
         if not row.get("required_by"):
             raise ValueError(f"{key}: an actual consuming task is required")
         result[key] = dict(row)
-    known = set(BUILTINS) | set(result)
+    known = set(BUILTINS) | set(result) | {QUESTIONNAIRE}
     for key, row in result.items():
         if any(x not in known or x == key for x in row.get("required_by", []) + row.get("depends_on", [])):
             raise ValueError(f"{key}: unknown or self dependency")
@@ -83,6 +93,33 @@ def enrich_plan(plan, state, attested):
     """One plan drives row presentation, provisioning and owner handoffs."""
     extras = dependent_tasks(state)
     selected = {r["key"] for r in plan["tasks"]}
+    if ENABLEMENT in extras:
+        raise ValueError("Touchpoints enablement prerequisite is automatic; do not supply a duplicate task")
+    plan["touchpoints_enablement_baseline"] = enablement_baseline(state, attested)
+    plan["touchpoints_enablement_required"] = not profile_administration_only(plan, state)
+    if plan["touchpoints_enablement_required"]:
+        automatic = enablement_prerequisite(state, attested, selected)
+        if automatic:
+            extras[ENABLEMENT] = automatic
+    if "surveys" in selected:
+        if QUESTIONNAIRE in extras:
+            raise ValueError("Survey questionnaire prerequisite is automatic; do not supply a duplicate task")
+        survey = next(r for r in plan["tasks"] if r["key"] == "surveys")
+        survey["fallback"] = survey_fallback(state)
+        # Retain a provisioned prerequisite on completion so its task/context is
+        # not silently removed from an existing Run Book.
+        if survey["disposition"] == "configure" or QUESTIONNAIRE in state.get("runbook", {}).get("bindings", {}):
+            requirements, missing, automatic = survey_intake(state, attested)
+            survey["requirements"] = requirements
+            if survey["disposition"] == "configure":
+                survey["missing_inputs"] = sorted(set(survey["missing_inputs"] + missing))
+                survey["delegate_configuration"] = not survey["missing_inputs"]
+                if survey["missing_inputs"]:
+                    survey["status"] = "Blocked — input needed"
+            survey["setup_verified"] = survey_verified(
+                state.get("dependencies", {}).get("surveys", {}).get("setup_evidence", {}), state, attested)
+            if automatic:
+                extras[QUESTIONNAIRE] = automatic
     if "feedback" in selected:
         plan["feedback_profile_baseline"] = profile_baseline(state, attested)
         automatic = prerequisite(state, attested)
@@ -101,19 +138,22 @@ def enrich_plan(plan, state, attested):
     for key in sorted(needed):
         source = extras[key]
         disposition = source.get("disposition", "configure")
-        if disposition not in ("configure", "completed", "not_applicable"):
+        if disposition not in ("configure", "completed", "not_applicable") and not (
+                key == QUESTIONNAIRE and disposition == "already_configured"):
             raise ValueError(f"{key}: unsupported prerequisite disposition")
         evidence = source.get("evidence", {})
         resolved = attested(evidence, state) and (
             disposition == "completed" and bool(evidence.get("verification_reference"))
+            or key == QUESTIONNAIRE and disposition == "already_configured"
             or disposition == "not_applicable" and bool(evidence.get("reason")))
         missing = source.get("missing_inputs", [])
         if not isinstance(missing, list) or any(not isinstance(x, str) or not x.strip() for x in missing):
             raise ValueError(f"{key}: invalid missing business inputs")
         rows.append({**source, "disposition": disposition, "resolved": bool(resolved),
                      "status": "Completed — verified" if resolved and disposition == "completed" else
+                               "Completed — user confirmed" if resolved and disposition == "already_configured" else
                                "Not Applicable — user confirmed" if resolved else "Pending configuration",
-                     "proposed_runbook_status": "completed" if resolved and disposition == "completed" else
+                     "proposed_runbook_status": "completed" if resolved and disposition in ("completed", "already_configured") else
                                                 "not-applicable" if resolved else "open",
                      "missing_inputs": missing, "delegate_configuration": not resolved and not missing})
     included = {r["key"] for r in rows}
@@ -126,6 +166,8 @@ def enrich_plan(plan, state, attested):
             row["catalog_identity"] = {"task_code": code, "task_name": name, "offering": offering, "functional_area": area}
         edges = set(row.get("depends_on", []))
         edges |= {k for k in needed if key in extras[k]["required_by"]}
+        if ENABLEMENT in included and key != ENABLEMENT:
+            edges.add(ENABLEMENT)
         if any(x not in included for x in edges):
             raise ValueError(f"{key}: selected prerequisite requires an absent task; resolve scope explicitly")
         if row["execution_route"] not in ("profile-provider",) and key not in ("full", "daily", "readiness"):
@@ -191,6 +233,8 @@ def execution_checkpoints(plan, state):
         checkpoint = {"key": key, "owner_skill_id": task.get("owner_skill_id"),
                       "execution_route": task["execution_route"], "write_authorized": False,
                       "user_action_required": False}
+        if key == "surveys":
+            checkpoint["fallback"] = task["fallback"]
         result = outcomes.get(key, {})
         if not isinstance(result, dict): raise ValueError(f"{key}: invalid task outcome")
         if resolved:
@@ -198,11 +242,26 @@ def execution_checkpoints(plan, state):
             completed.add(key)
         elif set(task["depends_on"]) - completed:
             checkpoint.update(state="awaiting_dependencies", waiting_for=sorted(set(task["depends_on"]) - completed))
+        elif key == "surveys" and task.get("setup_verified"):
+            checkpoint.update(state="awaiting_manual_completion", user_action_required=True,
+                              remaining_work="Review Draft and complete survey settings, activation and assignment",
+                              documentation_links=task["fallback"]["documentation_links"])
         elif task.get("missing_inputs") or task.get("disposition") == "unknown":
             checkpoint.update(state="awaiting_business_input", user_action_required=True)
         elif result.get("issue"):
             if not isinstance(result["issue"], dict): raise ValueError(f"{key}: invalid owner issue")
             checkpoint.update(classify_issue(result["issue"]))
+            if key == "surveys" and task["fallback"]["available"]:
+                classification = task["requirements"].get("classification", {})
+                if (classification.get("status") == "verified"
+                        and result["issue"].get("kind") == "route_capability"
+                        and result["issue"].get("responsible_skill_id") == SURVEY_OWNER):
+                    checkpoint.update(state="awaiting_owner_fix", user_action_required=False,
+                                      responsible_skill_id=SURVEY_OWNER,
+                                      responsible_team="Pulse Survey Foundation",
+                                      remaining_work="Provide a supported transport mapping for the verified survey classification")
+                else:
+                    checkpoint.update(state="awaiting_manual_completion", user_action_required=True)
         elif key == "readiness":
             checkpoint.update(state="awaiting_business_input", user_action_required=True)
         elif key == "daily" and not plan["daily_ready_for_preview"]:

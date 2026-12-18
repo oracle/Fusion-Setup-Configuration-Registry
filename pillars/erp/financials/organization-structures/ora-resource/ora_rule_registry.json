@@ -195,7 +195,7 @@
             "BU.VALIDATE"
           ],
           "on_failure": "stop",
-          "applies_when": "Input validation passes; apply only an exactly resolved existing Default Set and documented Business Unit defaults when the user did not supply a value. A Create New request remains blocked until it is created through its separate approved route and re-resolved.",
+          "applies_when": "Input validation passes; apply only an exactly resolved existing Default Set and documented Business Unit defaults when the user did not supply a value. A Create New request remains blocked until its delegated Performance Management task import succeeds and the saved set is re-resolved.",
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
@@ -315,11 +315,11 @@
           "action_type": "collect_input",
           "execution_route": "local",
           "transitions": {
-            "complete": "BUSA.VALIDATE"
+            "complete": "BUSA.SCOPE"
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "A Business Unit set assignment is requested",
+          "applies_when": "A Business Unit set assignment is requested; carry every in-scope group-to-set mapping from task input, approved blueprint and current-workflow decisions",
           "source": {
             "file": "ora_input_intake.md",
             "anchor": "task-nodes",
@@ -331,20 +331,20 @@
           }
         },
         {
-          "id": "BUSA.VALIDATE",
+          "id": "BUSA.SCOPE",
           "node_type": "step",
           "sequence": 2,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
-            "valid": "BUSA.READY",
+            "valid": "BUSA.VALIDATE",
             "invalid": "BUSA.BLOCKED"
           },
           "prerequisites": [
             "BUSA.INTAKE"
           ],
           "on_failure": "stop",
-          "applies_when": "A set-assignment request has been collected; select BUSA_FSM_ADD_OVERRIDE_V1 before maintenance-only key/date gates, verify current group/set/assignment state and preserve requested scope; otherwise validate BUSA_FSM_PARENT_KEY_V1 with its exact current values.",
+          "applies_when": "Reconcile task input, approved blueprint and current-workflow decisions into the complete in-scope BU/group/target-set mapping with source references. For opted-in new-BU initialization use the complete live catalog filtered to determinant type BU and overlay approved overrides. Otherwise retain the expressly requested scope, including default-only or named assignments. Never derive overrides from enabled functions. Block assignment preparation on missing required groups, unresolved sets, incomplete evidence or conflicting targets.",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
@@ -356,9 +356,34 @@
           }
         },
         {
+          "id": "BUSA.VALIDATE",
+          "node_type": "step",
+          "sequence": 3,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "BUSA.READY",
+            "invalid": "BUSA.BLOCKED"
+          },
+          "prerequisites": [
+            "BUSA.SCOPE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validate every in-scope mapping against current group/set/assignment evidence; distinguish inherited default from explicit override and classify satisfied, missing, different or unverified. Select BUSA_FSM_ADD_OVERRIDE_V1 before maintenance-only key/date gates; otherwise validate BUSA_FSM_PARENT_KEY_V1. Preserve unrelated scope; readiness is not post-import completion.",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 59
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
           "id": "BUSA.READY",
           "node_type": "terminal",
-          "sequence": 3,
+          "sequence": 4,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -366,7 +391,7 @@
             "BUSA.VALIDATE"
           ],
           "on_failure": "stop",
-          "applies_when": "Applicable validation, dependencies and the current task contract are verified; return readiness to the caller; this terminal does not authorize a write",
+          "applies_when": "Every in-scope mapping passed preparation validation and the current task contract is verified; return readiness to the caller. This terminal does not authorize a write or certify saved overrides; final reconciliation follows the task workflow",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
@@ -380,15 +405,15 @@
         {
           "id": "BUSA.BLOCKED",
           "node_type": "terminal",
-          "sequence": 4,
+          "sequence": 5,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
           "prerequisites": [
-            "BUSA.VALIDATE"
+            "BUSA.INTAKE"
           ],
           "on_failure": "stop",
-          "applies_when": "Assignment values are missing or reference resolution is ambiguous",
+          "applies_when": "Required mapping values are missing or conflicting, reference resolution is ambiguous or the selected contract fails",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
@@ -446,7 +471,7 @@
             "SPR.INTAKE"
           ],
           "on_failure": "stop",
-          "applies_when": "A service-provider request has been collected; select SPR_FSM_ADD_RELATIONSHIP_V1 before technical-key/date and complete relationship-read gates; classify first-submission assurance separately from globally read absence; otherwise require supported maintenance evidence.",
+          "applies_when": "A service-provider request has been collected. Evaluate SPR_FSM_ADD_RELATIONSHIP_V1 first. If either BU was created with a specified location, verify the saved locations and exact parent keys and dates using the saved-location contract. Record first-submission assurance separately from a relationship read.",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
@@ -471,7 +496,7 @@
             "SPR.VALIDATE"
           ],
           "on_failure": "stop",
-          "applies_when": "Input validation passes; select SPR_FSM_ADD_RELATIONSHIP_V1 and omit unprovided party keys/dates under its tested contract, or preserve supported maintenance keys. Never guess a suffix. Default omitted AnyProvidersFlag to N only in its matching contract; qualified active first link uses Y.",
+          "applies_when": "Input validation passes. Use the SPR_FSM_ADD_RELATIONSHIP_V1 location-free omissions or carry verified saved locations and exact organization keys and dates in its saved-location form. For an active named link, use AnyProvidersFlag N and ActiveFlag Y.",
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",

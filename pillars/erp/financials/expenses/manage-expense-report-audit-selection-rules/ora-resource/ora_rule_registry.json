@@ -1,0 +1,207 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "EXM_MANAGE_EXPENSE_REPORT_AUDIT_RULES",
+      "task_name": "Manage Expense Report Audit Selection Rules",
+      "start_node": "EXMAS_INPUT",
+      "nodes": [
+        {
+          "id": "EXMAS_INPUT",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "success": "EXMAS_LOOKUPS",
+            "failure": "EXMAS_RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Selected task preparation",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 48
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "EXMAS_LOOKUPS",
+          "node_type": "step",
+          "sequence": 2,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "success": "EXMAS_DEP",
+            "failure": "EXMAS_RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "EXMAS_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Selected task preparation",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 49
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "EXMAS_DEP",
+          "node_type": "step",
+          "sequence": 3,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "success": "EXMAS_DEFAULT",
+            "failure": "EXMAS_RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "EXMAS_LOOKUPS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Selected task preparation",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 46
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "EXMAS_DEFAULT",
+          "node_type": "step",
+          "sequence": 4,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "success": "EXMAS_DESIGN",
+            "failure": "EXMAS_RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "EXMAS_DEP"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Selected task preparation",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 37
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "EXMAS_DESIGN",
+          "node_type": "step",
+          "sequence": 5,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "success": "EXMAS_HANDOFF",
+            "failure": "EXMAS_RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "EXMAS_DEFAULT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Selected task preparation",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 49
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "EXMAS_HANDOFF",
+          "node_type": "step",
+          "sequence": 6,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "success": "EXMAS_READY",
+            "failure": "EXMAS_RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "EXMAS_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Current core governance handoff",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 62
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "EXMAS_READY",
+          "node_type": "terminal",
+          "sequence": 7,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "EXMAS_HANDOFF"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Preparation only; not import approval",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 63
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "EXMAS_RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 8,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Any failed or incomplete prerequisite",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 64
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

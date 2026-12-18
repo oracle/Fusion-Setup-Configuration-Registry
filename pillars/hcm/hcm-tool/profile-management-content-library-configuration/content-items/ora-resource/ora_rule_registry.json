@@ -5,12 +5,35 @@
     {
       "task_code": "HRT_MANAGE_PROFILE_CONTENT_ITEMS",
       "task_name": "Content Items",
-      "start_node": "CI.CAPTURE_CONFIGURATION",
+      "start_node": "HRT_MANAGE_PROFILE_CONTENT_ITEMS.SOURCE_MODE",
       "nodes": [
+        {
+          "id": "HRT_MANAGE_PROFILE_CONTENT_ITEMS.SOURCE_MODE",
+          "node_type": "decision",
+          "sequence": 1,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "generated_configuration": "CI.CAPTURE_CONFIGURATION",
+            "native_source": "HRT_MANAGE_PROFILE_CONTENT_ITEMS.NATIVE.VALIDATE"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Classify from trusted request and confirmed native format; requirements/guided workbooks and pillar-generated packages follow generated_configuration",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "native-source-task-nodes",
+            "line": 74
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
         {
           "id": "CI.CAPTURE_CONFIGURATION",
           "node_type": "decision",
-          "sequence": 1,
+          "sequence": 2,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
@@ -25,7 +48,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 49
+            "line": 52
           },
           "readiness": {
             "status": "ready",
@@ -35,7 +58,7 @@
         {
           "id": "CI.CHECK_DEPENDENCIES",
           "node_type": "decision",
-          "sequence": 2,
+          "sequence": 3,
           "action_type": "resolve_dependency",
           "execution_route": "local",
           "transitions": {
@@ -57,7 +80,7 @@
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 47
+            "line": 50
           },
           "readiness": {
             "status": "ready",
@@ -67,7 +90,7 @@
         {
           "id": "CI.SELECT_EVIDENCE_PROVIDER",
           "node_type": "decision",
-          "sequence": 3,
+          "sequence": 4,
           "action_type": "resolve_dependency",
           "execution_route": "local",
           "transitions": {
@@ -83,7 +106,7 @@
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 48
+            "line": 51
           },
           "readiness": {
             "status": "ready",
@@ -93,7 +116,7 @@
         {
           "id": "CI.CHECK_REST_EXACT_EXISTING",
           "node_type": "step",
-          "sequence": 4,
+          "sequence": 5,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -108,7 +131,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 45
+            "line": 48
           },
           "readiness": {
             "status": "ready",
@@ -118,26 +141,26 @@
         {
           "id": "CI.CHECK_EXACT_EXISTING",
           "node_type": "decision",
-          "sequence": 5,
+          "sequence": 6,
           "action_type": "evaluate_result",
           "execution_route": "local",
           "transitions": {
-            "exact_from_customer": "CI.RETURN_EXACT_DUPLICATE",
-            "exact_from_seeded": "CI.RETURN_BLOCKED",
-            "exact_from_rest": "CI.RETURN_EXACT_DUPLICATE",
+            "exact_from_customer": "CI.ENFORCE_DESIGN",
+            "exact_from_seeded": "CI.ENFORCE_DESIGN",
+            "exact_from_rest": "CI.ENFORCE_DESIGN",
             "not_found": "CI.ENFORCE_DESIGN",
-            "multiple_exact": "CI.RETURN_BLOCKED",
-            "evidence_unavailable": "CI.RETURN_BLOCKED"
+            "multiple_exact": "CI.ENFORCE_DESIGN",
+            "evidence_unavailable": "CI.ENFORCE_DESIGN"
           },
           "prerequisites": [
             "CI.SELECT_EVIDENCE_PROVIDER"
           ],
           "on_failure": "stop",
-          "applies_when": "The selected provider returned complete normalized exact evidence and the owning type is exact",
+          "applies_when": "FSM duplicate-only check is advisory, including existing, ambiguous or unavailable evidence; no export is required solely for this check. Non-FSM routes retain their own identity gates.",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 46
+            "line": 49
           },
           "readiness": {
             "status": "ready",
@@ -147,7 +170,7 @@
         {
           "id": "CI.ENFORCE_DESIGN",
           "node_type": "decision",
-          "sequence": 6,
+          "sequence": 7,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
@@ -162,7 +185,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 49
+            "line": 52
           },
           "readiness": {
             "status": "ready",
@@ -172,7 +195,7 @@
         {
           "id": "CI.BUILD_REVIEW_PROPOSAL",
           "node_type": "decision",
-          "sequence": 7,
+          "sequence": 8,
           "action_type": "execution_gate",
           "execution_route": "local",
           "transitions": {
@@ -188,7 +211,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 64
+            "line": 67
           },
           "readiness": {
             "status": "ready",
@@ -198,7 +221,7 @@
         {
           "id": "CI.RETURN_PROPOSAL",
           "node_type": "terminal",
-          "sequence": 8,
+          "sequence": 9,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -210,29 +233,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 65
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "CI.RETURN_EXACT_DUPLICATE",
-          "node_type": "terminal",
-          "sequence": 9,
-          "action_type": "terminal",
-          "execution_route": "local",
-          "transitions": {},
-          "prerequisites": [
-            "CI.CHECK_EXACT_EXISTING"
-          ],
-          "on_failure": "stop",
-          "applies_when": "An actual matched existing item identifier is displayed and creation is blocked; no reuse recommendation",
-          "source": {
-            "file": "ora_error_handling.md",
-            "anchor": "task-nodes",
-            "line": 66
+            "line": 68
           },
           "readiness": {
             "status": "ready",
@@ -242,7 +243,7 @@
         {
           "id": "CI.RETURN_QUESTION",
           "node_type": "terminal",
-          "sequence": 10,
+          "sequence": 11,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -254,7 +255,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 67
+            "line": 69
           },
           "readiness": {
             "status": "ready",
@@ -264,7 +265,7 @@
         {
           "id": "CI.RETURN_BLOCKED",
           "node_type": "terminal",
-          "sequence": 11,
+          "sequence": 12,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -274,7 +275,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 68
+            "line": 70
           },
           "readiness": {
             "status": "ready",
@@ -284,7 +285,7 @@
         {
           "id": "CI.RETURN_UNSUPPORTED",
           "node_type": "terminal",
-          "sequence": 12,
+          "sequence": 13,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -294,7 +295,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 69
+            "line": 71
           },
           "readiness": {
             "status": "ready",
@@ -304,7 +305,7 @@
         {
           "id": "CI.VALIDATE_FSM_IMPORT",
           "node_type": "decision",
-          "sequence": 13,
+          "sequence": 14,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
@@ -320,7 +321,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 50
+            "line": 53
           },
           "readiness": {
             "status": "ready",
@@ -330,7 +331,7 @@
         {
           "id": "CI.ENFORCE_FSM_IMPORT",
           "node_type": "decision",
-          "sequence": 14,
+          "sequence": 15,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
@@ -345,7 +346,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 50
+            "line": 53
           },
           "readiness": {
             "status": "ready",
@@ -355,7 +356,7 @@
         {
           "id": "CI.RETURN_IMPORT_READY",
           "node_type": "terminal",
-          "sequence": 15,
+          "sequence": 16,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -367,7 +368,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 70
+            "line": 72
           },
           "readiness": {
             "status": "ready",
@@ -377,7 +378,7 @@
         {
           "id": "CI.RETURN_IMPORT_BLOCKED",
           "node_type": "terminal",
-          "sequence": 16,
+          "sequence": 17,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -387,7 +388,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 71
+            "line": 73
           },
           "readiness": {
             "status": "ready",
@@ -397,7 +398,7 @@
         {
           "id": "CI.RESOLVE_HDL_ITEM_CATALOG",
           "node_type": "decision",
-          "sequence": 17,
+          "sequence": 18,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -415,7 +416,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 47
+            "line": 50
           },
           "readiness": {
             "status": "ready",
@@ -425,7 +426,7 @@
         {
           "id": "CI.VALIDATE_HDL_IMPORT",
           "node_type": "decision",
-          "sequence": 18,
+          "sequence": 19,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
@@ -441,7 +442,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 51
+            "line": 54
           },
           "readiness": {
             "status": "ready",
@@ -451,7 +452,7 @@
         {
           "id": "CI.ENFORCE_HDL_IMPORT",
           "node_type": "decision",
-          "sequence": 19,
+          "sequence": 20,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
@@ -466,7 +467,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 51
+            "line": 54
           },
           "readiness": {
             "status": "ready",
@@ -476,7 +477,7 @@
         {
           "id": "CI.RETURN_HDL_IMPORT_READY",
           "node_type": "terminal",
-          "sequence": 20,
+          "sequence": 21,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -488,7 +489,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 72
+            "line": 74
           },
           "readiness": {
             "status": "ready",
@@ -498,7 +499,7 @@
         {
           "id": "CI.HANDOFF_ITEM_CATALOG_FSM",
           "node_type": "decision",
-          "sequence": 21,
+          "sequence": 22,
           "action_type": "evaluate_result",
           "execution_route": "local",
           "transitions": {
@@ -514,7 +515,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 49
+            "line": 52
           },
           "readiness": {
             "status": "ready",
@@ -524,7 +525,7 @@
         {
           "id": "CI.VALIDATE_GOAL_FALLBACK",
           "node_type": "decision",
-          "sequence": 22,
+          "sequence": 23,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
@@ -541,7 +542,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 53
+            "line": 56
           },
           "readiness": {
             "status": "ready",
@@ -551,7 +552,7 @@
         {
           "id": "CI.RESOLVE_GOAL_HDL_EVIDENCE",
           "node_type": "decision",
-          "sequence": 23,
+          "sequence": 24,
           "action_type": "evaluate_result",
           "execution_route": "local",
           "transitions": {
@@ -569,7 +570,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 48
+            "line": 51
           },
           "readiness": {
             "status": "ready",
@@ -579,7 +580,7 @@
         {
           "id": "CI.VALIDATE_GOAL_HDL_IMPORT",
           "node_type": "decision",
-          "sequence": 24,
+          "sequence": 25,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
@@ -595,7 +596,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 52
+            "line": 55
           },
           "readiness": {
             "status": "ready",
@@ -605,7 +606,7 @@
         {
           "id": "CI.ENFORCE_GOAL_HDL_IMPORT",
           "node_type": "decision",
-          "sequence": 25,
+          "sequence": 26,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
@@ -620,7 +621,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 52
+            "line": 55
           },
           "readiness": {
             "status": "ready",
@@ -630,7 +631,7 @@
         {
           "id": "CI.RETURN_GOAL_HDL_IMPORT_READY",
           "node_type": "terminal",
-          "sequence": 26,
+          "sequence": 27,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -642,7 +643,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 74
+            "line": 76
           },
           "readiness": {
             "status": "ready",
@@ -652,35 +653,13 @@
         {
           "id": "CI.RETURN_HDL_IMPORT_BLOCKED",
           "node_type": "terminal",
-          "sequence": 27,
+          "sequence": 28,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
           "prerequisites": [],
           "on_failure": "stop",
           "applies_when": "The HDL package, provider lifecycle, Item Catalog or GOAL FSM evidence, zero-match lock, metadata validation, or Data Loader handoff is invalid, stale, changed, ambiguous, duplicate, or incomplete",
-          "source": {
-            "file": "ora_error_handling.md",
-            "anchor": "task-nodes",
-            "line": 73
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "CI.RETURN_ITEM_CATALOG_FSM_HANDOFF",
-          "node_type": "terminal",
-          "sequence": 28,
-          "action_type": "terminal",
-          "execution_route": "local",
-          "transitions": {},
-          "prerequisites": [
-            "CI.HANDOFF_ITEM_CATALOG_FSM"
-          ],
-          "on_failure": "stop",
-          "applies_when": "Content Items returns the approved business definition and evidence to Item Catalogs. Item Catalogs owns the FSM package, Task Hook task identity, Data Loader preview, and parent-no-drift readback; no upload is authorized here.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
@@ -692,9 +671,31 @@
           }
         },
         {
-          "id": "CI.RETURN_ITEM_CATALOG_FSM_BLOCKED",
+          "id": "CI.RETURN_ITEM_CATALOG_FSM_HANDOFF",
           "node_type": "terminal",
           "sequence": 29,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "CI.HANDOFF_ITEM_CATALOG_FSM"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Content Items returns the approved business definition and evidence to Item Catalogs. Item Catalogs owns the FSM package, Task Hook task identity, Data Loader preview, and parent-no-drift readback; no upload is authorized here.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 77
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CI.RETURN_ITEM_CATALOG_FSM_BLOCKED",
+          "node_type": "terminal",
+          "sequence": 30,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -706,7 +707,99 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 76
+            "line": 78
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HRT_MANAGE_PROFILE_CONTENT_ITEMS.NATIVE.VALIDATE",
+          "node_type": "step",
+          "sequence": 39,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "HRT_MANAGE_PROFILE_CONTENT_ITEMS.NATIVE.GATE",
+            "invalid": "HRT_MANAGE_PROFILE_CONTENT_ITEMS.NATIVE.BLOCKED"
+          },
+          "prerequisites": [
+            "HRT_MANAGE_PROFILE_CONTENT_ITEMS.SOURCE_MODE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Supplied native source only; validate current Core event with native_profile_source.py; retain all server-confirmed sections/columns and reject unauthorized DELETE or conflicting task metadata",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "native-source-task-nodes",
+            "line": 75
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HRT_MANAGE_PROFILE_CONTENT_ITEMS.NATIVE.GATE",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "HRT_MANAGE_PROFILE_CONTENT_ITEMS.NATIVE.READY",
+            "blocked": "HRT_MANAGE_PROFILE_CONTENT_ITEMS.NATIVE.BLOCKED"
+          },
+          "prerequisites": [
+            "HRT_MANAGE_PROFILE_CONTENT_ITEMS.NATIVE.VALIDATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Supplied native source only; resolve explicit user conditions/actual required dependencies, block known unsupported task capability, and use the same Core session approval without saved envelopes",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "native-source-task-nodes",
+            "line": 95
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HRT_MANAGE_PROFILE_CONTENT_ITEMS.NATIVE.READY",
+          "node_type": "terminal",
+          "sequence": 41,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "HRT_MANAGE_PROFILE_CONTENT_ITEMS.NATIVE.GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return passed native-rule findings to Core; no submission authority is granted by this terminal",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "native-source-task-nodes",
+            "line": 96
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HRT_MANAGE_PROFILE_CONTENT_ITEMS.NATIVE.BLOCKED",
+          "node_type": "terminal",
+          "sequence": 42,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Report the actual native validation failure without upload, fallback or automatic retry",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "native-source-task-nodes",
+            "line": 97
           },
           "readiness": {
             "status": "ready",

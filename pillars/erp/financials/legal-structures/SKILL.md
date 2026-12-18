@@ -81,6 +81,9 @@ required_setup_tasks:
   - "XLE_MANAGE_LEGAL_ENTITY_REGISTRATIONS"
   - "XLE_MANAGE_LEGAL_REPORTING_UNIT"
   - "XLE_MANAGE_LEGAL_REPORTING_UNIT_REGISTRATIONS"
+  - "XLE_MANAGE_INTERCOMPANY_EXCEPTIONS"
+  - "XLE_MANAGE_LEGAL_AUTHORITIES"
+  - "XLE_MANAGE_LEGAL_ENTITY_FINANCIAL_INFORMATION"
 applicability:
   industries:
     - "All"
@@ -115,6 +118,9 @@ Use this functional-area skill after Financials scope is confirmed and the proje
 3. [Manage Legal Entity Registrations](manage-legal-entity-registrations/SKILL.md) (`XLE_MANAGE_LEGAL_ENTITY_REGISTRATIONS`)
 4. [Manage Legal Reporting Unit](manage-legal-reporting-unit/SKILL.md) (`XLE_MANAGE_LEGAL_REPORTING_UNIT`)
 5. [Manage Legal Reporting Unit Registrations](manage-legal-reporting-unit-registrations/SKILL.md) (`XLE_MANAGE_LEGAL_REPORTING_UNIT_REGISTRATIONS`)
+6. [Manage Intercompany Exceptions](manage-intercompany-exceptions/SKILL.md) (`XLE_MANAGE_INTERCOMPANY_EXCEPTIONS`)
+7. [Manage Legal Authorities](manage-legal-authorities/SKILL.md) (`XLE_MANAGE_LEGAL_AUTHORITIES`)
+8. [Manage Legal Entity Financial Information](manage-legal-entity-financial-information/SKILL.md) (`XLE_MANAGE_LEGAL_ENTITY_FINANCIAL_INFORMATION`)
 
 ## Inputs
 

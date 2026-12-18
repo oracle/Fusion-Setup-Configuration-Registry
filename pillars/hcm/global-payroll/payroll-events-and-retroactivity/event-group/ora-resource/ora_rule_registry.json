@@ -5,38 +5,126 @@
     {
       "task_code": "CUSTOM_EVENT_GROUP",
       "task_name": "Event Group",
-      "start_node": "EVENT_GROUP.VALIDATE_INPUT",
+      "start_node": "EVENT_GROUP.LOOKUP_RELEASE",
       "nodes": [
+        {
+          "id": "EVENT_GROUP.LOOKUP_RELEASE",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "EVENT_GROUP.CHECK_RELEASE",
+            "blocked": "EVENT_GROUP.RELEASE_BLOCKED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every task operation; execute only find_target_environment_release, not task-specific event, metadata, or reference lookups",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 75
+          },
+          "readiness": {
+            "status": "incomplete",
+            "blocking_reasons": [
+              {
+                "file": "ora_reference_lookups.md",
+                "line": 16,
+                "column": "Match Rule",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_reference_lookups.md",
+                "line": 16,
+                "column": "Requested Fields",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_reference_lookups.md",
+                "line": 16,
+                "column": "Request Path or URL",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_reference_lookups.md",
+                "line": 17,
+                "column": "Match Rule",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_reference_lookups.md",
+                "line": 17,
+                "column": "Requested Fields",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_reference_lookups.md",
+                "line": 17,
+                "column": "Request Path or URL",
+                "message": "Value is TBD"
+              }
+            ]
+          }
+        },
+        {
+          "id": "EVENT_GROUP.CHECK_RELEASE",
+          "node_type": "decision",
+          "sequence": 2,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "supported": "EVENT_GROUP.VALIDATE_INPUT",
+            "unsupported": "EVENT_GROUP.RELEASE_BLOCKED",
+            "blocked": "EVENT_GROUP.RELEASE_BLOCKED"
+          },
+          "prerequisites": [
+            "EVENT_GROUP.LOOKUP_RELEASE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every task operation; evaluate only minimum-release eligibility, not later event design rules",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 80
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
         {
           "id": "EVENT_GROUP.VALIDATE_INPUT",
           "node_type": "step",
-          "sequence": 1,
+          "sequence": 3,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
             "valid": "EVENT_GROUP.DEFAULT_CODE",
             "blocked": "EVENT_GROUP.RETURN_ISSUES"
           },
-          "prerequisites": [],
+          "prerequisites": [
+            "EVENT_GROUP.CHECK_RELEASE"
+          ],
           "on_failure": "stop",
-          "applies_when": "Validate selected Event Group intent, required input groups, component shape, and source-supported field constraints.",
+          "applies_when": "Classify create, amend, whole-group delete, or child delete; apply Deletion Input Contract and Deletion Field Validation for DELETE and creation rules only for create/amend. Validate shared target, schema, keys and package shape for all operations.",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 65
+            "line": 90
           },
           "readiness": {
             "status": "incomplete",
             "blocking_reasons": [
               {
                 "file": "ora_input_validation.md",
-                "line": 39,
+                "line": 64,
                 "column": "What Happens",
                 "message": "Value is TBD"
               },
               {
                 "file": "ora_input_validation.md",
-                "line": 43,
+                "line": 68,
                 "column": "What Happens",
                 "message": "Value is TBD"
               }
@@ -46,7 +134,7 @@
         {
           "id": "EVENT_GROUP.DEFAULT_CODE",
           "node_type": "step",
-          "sequence": 2,
+          "sequence": 4,
           "action_type": "apply_default",
           "execution_route": "local",
           "transitions": {
@@ -58,7 +146,7 @@
             "EVENT_GROUP.VALIDATE_INPUT"
           ],
           "on_failure": "stop",
-          "applies_when": "Copy EventGroupName only when EventGroupCode was omitted; otherwise preserve the user code.",
+          "applies_when": "For create/amend, copy EventGroupName only when EventGroupCode was omitted. For any deletion preserve supplied identity without defaulting; return preserved and resolve the existing record before accepting a key.",
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
@@ -72,7 +160,7 @@
         {
           "id": "EVENT_GROUP.RESOLVE_REFERENCES",
           "node_type": "step",
-          "sequence": 3,
+          "sequence": 5,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -83,48 +171,48 @@
             "EVENT_GROUP.DEFAULT_CODE"
           ],
           "on_failure": "stop",
-          "applies_when": "Resolve only references required by the selected group through an approved, fully documented lookup contract.",
+          "applies_when": "For deletion run find_event_group_delete_target and verify_event_group_delete_metadata; resolve LDG when needed. Do not resolve entity/type/proration/consumer inputs for a root DELETE. For create/amend resolve only required references, including resolve_event_group_entity for monitored entities supplied by name.",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 44
+            "line": 76
           },
           "readiness": {
             "status": "incomplete",
             "blocking_reasons": [
               {
                 "file": "ora_reference_lookups.md",
-                "line": 14,
-                "column": "Requested Fields",
-                "message": "Value is TBD"
-              },
-              {
-                "file": "ora_reference_lookups.md",
-                "line": 14,
+                "line": 16,
                 "column": "Match Rule",
                 "message": "Value is TBD"
               },
               {
                 "file": "ora_reference_lookups.md",
-                "line": 14,
+                "line": 16,
+                "column": "Requested Fields",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_reference_lookups.md",
+                "line": 16,
                 "column": "Request Path or URL",
                 "message": "Value is TBD"
               },
               {
                 "file": "ora_reference_lookups.md",
-                "line": 15,
-                "column": "Requested Fields",
-                "message": "Value is TBD"
-              },
-              {
-                "file": "ora_reference_lookups.md",
-                "line": 15,
+                "line": 17,
                 "column": "Match Rule",
                 "message": "Value is TBD"
               },
               {
                 "file": "ora_reference_lookups.md",
-                "line": 15,
+                "line": 17,
+                "column": "Requested Fields",
+                "message": "Value is TBD"
+              },
+              {
+                "file": "ora_reference_lookups.md",
+                "line": 17,
                 "column": "Request Path or URL",
                 "message": "Value is TBD"
               }
@@ -134,7 +222,7 @@
         {
           "id": "EVENT_GROUP.DEPENDENCY_GATE",
           "node_type": "decision",
-          "sequence": 4,
+          "sequence": 6,
           "action_type": "resolve_dependency",
           "execution_route": "local",
           "transitions": {
@@ -145,24 +233,24 @@
             "EVENT_GROUP.RESOLVE_REFERENCES"
           ],
           "on_failure": "stop",
-          "applies_when": "Confirm target metadata, existing setup, applicable purpose-specific dependencies, and the declared HDL handoff.",
+          "applies_when": "For deletion require the deletion dependencies, target, active Run Book and declared HDL handoff; do not require creation-purpose, entity, retro-flow, formula or qualifier design inputs. For create/amend confirm target metadata, existing setup and applicable purpose-specific dependencies.",
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 38
+            "line": 52
           },
           "readiness": {
             "status": "incomplete",
             "blocking_reasons": [
               {
                 "file": "ora_dependency_readiness.md",
-                "line": 21,
+                "line": 35,
                 "column": "Value Source",
                 "message": "Value is TBD"
               },
               {
                 "file": "ora_dependency_readiness.md",
-                "line": 22,
+                "line": 36,
                 "column": "Value Source",
                 "message": "Value is TBD"
               }
@@ -172,7 +260,7 @@
         {
           "id": "EVENT_GROUP.DESIGN_GATE",
           "node_type": "decision",
-          "sequence": 5,
+          "sequence": 7,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
@@ -183,11 +271,11 @@
             "EVENT_GROUP.DEPENDENCY_GATE"
           ],
           "on_failure": "stop",
-          "applies_when": "Enforce purpose, selected component scope, applicable consumer behavior, localization verification, and HDL route.",
+          "applies_when": "For deletion enforce Deletion Design Rules and shared release/HDL boundaries; create/amend purpose rules do not apply. For create/amend enforce purpose, selected components, applicable consumer behavior and localization.",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 47
+            "line": 81
           },
           "readiness": {
             "status": "ready",
@@ -197,7 +285,7 @@
         {
           "id": "EVENT_GROUP.EXECUTION_GATE",
           "node_type": "decision",
-          "sequence": 6,
+          "sequence": 8,
           "action_type": "execution_gate",
           "execution_route": "local",
           "transitions": {
@@ -208,11 +296,11 @@
             "EVENT_GROUP.DESIGN_GATE"
           ],
           "on_failure": "stop",
-          "applies_when": "Confirm core.data-loader as the selected route, HCM EventGroup business object, exact target/LDG, immutable validated ZIP with EventGroup.dat at root, and passed CUSTOM_EVENT_GROUP Task Hook checks. Return validation results for the loader's preview and approval stage; this node performs no upload and does not require approval before Task Hook completes.",
+          "applies_when": "Confirm core.data-loader as selected executor, HCM EventGroup, exact target/LDG, active Run Book, immutable validated captured input and passed CUSTOM_EVENT_GROUP Task Hook checks. For deletion require the validated DELETE scope, key set, component support and child impact. Native ZIPs require EventGroup.dat at root; workbook input follows the loader's post-approval conversion contract. Return rules for its single preview/approval gate without uploading.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 55
+            "line": 84
           },
           "readiness": {
             "status": "ready",
@@ -222,7 +310,7 @@
         {
           "id": "EVENT_GROUP.READY_FOR_LOADER",
           "node_type": "terminal",
-          "sequence": 7,
+          "sequence": 9,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -234,7 +322,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 56
+            "line": 85
           },
           "readiness": {
             "status": "ready",
@@ -244,7 +332,7 @@
         {
           "id": "EVENT_GROUP.RETURN_ISSUES",
           "node_type": "terminal",
-          "sequence": 8,
+          "sequence": 10,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -254,7 +342,27 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 57
+            "line": 86
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "EVENT_GROUP.RELEASE_BLOCKED",
+          "node_type": "terminal",
+          "sequence": 20,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Release eligibility failed; disclose unavailable with detected and required versions for a lower release, or blocked with the actual failure class for missing, invalid, or failed verification; no task-specific operation is authorized",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 83
           },
           "readiness": {
             "status": "ready",
@@ -266,72 +374,114 @@
         "status": "incomplete",
         "blocking_reasons": [
           {
-            "node_id": "EVENT_GROUP.VALIDATE_INPUT",
-            "file": "ora_input_validation.md",
-            "line": 39,
-            "column": "What Happens",
-            "message": "Value is TBD"
-          },
-          {
-            "node_id": "EVENT_GROUP.VALIDATE_INPUT",
-            "file": "ora_input_validation.md",
-            "line": 43,
-            "column": "What Happens",
-            "message": "Value is TBD"
-          },
-          {
-            "node_id": "EVENT_GROUP.RESOLVE_REFERENCES",
+            "node_id": "EVENT_GROUP.LOOKUP_RELEASE",
             "file": "ora_reference_lookups.md",
-            "line": 14,
+            "line": 16,
+            "column": "Match Rule",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "EVENT_GROUP.LOOKUP_RELEASE",
+            "file": "ora_reference_lookups.md",
+            "line": 16,
             "column": "Requested Fields",
             "message": "Value is TBD"
           },
           {
+            "node_id": "EVENT_GROUP.LOOKUP_RELEASE",
+            "file": "ora_reference_lookups.md",
+            "line": 16,
+            "column": "Request Path or URL",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "EVENT_GROUP.LOOKUP_RELEASE",
+            "file": "ora_reference_lookups.md",
+            "line": 17,
+            "column": "Match Rule",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "EVENT_GROUP.LOOKUP_RELEASE",
+            "file": "ora_reference_lookups.md",
+            "line": 17,
+            "column": "Requested Fields",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "EVENT_GROUP.LOOKUP_RELEASE",
+            "file": "ora_reference_lookups.md",
+            "line": 17,
+            "column": "Request Path or URL",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "EVENT_GROUP.VALIDATE_INPUT",
+            "file": "ora_input_validation.md",
+            "line": 64,
+            "column": "What Happens",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "EVENT_GROUP.VALIDATE_INPUT",
+            "file": "ora_input_validation.md",
+            "line": 68,
+            "column": "What Happens",
+            "message": "Value is TBD"
+          },
+          {
             "node_id": "EVENT_GROUP.RESOLVE_REFERENCES",
             "file": "ora_reference_lookups.md",
-            "line": 14,
+            "line": 16,
             "column": "Match Rule",
             "message": "Value is TBD"
           },
           {
             "node_id": "EVENT_GROUP.RESOLVE_REFERENCES",
             "file": "ora_reference_lookups.md",
-            "line": 14,
+            "line": 16,
+            "column": "Requested Fields",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "EVENT_GROUP.RESOLVE_REFERENCES",
+            "file": "ora_reference_lookups.md",
+            "line": 16,
             "column": "Request Path or URL",
             "message": "Value is TBD"
           },
           {
             "node_id": "EVENT_GROUP.RESOLVE_REFERENCES",
             "file": "ora_reference_lookups.md",
-            "line": 15,
-            "column": "Requested Fields",
-            "message": "Value is TBD"
-          },
-          {
-            "node_id": "EVENT_GROUP.RESOLVE_REFERENCES",
-            "file": "ora_reference_lookups.md",
-            "line": 15,
+            "line": 17,
             "column": "Match Rule",
             "message": "Value is TBD"
           },
           {
             "node_id": "EVENT_GROUP.RESOLVE_REFERENCES",
             "file": "ora_reference_lookups.md",
-            "line": 15,
+            "line": 17,
+            "column": "Requested Fields",
+            "message": "Value is TBD"
+          },
+          {
+            "node_id": "EVENT_GROUP.RESOLVE_REFERENCES",
+            "file": "ora_reference_lookups.md",
+            "line": 17,
             "column": "Request Path or URL",
             "message": "Value is TBD"
           },
           {
             "node_id": "EVENT_GROUP.DEPENDENCY_GATE",
             "file": "ora_dependency_readiness.md",
-            "line": 21,
+            "line": 35,
             "column": "Value Source",
             "message": "Value is TBD"
           },
           {
             "node_id": "EVENT_GROUP.DEPENDENCY_GATE",
             "file": "ora_dependency_readiness.md",
-            "line": 22,
+            "line": 36,
             "column": "Value Source",
             "message": "Value is TBD"
           }

@@ -7,7 +7,7 @@
 | 1 | Legislation | Resolve one territory code before resolving a legislative data group |
 | 2 | Legislative Data Group | Resolve one LDG within the selected legislation and retain LegislativeDataGroupId as LegDataGroupId |
 | 3 | Associated Absence Plan | When requested, require one exact active/effective plan resolved and verified by the Absence Plans task before mapping the plans child section |
-| 4 | Type-plan association status | For every plans-child create or update, resolve the requested association status through the filtered ANC_SETUP_OBJ_STATUS LOV; do not use parent plan or type status |
+| 4 | Type-plan association status | For every plans-child create or update, resolve the requested association status through the fully paged ANC_SETUP_OBJ_STATUS LOV with C and P excluded locally; do not use parent plan or type status |
 | 5 | Associated Absence Reason | When requested, require one exact reason resolved by the Absence Reasons task; if absent, complete and verify that task's separately approved creation before type preparation |
 | 6 | Event-processing association | When requested, resolve one active ANC event condition and one event response through ORA_ANC_EVT_ABS_ACTIONS before the events child is prepared |
 | 7 | Pattern-specific event setup | For MAP only, resolve one event type from ANC_MAP_EVENT_TYPE before the create data is considered ready |
@@ -31,6 +31,17 @@
 | eligibility_profile | Eligibility profile | Conditional | EligibilityProfileId or eligibility profile name is supplied | Lookup | Profile ID or exact Name | resolve_eligibility_profile | The stored attribute is an ID, not an inferred profile name | Provide one exact eligibility profile | EligibilityProfileId: EligyPrflId |
 | hr_assignment_update | HR assignment update | Conditional | Any ActionId, ActionReasonId, or AssignmentStatusTypeId is supplied | Lookup | Action, action reason, assignment status, and EffectiveStartDate | resolve_hr_assignment_update_controls | Action reason is action-dependent and the action-update flow requires an assignment status | Provide an action and assignment status; add an action reason only after the action resolves | ActionId; AssignmentStatusTypeId; ActionReasonId |
 
+## Requested Eligibility Profile Creation
+
+Explicit creation and create-if-missing intent follows the
+[Benefits eligibility handoff](../../references/eligibility-profile-handoff.md).
+Creation is owned by `hcm.benefits-configuration.benefits-eligibility.eligibility-profiles` through SKILL.md,
+not by the lookup resolver or this task's local rule registry. Require verified
+provider completion, then resume this task from its start node and re-run
+`resolve_eligibility_profile` before association. A failed lookup, missing
+profile, or supplied name alone never authorizes creation. Identity-only
+maintenance retains its existing operation-relevant dependency rules.
+
 ## Dependency Classification
 
 | Result Category | When Used | Can Run Lookup/Create? |
@@ -45,4 +56,25 @@
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| AT.RESOLVE_DEPENDENCIES | step | 20 | resolve_dependency | ready->AT.RESOLVE_REFERENCES;blocked->AT.HANDLE_ISSUE | AT.VALIDATE_INPUT | stop | After required input groups and pattern intent are classified |
+| AT.RESOLVE_DEPENDENCIES | step | 20 | resolve_dependency | ready->AT.CHECK_FORMULA_DEPENDENCY;blocked->AT.HANDLE_ISSUE | AT.VALIDATE_INPUT | stop | After required input groups and pattern intent are classified |
+
+## Conditional Fast Formula Dependency and Resume
+
+Apply the [shared Absences contract](../../references/fast-formula-dependency.md)
+only to affected formula attachments. Persist formula_dependency_resolution and
+formula_dependency_handoff in the existing blueprint/run outputs. The owner
+verifies identity, expected type, scope, effective coverage and compiled-valid
+state; this task retains exact attachment selectability and component bindings.
+A missing formula with explicit create-if-missing intent, or a persisted
+formula with requested compilation work, returns owner_work_requested and
+FORMULA_CREATE_AND_RESUME. Continue the existing owner workflow, gathering only
+missing business inputs; preserve separate save, compile and consumer approvals.
+Missing/uncompiled results without requested owner work return a recovery offer;
+failed/incomplete reads remain failures. After verified owner completion, the
+original compound request automatically re-enters this task at its registry
+start_node, revalidates the exact attachment and prepares the consumer preview.
+A consumer binding/LOV failure is an attachment blocker, not another FF create.
+
+| Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
+|---|---|---|---|---|---|---|---|
+| AT.CHECK_FORMULA_DEPENDENCY | decision | 25 | resolve_dependency | not_required->AT.RESOLVE_REFERENCES;resolved->AT.RESOLVE_REFERENCES;missing->AT.FORMULA_HANDOFF_REQUIRED;uncompiled->AT.FORMULA_HANDOFF_REQUIRED;owner_work_requested->AT.FORMULA_CREATE_AND_RESUME;ambiguous->AT.HANDLE_ISSUE;incompatible->AT.HANDLE_ISSUE;lookup_failed->AT.HANDLE_ISSUE | AT.RESOLVE_DEPENDENCIES | stop | Before existing formula attachment lookups, apply the shared contract for selected/changed/revalidated formulas; return not_required for unrelated work, unchanged references, plain View or History. Validate each component/attribute independently and retain owner evidence. Return owner_work_requested only after a successful complete missing lookup plus explicit creation intent, or for a persisted formula with requested compilation; preserve pending jobs and all completed attachments. |

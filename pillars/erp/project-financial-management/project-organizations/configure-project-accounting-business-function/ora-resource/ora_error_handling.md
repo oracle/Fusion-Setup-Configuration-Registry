@@ -14,10 +14,8 @@
 | Hierarchy REST response is incomplete, lacks TreeCode or TreeStructureCode, or fails | Stop before preview with input validation for missing fields, transport/environment or Fusion API failure as applicable; preserve existing auth/authz handling and retry policy; never substitute normalized names, export codes or the other hierarchy response |
 | A retained documented lookup value is invalid or ambiguous | Stop and name the exact field/value |
 | Package/import fails | Report target, checksum, member/row, and Oracle message; no auto-retry |
-| ProjStartOrgName has no exact active effective identity or no active effective PROJECTS row | Stop before ZIP generation: {organization name} is not an active Project Organization for the Project and Task Owning Organization Hierarchy. |
-| ExpStartOrgName has no exact active effective identity or no active effective EXPENDITURES row | Stop before ZIP generation: {organization name} is not an active Expenditure Organization for the Expenditure Organization Hierarchy. |
-| A start-organization lookup has multiple distinct active effective OrganizationId values | Stop before ZIP generation and identify the hierarchy role, supplied name and ambiguity; duplicate same-ID rows are not multiple identities |
-| A start-organization lookup fails or pagination/evidence/fields are incomplete | Stop via BUFUNC.RETURN_ISSUES before ZIP generation; disclose role, target, resolver, failure class and sanitized evidence. Retain core auth/authz policy; do not substitute partial data, task exports or another role |
+| A required start-organization name is blank | Identify the hierarchy role and return input issues before ZIP generation |
+| Fusion reports a start-organization issue during import | On a later result request, report the affected hierarchy role, submitted name, tree/version, and available sanitized loader diagnostics. Do not claim verified setup or replay the load |
 | An exact tree version exists but Status is DRAFT, INACTIVE, blank/missing or any value other than ACTIVE | Stop before ZIP generation, preview or submission: Tree Version Name {version name} exists under Tree {tree name} but is {returned status or blank/missing Status}. Select or activate an active tree version before generating the PABF import ZIP. Do not send it to import to discover this error |
 | An exact ACTIVE tree version is expired or future-effective | Stop before ZIP generation, preview or submission; report tree/version, current configuration date and EffectiveStartDate/EffectiveEndDate. Select an active tree version effective on that date |
 | Tree-version status, effective dates, configuration date, provenance or pagination is incomplete or REST fails | Stop via BUFUNC.RETURN_ISSUES before ZIP generation; disclose role, target, version and sanitized failure class. Never infer ACTIVE, default missing date bounds, consume partial data or retry a mutation |
@@ -37,9 +35,8 @@
 | Gate | What Must Be Shown |
 |---|---|
 | Validation | Target, matched export row, BU, function/feature state, applicable financial context, each changed group, reference results, warnings |
-| Preview | Target, BU, exact before/after fields, relationships, cross-charge rows, member counts, checksum, and any start-organization membership warning |
+| Preview | Target, BU, exact before/after fields including requested start names pending Fusion resolution, relationships, cross-charge rows, member counts, checksum, and any start-organization membership warning |
 | Result | Accepted initiation returns In Progress with a retained receipt and no status/export calls. A later explicit status request returns core status/count/error results; requested setup verification requires terminal success before a fresh same-task PABF export comparison of the requested owning/expenditure tree, version and start organization, other requested fields and preserved groups against the approved preview |
-| Start-organization validation | Hierarchy role, exact supplied/returned name, OrganizationId, FromDate, ToDate, ActiveStatusFlag, required PROJECTS/EXPENDITURES, target effective date and complete REST evidence reference; preserve the independent membership warning separately |
 | Tree-version validation | Hierarchy role, resolved tree, exact version name, Status, EffectiveStartDate, EffectiveEndDate, current configuration date, complete source receipt and any verified same-tree/version reuse |
 
 ## Refusal Rules

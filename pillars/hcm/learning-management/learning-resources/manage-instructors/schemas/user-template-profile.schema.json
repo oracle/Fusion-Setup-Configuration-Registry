@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://oracle.com/fscr/hcm/learning-resources/manage-instructors/user-template-profile.schema.json",
+  "title": "Learning Instructor user template profiles",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "profiles"],
+  "properties": {
+    "schemaVersion": {"const": "1.0"},
+    "profiles": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {"$ref": "#/$defs/profile"}
+    }
+  },
+  "$defs": {
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["resource", "worksheet", "outputFile", "fields"],
+      "properties": {
+        "resource": {"type": "string", "minLength": 1},
+        "worksheet": {"type": "string", "minLength": 1, "maxLength": 30},
+        "outputFile": {"type": "string", "pattern": "^[^/\\\\]+\\.xlsx$"},
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/field"}
+        }
+      }
+    },
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "label", "classification", "valueType"],
+      "if": {"properties": {"workflowInput": {"const": true}}, "required": ["workflowInput"]},
+      "then": {"not": {"required": ["targetAttribute"]}, "properties": {
+        "classification": {"const": "optional"},
+        "key": {"enum": ["addViltAccount", "viltProvider", "viltIntegrationAccount", "viltUsername", "viltStatus", "requestMeetingTemplate"]}
+      }},
+      "else": {"required": ["targetAttribute"]},
+      "properties": {
+        "key": {"type": "string", "pattern": "^[a-z][A-Za-z0-9]*$"},
+        "label": {"type": "string", "minLength": 1},
+        "classification": {"enum": ["required", "optional", "conditional"]},
+        "valueType": {"enum": ["string", "whole-number", "reference"]},
+        "resolver": {"type": "string", "minLength": 1},
+        "targetAttribute": {"type": "string", "minLength": 1},
+        "workflowInput": {"type": "boolean"},
+        "conditionKind": {"enum": ["set", "dff"]},
+        "context": {"type": "string", "minLength": 1},
+        "segment": {"type": "string", "minLength": 1},
+        "evidenceRef": {"type": "string", "minLength": 1},
+        "requiredWhenApplicable": {"type": "boolean"}
+      }
+    }
+  }
+}

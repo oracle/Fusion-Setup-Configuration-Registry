@@ -5,7 +5,9 @@
 The endpoint summary below reflects the 26C BOSS API contract used when this
 reference was authored.
 
-Reverify the target release before execution when it is later than 26C.
+Use this contract for routine reads. Check release-specific sources when the
+request depends on release-specific behavior or evidence from the target shows
+a contract mismatch.
 
 ## Shared Client
 
@@ -97,7 +99,7 @@ Treat an empty `items` array with `hasMore: false` as a successful empty
 result, not an authorization failure.
 
 When the user explicitly requests one record type, add an exact
-`salesPlayType` predicate using the target-release documented filter syntax.
+`salesPlayType` predicate using the documented filter syntax.
 Use `SALES_PLAY` for Sales Plays and `CONTENT_BUNDLE` for content bundles or
 content packets. When no type is explicit, do not add a type predicate; the
 bounded result may contain both types.
@@ -193,7 +195,7 @@ when it differs from an explicitly requested type.
 | name | Yes | Yes | Record name. |
 | description | Yes | No | Optional description. |
 | status | Yes | Yes | DRAFT, ACTIVE, or ARCHIVE. |
-| salesPlayType | Yes | Verify against the target-release contract before sorting | Type discriminator: SALES_PLAY or CONTENT_BUNDLE. |
+| salesPlayType | Yes | Requires field-specific evidence | Type discriminator: SALES_PLAY or CONTENT_BUNDLE. |
 | salesPlayCriteria | Yes | No | Optional long-text criteria. |
 | externalRecordIdentifier | Yes | Yes | Optional external identifier. |
 | timeCreated | Yes | Yes | Read-only creation timestamp. |
@@ -215,8 +217,8 @@ The verified artifact enums are:
 - `type`: `CUSTOMER`, `PRODUCT`, `PERSONA`, `SALESMOTION`, or `DOCUMENTS`
 - `status`: `NOT_STARTED`, `WARN`, or `COMPLETE`
 
-Validate all requested fields, enums, and accessors against the target-release
-contract.
+Validate all requested fields, enums, and accessors against the documented
+BOSS read contract.
 
 ## Child Read Metadata
 

@@ -19,11 +19,11 @@
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Validate phase, current mapping evidence, source question, subscription coverage context, target interface context, and handoff shape.",
+          "applies_when": "Validate current mandatory attachments and request scope; return source handoff to Algorithms when applicable.",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 48
+            "line": 22
           },
           "readiness": {
             "status": "ready",
@@ -34,10 +34,11 @@
           "id": "MNTSM.RESOLVE_LOOKUPS",
           "node_type": "step",
           "sequence": 20,
-          "action_type": "reference_lookup",
-          "execution_route": "fusion-rest",
+          "action_type": "evaluate_result",
+          "execution_route": "local",
           "transitions": {
             "resolved": "MNTSM.CHECK_DEPENDENCIES",
+            "needs_describe": "MNTSM.DESCRIBE_SOURCE",
             "unresolved": "MNTSM.REPORT_ISSUES",
             "incomplete_contract": "MNTSM.REPORT_ISSUES"
           },
@@ -45,46 +46,40 @@
             "MNTSM.VALIDATE_INPUT"
           ],
           "on_failure": "stop",
-          "applies_when": "Resolve documented lookup contracts for service mapping source evidence, subscription maintenance context, target interface fields, source decisions, handoff, and publication state.",
+          "applies_when": "Evaluate local XML, bound source evidence and target checks; select describe only for a missing Products or covered-level attribute.",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 60
+            "line": 49
           },
           "readiness": {
-            "status": "incomplete",
-            "blocking_reasons": [
-              {
-                "file": "ora_reference_lookups.md",
-                "line": 30,
-                "column": "Request Path or URL",
-                "message": "Value is TBD"
-              },
-              {
-                "file": "ora_reference_lookups.md",
-                "line": 31,
-                "column": "Request Path or URL",
-                "message": "Value is TBD"
-              },
-              {
-                "file": "ora_reference_lookups.md",
-                "line": 33,
-                "column": "Request Path or URL",
-                "message": "Value is TBD"
-              },
-              {
-                "file": "ora_reference_lookups.md",
-                "line": 34,
-                "column": "Request Path or URL",
-                "message": "Value is TBD"
-              },
-              {
-                "file": "ora_reference_lookups.md",
-                "line": 35,
-                "column": "Request Path or URL",
-                "message": "Value is TBD"
-              }
-            ]
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MNTSM.DESCRIBE_SOURCE",
+          "node_type": "step",
+          "sequence": 25,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "MNTSM.CHECK_DEPENDENCIES",
+            "blocked": "MNTSM.REPORT_ISSUES"
+          },
+          "prerequisites": [
+            "MNTSM.RESOLVE_LOOKUPS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Execute only the selected Products or coveredLevels describe GET through declared core REST/authentication services after live preflight; return evidence or classified failure.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 50
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
           }
         },
         {
@@ -103,11 +98,11 @@
             "MNTSM.RESOLVE_LOOKUPS"
           ],
           "on_failure": "stop",
-          "applies_when": "Evaluate Service Mapping contract, subscription context, target field context, source decision, handoff readiness, and publication evidence for the current rule_phase.",
+          "applies_when": "Evaluate source evidence, target shape, handoff and optional exact Groovy approval; live runtime readiness is outside scope.",
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 43
+            "line": 21
           },
           "readiness": {
             "status": "ready",
@@ -128,11 +123,11 @@
             "MNTSM.CHECK_DEPENDENCIES"
           ],
           "on_failure": "stop",
-          "applies_when": "Enforce source authority, preventive-maintenance scope, target interface boundary, source-to-target pairing, publication boundary, and handoff boundary.",
+          "applies_when": "Enforce source authority, target shape, direct aliases, source handoff and Groovy-first approval for optional local XML updates.",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 46
+            "line": 30
           },
           "readiness": {
             "status": "ready",
@@ -154,11 +149,11 @@
             "MNTSM.ENFORCE_DESIGN"
           ],
           "on_failure": "stop",
-          "applies_when": "Gate exact supported scope for source analysis, handoff, publication checks, and unsupported-operation requests.",
+          "applies_when": "Return scoped authoring findings or block invalid inputs and unsupported live requests; do not claim deployment or transfer success.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 59
+            "line": 26
           },
           "readiness": {
             "status": "ready",
@@ -179,11 +174,11 @@
             "MNTSM.CHECK_EXECUTION_CONTRACT"
           ],
           "on_failure": "stop",
-          "applies_when": "Evaluate completed source-resolution and handoff checks; valid means checkpoint completion only, not deployed Service Mapping or Maintenance Cloud transfer success.",
+          "applies_when": "Validate current mandatory attachments and request scope; return source handoff to Algorithms when applicable.",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 49
+            "line": 23
           },
           "readiness": {
             "status": "ready",
@@ -201,11 +196,11 @@
             "MNTSM.EVALUATE_HANDOFF"
           ],
           "on_failure": "stop",
-          "applies_when": "Return source-resolution and handoff findings for the current checkpoint; this is not proof of published Service Mapping or Maintenance Cloud transfer success.",
+          "applies_when": "Return scoped authoring findings or block invalid inputs and unsupported live requests; do not claim deployment or transfer success.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 60
+            "line": 27
           },
           "readiness": {
             "status": "ready",
@@ -223,11 +218,11 @@
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Classify blockers, missing contracts, failed evidence, unresolved source decisions, or unsupported requests and return the safe next action.",
+          "applies_when": "Return scoped authoring findings or block invalid inputs and unsupported live requests; do not claim deployment or transfer success.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 61
+            "line": 28
           },
           "readiness": {
             "status": "ready",
@@ -243,11 +238,11 @@
           "transitions": {},
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Return blocking findings without retrying lookups, publishing Service Mapping, mutating algorithms, or running scheduled processes.",
+          "applies_when": "Return scoped authoring findings or block invalid inputs and unsupported live requests; do not claim deployment or transfer success.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 62
+            "line": 29
           },
           "readiness": {
             "status": "ready",
@@ -263,11 +258,11 @@
           "transitions": {},
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Refuse unsupported live operations and identify the missing contract or owning workflow.",
+          "applies_when": "Return scoped authoring findings or block invalid inputs and unsupported live requests; do not claim deployment or transfer success.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 63
+            "line": 30
           },
           "readiness": {
             "status": "ready",
@@ -276,44 +271,8 @@
         }
       ],
       "readiness": {
-        "status": "incomplete",
-        "blocking_reasons": [
-          {
-            "node_id": "MNTSM.RESOLVE_LOOKUPS",
-            "file": "ora_reference_lookups.md",
-            "line": 30,
-            "column": "Request Path or URL",
-            "message": "Value is TBD"
-          },
-          {
-            "node_id": "MNTSM.RESOLVE_LOOKUPS",
-            "file": "ora_reference_lookups.md",
-            "line": 31,
-            "column": "Request Path or URL",
-            "message": "Value is TBD"
-          },
-          {
-            "node_id": "MNTSM.RESOLVE_LOOKUPS",
-            "file": "ora_reference_lookups.md",
-            "line": 33,
-            "column": "Request Path or URL",
-            "message": "Value is TBD"
-          },
-          {
-            "node_id": "MNTSM.RESOLVE_LOOKUPS",
-            "file": "ora_reference_lookups.md",
-            "line": 34,
-            "column": "Request Path or URL",
-            "message": "Value is TBD"
-          },
-          {
-            "node_id": "MNTSM.RESOLVE_LOOKUPS",
-            "file": "ora_reference_lookups.md",
-            "line": 35,
-            "column": "Request Path or URL",
-            "message": "Value is TBD"
-          }
-        ]
+        "status": "ready",
+        "blocking_reasons": []
       }
     }
   ]

@@ -5,12 +5,35 @@
     {
       "task_code": "HRT_MANAGE_PROFILE_TYPES",
       "task_name": "Profile Types",
-      "start_node": "PTCS.BUSINESS_INTENT",
+      "start_node": "HRT_MANAGE_PROFILE_TYPES.SOURCE_MODE",
       "nodes": [
+        {
+          "id": "HRT_MANAGE_PROFILE_TYPES.SOURCE_MODE",
+          "node_type": "decision",
+          "sequence": 1,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "generated_configuration": "PTCS.BUSINESS_INTENT",
+            "native_source": "HRT_MANAGE_PROFILE_TYPES.NATIVE.VALIDATE"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Classify from trusted request and confirmed native format; requirements/guided workbooks and pillar-generated packages follow generated_configuration",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "native-source-task-nodes",
+            "line": 72
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
         {
           "id": "PTCS.BUSINESS_INTENT",
           "node_type": "decision",
-          "sequence": 1,
+          "sequence": 2,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
@@ -23,7 +46,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 50
+            "line": 59
           },
           "readiness": {
             "status": "ready",
@@ -33,7 +56,7 @@
         {
           "id": "PTCS.DISCOVERY",
           "node_type": "decision",
-          "sequence": 2,
+          "sequence": 3,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -49,7 +72,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 55
+            "line": 59
           },
           "readiness": {
             "status": "ready",
@@ -59,7 +82,7 @@
         {
           "id": "PTCS.PROPOSAL",
           "node_type": "decision",
-          "sequence": 3,
+          "sequence": 4,
           "action_type": "apply_default",
           "execution_route": "local",
           "transitions": {
@@ -74,7 +97,7 @@
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 16
+            "line": 17
           },
           "readiness": {
             "status": "ready",
@@ -84,7 +107,7 @@
         {
           "id": "PTCS.NORMALIZE",
           "node_type": "decision",
-          "sequence": 4,
+          "sequence": 5,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
@@ -99,7 +122,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 51
+            "line": 60
           },
           "readiness": {
             "status": "ready",
@@ -109,7 +132,7 @@
         {
           "id": "PTCS.TECHNICAL_VALIDATION",
           "node_type": "decision",
-          "sequence": 5,
+          "sequence": 6,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
@@ -120,11 +143,11 @@
             "PTCS.NORMALIZE"
           ],
           "on_failure": "stop",
-          "applies_when": "Technical normalization is complete; the next node treats Person parent resolution as not required and checks every supported non-Person target",
+          "applies_when": "Technical normalization is complete; run validate_fsm_owner_parent.py against every exact candidate, empty template and independently resolved GET plus approved answers before valid. Missing or mismatched parent, unresolved preparation choices, altered native structure or inconsistent provenance returns invalid. Missing optional DateTo/ModuleId does not block; a populated owner-reference ZIP is not required. The next node treats only the corresponding Person-section prerequisite as not required for Person, not the owning-profile parent",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 52
+            "line": 61
           },
           "readiness": {
             "status": "ready",
@@ -134,25 +157,52 @@
         {
           "id": "PTCS.PARENT_TEMPLATE_LOOKUP",
           "node_type": "decision",
-          "sequence": 6,
+          "sequence": 7,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
             "resolved": "PTCS.MODEL_PROPERTY_LOOKUP",
             "not_required": "PTCS.MODEL_PROPERTY_LOOKUP",
             "missing": "PTCS.CLARIFY",
-            "approved_missing": "PTCS.MODEL_PROPERTY_LOOKUP",
+            "approved_missing": "PTCS.PERSON_PREREQUISITE_CYCLE",
             "ambiguous": "PTCS.ERROR"
           },
           "prerequisites": [
             "PTCS.TECHNICAL_VALIDATION"
           ],
           "on_failure": "stop",
-          "applies_when": "Person requires no parent lookup; every supported non-Person content section requires its exact corresponding active Person section or a recorded matching approval for FSM prerequisite handling before property customization",
+          "applies_when": "Person requires no parent lookup; every supported non-Person content section requires its exact corresponding active Person section before property customization; matching scope approval for a missing parent enters the separate Person prerequisite gate, not model-property lookup",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 56
+            "line": 60
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PTCS.PERSON_PREREQUISITE_CYCLE",
+          "node_type": "decision",
+          "sequence": 8,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "readback_confirmed": "PTCS.MODEL_PROPERTY_LOOKUP",
+            "pending": "PTCS.PERSON_PREREQUISITE_HANDOFF",
+            "declined": "PTCS.ERROR",
+            "blocked": "PTCS.ERROR"
+          },
+          "prerequisites": [
+            "PTCS.PARENT_TEMPLATE_LOOKUP"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Local evidence gate only, never a submission or polling action. A missing Person parent has matching scope approval; pending preparation or execution requires the separate Person flow and its own immutable package and final approval. Resume only after a successful one-time Core Data Loader import with detailed-log success and fresh readback of exactly one matching active Person parent in the same approved environment and scope with complete readback pagination. Scope approval, a planned or submitted package, failed, ambiguous, inactive, or incomplete readback cannot return readback_confirmed",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 68
           },
           "readiness": {
             "status": "ready",
@@ -162,24 +212,23 @@
         {
           "id": "PTCS.MODEL_PROPERTY_LOOKUP",
           "node_type": "decision",
-          "sequence": 7,
+          "sequence": 9,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
             "resolved": "PTCS.PARENT_ANCHOR_ENFORCEMENT",
             "not_required": "PTCS.PARENT_ANCHOR_ENFORCEMENT",
-            "delegated_to_fsm": "PTCS.PARENT_ANCHOR_ENFORCEMENT",
             "blocked": "PTCS.ERROR"
           },
           "prerequisites": [
             "PTCS.PARENT_TEMPLATE_LOOKUP"
           ],
           "on_failure": "stop",
-          "applies_when": "Person requires no two-source model lookup; every non-Person target with an existing parent requires complete B/null-SourceCode properties from the selected Person section and complete M properties from the exact template section; an approved missing-parent request remains delegated to FSM processing",
+          "applies_when": "Person requires no two-source model lookup; every non-Person target with an existing parent requires complete selected-Person B/null-SourceCode and template M for generic models, or selected-Person P/B/null-SourceCode and template G for GUIDE; a newly created parent requires exact successful active readback before this lookup",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 57
+            "line": 61
           },
           "readiness": {
             "status": "ready",
@@ -189,24 +238,23 @@
         {
           "id": "PTCS.PARENT_ANCHOR_ENFORCEMENT",
           "node_type": "decision",
-          "sequence": 8,
+          "sequence": 10,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
             "compliant": "PTCS.SUBSCRIBER_CLOSURE",
             "not_required": "PTCS.SUBSCRIBER_CLOSURE",
-            "delegated_to_fsm": "PTCS.SUBSCRIBER_CLOSURE",
             "blocked": "PTCS.ERROR"
           },
           "prerequisites": [
             "PTCS.MODEL_PROPERTY_LOOKUP"
           ],
           "on_failure": "stop",
-          "applies_when": "Person requires no parent anchor; every supported non-Person target must have resolved parent evidence and two-source property evidence, or approved FSM-layer handling of the missing Person prerequisite",
+          "applies_when": "Person requires no parent anchor; every supported non-Person target must have resolved active parent evidence and complete two-source property evidence; scope approval for a missing Person prerequisite never substitutes for that evidence",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 44
+            "line": 47
           },
           "readiness": {
             "status": "ready",
@@ -216,7 +264,7 @@
         {
           "id": "PTCS.SUBSCRIBER_CLOSURE",
           "node_type": "decision",
-          "sequence": 9,
+          "sequence": 11,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
@@ -228,11 +276,11 @@
             "PTCS.PARENT_ANCHOR_ENFORCEMENT"
           ],
           "on_failure": "stop",
-          "applies_when": "Before immutable preview, validate the reduced candidate ZIP whenever a subscriber is supplied or subscriber-property data is present; property rows never substitute for the exact content-source relationship",
+          "applies_when": "Before immutable preview, Person requires an explicit selection or decline and exact approved assignment closure; pending choice blocks with a guided question, and explicit none permits not_required only with zero subscriber assignment/property/translation rows. Every supported non-PERSON target, including Job, is automatically not_applicable and returns not_required when subscribers is omitted or [] and all subscriber rows are empty; skip discovery, selection/none/sync prompts and inheritance. Nonempty subscribers, any explicit subscriber_sync including false, or any subscriber assignment/property/translation row blocks for non-Person. Subscriber-property rows never substitute for the exact Person content-source relationship",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 53
+            "line": 62
           },
           "readiness": {
             "status": "ready",
@@ -242,24 +290,25 @@
         {
           "id": "PTCS.REUSE_DECISION",
           "node_type": "decision",
-          "sequence": 10,
+          "sequence": 12,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
             "all_new": "PTCS.EXECUTION_CONTRACT",
-            "duplicate_found": "PTCS.DUPLICATE_STOP",
-            "ambiguous": "PTCS.ERROR",
-            "blocked": "PTCS.ERROR"
+            "duplicate_found": "PTCS.EXECUTION_CONTRACT",
+            "ambiguous": "PTCS.EXECUTION_CONTRACT",
+            "blocked": "PTCS.EXECUTION_CONTRACT",
+            "evidence_unavailable": "PTCS.EXECUTION_CONTRACT"
           },
           "prerequisites": [
             "PTCS.SUBSCRIBER_CLOSURE"
           ],
           "on_failure": "stop",
-          "applies_when": "Parent-anchor, model-property, and subscriber-closure validation are complete; every candidate section must have an exact duplicate result before this whole-ZIP decision",
+          "applies_when": "After required parent and subscriber validation, record advisory existing-record or unknown evidence; offer continue or optional removal in normal immutable approval",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 45
+            "line": 48
           },
           "readiness": {
             "status": "ready",
@@ -269,7 +318,7 @@
         {
           "id": "PTCS.EXECUTION_CONTRACT",
           "node_type": "decision",
-          "sequence": 11,
+          "sequence": 13,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
@@ -280,11 +329,11 @@
             "PTCS.REUSE_DECISION"
           ],
           "on_failure": "stop",
-          "applies_when": "Every candidate passed the exact duplicate decision and subscriber-closure validation is complete",
+          "applies_when": "Required subscriber and parent checks are complete; duplicate evidence may contain matches or be unknown",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 58
+            "line": 62
           },
           "readiness": {
             "status": "ready",
@@ -294,7 +343,7 @@
         {
           "id": "PTCS.IMMUTABLE_PREVIEW",
           "node_type": "decision",
-          "sequence": 12,
+          "sequence": 14,
           "action_type": "execution_gate",
           "execution_route": "local",
           "transitions": {
@@ -310,7 +359,29 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 58
+            "line": 70
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PTCS.PERSON_PREREQUISITE_HANDOFF",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PTCS.PERSON_PREREQUISITE_CYCLE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Person prerequisite work is pending; stop model preparation and hand off to the separate Person flow with its own details, immutable package, final approval, one-time FSM/Core Data Loader submission, and exact active readback. Resume the prerequisite gate with matching evidence; this terminal grants no import approval",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 69
           },
           "readiness": {
             "status": "ready",
@@ -320,7 +391,7 @@
         {
           "id": "PTCS.PREVIEW_READY",
           "node_type": "terminal",
-          "sequence": 90,
+          "sequence": 91,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -332,7 +403,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 59
+            "line": 71
           },
           "readiness": {
             "status": "ready",
@@ -342,7 +413,7 @@
         {
           "id": "PTCS.HANDOFF",
           "node_type": "terminal",
-          "sequence": 91,
+          "sequence": 92,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -354,27 +425,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 60
-          },
-          "readiness": {
-            "status": "ready",
-            "blocking_reasons": []
-          }
-        },
-        {
-          "id": "PTCS.DUPLICATE_STOP",
-          "node_type": "terminal",
-          "sequence": 97,
-          "action_type": "terminal",
-          "execution_route": "local",
-          "transitions": {},
-          "prerequisites": [],
-          "on_failure": "stop",
-          "applies_when": "One or more candidate sections are exact duplicates; the entire ZIP is rejected and only a newly prepared ZIP excluding all duplicates may begin a fresh validation cycle",
-          "source": {
-            "file": "ora_error_handling.md",
-            "anchor": "task-nodes",
-            "line": 61
+            "line": 72
           },
           "readiness": {
             "status": "ready",
@@ -384,7 +435,7 @@
         {
           "id": "PTCS.CLARIFY",
           "node_type": "terminal",
-          "sequence": 98,
+          "sequence": 99,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -394,7 +445,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 62
+            "line": 73
           },
           "readiness": {
             "status": "ready",
@@ -404,7 +455,7 @@
         {
           "id": "PTCS.ERROR",
           "node_type": "terminal",
-          "sequence": 99,
+          "sequence": 100,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -414,7 +465,99 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 63
+            "line": 74
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HRT_MANAGE_PROFILE_TYPES.NATIVE.VALIDATE",
+          "node_type": "step",
+          "sequence": 109,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "HRT_MANAGE_PROFILE_TYPES.NATIVE.GATE",
+            "invalid": "HRT_MANAGE_PROFILE_TYPES.NATIVE.BLOCKED"
+          },
+          "prerequisites": [
+            "HRT_MANAGE_PROFILE_TYPES.SOURCE_MODE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Supplied native source only; validate current Core event with native_profile_source.py; retain all server-confirmed sections/columns and reject unauthorized DELETE or conflicting task metadata",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "native-source-task-nodes",
+            "line": 73
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HRT_MANAGE_PROFILE_TYPES.NATIVE.GATE",
+          "node_type": "step",
+          "sequence": 110,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "HRT_MANAGE_PROFILE_TYPES.NATIVE.READY",
+            "blocked": "HRT_MANAGE_PROFILE_TYPES.NATIVE.BLOCKED"
+          },
+          "prerequisites": [
+            "HRT_MANAGE_PROFILE_TYPES.NATIVE.VALIDATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Supplied native source only; resolve explicit user conditions/actual required dependencies, block known unsupported task capability, and use the same Core session approval without saved envelopes",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "native-source-task-nodes",
+            "line": 84
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HRT_MANAGE_PROFILE_TYPES.NATIVE.READY",
+          "node_type": "terminal",
+          "sequence": 111,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "HRT_MANAGE_PROFILE_TYPES.NATIVE.GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return passed native-rule findings to Core; no submission authority is granted by this terminal",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "native-source-task-nodes",
+            "line": 85
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HRT_MANAGE_PROFILE_TYPES.NATIVE.BLOCKED",
+          "node_type": "terminal",
+          "sequence": 112,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Report the actual native validation failure without upload, fallback or automatic retry",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "native-source-task-nodes",
+            "line": 86
           },
           "readiness": {
             "status": "ready",

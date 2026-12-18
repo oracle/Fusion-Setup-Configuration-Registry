@@ -1,0 +1,132 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "ORA_RCS_COPY_INVENTORY_ORGANIZATIONS",
+      "task_name": "Copy Inventory Organizations",
+      "start_node": "COPYORG.VALIDATE_INPUT",
+      "nodes": [
+        {
+          "id": "COPYORG.VALIDATE_INPUT",
+          "node_type": "decision",
+          "sequence": 1,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "COPYORG.ENFORCE_DESIGN",
+            "invalid": "COPYORG.BLOCKED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Evaluate the selected task and Data Loader captured source against the required groups and field rules",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 25
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "COPYORG.ENFORCE_DESIGN",
+          "node_type": "decision",
+          "sequence": 2,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "compliant": "COPYORG.CHECK_HANDOFF",
+            "blocked": "COPYORG.BLOCKED"
+          },
+          "prerequisites": [
+            "COPYORG.VALIDATE_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Check design, target-environment evidence, and the Data Loader mapping before preview",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 21
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "COPYORG.CHECK_HANDOFF",
+          "node_type": "decision",
+          "sequence": 3,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "COPYORG.READY",
+            "blocked": "COPYORG.BLOCKED"
+          },
+          "prerequisites": [
+            "COPYORG.ENFORCE_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Confirm selected environment, active Run Book binding, privileges, valid captured source, and availability of the Data Loader preview and approval route",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 26
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "COPYORG.READY",
+          "node_type": "terminal",
+          "sequence": 4,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "COPYORG.CHECK_HANDOFF"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return passed task validation to the active Data Loader session for preview",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 27
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "COPYORG.BLOCKED",
+          "node_type": "terminal",
+          "sequence": 5,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return the failed prerequisite and correction before preview",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 28
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

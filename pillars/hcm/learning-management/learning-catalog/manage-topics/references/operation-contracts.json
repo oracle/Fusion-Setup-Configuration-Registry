@@ -1,0 +1,189 @@
+{
+  "schemaVersion": 1,
+  "task": "manage-topics",
+  "reviewed": "2026-10-06",
+  "source_revisions": {
+    "ADE": "FUSIONAPPS_PT.V2MIBHCMBRONZE_LINUX.X64_261004.1600.S",
+    "redwood_admin": "55a1d2b77f9160ee170d91432c7c1834fe5d241f"
+  },
+  "rule_owners": {
+    "shape": "../ora-resource/ora_input_validation.md",
+    "lookups": "../ora-resource/ora_reference_lookups.md",
+    "defaults": "../ora-resource/ora_defaulting_rules.md",
+    "policy": "../ora-resource/ora_design_enforcement.md",
+    "errors": "../ora-resource/ora_error_handling.md"
+  },
+  "execution_authorized": false,
+  "operations": [
+    {
+      "subtype": "ORA_TOPIC_COMMUNITY",
+      "owner": "learning-catalog.manage-topics",
+      "rule_owner": "../ora-resource/ora_dependency_readiness.md",
+      "access_owner": "access-contract.json",
+      "source": "../../references/community-operation-contract.md",
+      "target_verified": false,
+      "operation": "read",
+      "resource_ancestry": "learningCommunities",
+      "source_methods": [
+        "GET"
+      ],
+      "identifier_kinds": [
+        "learningItemId",
+        "learningItemNumber",
+        "exact learningItemTitle"
+      ],
+      "field_mapping": {},
+      "implementation": "implemented_read_adapter",
+      "source_support": "confirmed_in_inspected_source",
+      "route": "core.fusion-api.rest-api-client declared GET",
+      "required_access": "Exact operation privilege and applicable item/manager scope; see access-contract.json",
+      "processing": "Parent then child verification; acceptance is not completion",
+      "verification": "Complete subtype-scoped collection or exact returned item",
+      "remaining_gaps": [
+        "Current target metadata, registration and operation access"
+      ]
+    },
+    {
+      "subtype": "ORA_TOPIC_COMMUNITY",
+      "owner": "learning-catalog.manage-topics",
+      "rule_owner": "../ora-resource/ora_dependency_readiness.md",
+      "access_owner": "access-contract.json",
+      "source": "../../references/community-operation-contract.md",
+      "target_verified": false,
+      "operation": "create",
+      "resource_ancestry": "learningCommunities",
+      "source_methods": [
+        "POST"
+      ],
+      "identifier_kinds": [
+        "server-generated learningItemId",
+        "server-generated learningItemNumber"
+      ],
+      "field_mapping": {
+        "title": "learningItemTitle",
+        "summary": "learningItemDescription",
+        "visibility": "learningItemVisibility",
+        "member_contributions": "allowMemberUploads",
+        "featured_start": "learningItemFeatureStartDate",
+        "featured_end": "learningItemFeatureEndDate"
+      },
+      "implementation": "implemented_preparation_adapter",
+      "source_support": "confirmed_in_inspected_source",
+      "route": "core.data-loader exact registered operation",
+      "required_access": "Exact operation privilege and applicable item/manager scope; see access-contract.json",
+      "processing": "Parent then child verification; acceptance is not completion",
+      "verification": "Active parent and independent creator-manager role",
+      "remaining_gaps": [
+        "Current target metadata, registration and operation access"
+      ]
+    },
+    {
+      "subtype": "ORA_TOPIC_COMMUNITY",
+      "owner": "learning-catalog.manage-topics",
+      "rule_owner": "../ora-resource/ora_dependency_readiness.md",
+      "access_owner": "access-contract.json",
+      "source": "../../references/community-operation-contract.md",
+      "target_verified": false,
+      "operation": "update",
+      "resource_ancestry": "learningCommunities",
+      "source_methods": [
+        "PATCH"
+      ],
+      "identifier_kinds": [
+        "learningItemNumber",
+        "returned item link"
+      ],
+      "field_mapping": {
+        "title": "learningItemTitle",
+        "summary": "learningItemDescription",
+        "visibility": "learningItemVisibility",
+        "member_contributions": "allowMemberUploads",
+        "featured_start": "learningItemFeatureStartDate",
+        "featured_end": "learningItemFeatureEndDate"
+      },
+      "implementation": "implemented_preparation_adapter",
+      "source_support": "confirmed_in_inspected_source",
+      "route": "core.data-loader exact registered operation",
+      "required_access": "Exact operation privilege and applicable item/manager scope; see access-contract.json",
+      "processing": "Parent then child verification; acceptance is not completion",
+      "verification": "Selected fields, retained Active ORA_TOPIC_COMMUNITY identity and active manager",
+      "remaining_gaps": [
+        "Current writable fields and registration",
+        "Deployed effectiveOf mapping is assessed, not independently verified; require exact approved-load readback",
+        "Explicit clear needs a confirmed null serializer",
+        "Atomic concurrent-write guarantee unverified"
+      ]
+    },
+    {
+      "operation": "association_add",
+      "subtype": "ORA_TOPIC_COMMUNITY",
+      "owner": "learning-catalog.manage-topics",
+      "resource_ancestry": "learningCommunities/communityLearningCatalogItems",
+      "implementation": "implemented_gated_adapter",
+      "route": "../../scripts/community_association_workflow.py",
+      "contract": "../../references/association-workflow.md",
+      "target_verified": false,
+      "source_methods": [
+        "POST"
+      ],
+      "execution_authorized": false
+    },
+    {
+      "operation": "association_remove",
+      "subtype": "ORA_TOPIC_COMMUNITY",
+      "owner": "learning-catalog.manage-topics",
+      "resource_ancestry": "learningCommunities/communityLearningCatalogItems",
+      "implementation": "implemented_gated_adapter",
+      "route": "../../scripts/community_association_workflow.py",
+      "contract": "../../references/association-workflow.md",
+      "target_verified": false,
+      "source_methods": [
+        "DELETE"
+      ],
+      "execution_authorized": false
+    },
+    {
+      "subtype": "ORA_TOPIC_COMMUNITY",
+      "owner": "learning-catalog.manage-topics",
+      "rule_owner": "../ora-resource/ora_dependency_readiness.md",
+      "access_owner": "access-contract.json",
+      "source": "../../references/combined-community-create-contract.md",
+      "target_verified": false,
+      "operation": "create_with_associations",
+      "resource_ancestry": "learningCommunities/communityLearningCatalogItems",
+      "source_methods": [
+        "POST"
+      ],
+      "identifier_kinds": [
+        "Explicit new parent learningItemNumber",
+        "Existing target learningItemNumber or learningItemId",
+        "Persisted loader-only TopicImportKey for fusion_generated mode"
+      ],
+      "field_mapping": {
+        "parent.number": "learningCommunities.learningItemNumber (LOCAL)",
+        "child.parent": "communityLearningCatalogItems.learningItemNumber (PARENT)",
+        "child.target": "communityLearningCatalogItems.learningItemId",
+        "parent.import_key": "Registered TopicImportKey in root and child; excluded from business REST payload"
+      },
+      "implementation": "implemented_preparation_adapter",
+      "source_support": "confirmed_in_inspected_source",
+      "route": "core.data-loader one immutable parent-and-child archive",
+      "required_access": "Existing parent creation access plus source-backed nested child create behavior; no fabricated existing-parent manager evidence",
+      "processing": "One core Data Loader request containing nested parent POST and child associations; partial outcomes preserved",
+      "verification": "Exact approved parent number, subtype, settings, creator-manager, complete child collection and target survival",
+      "remaining_gaps": [
+        "Fresh generated-mode registration and template verification",
+        "Authoritative load-to-identity correlation is not asserted by candidate state reconciliation",
+        "Approved generated-mode live acceptance for this subtype and target owner"
+      ],
+      "number_modes": {
+        "explicit": "Existing parent.number route preserved",
+        "fusion_generated": "Initialization, scoped mapping checks, baseline, immutable preview and candidate state reconciliation; core owns exact approval and execution"
+      },
+      "verification_by_mode": {
+        "explicit": "Exact approved parent number with independent state verification",
+        "fusion_generated": "Unique new exact-title/subtype candidate followed by exact identity, fields, manager and graph verification; creation correlation remains unverified"
+      }
+    }
+  ]
+}

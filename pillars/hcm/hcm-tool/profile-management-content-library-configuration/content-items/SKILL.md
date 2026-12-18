@@ -1,7 +1,7 @@
 ---
 skill_id: "hcm.hcm-tool.profile-management-content-library-configuration.content-items"
 name: "Content Items Setup Task Guidance"
-description: "Captures supplied Content Items configuration from direct values, a blank requirements template, or a readable existing file; preserves complete-set provenance, exact duplicate reporting, supported V1 FSM boundaries and an explicitly selected verified GOAL fallback exception."
+description: "Captures supplied Content Items configuration from direct values, a blank requirements template, or a readable existing file; routes supplied native task sources through Core sessions and server validation; generated configuration preserves complete-set provenance, exact duplicate reporting, supported V1 FSM boundaries and an explicitly selected verified GOAL fallback exception."
 layer: "pillar"
 pillar: "HCM"
 offering: "HCM Tool"
@@ -19,8 +19,9 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "import"
 execution_mode: "hybrid"
 owner_team: "HCM hcm tool pillar team"
-version: "0.14.7"
+version: "0.14.15"
 inputs:
+  - "native_source_file"
   - "supplied_configuration_objects_and_values"
   - "direct_values_blank_template_or_readable_existing_file"
   - "source_provenance_and_confirmed_mappings"
@@ -40,6 +41,7 @@ inputs:
   - "registered_content_item_rest_provider"
   - "explicit_verified_goal_fallback_selection_and_execution_history"
 outputs:
+  - "search_indexing_result"
   - "supplied_object_routing_result"
   - "setup_guidance_or_blank_template_result"
   - "assumption_ledger"
@@ -72,6 +74,7 @@ uses_core:
   - "core.project-mgmt.project-state-manager"
   - "core.data-loader"
   - "core.fusion-api.rest-api-client"
+  - "core.fusion-api.ess-job-submitter"
 oracle_supplied_guidance_files:
   - purpose: "Content Item input validation and supplied-configuration start nodes"
     location: "ora-resource/ora_input_validation.md"
@@ -128,14 +131,17 @@ applicability:
   fusion_releases:
     - "Current Oracle Fusion Cloud release"
 side_effects:
+  - "Orchestrates task-scoped post-load search indexing through Core ESS when no applicable completed incremental ingestion covers the load; monitors the outcome without requiring a UI visibility check."
+  - "May perform audited pillar-local Run Book recovery by binding a verified existing Run Book as active, or restore pending after not-sent evidence or explicit single-retry consent; the helper makes no Fusion calls."
   - "May create local review-only proposal, validation, and traceability artifacts."
   - "May request a routed read-only FSM task export for exact current evidence."
   - "May read an explicitly supplied local Content Items FSM export for sanitized schema and exact-comparison evidence."
-  - "May create one project-local create-only Content Items FSM ZIP and sanitized readiness receipt after a separate package-preparation request."
+  - "May create one project-local create-only Content Items FSM ZIP and sanitized readiness receipt under an implementation or package-preparation request."
   - "May use the standard read-only talentContentItemCatalogs REST resource and one registry-selected child relation through core.fusion-api.rest-api-client to collect exact duplicate or readback evidence."
   - "May hand one approved catalog-backed Enhanced Profile Content Item to Item Catalogs for its source-backed FSM package contract without calling Fusion."
   - "May route the exact package through core.data-loader after Task Hook validation; upload and initiation require the loader's separate immutable-preview approval."
 required_privileges:
+  - "Scheduled-process submission and monitoring privileges for task-scoped indexing when needed."
   - "View access to Content Items when live read-only evidence is requested."
   - "Content Items task CSV import, plus Fusion Documents upload privileges, for a separately approved core.data-loader execution."
   - "Read access to talentContentItemCatalogs and the registry-selected child relation for enhanced-profile duplicate and readback checks."
@@ -143,11 +149,78 @@ required_privileges:
 
 # Content Items Setup Task Guidance
 
+## Proxy and Run Book recovery
+
+For proxy/TLS failures or a failed initial Run Book creation, apply
+[the pillar recovery route](../../profile-types-and-content-section-configuration/references/proxy-and-runbook-recovery.md). Use bounded process-scoped proxy exclusions
+with TLS verification enabled. Retrieve known Run Book IDs directly and reconcile
+Core search, task-plan and FA UI evidence before another POST. Empty search results
+do not prove absence; positive candidate evidence prevents creation. Bind a fully
+verified existing Run Book as active through the audited helper. A confirmed
+request-not-sent case or one explicitly authorized uncertain retry can permit
+pending-state repair. Core owns login, creation and execution gates.
+
+## Preparation and advisory evidence
+
+Apply [preparation and advisory policy](../../profile-types-and-content-section-configuration/references/preparation-and-advisory-policy.md) for optional
+evidence, template reuse, local package construction, ordering fallback and
+explicit selection of independent supported tasks. Only the normal executor
+preview authorizes submission; local preparation needs no extra approval prompt.
+
+## One approval for the complete workflow
+
+Apply the [Profile workflow approval policy](../../profile-types-and-content-section-configuration/references/workflow-approval.md).
+One approval of the validated creation/import workflow and its declared
+conditional ESS steps covers the complete execution. This skill-level exception
+supersedes the repository's additional per-ESS approval prompt for this scoped
+workflow. Carry the same approval into each Core ESS handoff without asking
+again. Preserve Core validation, exact target/payload binding and retry rules.
+
+## Automatic monitoring after submission
+
+After an accepted configuration import or data-load submission, automatically
+check the same request every 30 seconds for up to 1800 seconds through the
+existing Core status helper. Announce the interval, limit and that the user can
+say “stop”; do not ask them to trigger the first poll. Honor explicit
+submission-only or stop instructions. Read [status continuation](../../profile-types-and-content-section-configuration/references/status-continuation.md)
+for timing, terminal results, diagnostics and timeout handling. This pillar
+orchestrates separate status calls; Core submission remains unchanged. This
+policy grants no retry, new submission, export or additional readback permission.
+
+## Automatic indexing after creation
+
+After supported catalog-backed creation succeeds, including an Item Catalogs
+handoff or supplied native source, complete the parent's
+[automatic indexing workflow](../references/content-item-search-visibility.md).
+The agent uses successful applicable incremental ingestion or submits and
+monitors the required Core ESS job with `fa-hcm-contentitem`. Return
+`search_indexing_result`; no UI visibility check or user-run job is required.
+A handoff must retain the owning indexing result so neither skill skips it or
+submits a duplicate. This post-load route does not enable unsupported creation
+providers or change the existing task/package gates.
+
+## FSM existing-record policy
+
+For FSM setup imports, apply [existing records and import results](../../profile-types-and-content-section-configuration/references/fsm-existing-record-policy.md)
+before pre-import checks and when reporting the result. Do not export solely for
+duplicate detection. Efficient REST duplicate checks are advisory; failures or
+existing records do not block the ZIP. Offer continuing with the ZIP or optional
+removal in the normal preview, explaining possible unchanged or updated records.
+This supersedes older duplicate-only stop/zero-match/export requirements below
+and in task resources. Preserve required payload identities and provider checks;
+HDL and direct REST writes retain their own semantics.
+
+
+
+## Supplied Native Data Loader Sources
+
+For user-supplied loader-ready files, follow the [shared native-source route](../../profile-management-data-load-migration-and-maintenance/references/native-server-source-route.md). This is an explicit route through Core live validation and the registry's SOURCE_MODE/native_source branch. It supersedes generated-package-only restrictions for those supplied native inputs, including finite seeded IDs, create-only coverage and missing saved-value readback. Keep all server-supported data and Core's approval boundary. Guided intake, business proposals, pillar-generated packages and controlled certifications retain their existing design, dependency and preservation checks. Do not relabel a failed generated candidate as native. Automatically monitor accepted submission every 30 seconds for up to 1800 seconds and honor user stop.
+
 ## Purpose
 
 Capture supplied item identities, translations, supported proficiency descriptions, dates, and relationships. Accept direct values, the blank requirements template, or a readable existing file; use the spreadsheet by default for repeating rows. Preserve every parent, child and relationship with exact source provenance and confirmed mappings. Do not discover business purpose, downstream consumers or workforce design, invent values, or infer omitted optional fields. Review remains non-executable.
 
-Original GROW-8154 V1 acceptance permits only independently supported create-only FSM shapes. The separately selected verified GOAL exception is available through the authoritative Core Data Loader route; it is not FSM acceptance. Catalog flags and source graphs are not live acceptance proof.
+Original Profile Content Library V1 acceptance permits only independently supported create-only FSM shapes. The separately selected verified GOAL exception is available through the authoritative Core Data Loader route; it is not FSM acceptance. Catalog flags and source graphs are not live acceptance proof.
 
 ## Setup Task Skill Contract
 
@@ -209,7 +282,7 @@ proof the export is intended to supply.
 1. Obtain current task evidence only through `shared.setup-export.task-level-export` or the separately selected registered read-only provider.
 2. Validate setup and references using the shared validators. Resolve target profile mode before selecting a provider; release labels are not eligibility gates.
 3. Legacy standalone FSM retains the parent exact package contract and Core Data Loader handoff.
-4. Enhanced non-GOAL evidence requires an eligible registered context and complete declared child reads. A supported catalog-backed item may hand off to Item Catalogs under its independent lifecycle and unchanged one-parent/one-child FSM guards.
+4. Enhanced non-GOAL evidence requires an eligible registered context and complete declared child reads. The default existing-catalog handoff retains its independent lifecycle and one-parent/one-child FSM guards. A supplied new catalog with multiple children instead follows the complete-set handoff below.
 5. Enhanced standalone GOAL FSM remains blocked by the retained companion-document failure. Do not fabricate members; offer only the separately selected verified GOAL exception and preserve every gate.
 6. `PROJECT` is catalog-backed Projects, not free-form `SPECIAL_PROJECT`. Explicit `SKILL` creation routes to the [controlled new-custom-catalog FSM contract](../item-catalogs/references/skill-catalog-creation.md), not historical HDL. `EDUCATIONAL_ESTABLISHMENT` retains its recorded provider/ownership blocker. Skills Center enablement and subscriptions remain separate from Skill catalog/item creation.
 7. Keep update, delete, end-date, merging existing records, direct writes, unregistered reads, unsupported full sets and other HDL/HSDL fallbacks blocked. The selected verified single-row GOAL exception does not activate historical catalog or Competency HDL providers and never proves FSM acceptance.
@@ -221,7 +294,7 @@ row identity coverage, and empty owning catalogs do not certify positive-match
 fields. An exact lookup must cover every owning catalog and required page.
 For conditional Item Catalog creation, state both the global code collision
 guard and the case-insensitive same-catalog Name guard, plus the unchanged
-one-parent/one-child limit. Explain the current child eligibility alongside the
+one-parent/one-child limit for the default existing-catalog route. Explain the current child eligibility alongside the
 supplied values and identify missing required inputs by field name. A catalog
 child requires an explicit `DateFrom` in `YYYY-MM-DD`; never fill it from today's
 date. Supplier `C` must be explicitly supplied and validated, not
@@ -240,6 +313,19 @@ non-production new-set mode is enabled. Do not turn the historical HDL blocker
 or uncertified positive REST match into a blanket FSM refusal. Do not claim
 verified runtime support, create into an existing catalog, or configure Skills Center.
 
+### Complete new-catalog handoff
+
+Before entering this task's single-item graph, return a supplied new catalog
+and all its child definitions to the parent and Item Catalogs owner under the
+[new-set contract](../references/new-catalog-set-contract.md). Preserve the
+entire request and mappings; do not reject that separate mode solely because
+it has multiple children, or split it into one-child calls. Only its explicit
+controlled-certification, non-production contract replaces the existing-parent
+and one-child limits. All field, dependency, duplicate, data-handling, complete
+preview and Core approval gates still apply. Unsupported relationships or
+rating descriptions keep the complete set blocked. Multiple new children under
+an existing catalog do not qualify for this new-catalog exception.
+
 ## Owned Scope
 
 - Content item identity, supplied translations, and effective dates.
@@ -254,7 +340,7 @@ The parent's phase-specific required inputs still apply. Load only the active ph
 
 - Template-only guidance: the parent [blank-template contract](../references/setup-guidance-template-contract.md); no environment or execution preflight.
 - Preliminary proposal: the parent [supplied-configuration contract](../business-intent-contract.md) and [review-only proposal contract](../references/review-only-proposal-contract.md), [input validation](ora-resource/ora_input_validation.md), and [design enforcement](ora-resource/ora_design_enforcement.md). When normalizing supplied local input, read its capture resolver in [reference lookups](ora-resource/ora_reference_lookups.md). Retain unresolved fields visibly; no live evidence is required merely to show the preliminary review.
-- Before task-node validation or execution: read the [task-node execution guide](../references/task-node-execution.md), then the [compiled registry](ora-resource/ora_rule_registry.json), validated task plan and reachable source anchors, including applicable [dependency readiness](ora-resource/ora_dependency_readiness.md) and [error handling](ora-resource/ora_error_handling.md). Select the declared branch; never skip a reached gate.
+- Before task-node validation or execution: read the [task-node execution guide](../../../../../core/data-loader/references/task-rule-registry-execution.md), then the [compiled registry](ora-resource/ora_rule_registry.json), validated task plan and reachable source anchors, including applicable [dependency readiness](ora-resource/ora_dependency_readiness.md) and [error handling](ora-resource/ora_error_handling.md). Select the declared branch; never skip a reached gate.
 - Before any live read: also read the parent [environment preflight contract](../references/environment-preflight-contract.md); use only the selected workflow's client and checks.
 
 For exact checks or separately requested package work, also read the selected branch:
@@ -274,15 +360,12 @@ For exact checks or separately requested package work, also read the selected br
   Name the planned independent complete Content Items FSM readback and comparison
   of all four approved fields; an accepted load or receipt is not verification.
 - Item Catalog FSM handoff branch: the [Item Catalog FSM provider registry](../item-catalogs/references/catalog-content-item-fsm-provider.json), parent [FSM evidence contract](../references/fsm-evidence-contract.md), and Item Catalogs package rules.
-- Historical catalog HDL regression reference only (not a V1 route): the [catalog provider
-  contract](references/content-item-catalog-hdl-provider.json), the unchanged historical
-  `ora-resource/ora_rest_execution.md` document, reference and design rules,
-  and `../scripts/prepare_catalog_content_item_hdl_package.py`.
+- Complete new catalog and children: return to the parent/Item Catalogs owner and read the [new-set contract](../references/new-catalog-set-contract.md); do not execute the default single-item graph for that set.
+Use only the current selected provider contract and its operation gates.
 
-The historical REST-execution document is not active guidance or an executable
-V1 route. Current lookup mechanics belong only to `ora_reference_lookups.md`
-and its registered Task Nodes; historical HDL lifecycle records do not authorize
-current FSM creation or duplicate reuse.
+The `ora-resource/ora_rest_execution.md` document retains the existing read-only
+provider contract; it does not authorize a V1 import route. Current lookup mechanics belong only to
+`ora_reference_lookups.md` and its registered Task Nodes.
 
 ## Preflight
 
@@ -300,9 +383,9 @@ semantics. Source-backed local validation is not deployed-provider acceptance.
 
 A live phase uses the parent operation-scoped preflight: the owning FSM export or Core Data Loader workflow supplies its task-specific checks; only registered Content Items REST reads require the bounded REST capability receipt. Unknown quarterly metadata does not block local review or eligible evidence acquisition. Release labels never gate classification, availability, packaging or execution; preserve actual provider/schema checks and never replace target evidence with screenshots or attestations.
 
-Package preparation additionally requires a separately approved complete proposal, exact provider-row fingerprint, fresh same-task baseline, all declared exact dependencies, target bindings and safe project-local output paths. Unsupported rows remain in the review set with blockers; never trim the set to make an executable package appear complete.
+Package preparation requires a complete proposal with confirmed business mappings, captured provider-row fingerprint, validated same-task baseline, all declared exact dependencies, target bindings and safe project-local output paths. Preserve unsupported rows. Offer an explicit dependency-reviewed independent supported subset or wait for the complete set; a selected subset requires a new contract and preview.
 
-Legacy FSM and the independently registered one-parent/one-child Item Catalog FSM handoff retain their exact provider gates. Enhanced standalone GOAL FSM remains blocked by the retained companion-document failure; non-GOAL rows are rejected by that standalone provider. The explicitly selected verified GOAL exception is available under its own contract; other HDL helpers remain inactive. Exception evidence never establishes FSM-only acceptance.
+Legacy FSM and the default independently registered one-parent/one-child Item Catalog FSM handoff retain their exact provider gates. The complete new-catalog handoff above selects a separate owner and contract, not broader single-item capability. Enhanced standalone GOAL FSM remains blocked by the retained companion-document failure; non-GOAL rows are rejected by that standalone provider. The explicitly selected verified GOAL exception is available under its own contract; other HDL helpers remain inactive. Exception evidence never establishes FSM-only acceptance.
 
 ## Proposal Workflow
 
@@ -332,7 +415,7 @@ export-derived metadata, and blocks existing keys and generated identifiers.
 1. Complete and fingerprint one review set; terminate the proposal run.
 2. Prefer a supported legacy FSM or independent Item Catalog FSM route using fresh authenticated profile-mode and applicable capability evidence. For enhanced GOAL, an explicitly selected verified fallback must first pass CI.VALIDATE_GOAL_FALLBACK and the complete [exception contract](../references/verified-fallback-contract.md); strict FSM-only remains held.
 3. Bind the full current same-task evidence, dependencies, duplicate locks, exact provider rows and reviewed baseline. Do not omit unsupported supplied rows to imply full-set readiness.
-4. Legacy FSM retains all Content Type, Rating Model, supplier, seeded, dynamic-field and relationship guards. The Item Catalog route retains one exact unchanged parent anchor, one eligible child, all Name/code locks, an empty rating-description member and no advanced fields.
+4. Legacy FSM retains all Content Type, Rating Model, supplier, seeded, dynamic-field and relationship guards. The default existing-catalog route retains one exact unchanged parent anchor, one eligible child, all Name/code locks, an empty rating-description member and no advanced fields. Complete new-catalog requests have already returned to their separate owner/contract above; they never bypass these single-item gates.
 5. Build and reopen the deterministic immutable ZIP using the owning task builder. Item Catalogs owns its Task Hook identity, archive and parent-no-drift readback. Stop at `package_ready_for_core_data_loader_preview`.
 6. Use `core.data-loader` for Task Hook, immutable preview, authoritative approval, upload and initiation. The historical catalog HDL branch remains unreachable. CI.RESOLVE_GOAL_HDL_EVIDENCE is reachable only through explicit verified fallback selection; it reopens supplied FSM evidence locally and cannot upload or approve a load.
 7. Capture accepted IDs, terminal status and ProcessLog through the allowed status workflow. Independently read back the complete supported set; for catalog children also verify parent no drift and duplicate-create refusal. No blind retry, repair, cleanup or automatic resubmission.
@@ -342,6 +425,12 @@ export-derived metadata, and blocks existing keys and generated identifiers.
 Refuse missing Content Types, unresolved profile mode, invalid dates, unresolved endpoints or catalogs, unregistered selectors, partial/stale/wrong-target evidence, exact keys or provider Name/code collisions, missing source-required fields, invented values, unsupported objects, update/delete/merge/end-date, and routes bypassing the task contract or Core Data Loader. Retain supplied proficiency descriptions and relationships as blocked review rows until their exact provider/readback contract is proven. Standalone enhanced FSM remains blocked; a separately eligible Item Catalog FSM handoff does not broaden that provider. Only the explicitly selected verified GOAL exception may use HDL. No generic HDL/HSDL fallback, unverified provider, trimmed full set or automatic failover after submitted/unknown mutation is allowed. Proposal/package confirmation is not submission approval.
 
 ## Failure Handling
+
+If registered REST readback confirms imported catalog-backed items but the
+Profiles UI does not show them, follow the shared
+[search-index visibility troubleshooting guide](../references/content-item-search-visibility.md).
+Missing UI results alone do not establish import failure or authorize a reimport
+or an ESS job.
 
 Classify and stop on invalid input, unavailable evidence, catalog or metadata
 mismatch, authentication, authorization, transport/environment, Fusion API,
@@ -374,18 +463,3 @@ lifecycle is not a claim that the provider is production-ready.
 ## Implementation Notes
 
 Use the parent skill for complete-set integrity. The standalone Content Items provider rejects enhanced non-GOAL rows and the retained enhanced GOAL package fails its companion-document transformation; neither failure alone authorizes another provider. Item Catalog base children are part of the root graph, which commits before translation handling. The registered adapter owns read-only evidence and the owning FSM builder owns package shape. Only the explicitly selected verified GOAL exception may use its isolated HDL helper; historical Competency and catalog HDL helpers remain inactive. Fallback evidence never certifies FSM. Every supported future row still requires fresh exact evidence, an immutable package, Task Hook validation, Core Data Loader authority and independent readback. Track project token usage.
-
-## Historical HDL Certification Automation (Not V1)
-
-For historical regression review only, `../scripts/catalog_content_item_certification.py` was used to create a durable
-local plan for all `certification-only` catalog contexts, prove a duplicate
-lock from a fresh exact-collision receipt, and prepare a review-only lifecycle
-promotion proposal. The helper is intentionally local-only: it neither calls
-Fusion nor uploads/retries a package or edits the provider contract. Its
-post-load readback stage always routes through the unfiltered Item Catalog task
-`ORA_MANAGE_PROFILE_ITEM_CATALOG`, whose required members are
-`ORA_TALENT_PROFILE_ITEM_CATALOG.csv`, `ORA_TALENT_CATALOG_CONTENT_ITEM.csv`,
-and `ORA_TALENT_CATALOG_CONTENT_ITEM_RDESC.csv`; do not substitute the Content
-Items export task. A provider becomes `verified` only after the existing
-approved Data Loader path, both readbacks, duplicate-lock proof, and a separate
-reviewed source change to the provider contract.

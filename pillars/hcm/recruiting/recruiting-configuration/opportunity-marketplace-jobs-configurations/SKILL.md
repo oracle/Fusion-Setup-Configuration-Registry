@@ -32,6 +32,7 @@ outputs:
   - "skill_run_record"
   - "token_usage_record"
 depends_on:
+  - "hcm.recruiting.recruiting-foundation.geography-hierarchies"
   - "shared.setup-export.task-level-export"
   - "shared.validation.setup-data-validator"
   - "shared.validation.reference-data-validator"
@@ -146,7 +147,9 @@ creating Job Configurations.
   fresh `shared.setup-export.task-level-export` package for
   `ORA_IRC_MP_SITE_CONFIGURATION`.
 - Use the exported CSV members, including their parent-child relationships, as
-  the sole source of configuration values and package structure.
+  the source of existing configuration values and package structure. The
+  declared Geography Hierarchies export supplies location reference mappings
+  when locations are supplied; keep its members out of the OM import archive.
 - Submit changes only as an immutable FSM CSV archive through
   `core.data-loader` and its approval workflow.
 - Do not open, query, inspect, create, copy, edit, activate, deactivate, or
@@ -160,7 +163,10 @@ creating Job Configurations.
 
 Create Job Configurations only through the task CSV export/import workflow.
 
-1. Export the current task CSV package with `shared.setup-export.task-level-export`.
+1. Export the current task CSV package with `shared.setup-export.task-level-export`. When locations are supplied, also use
+   [Geography Hierarchies](../../recruiting-foundation/geography-hierarchies/SKILL.md)
+   to export `ORA_IRC_GEO_HRCHY` from the same environment in data mode.
+   This second export is read-only reference evidence, not an import source.
 2. Add the new configuration to that exported CSV structure and validate the
    resulting package, including every create validation below.
 3. Before submission, present a two-column `Field`/`Value` table for target
@@ -205,6 +211,13 @@ by this skill and make no UI, CSV import, or REST change.
 
 ## Create Validation
 
+For every new Job Configuration, including a copy, set `SiteType` to
+`JOB` in the generated configuration row and any related CSV columns that
+carry `SiteType`. Apply this fixed value even when the validated fresh export
+contains zero configuration rows; no existing row is required to establish it.
+Default an omitted value automatically and reject a supplied or copied
+`SiteType` other than `JOB` before package generation.
+
 Before creating an Opportunity Marketplace Jobs Configuration, require a
 nonblank `SiteCode`. Validate its length before any reference, uniqueness,
 package, or import step. If it exceeds 200 characters, truncate it to its
@@ -235,11 +248,14 @@ business values, and validate every copied value using the same current LOV
 rules as an explicitly supplied value.
 
 For every create request, derive `SequenceOrder` from the fresh current-task
-export. Set it to one greater than the highest existing `SequenceOrder`.
-Ignore any value copied from an existing Job Configuration or supplied by the
-requester; never reuse the source configuration's sequence. If the current
-maximum cannot be established from the fresh export, stop before preparing a
-package.
+export after validating its package structure and root configuration member
+`ORA_IRC_MP_SITE_CONFIG_FILTER.csv`. If that member has valid headers and zero
+data rows, set `SequenceOrder` to `1`. Otherwise, set it to one greater than
+the highest existing numeric `SequenceOrder` for this configuration type.
+Ignore any copied or supplied sequence; never reuse the source configuration's
+sequence. A failed, missing, stale, incomplete, or malformed export is not an
+empty export. Stop before package generation if the export is invalid or the
+maximum cannot be established from populated configuration rows.
 
 For every new availability context created directly or by copying a Job
 Configuration, generate new technical identifiers before preparing the FSM
@@ -271,6 +287,13 @@ its `RecruitingTypeCode` must be the LookupCode resolved from the user-supplied
 Recruiting Type display meaning. Derive its system-owned `DefaultFlag` using
 the Recruiting Type defaulting rule below. The job-function child row likewise uses the LookupCode
 resolved from the user-supplied Job function display meaning.
+
+For every `ORA_IRC_MP_SITE_CONFIG_AVAIL_CXT_JOB_FAM.csv` row, set
+`JobFamEffectiveStartDate` to the exact `EffectiveStartDate` returned by the
+validated `jobFamiliesLov` record, in its ISO `YYYY-MM-DD` form. This remains
+the source of truth when the fresh Jobs export has no Job Family rows and
+therefore cannot demonstrate a date value. Do not reformat it to a slash date
+or infer its representation from organization or other FSM date columns.
 
 ### Availability-context ObjectTypeCode bootstrap
 
@@ -363,7 +386,7 @@ read-only REST services and exact-match rules used for Gig Configurations:
 
 | Field | REST service | Validation rule |
 |---|---|---|
-| Location | `/hcmRestApi/resources/{version}/recruitingGeographyHierarchyLocationsLOV` | Require exactly one `GeographyName` match. |
+| Location | `/hcmRestApi/resources/{version}/recruitingGeographyHierarchyLocationsLOV` | Resolve one exact node using the supplied name and hierarchy qualifiers; apply location FSM mapping. |
 | Organization | `/hcmRestApi/resources/{version}/recruitingOrganizationsLOV` using `findByWord` | Retain the exact `Name` in Recruiting scope and require exactly one match. |
 | Job family | `/hcmRestApi/resources/{version}/jobFamiliesLov` | Require exactly one active, effective `JobFamilyName` or `JobFamilyCode` match. |
 | Job function | `/fscmRestApi/resources/{version}/commonLookupsLOV` using `LookupTypeFinder;LookupType=JOB_FUNCTION_CODE` | Users supply an exact active, effective `Meaning`; require one match and use its `LookupCode` only in the FSM child CSV. |
@@ -372,24 +395,41 @@ Stop the create workflow when a supplied value has no exact eligible match or
 has multiple matches. Do not use the UI or a write operation to resolve these
 references.
 
-### Location CSV serialization
+### Organization CSV serialization
 
-`GeographyName` is a display value used to resolve the geography hierarchy; do
-not write its `CountryCode` directly to
-`GeographyElement1IdentifierValue`, and do not substitute a generic language
-such as `en` for a geography-element language code. Before package generation,
-derive each populated `GeographyElement<N>IdentifierValue` and its paired
-`GeographyElement<N>LanguageCode` from the resolved geography hierarchy and
-the current same-task FSM export contract. Preserve the hierarchy from country
-to its more specific elements.
+For each supplied or copied organization, resolve its exact Recruiting LOV
+identity and then run the [organization FSM key resolution](ora-resource/ora_reference_lookups.md#organization-fsm-key-resolution)
+within `JC.VALIDATE_REFERENCES`. Populate `OrgUnitOrganizationCode`,
+`OrgUnitEffectiveStartDate`, and `OrgUnitBusinessGroupId` only from evidence
+bound to that resolved organization. A valid LOV name alone does not establish
+these import keys. Use the shared REST client for the declared read-only
+lookups; no additional Python helper is required.
 
-For example, the exact display value `United States` serializes as
-`GeographyElement1IdentifierValue=United States` and
-`GeographyElement1LanguageCode=US`. The exact display value
-`FL, United States` serializes as `United States`/`US` in element 1 and
-`FL`/`US` in element 2. Do not emit a location child row if this hierarchy
-mapping cannot be proven from current task data; stop and report the mapping
-gap instead.
+### Location hierarchy CSV serialization
+
+Accept country, state/province, and city locations, including multiple separate
+locations. A location may be a single exact name or a qualified value such as
+`Ahmedabad, Gujarat, India` (most specific name first, country last). Labeled
+city/state/country inputs are also accepted. Qualifiers disambiguate the node;
+they are not the CSV element values.
+
+Resolve each location through [location FSM mapping](ora-resource/ora_reference_lookups.md#location-fsm-mapping)
+using the Recruiting LOV and a validated same-environment Geography Hierarchies
+export. Reuse the most recent eligible project export for up to 24 hours;
+refresh it when absent, expired, from another environment or release, malformed,
+or when the user requests a geography-mapping refresh. Populate every nonblank exported element and its evidenced language
+preference, retaining original positions and repeated names. Never shorten a
+city request to its country or invent levels from comma-separated input.
+
+Require one eligible node after checking all supplied qualifiers and one
+language preference per populated element. If only a language is missing in a
+multi-level path, apply the documented parent-language fallback. Missing path
+data or conflicting language evidence still blocks that location; do not omit
+its filter. A valid empty Jobs location member is not a blocker.
+
+This extends reference preparation to sub-country paths. An accepted preview
+does not establish that the target environment has successfully imported one;
+use the normal Data Loader approval and subsequent requested status check.
 
 ## Eligibility Profile Validation
 

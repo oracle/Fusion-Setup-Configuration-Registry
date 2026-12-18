@@ -8,13 +8,14 @@ offering: "Goal Management"
 type: "orchestration"
 execution_mode: "assisted"
 owner_team: "HCM Goal Management pillar team"
-version: "0.1.0"
+version: "0.1.2"
 inputs:
   - "implementation_objective"
   - "project_context"
   - "hcm_scope"
   - "goal_management_requirements"
 outputs:
+  - "goal_management_completion_check"
   - "goal_management_scope"
   - "functional_area_skill_plan"
   - "goal_management_work_products"
@@ -23,7 +24,6 @@ depends_on:
   - "shared.project-intake.scope-definition"
   - "shared.implementation-planning.offering-task-map-builder"
 uses_core:
-  - "core.fusion-dev.pillar-skill-gen"
   - "core.project-mgmt.project-state-manager"
   - "core.project-mgmt.artifact-registry-manager"
   - "core.project-mgmt.artifact-version-manager"
@@ -76,6 +76,18 @@ required_privileges: []
 
 # Goal Management Implementation Guidance
 
+For create/update, [provider capability routing](goal-management-common/mutation-routing.md) is authoritative: use supported Core Data Loader providers and follow the declared pre-submission HDL recovery. Direct REST mutation and recovery are disabled.
+
+## Business completion evidence
+
+Apply [Goal Management business-completion evidence](goal-management-common/task-completion-evidence.md)
+to Goal Library and Goal Plans task handoff. Require all approved nested business
+outcomes and final completion confirmation before declaring the task complete.
+Core Run Book remains authoritative for its observed task status; an early COM
+never establishes identity, association, lifecycle or assignment correctness.
+Consume the existing approved workflow plan and Core services. This local
+postcondition does not own workflow state, polling, approvals or Run Book writes.
+
 ## Purpose and ownership
 
 This Goal Management branch entry point owns consultant workflow for the
@@ -107,13 +119,16 @@ owner.
 
 For explicit REST batch intent, read [REST batch workflow](goal-management-common/rest-batch.md).
 The selector returns `transportIntent=adf_batch` after intake/conflict checks.
-Preserve default REST, HDL batch upload, FSM, and existing specialized batching.
+Preserve read-only REST, HDL batch upload, FSM, and existing specialized batching; apply the mutation routing policy before any REST CRUD batch.
 Only that explicit transport intent may invoke the maintained batch-capability
 resolver; standard REST and loader routes must bypass it unchanged. This selects
 preparation, not approval to execute.
 
 Evaluate `goal-management-common/scripts/goal_management_route_selector.py` before selecting
-an execution route. REST is the default for normal-volume object execution.
+an execution route. Data Loader is the default for object create/update and supported delete operations.
+REST mutations require explicit REST intent and 1–4 resolved records per object.
+At five or more records, propose Data Loader without submitting or silently switching.
+Unknown counts must be resolved first. Read-only routes are unchanged.
 Classify explicit FSM setup export/import first: `csv_export` delegates to
 `shared.setup-export.task-level-export`; `csv_import` delegates to
 `core.data-loader` using its FSM route. Both require current catalog support,
@@ -122,18 +137,18 @@ Do not export as a prerequisite or recovery shortcut without explicit intent.
 An ambiguous import request needs route clarification. Negated HDL instructions
 are not HDL requests. Screenshots, TSV, folders and unknown source formats
 require intake, not an automatic REST operation.
-Select HDL for Goal Plan or Library Goal only when the consultant explicitly
-requests HDL/HCM Data Loader/data load, or when the resolved root-record count
-is at least 25 (the configurable Goal Management high-volume threshold).
-Explicit REST overrides automatic volume routing. A supplied DAT/ZIP alone
-does not imply HDL. When HDL is selected without a DAT/ZIP, return
-`hdl_generate`: the object task resolves and validates the business rows and
-`core.data-loader` generates the live-metadata source and immutable ZIP. When
-HDL is selected with a DAT/ZIP, return `hdl_dat_preflight`. Review Period is
-REST-only; an explicit Review Period HDL request returns
-`HDL_OBJECT_UNSUPPORTED` and offers REST. Follow
-[Goal Management HDL Source Generation](goal-management-common/hdl-source-generation.md) for
-both generated and supplied-source modes.
+Default Goal Plan and both Library Goal mutations to `hdl_generate`, or
+`hdl_dat_preflight` when a normalized DAT/ZIP is supplied. Default Review Period
+create/update to `data_loader` with live registered `reviewPeriods` ADF_REST
+metadata. Unsupported loader operations stop; never fall back to REST silently.
+Explicit REST is eligible only for 1–4 resolved records per object across the
+whole request. Five or more records requires a Data Loader proposal, even with
+explicit REST intent; do not split records into smaller stages to evade this rule.
+Count Performance and Development Library Goals separately when their variants
+are resolved. Unknown counts/objects require intake. Read-only REST, read-semantic
+POST searches, FSM setup transfers, ESS and Common provider routes are unchanged.
+Follow [Goal Management HDL Source Generation](goal-management-common/hdl-source-generation.md)
+for generated and supplied-source modes.
 
 When a consultant supplies a multi-object direct implementation prompt, an
 implementation source pack, or points to
@@ -166,11 +181,12 @@ workflow's validated `setup_task_sequence`; do not invent a local order.
 After Core's `create_project_runbook.py --refresh-artifacts`, run
 `goal-management-common/implementation-intake/scripts/reconcile_goal_management_runbook.py
 --project-root project/{project_id}` for a local dry-run, then repeat with
-`--apply` to persist the exact routes. Reconcile after every Core refresh,
+`--apply` to persist the exact routes. Reconcile after every pending-project Core refresh,
 before binding the plan checksum, presenting the final Run Book preview, or
 dispatching Run Book creation through `core.runbook`. Use the reconciled
 persisted plan for that handoff; another Core refresh invalidates it until
-reconciliation runs again.
+reconciliation runs again. Once the Run Book is active, use the local lifecycle
+amendment route below for nested object work, without a Core refresh.
 
 The existing Goal Management reconciler validates code, name, offering, and
 functional area against the task manifests and updates `setup-task-plan.json`,
@@ -230,6 +246,11 @@ pack or an explicitly isolated setup action.
 
 ### Greenfield HDL DAT routing
 
+For Goal Management HDL execution, validate the default HDL escape grammar
+before checking decoded row identities and semantic values. Escaped non-key
+attributes must match the evidenced field mapping and approved logical value.
+Use the hashes of the validated content when binding the immutable package.
+
 When routing selects `hdl_generate` or `hdl_dat_preflight` for Goal Plans or
 Library Goals, classify the request as a greenfield data load, not FSM export/import.
 Select the applicable object task below for object-specific
@@ -252,10 +273,11 @@ operations, and safe target/Oracle defaults internally. Preserve the uploaded
 bytes and create a separate prepared copy; never overwrite a supplied value or
 invent an unresolved business choice. Do not combine Performance and Development
 Library Goal DAT files or use REST, browser entry, or FSM CSV as a substitute
-after HDL selection. REST remains the default for normal volumes. Never switch
+after HDL selection. Data Loader remains the default for mutations. Never switch
 an approved or failed REST operation to HDL automatically; recommend the
 alternate route and wait for explicit consultant confirmation. Review Period
-HDL remains unsupported.
+uses its separate metadata-gated `ADF_REST` Data Loader contract; do not apply
+Goal Plan or Library Goal HDL mappings to it.
 
 ### Mixed Library Goal prompts
 
@@ -273,21 +295,20 @@ serialized and approval-gated.
 
 | Prompt intent | Owning task | Normalized operation |
 |---|---|---|
-| Consultant implementation source pack / DOCX / PDF / PPT / Excel / CSV / text / screenshots / DAT or ZIP without explicit HDL intent / mixed HDL folders | `hcm.goal-management` with `goal-management-common/implementation-intake/README.md` | `unstructured_input_extract`, then confirmed task mapping and REST by default; no Fusion action |
+| Consultant implementation source pack / DOCX / PDF / PPT / Excel / CSV / text / screenshots / DAT or ZIP without explicit HDL intent / mixed HDL folders | `hcm.goal-management` with `goal-management-common/implementation-intake/README.md` | `unstructured_input_extract`, then confirmed task mapping and Data Loader by default for mutations; no Fusion action |
 | Review Period / review cycle / period dates | `review-periods` | `get`, `list`, `search`, `create`, `update`, or `inactivate` |
 | Goal Plan / Primary Goal Plan / plan population / plan assignment | `goal-plans` | `get`, `list`, `search`, `create`, `update`, `activate`, `inactivate`, `maintain_population`, or `prepare_assignment` |
-| Explicit HDL/data-load intent or at least 25 resolved root rows for Goal Plan or Goal Library data, without a DAT/ZIP | Object-specific Goal Plan, Performance Library Goal, or Development Library Goal task, then `core.data-loader` | `hdl_generate`; resolve and validate business rows, generate the live-metadata source and immutable ZIP, then use the Data Loader approval workflow |
+| Policy-selected Goal Plan or Goal Library mutation without a DAT/ZIP | Object-specific Goal Plan, Performance Library Goal, or Development Library Goal task, then `core.data-loader` | `hdl_generate`; resolve and validate business rows, generate the live-metadata source and immutable ZIP, then use the Data Loader approval workflow |
 | Supported DAT/ZIP plus an HDL selection condition for Goal Plan or Goal Library data | Object-specific Goal Plan, Performance Library Goal, or Development Library Goal task, then `core.data-loader` | `hdl_dat_preflight`, then immutable preview and approval; no upload or record creation without the Data Loader workflow |
-| Explicit HDL intent for Review Period | `review-periods` | Block with `HDL_OBJECT_UNSUPPORTED` and offer the supported REST route |
+| Default Review Period create/update or explicit Data Loader intent | `review-periods`, then `core.data-loader` | `data_loader` with live metadata preflight; create/update only; Core owns approval and execution |
 | Performance Library Goal / performance reusable goal | `performance-library-goal` | `get`, `list`, `search`, `create`, `update`, `activate`, `inactivate`, or guarded `delete` |
 | Development Library Goal / development reusable goal / career development goal library | `development-library-goal` | `get`, `list`, `search`, `create`, `update`, `activate`, `inactivate`, or guarded `delete` |
 | Exact profile option code / profile-option value / worker goal setting profile option | Goal Management Common facade for reads; `core.fusion-api.apps-common.profile-options` for maintenance | `dependency_read` or independent `dependency_mutation`; never a Goal Management REST mutation |
 | Exact lookup type / lookup code / Goal Management lookup | Goal Management Common facade for reads; `core.fusion-api.apps-common.lookups` for maintenance | `dependency_read` or independent `dependency_mutation`; never a Goal Management REST mutation |
 | Exact value set code / value-set value / Goal Management value set | Goal Management Common facade for reads; `core.fusion-api.apps-common.value-sets` for maintenance | `dependency_read` or independent `dependency_mutation`; never a Goal Management REST mutation |
-| Exact flexfield code / context or segment | Matching Apps Common DFF, EFF, or KFF provider | `dependency_read` or independent provider-owned export/import/deployment; never a Goal Management REST mutation |
+| Exact descriptive flexfield code / context or segment | Apps Common DFF provider | `dependency_read` or independent provider-owned export/import/deployment; never a Goal Management REST mutation |
 | Manage Reference Data Sets / reference-data-set request | Goal Management Common delegation facade, then the owning Common setup workflow | Read existing values or route an independent provider-owned mutation |
-| Manage Currencies / currency setup | Goal Management Common delegation facade, then the owning Common/manual workflow | Read existing values or route an independent provider-owned mutation with seed-data safeguards |
-| Approval Options or approval rules | `hcm.hcm-tool.approval-options` or `hcm.hcm-tool.approval-rules` | Exact-process read or independent provider-owned mutation; never embed approval plumbing in a Goal Management payload |
+| Approval enablement, approver rules, or task configuration | `hcm.hcm-tool.approval-options`, `hcm.hcm-tool.approval-rules`, or conditionally `hcm.hcm-tool.approval-task` | Classify and hand off each requirement using the [approval dependency contract](goal-management-common/dependent-setup-routing.md#approval-dependency-handoff); preserve owner-specific transport and verification |
 | Offering, functional-area, or feature opt-in | `shared.implementation-planning.fsm-set-optin` and its target-specific child skill | Independent shared setup operation |
 
 ## Profile-option routing
@@ -397,9 +418,9 @@ preview and explicit approval, independent of the product-object approval.
 
 ## Common Applications foundation routing
 
-Manage Reference Data Sets and Manage Currencies are direct children of the
-current Common functional area. Route them to their respective Common task
-skills. Preserve their task-level safety and approval requirements; do not
+Manage Reference Data Sets is a direct child of the
+current Common functional area. Route it to its Common task
+skill. Preserve its task-level safety and approval requirements; do not
 fall back to a legacy external-provider or no-skill classification. When a
 prompt includes a product object and Common work, return independent child
 routes with independent approval boundaries.
@@ -414,6 +435,48 @@ runtime API accepts its query in a body is still a read; classify approval by
 business effect, not by HTTP verb.
 
 ## Source-pack execution continuation
+
+Before the initial combined plan preview and Oracle Run Book creation, plan all
+source-requested creates/updates, status changes, associations, assignment and
+verification under their existing Goal Management object tasks. Do not add
+unspecified population or assignment work. For Library Goals include inactive
+creation, identity verification, the optional activation
+choice, and final business verification/review under the existing catalog task.
+Use `library_goal_lifecycle_handoff.prepare_create_operations` with the owning
+contract's planning defaults and source intent; label unresolved provider or
+identity stages as conditional until live preflight. Preserve explicit inactive
+intent. Do not wait until after creation to discover the lifecycle branch.
+
+For later nested-operation amendments to Performance Library Goals, Development
+Library Goals, Review Periods or Goal Plans, use the intake package's
+[active object amendment](goal-management-common/implementation-intake/README.md#amend-goal-management-object-work-on-an-active-run-book).
+New follow-up operations may be appended; edits/withdrawals need recorded proof
+that the exact pending operation was never submitted. Preserve completed and
+uncertain work and all prior execution evidence. This route reconciles local
+plans; each owning task still resolves its supported live operation and approval.
+Apply the shared business-completion postcondition to all four object types,
+including Review Periods: verify every approved amended stage before advancing
+past a Core Completed row. Retain the final task review and provider approvals.
+Check that route with a dry-run before changing current local artifacts.
+Never refresh Core's bound planning files to add a nested operation to an active
+project. Read-only verification and a local plan repair do not authorize a
+Fusion mutation; retain the owning execution provider's separate approval.
+
+When the user discards a run and requests a fresh project, retain its audit only
+in `project/.discarded/`, with a `DISCARDED.json` marker. Never select that
+workspace or reuse its plans, identities, lookup evidence, monitoring choices,
+load results or approvals for a fresh run. Initialize a new project and obtain
+fresh task/environment/business evidence. Authentication cache reuse remains
+subject to Core auth. Previously created Fusion objects still require fresh
+duplicate checks; discarding local work does not delete them.
+
+Before the first Goal Management Data Loader approval preview in a Run Book
+project, offer the [project monitoring choice](goal-management-common/loader-validation.md#project-monitoring-choice).
+Reuse an existing explicit instruction or recorded choice for the same project,
+environment, Run Book and approved Goal Management scope; do not ask again on
+each task, child load or resumed session. This preference is separate from
+submission approval. A missing answer does not authorize Data Loader monitoring;
+retain Core's initiation-only behavior and the existing ESS monitoring contract.
 
 For an approved implementation source pack or Run Book queue, retain the
 ordered task queue until it is complete, the consultant stops it, or a declared
@@ -438,10 +501,13 @@ live lookup.
 
 Pause before every unapproved state change. Approval is a temporary execution
 gate, not task completion. After contextual approval of the unchanged preview,
-continue through submission, terminal monitoring, fresh-state verification,
+continue through submission and, when the retained explicit monitoring choice
+or owning ESS contract authorizes it, terminal monitoring and fresh-state verification,
 and any Run Book status update that was explicitly included in that preview.
-Then present the next queued task preview without requiring the consultant to
-ask for progress. Stop only for an approval gate, unresolved business input,
+For Goal Library and Goal Plans, apply the business-completion postcondition
+and final task review before advancing. Then present the next queued task
+preview without requiring the consultant to ask for progress, subject to Core's
+explicit monitoring contract. Stop only for an approval gate, unresolved business input,
 terminal failure, timeout, verification failure, changed preview, unsupported
 route, or an explicit consultant stop or reprioritization.
 
@@ -518,21 +584,18 @@ terminology or routing differs.
   `ora-resource` folder: [profile options](goal-management-common/manage-profile-options/SKILL.md),
   [administrator profile values](goal-management-common/manage-administrator-profile-values/SKILL.md),
   [common lookups](goal-management-common/manage-common-lookups/SKILL.md), [value sets](goal-management-common/manage-value-sets/SKILL.md),
-  [descriptive flexfields](goal-management-common/manage-descriptive-flexfields/SKILL.md),
-  [extensible flexfields](goal-management-common/manage-extensible-flexfields/SKILL.md),
-  [key flexfields](goal-management-common/manage-key-flexfields/SKILL.md),
-  [reference data sets](goal-management-common/manage-reference-data-sets/SKILL.md), and
-  [currencies](goal-management-common/manage-currencies/SKILL.md).
+  [descriptive flexfields](goal-management-common/manage-descriptive-flexfields/SKILL.md), and
+  [reference data sets](goal-management-common/manage-reference-data-sets/SKILL.md).
 - Foundation profile-option, lookup, value-set, and descriptive-flexfield
   requests route to their generated **Common** task skills. Product task
   helpers may supply Goal Management context, but they never replace the
   Common route. Foundation REST transport remains with
   `core.fusion-api.apps-common` and its current child skills; task helpers
   must not duplicate that transport.
-- `Manage Reference Data Sets` and `Manage Currencies` remain catalog-backed
-  Common tasks for catalog identity, but their local Goal Management skills are delegation
-  facades only. Their reads and mutations execute through the owning Common or
-  manual workflow outside Goal Management; provider absence remains a blocker.
+- `Manage Reference Data Sets` remains a catalog-backed Common task for
+  catalog identity, but its local Goal Management skill is a delegation
+  facade only. Its reads and mutations execute through the owning Common
+  workflow outside Goal Management; provider absence remains a blocker.
 - `HRG_WORKER_GOALS` remains valid only where current Fusion runtime metadata
   requires that API functional-area value. It is not the offering identity or
   on-disk taxonomy.
@@ -567,3 +630,12 @@ pillar.
 Authentication does not authorize a mutation. Every state-changing operation
 remains behind its owning task skill's immutable preview and explicit approval
 gate.
+
+## Goal Management mutation execution boundary
+
+Use [the loader-only execution boundary](goal-management-common/rest-execution.md). Direct REST writes, batches
+and saved REST recovery approvals cannot execute. Existing REST payload and
+preview guidance describes domain validation only. Use the registered Core Data
+Loader operation with all owning business checks and Core approval; stop with a
+capability gap if that operation is unsupported. Read/search and delegated
+provider workflows retain their declared contracts.

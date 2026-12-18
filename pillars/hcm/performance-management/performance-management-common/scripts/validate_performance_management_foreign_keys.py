@@ -14,12 +14,149 @@ import csv
 import hashlib
 import io
 import json
+import os
+import stat
 import sys
 import zipfile
+import zlib
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Iterable, Mapping, Sequence
+from typing import Any, BinaryIO, Iterable, Iterator, Mapping, Sequence
+
+
+# Shared bounded CSV intake for the existing Performance Management validators.
+MAX_ARCHIVE_BYTES = 100 * 1024 * 1024
+MAX_ENTRIES = 2000
+MAX_MEMBER_BYTES = 16 * 1024 * 1024
+MAX_TOTAL_BYTES = 100 * 1024 * 1024
+MAX_COMPRESSION_RATIO = 200
+MAX_ROWS = 100000
+MAX_COLUMNS = 1024
+MAX_CELLS = 1000000
+MAX_FIELD_CHARS = 131072
+READ_CHUNK_BYTES = 64 * 1024
+
+
+class CsvInputError(ValueError):
+    """An input is unreadable or exceeds the supported validation limits."""
+
+
+def _require(condition: bool, message: str) -> None:
+    if not condition:
+        raise CsvInputError(message)
+
+
+def read_zip_bytes(source: Path | bytes) -> bytes:
+    """Capture bounded ZIP bytes once, including for standalone Check-In."""
+    if isinstance(source, bytes):
+        content = source
+    else:
+        _require(source.is_file() and not source.is_symlink(), "ZIP input must be a regular file.")
+        _require(source.stat().st_size <= MAX_ARCHIVE_BYTES, "ZIP compressed-size limit exceeded.")
+        with source.open("rb") as stream:
+            content = stream.read(MAX_ARCHIVE_BYTES + 1)
+    _require(len(content) <= MAX_ARCHIVE_BYTES, "ZIP compressed-size limit exceeded.")
+    return content
+
+
+def _read_member(stream: BinaryIO, total: list[int]) -> bytes:
+    content = bytearray()
+    while True:
+        remaining = min(MAX_MEMBER_BYTES - len(content), MAX_TOTAL_BYTES - total[0])
+        chunk = stream.read(min(READ_CHUNK_BYTES, remaining + 1))
+        if not chunk:
+            return bytes(content)
+        total[0] += len(chunk)
+        _require(len(content) + len(chunk) <= MAX_MEMBER_BYTES, "CSV member byte limit exceeded.")
+        _require(total[0] <= MAX_TOTAL_BYTES, "CSV aggregate byte limit exceeded.")
+        content.extend(chunk)
+
+
+def _directory_members(source: Path) -> list[Path]:
+    _require(not source.is_symlink(), "CSV source directory must not be a symlink.")
+    pending, members = [source], []
+    entries = total = 0
+    while pending:
+        with os.scandir(pending.pop()) as children:
+            for child in children:
+                entries += 1
+                _require(entries <= MAX_ENTRIES, "CSV directory entry-count limit exceeded.")
+                _require(not child.is_symlink(), "CSV directory must not contain symlinks.")
+                if child.is_dir(follow_symlinks=False):
+                    pending.append(Path(child.path))
+                elif child.name.endswith(".csv"):
+                    info = child.stat(follow_symlinks=False)
+                    _require(stat.S_ISREG(info.st_mode), "CSV input must be a regular file.")
+                    _require(info.st_size <= MAX_MEMBER_BYTES, "CSV member byte limit exceeded.")
+                    total += info.st_size
+                    _require(total <= MAX_TOTAL_BYTES, "CSV aggregate byte limit exceeded.")
+                    members.append(Path(child.path))
+    return sorted(members, key=lambda path: str(path.relative_to(source)).casefold())
+
+
+def csv_contents(source: Path | bytes) -> Iterator[tuple[str, bytes]]:
+    """Yield one bounded CSV at a time after admitting the complete inventory."""
+    total = [0]
+    try:
+        if isinstance(source, Path) and source.is_dir():
+            for path in _directory_members(source):
+                _require(not path.is_symlink() and path.is_file(), "CSV input must be a regular file.")
+                with path.open("rb") as stream:
+                    yield str(path.relative_to(source)), _read_member(stream, total)
+            return
+        with zipfile.ZipFile(io.BytesIO(read_zip_bytes(source))) as archive:
+            infos = archive.infolist()
+            _require(len(infos) <= MAX_ENTRIES, "ZIP entry-count limit exceeded.")
+            declared_total = 0
+            for info in infos:
+                _require(info.file_size <= MAX_MEMBER_BYTES, "ZIP member byte limit exceeded.")
+                declared_total += info.file_size
+                _require(declared_total <= MAX_TOTAL_BYTES, "ZIP aggregate byte limit exceeded.")
+                _require(info.file_size <= MAX_COMPRESSION_RATIO * max(info.compress_size, 1),
+                         "ZIP compression-ratio limit exceeded.")
+                _require(not info.flag_bits & 1, "Encrypted ZIP members are unsupported.")
+                _require(stat.S_IFMT(info.external_attr >> 16) != stat.S_IFLNK,
+                         "ZIP symlink members are unsupported.")
+            for info in infos:
+                if not info.is_dir() and info.filename.lower().endswith(".csv"):
+                    with archive.open(info) as stream:
+                        content = _read_member(stream, total)
+                    _require(len(content) == info.file_size, "ZIP member size does not match its inventory.")
+                    yield info.filename, content
+    except (OSError, zipfile.BadZipFile, RuntimeError, NotImplementedError, zlib.error) as error:
+        raise CsvInputError(f"Cannot read CSV input: {error}") from error
+
+
+def csv_members(source: Path | bytes) -> Iterator[tuple[str, list[str], list[dict]]]:
+    """Parse incrementally within package-wide row, column, cell and field limits."""
+    rows_seen = cells_seen = 0
+    try:
+        for name, content in csv_contents(source):
+            reader = csv.DictReader(io.StringIO(content.decode("utf-8-sig"), newline=""))
+            header = reader.fieldnames or []
+            _require(len(header) <= MAX_COLUMNS, "CSV column-count limit exceeded.")
+            _require(all(len(field) <= MAX_FIELD_CHARS for field in header), "CSV field-size limit exceeded.")
+            cells_seen += len(header)
+            _require(cells_seen <= MAX_CELLS, "CSV cell-count limit exceeded.")
+            rows = []
+            for row in reader:
+                rows_seen += 1
+                _require(rows_seen <= MAX_ROWS, "CSV row-count limit exceeded.")
+                # DictReader retains extra fields under None. Count those too,
+                # leaving each caller's existing malformed-row policy intact.
+                values = [value for key, value in row.items() if key is not None]
+                values.extend(row.get(None, []))
+                width = len(header) + len(row.get(None, []))
+                _require(width <= MAX_COLUMNS, "CSV column-count limit exceeded.")
+                _require(all(value is None or len(value) <= MAX_FIELD_CHARS for value in values),
+                         "CSV field-size limit exceeded.")
+                cells_seen += width
+                _require(cells_seen <= MAX_CELLS, "CSV cell-count limit exceeded.")
+                rows.append(row)
+            yield name, header, rows
+    except (UnicodeError, csv.Error) as error:
+        raise CsvInputError(f"Cannot parse CSV input: {error}") from error
 
 
 @dataclass(frozen=True)
@@ -46,37 +183,23 @@ def _member_name(value: str) -> str:
 
 
 def _read_archive(source: Path) -> tuple[dict[str, list[CsvRow]], list[Issue]]:
-    contents: list[tuple[str, str]] = []
-    if source.is_dir():
-        contents = [
-            (str(path.relative_to(source)), path.read_text(encoding="utf-8-sig"))
-            for path in source.rglob("*.csv")
-        ]
-    elif zipfile.is_zipfile(source):
-        with zipfile.ZipFile(source) as archive:
-            contents = [
-                (name, archive.read(name).decode("utf-8-sig"))
-                for name in archive.namelist()
-                if name.lower().endswith(".csv")
-            ]
-    else:
-        return {}, [Issue("INPUT", str(source), 0, "expected an extracted archive directory or ZIP file")]
-
     members: dict[str, list[CsvRow]] = {}
     issues: list[Issue] = []
-    for source_name, text in contents:
-        member = _member_name(source_name)
-        if member in members:
-            issues.append(Issue("DUPLICATE_MEMBER", member, 0, "multiple CSV members share this name"))
-            continue
-        reader = csv.DictReader(io.StringIO(text, newline=""))
-        if not reader.fieldnames:
-            issues.append(Issue("EMPTY_MEMBER", member, 0, "CSV member has no header row"))
-            continue
-        members[member] = [
-            CsvRow(member, line, {key: value or "" for key, value in row.items() if key})
-            for line, row in enumerate(reader, start=2)
-        ]
+    try:
+        for source_name, header, rows in csv_members(source):
+            member = _member_name(source_name)
+            if member in members:
+                issues.append(Issue("DUPLICATE_MEMBER", member, 0, "multiple CSV members share this name"))
+                continue
+            if not header:
+                issues.append(Issue("EMPTY_MEMBER", member, 0, "CSV member has no header row"))
+                continue
+            members[member] = [
+                CsvRow(member, line, {key: value or "" for key, value in row.items() if key})
+                for line, row in enumerate(rows, start=2)
+            ]
+    except CsvInputError as error:
+        return {}, [Issue("INPUT", str(source), 0, str(error))]
     return members, issues
 
 
@@ -87,10 +210,10 @@ def _sha256(path: Path) -> str:
             for block in iter(lambda: source.read(1024 * 1024), b""):
                 digest.update(block)
         return digest.hexdigest()
-    for csv_path in sorted(path.rglob("*.csv"), key=lambda item: str(item.relative_to(path)).casefold()):
-        digest.update(str(csv_path.relative_to(path)).replace("\\", "/").encode("utf-8"))
+    for name, content in csv_contents(path):
+        digest.update(name.replace("\\", "/").encode("utf-8"))
         digest.update(b"\0")
-        digest.update(csv_path.read_bytes())
+        digest.update(content)
         digest.update(b"\0")
     return digest.hexdigest()
 
@@ -213,6 +336,8 @@ def _validate_parent_references(members: Mapping[str, list[CsvRow]], bundle: Map
 
 def validate(archive: Path, task_code: str, reference_bundle: Path) -> tuple[list[Issue], dict[str, str]]:
     members, issues = _read_archive(archive)
+    if any(issue.code == "INPUT" for issue in issues):
+        return issues, {}
     bundle, bundle_issues = _read_bundle(reference_bundle, task_code)
     issues.extend(bundle_issues)
     evidence = {"archive_sha256": _sha256(archive), "reference_bundle_sha256": _sha256(reference_bundle)}
@@ -235,11 +360,12 @@ def main(argv: Iterable[str] | None = None) -> int:
     args = parse_args(argv if argv is not None else sys.argv[1:])
     try:
         issues, evidence = validate(args.archive, args.task_code, args.reference_bundle)
-    except OSError as error:
+    except (OSError, CsvInputError) as error:
         print(f"ERROR: INPUT: {error}")
         return 1
-    print(f"Archive SHA-256: {evidence['archive_sha256']}")
-    print(f"Reference bundle SHA-256: {evidence['reference_bundle_sha256']}")
+    if evidence:
+        print(f"Archive SHA-256: {evidence['archive_sha256']}")
+        print(f"Reference bundle SHA-256: {evidence['reference_bundle_sha256']}")
     if not issues:
         print("PASS: all declared foreign-key and parent-reference checks passed.")
         return 0

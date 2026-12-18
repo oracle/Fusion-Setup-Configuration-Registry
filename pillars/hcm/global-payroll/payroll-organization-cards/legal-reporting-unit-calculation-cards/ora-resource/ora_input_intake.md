@@ -62,4 +62,4 @@ Source scope includes task metadata, effective catalog support flags, the releas
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| LRUC.COLLECT | step | 1 | collect_input | complete->LRUC.VALIDATE | none | stop | Every Legal Reporting Unit Calculation Cards request |
+| LRUC.COLLECT | step | 3 | collect_input | complete->LRUC.VALIDATE | LRUC.CHECK_RELEASE | stop | Every Legal Reporting Unit Calculation Cards request |

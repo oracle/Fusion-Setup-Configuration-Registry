@@ -1,17 +1,25 @@
 # Goal Management HDL Source Generation
 
+For create/update, [provider capability routing](mutation-routing.md) is authoritative: use supported Core Data Loader providers and follow the declared pre-submission HDL recovery. Direct REST mutation and recovery are disabled.
+
 This contract applies only after the deterministic router selects HDL.
 
 ## Capability and route policy
 
 - Goal Plan (`GoalPlan`) and Library Goal (`ContentItem`) support HDL.
-- Review Period has no Goal Management HDL route and remains REST-only.
-- REST is the default below 25 resolved root records. HDL is selected by an
-  explicit HDL/HCM Data Loader/data-load request or by at least 25 root rows.
-  An explicit REST request overrides automatic volume routing.
-- A DAT, ZIP, workbook, or functional document alone is input evidence, not
-  permission to select HDL. Never change an approved or failed REST route to
-  HDL automatically.
+- Review Period uses a separate `ADF_REST` Data Loader route by default for create/update or on explicit
+  HDL/data-load intent. Follow [its owning task contract](../review-period/review-periods/SKILL.md#review-period-data-loader-route).
+  The Goal Plan/Library Goal generation and enrichment rules below do not apply
+  to Review Period. If its dedicated loader cannot fulfill the request, evaluate
+  remaining providers under the capability-routing contract.
+- Without a transport choice, select supported loaders by fresh capability evidence.
+  Record any native failure, including timeout, with confirmed non-submission
+  and evaluate FSCR HDL internally. Reconcile prior dispatch before a new
+  loader attempt.
+- Normalize supplied source material before route selection. A source is not
+  execution permission. Do not silently switch an explicitly requested or
+  failed REST operation to a load; use Core's preview and approval for the
+  selected loader route. Read-only operations retain their existing routing.
 
 ## Generated-source mode
 
@@ -81,15 +89,19 @@ route, status, and post-load reconciliation requirements.
 Core Data Loader owns the exact DAT/ZIP, digest, immutable preview, single
 approval gate, upload and import initiation. Follow Core's status contract:
 poll only when status/progress/results monitoring is explicitly requested,
-including an explicit request to track the load to completion. Otherwise report
+including an explicit request to track the load to completion. Preserve an
+existing explicit monitoring request and its scope through the current task;
+do not repeatedly request the same status permission. Do not infer that request
+from a create request or load approval. Otherwise report
 initiation as in progress, not successful configuration or completed runbook.
 Do not add a second Goal Management approval for the same load. Approval is
 valid only for the exact environment and immutable ZIP digest. Verify every
 requested root row and key outcome after a successful load; a completed
 process alone is not proof of correct business data.
 
-No object validation failure is waivable. Do not fall back to FSM CSV, browser
-entry, or a different transport when metadata/template generation fails.
+Apply all object checks in the selected provider. Handle template failures
+through the declared HDL recovery and retain the selected provider's validation
+and approval requirements.
 
 ## Executable preflight evidence
 
@@ -143,7 +155,9 @@ Oracle's HDL goal example; the `ALL` business code/default is the shared Goal
 Management field contract. The code must not contradict advertised live
 allowed values. A reduced DAT sample is not the complete target schema.
 Unsupported restrictions/fields are errors, not permission to omit them.
-BusinessUnitId still requires fresh owning-lookup value evidence.
+BusinessUnitId still requires fresh owning-lookup value evidence. For either
+Library Goal variant, obtain it through [shared scope resolution](library-goal-scope-resolution.md),
+then pass its numeric ID and structured proof to the resolver.
 
 Only after the owning task obtains a fresh allowed execution control, selects
 this HDL read step and completes its required read prerequisites, run:
@@ -303,3 +317,49 @@ unmatched input locations block preparation instead of losing a requirement.
 Runtime relationship values and lookup response details are omitted from the
 durable audit manifest. Keep the original runtime context in protected runtime
 storage; the redacted audit manifest is not a reusable execution input.
+
+## Current Core session binding
+
+Follow [loader-validation.md](loader-validation.md) for all Goal Management
+loads. Existing preflight reports remain business validation inputs. The live
+Core session captures source bytes and binds an execution-plan digest; it does
+not consume the legacy file-preview `finalData` envelope. Generate DAT/ZIP only
+after Core approval. Keep existing offline report builders for their callers.
+For root GoalPlan deletes, exact row target evidence must include confirmed
+`deleteSupported: true`, `paginationComplete: true`, and `assigneeCount: 0`.
+For ContentItem deletes require the same flags and `usageCount: 0`. Obtain these
+from the owning task's current metadata and complete declared usage reads, never
+from caller assertions. Other operation-specific and child checks still apply.
+
+
+For HR performance goals created in a Goal Plan, default the edit-definition
+permission to false before capture. Follow the Goal Plans defaulting rule and
+`loader-validation.md` permission-capture contract for native and FSCR loaders.
+Explicit user choices override this default; updates do not acquire a default.
+
+
+## Existing-plan native template-goal package
+
+For new goals added to existing regular plans, use `goal_plan_template_goal`
+validation and capability `packageProfile`, with the native registered `Goal`
+object. Supply Goal and its matching GoalPlanGoal rows together in Goal.dat,
+with each parent preceding its child. Resolve and verify the existing Goal Plan
+external ID; do not create a dummy GoalPlan.dat or relabel Goal as GoalPlan.
+Use GoalWorkerPersonNumber/GoalWorkerAssignmentNumber in Goal.dat associations.
+Parent-plan maintenance retains GoalPlan; association-only GoalPlan.dat updates
+retain their verified existing-goal requirements. Keep the false edit permission
+and all current identity, key, approval and verification checks.
+
+After a failed package, reconcile both root goals and plan children before a
+new preview. Compare current version-type metadata with current documentation;
+record any conflict and its resolution. Never convert a template goal into an
+ACTIVE worker goal to bypass a template failure. A generic server error does
+not prove unsupported capability. Stop with the classified failure; after reconciliation and correction, any new
+loader attempt must pass its current contract and approval. Never offer REST.
+
+## Library Goal reference prerequisite
+
+For both Library Goal variants, apply [shared reference resolution](library-goal-reference-resolution.md)
+before preparation and again during approval refresh. Capture all resolved
+values against the actual transport rows; the immutable artifact/source
+fingerprint and active run identity must agree.

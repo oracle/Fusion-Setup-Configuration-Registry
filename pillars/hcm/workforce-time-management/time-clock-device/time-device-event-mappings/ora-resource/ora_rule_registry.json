@@ -5,8 +5,33 @@
     {
       "task_code": "ORA_HWM_MANAGE_TIME_DEVICE_EVENT_MAPPING",
       "task_name": "Time Device Event Mappings",
-      "start_node": "TDEM.VALIDATE_MAPPING",
+      "start_node": "TDEM.FEATURE_AVAILABILITY",
       "nodes": [
+        {
+          "id": "TDEM.FEATURE_AVAILABILITY",
+          "node_type": "decision",
+          "sequence": 5,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "enabled": "TDEM.VALIDATE_MAPPING",
+            "not_enabled": "TDEM.INPUT_ISSUES",
+            "unavailable": "TDEM.INPUT_ISSUES",
+            "failed": "TDEM.INPUT_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every request before mapping search, usage lookup, validation, preview, approval, or provider handoff; run verify_time_profile_feature_enabled",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 76
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
         {
           "id": "TDEM.VALIDATE_MAPPING",
           "node_type": "step",
@@ -15,15 +40,18 @@
           "execution_route": "local",
           "transitions": {
             "valid": "TDEM.SEARCH_TIME_DEVICE_MAPPINGS",
+            "usage-request": "TDEM.CHECK_MAPPING_SET_USAGE",
             "invalid": "TDEM.INPUT_ISSUES"
           },
-          "prerequisites": [],
+          "prerequisites": [
+            "TDEM.FEATURE_AVAILABILITY"
+          ],
           "on_failure": "stop",
-          "applies_when": "Search, Create, or Update",
+          "applies_when": "Search, Create, Update, or Mapping Set usage check; emit usage-request only for an explicit usage request with an exact existing mapping Name, and retain valid for the existing Search, Create, and Update workflow",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 47
+            "line": 60
           },
           "readiness": {
             "status": "ready",
@@ -40,7 +68,7 @@
             "search-single": "TDEM.SEARCH_MATCH",
             "search-multiple": "TDEM.SELECTION_REQUIRED",
             "search-none": "TDEM.NO_MATCHES",
-            "update-single": "TDEM.LOOKUP_DEVICE_SUPPLIER",
+            "update-single": "TDEM.CHECK_UPDATE_MAPPING_SET_USAGE",
             "update-multiple": "TDEM.SELECTION_REQUIRED",
             "update-none": "TDEM.NO_MATCHES",
             "create-match": "TDEM.CREATE_MATCH_DECISION",
@@ -57,7 +85,63 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 33
+            "line": 79
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TDEM.CHECK_MAPPING_SET_USAGE",
+          "node_type": "step",
+          "sequence": 16,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "used": "TDEM.USAGE_RESULT",
+            "unused": "TDEM.USAGE_RESULT",
+            "not-found": "TDEM.USAGE_RESULT",
+            "ambiguous": "TDEM.USAGE_RESULT",
+            "unresolved": "TDEM.INPUT_ISSUES"
+          },
+          "prerequisites": [
+            "TDEM.VALIDATE_MAPPING"
+          ],
+          "on_failure": "stop",
+          "applies_when": "An explicit Mapping Set usage request passed Name validation; run check_time_device_mapping_usage",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 77
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TDEM.CHECK_UPDATE_MAPPING_SET_USAGE",
+          "node_type": "step",
+          "sequence": 17,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "used": "TDEM.LOOKUP_DEVICE_SUPPLIER",
+            "unused": "TDEM.LOOKUP_DEVICE_SUPPLIER",
+            "not-found": "TDEM.INPUT_ISSUES",
+            "ambiguous": "TDEM.INPUT_ISSUES",
+            "unresolved": "TDEM.INPUT_ISSUES"
+          },
+          "prerequisites": [
+            "TDEM.SEARCH_TIME_DEVICE_MAPPINGS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "An Update has selected exactly one existing mapping; run check_time_device_mapping_usage before continuing any update preparation",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 78
           },
           "readiness": {
             "status": "ready",
@@ -82,7 +166,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 34
+            "line": 80
           },
           "readiness": {
             "status": "ready",
@@ -107,7 +191,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 35
+            "line": 81
           },
           "readiness": {
             "status": "ready",
@@ -132,7 +216,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 36
+            "line": 82
           },
           "readiness": {
             "status": "ready",
@@ -146,7 +230,7 @@
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
-            "matched": "TDEM.LOOKUP_DEFAULT_VALUES",
+            "matched": "TDEM.LOOKUP_TIME_ATTRIBUTE_DATA_SOURCE",
             "not-applicable": "TDEM.GENERATE_COMPLETE_SUMMARY",
             "unresolved": "TDEM.INPUT_ISSUES"
           },
@@ -158,7 +242,32 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 37
+            "line": 83
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TDEM.LOOKUP_TIME_ATTRIBUTE_DATA_SOURCE",
+          "node_type": "step",
+          "sequence": 52,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "matched": "TDEM.LOOKUP_DEFAULT_VALUES",
+            "unresolved": "TDEM.INPUT_ISSUES"
+          },
+          "prerequisites": [
+            "TDEM.LOOKUP_TIME_ATTRIBUTES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every retained child row has a resolved time attribute; run resolve_time_attribute_data_source before determining default behavior",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 84
           },
           "readiness": {
             "status": "ready",
@@ -177,14 +286,14 @@
             "unresolved": "TDEM.INPUT_ISSUES"
           },
           "prerequisites": [
-            "TDEM.LOOKUP_TIME_ATTRIBUTES"
+            "TDEM.LOOKUP_TIME_ATTRIBUTE_DATA_SOURCE"
           ],
           "on_failure": "stop",
-          "applies_when": "One or more child rows have a default value for an LOV-backed time attribute",
+          "applies_when": "For a supplied selectable default run resolve_time_attribute_default_values and typed mapping; FORMAT_VALUE_SET literals and explicit retain or clear intent emit not-applicable and continue to child validation",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 38
+            "line": 85
           },
           "readiness": {
             "status": "ready",
@@ -209,7 +318,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 48
+            "line": 61
           },
           "readiness": {
             "status": "ready",
@@ -224,17 +333,43 @@
           "execution_route": "local",
           "transitions": {
             "passed": "TDEM.PROVIDER_APPROVAL",
+            "update-ready": "TDEM.REVIEW_UPDATE_IMPACT",
             "blocked": "TDEM.INPUT_ISSUES"
           },
           "prerequisites": [
             "TDEM.LOOKUP_TIME_ATTRIBUTES"
           ],
           "on_failure": "stop",
-          "applies_when": "Validation, lookup resolution, and defaulting have completed",
+          "applies_when": "Validation, lookup resolution, and defaulting have completed; emit update-ready for Update so impact review is mandatory, and passed for Create",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 71
+            "line": 130
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TDEM.REVIEW_UPDATE_IMPACT",
+          "node_type": "decision",
+          "sequence": 67,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "reviewed": "TDEM.PROVIDER_APPROVAL",
+            "blocked": "TDEM.INPUT_ISSUES"
+          },
+          "prerequisites": [
+            "TDEM.GENERATE_COMPLETE_SUMMARY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "For Update, require completed check_time_device_mapping_usage evidence and display usage, affected sets when used, proposed changes, and shared impact before the provider confirmation request. reviewed means disclosure is complete, not permission to submit; provider-owned explicit confirmation is still required. This node is reached only for Update.",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 131
           },
           "readiness": {
             "status": "ready",
@@ -255,11 +390,11 @@
             "TDEM.GENERATE_COMPLETE_SUMMARY"
           ],
           "on_failure": "stop",
-          "applies_when": "A valid business-only Complete Summary is present; provider execution and approval ownership remain unchanged",
+          "applies_when": "A valid business-only Complete Summary is present; for Update, TDEM.REVIEW_UPDATE_IMPACT must also have completed before this gate. For a used existing mapping, provider approval must explicitly confirm the displayed affected sets, proposed changes, and shared impact before execution; handoff readiness alone is not confirmation. provider execution and approval ownership remain unchanged",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 65
+            "line": 81
           },
           "readiness": {
             "status": "ready",
@@ -281,7 +416,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 66
+            "line": 82
           },
           "readiness": {
             "status": "ready",
@@ -297,11 +432,11 @@
           "transitions": {},
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "A required or dependent field is missing or invalid",
+          "applies_when": "Feature availability is not enabled, unavailable, or failed, or a required or dependent field is missing or invalid",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 67
+            "line": 83
           },
           "readiness": {
             "status": "ready",
@@ -323,7 +458,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 68
+            "line": 84
           },
           "readiness": {
             "status": "ready",
@@ -345,7 +480,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 69
+            "line": 85
           },
           "readiness": {
             "status": "ready",
@@ -367,7 +502,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 70
+            "line": 86
           },
           "readiness": {
             "status": "ready",
@@ -389,7 +524,29 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 71
+            "line": 87
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TDEM.USAGE_RESULT",
+          "node_type": "terminal",
+          "sequence": 95,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TDEM.CHECK_MAPPING_SET_USAGE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return the usage lookup outcome: used with every verified Mapping Set name; unused only for one parent with complete empty usage evidence; not-found for no parent; or ambiguous with a request for an unambiguous mapping selection. Perform no mutation or Data Loader handoff.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 80
           },
           "readiness": {
             "status": "ready",

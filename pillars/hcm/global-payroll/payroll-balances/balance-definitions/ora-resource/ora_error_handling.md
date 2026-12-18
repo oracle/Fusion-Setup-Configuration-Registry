@@ -1,10 +1,16 @@
 # Error Handling
 
+## Minimum Release Error Situations
+
+| Situation | What Should Happen |
+|---|---|
+| Verified target release is below 11.13.27.01.0, or release verification is missing, invalid, or failed | Return BAL.RELEASE_BLOCKED. For a verified lower release, classify as input_validation and report status unavailable with detected and required versions. Unknown or invalid evidence returns status blocked with input_validation; classify retrieval failures under their actual auth/authz, transport/environment, Fusion API, or timeout failure class. Stop before task-specific reads, metadata, sample generation, export, validation, preparation, preview, approval, or import; no waiver or alternate route may bypass eligibility. |
+
 ## Error Situations
 
 | Situation | What Should Happen |
 |---|---|
-| Parent or child required group is incomplete | Stop and identify the missing parent or child fields. |
+| Parent or child required group is incomplete | Stop and identify the missing required fields. An omitted parent BalanceCode defaults to BalanceName for HDL upload; an omitted ReportingName remains unset. Neither omission is a missing-required-field error. |
 | A child record has neither BalanceId nor BalanceCode with LegislativeDataGroupName | Stop and require one documented parent-key option. |
 | A source-system identifier is absent from a direct ID-based record | Continue; SourceSystemOwner and SourceSystemId are optional. |
 | A reference lookup has no match or many matches | Stop and report the supplied field and value; do not select a match automatically. |
@@ -47,6 +53,7 @@
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
+| BAL.RELEASE_BLOCKED | terminal | 130 | terminal | none | none | stop | Release eligibility failed; disclose unavailable with detected and required versions for a lower release, or blocked with the actual failure class for missing, invalid, or failed verification; no task-specific operation is authorized |
 | BAL.GATE_HDL_IMPORT | decision | 50 | execution_gate | ready_for_approved_import->BAL.DONE_READY;approval_or_readiness_missing->BAL.HANDLE_APPROVAL_BLOCKER | BAL.ENFORCE_DESIGN | stop | A validated HDL artifact is prepared for import |
 | BAL.HANDLE_INPUT_ERROR | step | 60 | error_handler | handled->BAL.RETURN_ISSUES | BAL.VALIDATE_INPUT | stop | Input validation is invalid |
 | BAL.HANDLE_LOOKUP_ERROR | step | 70 | error_handler | handled->BAL.RETURN_ISSUES | BAL.LOOKUP_EXISTING | stop | The existing-balance lookup fails |

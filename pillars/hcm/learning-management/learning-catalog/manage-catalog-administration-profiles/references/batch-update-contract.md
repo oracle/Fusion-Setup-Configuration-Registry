@@ -1,10 +1,11 @@
 # Shared REST basic-attribute batch update
 
+Before approval or execution, follow the mandatory [security prerequisite report](security-prerequisites.md). Apply this route’s existing readiness and assessment policy; known denials block, and unverified grants remain explicit. This report adds no execution route or approval authority.
+
 Explicit item-update route, not an import or fallback for failed loader
 validation. Creation/import and loader-update retain their own contracts.
 Name, description and visibility can be replaced individually or together.
-Status is a separate lifecycle operation and remains unavailable pending current
-eligibility/hint/provider contracts. No child or deletion writes are enabled.
+Status is a separate lifecycle operation selected only through lifecycle-contract.md with current qualified eligibility/hint/provider/atomic evidence; it remains unavailable inside this basic-edit helper. No child or deletion writes are enabled.
 
 Use `scripts/cap_batch_update.py`, Python3.11+. Shared OAuth and
 `core/fusion-api/rest-api-client/scripts/fusion_rest_client.py` own HTTP.
@@ -22,6 +23,16 @@ UUIDs/cookies or captured identities/dates. Source/UI evidence is not completed
 shared-client CAP acceptance. Determine live acceptance from the selected project's
 submission receipts and independent readback, scoped to target, operation and run;
 do not declare it globally pending or complete from this reusable reference.
+
+Canonical-key compatibility: accept the exact fresh response key as either
+ISO-date-plus-number or the identical safe profile number alone. Never remove a
+date, add today's date, or probe guessed alternate keys. Canonical/self links
+must agree with the key and configured host; canonical item GET must match the
+complete baseline before preparation. Number-only keys retain a null effective
+date (server-current), not an invented fixed-date claim. This reflects the
+LearningCatalogAdminProfilesVOImpl.lookupRowFinder override removing
+SysEffectiveDateBindVar, corroborated by current target read evidence. It does
+not certify Data Loader PATCH mapping or grant contributor-write readiness.
 
 Current root metadata must advertise PATCH and each requested field as string/updatable/
 allowChanges/maxLength. Resolve exactly one current number, fresh key/self identity

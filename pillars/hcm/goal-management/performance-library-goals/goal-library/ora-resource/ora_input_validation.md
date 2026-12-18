@@ -1,5 +1,7 @@
 # Performance Library Goal Input Validation
 
+Provider scope: the [Library Goal identity contract](../../../goal-management-common/library-goal-identity.md) governs all identity rules below. Default-expression flags are REST omission eligibility only; they do not prove equality or apply to native HDL. Native HDL preserves supplied IDs and uses the persisted native identity-finalization stages for omitted IDs; verified read-back equality is required before activation or completion.
+
 ## Required Groups
 
 | Requirement Group | Accepted Fields | If Missing | How to Resolve |
@@ -63,13 +65,13 @@
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| GOAL_LIBRARY.VALIDATE | decision | 20 | validate_input | read_item->GOAL_LIBRARY.READ;read_search->GOAL_LIBRARY.SEARCH;translation_search->GOAL_LIBRARY.TRANSLATION_SEARCH;decimal_policy_read->GOAL_LIBRARY.DECIMAL_POLICY_READ;csv->GOAL_LIBRARY.CSV_READY;hdl->GOAL_LIBRARY.HDL_VALIDATE;write->GOAL_LIBRARY.DEPENDENCIES;invalid->GOAL_LIBRARY.BLOCKED | GOAL_LIBRARY.INTAKE | stop | Intake is complete; only current-metadata-required fields and applicable supplied-field rules block |
-| GOAL_LIBRARY.HDL_VALIDATE | step | 21 | validate_input | passed->GOAL_LIBRARY.HDL_READY;invalid->GOAL_LIBRARY.BLOCKED | GOAL_LIBRARY.VALIDATE | stop | A DAT/ZIP source and explicit HDL intent both exist |
+| GOAL_LIBRARY.VALIDATE | decision | 20 | validate_input | read_item->GOAL_LIBRARY.READ;read_search->GOAL_LIBRARY.SEARCH;translation_search->GOAL_LIBRARY.TRANSLATION_SEARCH;decimal_policy_read->GOAL_LIBRARY.DECIMAL_POLICY_READ;csv->GOAL_LIBRARY.CSV_READY;hdl->GOAL_LIBRARY.DEPENDENCIES;write->GOAL_LIBRARY.DEPENDENCIES;invalid->GOAL_LIBRARY.BLOCKED | GOAL_LIBRARY.INTAKE | stop | Intake is complete; only current-metadata-required fields and applicable supplied-field rules block |
+| GOAL_LIBRARY.HDL_VALIDATE | step | 65 | validate_input | passed->GOAL_LIBRARY.HDL_READY;invalid->GOAL_LIBRARY.BLOCKED | GOAL_LIBRARY.DESIGN | stop | Generated or supplied native or FSCR loader source after shared business validation |
 | GOAL_LIBRARY.WRITE_ROUTE | decision | 95 | evaluate_result | create->GOAL_LIBRARY.CREATE_PREVIEW;update->GOAL_LIBRARY.UPDATE_PREVIEW;activate->GOAL_LIBRARY.ACTIVATE_PREVIEW;inactivate->GOAL_LIBRARY.INACTIVATE_PREVIEW;delete->GOAL_LIBRARY.DELETE_PREVIEW;translation_update->GOAL_LIBRARY.TRANSLATION_PREVIEW;no_change->GOAL_LIBRARY.NO_CHANGE;unsupported->GOAL_LIBRARY.BLOCKED | GOAL_LIBRARY.REST_PAYLOAD | stop | A mapped variant-specific write contract exists |
 
 ## HDL DAT Preflight
 
-Run this preflight only when a DAT/ZIP source and explicit HDL intent both
+Run this preflight only when a DAT/ZIP source and a policy-selected HDL route both
 exist. Require `ContentItem.dat`; translations are optional. Permit
 `ContentItemRelationship.dat` when measurements are included. Validate archive
 integrity and flat shape, UTF-8 text, `METADATA`, field counts,
@@ -104,7 +106,7 @@ operation outcomes, and any target-evidence gap as non-waivable errors.
 | Guided request | One operation, goal variant, environment, and exact identity or create values | One Library Goal |
 | Structured object | Business attributes and explicitly changed child collections | REST planning or preview |
 | FSM task ZIP | Task-level export/import ZIP and explicit CSV operation | CSV export or import |
-| HDL DAT/ZIP | Supplied `.dat` or flat `.zip` and explicit HDL intent; audit context is resolved internally | `core.data-loader` only after error-free prepared-copy preflight |
+| HDL DAT/ZIP | Supplied `.dat` or flat `.zip` and HDL selected by the routing policy; audit context is resolved internally | `core.data-loader` only after error-free prepared-copy preflight |
 
 ## Dependency Inputs
 
@@ -172,3 +174,14 @@ operation outcomes, and any target-evidence gap as non-waivable errors.
 | Create/update | Show parent and child diff; create stays inactive |
 | Activation | Separate operation, preview, and approval |
 | Import | Validated ZIP and separate import approval |
+
+## Provider-aware loader validation
+
+For default create/update follow `../../goal-management-common/mutation-routing.md`
+(relative to the owning skill). Evaluate current native, FSCR, and REST capability
+evidence. HDL_VALIDATE/HDL_READY applies to both loader providers. For FSCR,
+validate the Core-captured registered sections, writable fields, RestAction, keys,
+parent/child relationships and all existing business rules. Do not apply native
+filename/component/enrichment constraints to an FSCR source. Native HDL retains
+its existing preflight. Pass the selected capability context through the shared
+loader guard and verify requested values after the load.

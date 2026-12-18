@@ -59,6 +59,11 @@ required_privileges:
 
 # FSM CSV Export
 
+## FSM Run Book exception
+
+Read [FSM prerequisites](references/prerequisites.md) before applying framework gates.
+This skill does not require Run Book creation or an active Run Book.
+
 ## Purpose
 
 Provides the shared low-level FSM CSV export engine used by hierarchy-specific
@@ -77,11 +82,11 @@ Use higher-level skills for user-facing hierarchy semantics:
 
 Task-level exports use:
 
-```text
-POST /fscmRestApi/resources/11.13.18.05/setupTaskCSVExports
-GET  /fscmRestApi/resources/11.13.18.05/setupTaskCSVExports/{TaskCode}/child/SetupTaskCSVExportProcess/{ProcessId}
-GET  /fscmRestApi/resources/11.13.18.05/setupTaskCSVExports/{TaskCode}/child/SetupTaskCSVExportProcess/{ProcessId}/child/SetupTaskCSVExportProcessResult/{ProcessId}/enclosure/FileContent
-```
+| Resource | Operation |
+| --- | --- |
+| `/fscmRestApi/resources/11.13.18.05/setupTaskCSVExports` | `POST` |
+| `/fscmRestApi/resources/11.13.18.05/setupTaskCSVExports/{TaskCode}/child/SetupTaskCSVExportProcess/{ProcessId}` | `GET` |
+| `/fscmRestApi/resources/11.13.18.05/setupTaskCSVExports/{TaskCode}/child/SetupTaskCSVExportProcess/{ProcessId}/child/SetupTaskCSVExportProcessResult/{ProcessId}/enclosure/FileContent` | `GET` |
 
 `POST setupTaskCSVExports` accepts an optional
 `SetupTaskCSVExportCriteria` child array in the same request body. The shared
@@ -90,29 +95,29 @@ template/spec endpoint.
 
 Task-level template/spec exports use:
 
-```text
-POST /fscmRestApi/resources/11.13.18.05/setupTaskCSVTemplateExports
-GET  /fscmRestApi/resources/11.13.18.05/setupTaskCSVTemplateExports/{TaskCode}/child/SetupTaskCSVTemplateExportProcess/{ProcessId}
-GET  /fscmRestApi/resources/11.13.18.05/setupTaskCSVTemplateExports/{TaskCode}/child/SetupTaskCSVTemplateExportProcess/{ProcessId}/child/SetupTaskCSVTemplateExportProcessResult/{ProcessId}/enclosure/FileContent
-```
+| Resource | Operation |
+| --- | --- |
+| `/fscmRestApi/resources/11.13.18.05/setupTaskCSVTemplateExports` | `POST` |
+| `/fscmRestApi/resources/11.13.18.05/setupTaskCSVTemplateExports/{TaskCode}/child/SetupTaskCSVTemplateExportProcess/{ProcessId}` | `GET` |
+| `/fscmRestApi/resources/11.13.18.05/setupTaskCSVTemplateExports/{TaskCode}/child/SetupTaskCSVTemplateExportProcess/{ProcessId}/child/SetupTaskCSVTemplateExportProcessResult/{ProcessId}/enclosure/FileContent` | `GET` |
 
 Offering and functional-area exports use:
 
-```text
-GET  /fscmRestApi/resources/11.13.18.05/features
-POST /fscmRestApi/resources/11.13.18.05/setupOfferingCSVExports
-GET  /fscmRestApi/resources/11.13.18.05/setupOfferingCSVExports/{OfferingCode}/child/SetupOfferingCSVExportProcess/{ProcessId}
-GET  /fscmRestApi/resources/11.13.18.05/setupOfferingCSVExports/{OfferingCode}/child/SetupOfferingCSVExportProcess/{ProcessId}/child/SetupOfferingCSVExportProcessResult/{ProcessId}/enclosure/FileContent
-```
+| Resource | Operation |
+| --- | --- |
+| `/fscmRestApi/resources/11.13.18.05/features` | `GET` |
+| `/fscmRestApi/resources/11.13.18.05/setupOfferingCSVExports` | `POST` |
+| `/fscmRestApi/resources/11.13.18.05/setupOfferingCSVExports/{OfferingCode}/child/SetupOfferingCSVExportProcess/{ProcessId}` | `GET` |
+| `/fscmRestApi/resources/11.13.18.05/setupOfferingCSVExports/{OfferingCode}/child/SetupOfferingCSVExportProcess/{ProcessId}/child/SetupOfferingCSVExportProcessResult/{ProcessId}/enclosure/FileContent` | `GET` |
 
 Offering and functional-area template/spec exports use:
 
-```text
-GET  /fscmRestApi/resources/11.13.18.05/features
-POST /fscmRestApi/resources/11.13.18.05/setupOfferingCSVTemplateExports
-GET  /fscmRestApi/resources/11.13.18.05/setupOfferingCSVTemplateExports/{OfferingCode}/child/SetupOfferingCSVTemplateExportProcess/{ProcessId}
-GET  /fscmRestApi/resources/11.13.18.05/setupOfferingCSVTemplateExports/{OfferingCode}/child/SetupOfferingCSVTemplateExportProcess/{ProcessId}/child/SetupOfferingCSVTemplateExportProcessResult/{ProcessId}/enclosure/FileContent
-```
+| Resource | Operation |
+| --- | --- |
+| `/fscmRestApi/resources/11.13.18.05/features` | `GET` |
+| `/fscmRestApi/resources/11.13.18.05/setupOfferingCSVTemplateExports` | `POST` |
+| `/fscmRestApi/resources/11.13.18.05/setupOfferingCSVTemplateExports/{OfferingCode}/child/SetupOfferingCSVTemplateExportProcess/{ProcessId}` | `GET` |
+| `/fscmRestApi/resources/11.13.18.05/setupOfferingCSVTemplateExports/{OfferingCode}/child/SetupOfferingCSVTemplateExportProcess/{ProcessId}/child/SetupOfferingCSVTemplateExportProcessResult/{ProcessId}/enclosure/FileContent` | `GET` |
 
 When the user asks for a "template", "templates", "spec", "specification", or
 "template spec", use `--template-only` (or `--template` / `--spec`) so Fusion
@@ -243,3 +248,37 @@ shared/setup-export/fsm-csv-export/scripts/pillar_skill_metadata.py
 Use `core.auth.fusion-oauth-authentication` for login and token refresh. Do not
 print access tokens, refresh tokens, client secrets, `.fusionaim_token.json`
 contents, or Authorization headers.
+
+## Preflight
+
+Before process creation, confirm the selected environment/profile and OAuth
+scope, required access, entity identifiers, requested mode and payload shape.
+Validate the caller-selected task/offering/functional-area scope and required
+codes. For task export, confirm CSVExportImportSupportedFlag is Y.
+Honor the caller-selected data/template mode and preserve each CLI's existing
+defaults. For an existing ProcessId, retain the original mode and endpoint.
+Review the exact endpoint and payload before approval;
+do not send data-export criteria to a template endpoint. Confirm the selected
+project, writable export destination and overwrite protections. For a supplied
+ProcessId, verify the saved environment/scope/mode binding and use the existing
+result route; never create a new export just to check status.
+
+## Failure handling
+
+Follow [Error Handling Guidelines](../../../governance/error-handling-guidelines.md) for failure classes and diagnostic fields.
+
+Classify lookup/input, auth/privilege, transport, Fusion API, process and
+artifact-persistence failures using the guideline taxonomy. Stop before process
+creation on invalid input or missing approval. Preserve any returned ProcessId
+immediately. Do not replay process creation after an ambiguous error; only a
+safe read may retry once after cached-token refresh. A new submission requires
+idempotency protection or explicit approval after checking existing evidence.
+
+At the configured polling timeout, stop and save environment, scope/mode,
+ProcessId, last status, elapsed wait and the existing result/resume command;
+ask before polling again. On terminal failure, retrieve available ProcessLog or
+status diagnostics through the delegated client. Preserve partial artifacts
+and validation errors, and report the observed status and actual wrapper exit;
+a downloaded file alone is not export success. Keep current status/package
+validation rules unchanged. Persist redacted diagnostics under the selected
+project with stage, failure_class, message, recommended_action and artifact_refs.

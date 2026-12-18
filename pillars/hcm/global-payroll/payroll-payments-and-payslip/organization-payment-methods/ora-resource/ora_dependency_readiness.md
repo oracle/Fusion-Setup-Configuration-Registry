@@ -1,5 +1,9 @@
 # Dependency Readiness
 
+Apply FSCR Blank Source-System Values Policy in ora_input_validation.md to all components and operations. Missing or blank source keys never create an input dependency; never ask for or generate them. Validate supported business-key or freshly resolved identifier relationships against live metadata, and preserve existing Fusion source keys unchanged.
+
+OrganizationPaymentMethodCode and PaymentSourceCode never create user-input dependencies. Consume initial normalization from [Mandatory Code Derivation Contract](ora_defaulting_rules.md#mandatory-code-derivation-contract) before dependency or hierarchy checks. New same-hierarchy references use the derived codes; existing references use the declared identity resolvers. Missing names or unresolved existing identities remain business-input blockers; never ask for codes or source-system values as a workaround.
+
 ## Required Dependency Order
 
 | Sequence | Dependency | What Must Happen |

@@ -17,7 +17,9 @@ import sys
 import time
 from datetime import date
 from pathlib import Path
-from urllib.parse import urlsplit
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from profile_runtime_modules import load_public_module
 
 ROOT = Path(__file__).resolve().parents[5]
 BASE = "/hcmRestApi/resources/11.13.18.05/"
@@ -111,6 +113,8 @@ def validate_request(request):
     require(isinstance(subscribers, list), "Expected subscribers must be a list of exact codes.")
     require(all(isinstance(code, str) and code.strip() for code in subscribers), "Invalid subscriber code.")
     require(len(subscribers) == len(set(subscribers)), "Duplicate subscriber code.")
+    require(int(request["profile_type_id"]) == 1 or not subscribers,
+            "Model profile sections do not support subscribers; remove expected_subscribers.")
     catalog = request.get("expected_catalog")
     if catalog is not None:
         require(isinstance(catalog, dict) and set(catalog) == {"code", "property_key", "value_set_name"},
@@ -142,13 +146,15 @@ class CoreGetClient:
     def __init__(self, environment, properties, token_cache):
         sys.path.insert(0, str(ROOT / "core/fusion-api/rest-api-client/scripts"))
         sys.path.insert(0, str(ROOT / "core/auth/fusion-oauth-authentication/scripts"))
-        from fusion_auth import load_file_cached_access_token, read_properties
-        from fusion_rest_client import main
+        auth = load_public_module("fusion_auth")
+        load_file_cached_access_token = auth.load_file_cached_access_token
+        read_properties, token_cache_path = auth.read_properties, auth.token_cache_path
+        main = load_public_module("fusion_rest_client").main
         self.main, self.properties = main, properties
         try:
             props = read_properties(properties)
             require(props.get("environment") == environment, "Configured environment alias differs from the request.", "authentication_preflight")
-            self.token = load_file_cached_access_token(token_cache, props)
+            self.token = load_file_cached_access_token(token_cache_path(props, token_cache), props)
         except Blocked:
             raise
         except Exception:
@@ -239,34 +245,6 @@ class Verifier:
             require(bool(items), "Empty page with hasMore=true.", "pagination")
             offset += len(items)
         raise Blocked("pagination", "Page limit reached before hasMore=false.")
-
-    def capability(self, partial, path):
-        data = self.get("describe.openapi", {"partialDescriptionForCatalogOpenAPI": partial})
-        paths = data.get("paths")
-        require(isinstance(paths, dict), "Runtime OpenAPI paths unavailable.", "runtime_capability")
-        normalize = lambda value: re.sub(r"\{[^}]+\}", "{id}", value)
-        expected = normalize(BASE + path)
-        # Swagger 2 uses basePath; OpenAPI 3 uses servers[].url. Server URLs
-        # are metadata only: never follow them or replace the configured host.
-        bases = {""}
-        if isinstance(data.get("basePath"), str):
-            bases.add(data["basePath"].rstrip("/"))
-        servers = data.get("servers", [])
-        require(isinstance(servers, list), "Invalid OpenAPI server metadata.", "runtime_capability")
-        for server in servers:
-            if isinstance(server, dict) and isinstance(server.get("url"), str):
-                bases.add(urlsplit(server["url"]).path.rstrip("/"))
-        matches = [operations for candidate, operations in paths.items()
-                   if any(normalize(base + candidate) == expected for base in bases)
-                   and isinstance(operations, dict) and isinstance(operations.get("get"), dict)]
-        # Counts and supported method names only; never record server URLs,
-        # schema contents, opaque paths, or protected response fields.
-        operations = {method for candidate, methods in paths.items() if normalize(candidate).endswith("/" + normalize(path))
-                      and isinstance(methods, dict) for method in methods
-                      if method in {"get", "post", "put", "patch", "delete"}}
-        self.result["capability_evidence"].append({"resource": partial, "exact_get_matches": len(matches),
-                                                  "advertised_resource_methods": sorted(operations)})
-        require(len(matches) == 1, "Exact collection GET is absent or ambiguous in runtime metadata.", "runtime_capability")
 
     def compare(self, name, actual, expected):
         if any(key not in actual for key in expected):

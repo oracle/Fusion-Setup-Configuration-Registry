@@ -5,12 +5,11 @@ description: "Coordinates HCM implementation guidance for the Succession Managem
 layer: "pillar"
 pillar: "HCM"
 offering: "Succession Management and Talent Pool"
-offering_code: "ORA_SUCCESSION_MANAGEMENT"
 source_catalog: "knowledge/setup-task-catalog/effective/Offerings_catalog.json"
 type: "orchestration"
 execution_mode: "assisted"
 owner_team: "HCM Succession Management and Talent Pool pillar team"
-version: "0.1.0"
+version: "0.1.1"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -23,7 +22,6 @@ depends_on:
   - "shared.project-intake.scope-definition"
   - "shared.implementation-planning.offering-task-map-builder"
 uses_core:
-  - "core.fusion-dev.pillar-skill-gen"
   - "core.project-mgmt.project-state-manager"
 persists_project_state: true
 token_usage_tracking:
@@ -70,11 +68,11 @@ required_privileges: []
 
 ## Purpose
 
-Coordinates implementation work for offering `Succession Management and Talent Pool` (`ORA_SUCCESSION_MANAGEMENT`) under the `HCM` pillar.
+Coordinates implementation work for offering `Succession Management and Talent Pool` (`ORA_SUCCESSION_MANAGEMENT`) under the `HCM` pillar. 
 
 ## Routing Responsibility
 
-Use `core.fusion-dev.pillar-skill-gen` to create functional-area child skills registered under this offering in the effective catalog.
+Identify applicable functional areas from the effective catalog and route work to their existing child skills. If a required child skill is unavailable, report the coverage gap and required next action.
 
 ## Functional Areas From Effective Catalog
 
@@ -89,3 +87,16 @@ Setup task count: `23`
 - `ORA_SUCCESSION_MANAGEMENT_DEPARTMENTS`: Succession Management and Talent Pool Departments
 - `ORA_SUCCESSION_MANAGEMENT_JOBS`: Succession Management and Talent Pool Jobs
 - `ORA_SUCCESSION_MANAGEMENT_POSITIONS`: Succession Management and Talent Pool Positions
+
+## Foundation placeholder skills
+
+- [Succession Management Foundation](succession-management-foundation/SKILL.md)
+- [Talent Pool Foundation](talent-pool-foundation/SKILL.md)
+
+These skills are placeholder entry points only. Every Succession Management
+and Talent Pool use case must be redirected to
+[Succession Management and Talent Pool Common](succession-management-and-talent-pool-common/SKILL.md)
+and handled by the skills in that folder. The placeholders do not plan or
+execute use cases independently or invoke other providers directly. If Common
+has no supported handler, report the gap through Common rather than selecting
+an alternative route.

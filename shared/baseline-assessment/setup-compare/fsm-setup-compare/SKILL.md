@@ -68,6 +68,16 @@ required_privileges:
 
 # FSM Setup Compare
 
+## FSM Run Book exception
+
+Read [FSM prerequisites](../../../setup-export/fsm-csv-export/references/prerequisites.md) before applying framework gates.
+This skill does not require Run Book creation or an active Run Book.
+
+## Purpose
+
+Provides the shared low-level workflow that compares two Oracle Fusion FSM
+setup ZIP packages and records the resulting reports and diagnostics.
+
 Use this shared engine for the low-level Oracle Fusion setup ZIP compare
 workflow. Prefer the entity-specific user-facing skills for normal work:
 
@@ -205,3 +215,38 @@ Compare completed: `<object name>` (`<code>`) — `<final status>`
 
 Warnings/errors: `<none or summarized report value>`.
 ```
+
+## Preflight
+
+Before creating file blobs or uploading either ZIP, confirm the selected
+comparison environment/profile, OAuth scope and required access, the ordered
+ZIP pair and its checksums, and the approved comparison scope.
+Validate the entity type and its required task/offering/functional-area codes;
+reject ambiguous lookups and invalid code combinations.
+Check both files exist and are readable ZIPs using the delegated engine's checks;
+retain source provenance and let Fusion validate package compatibility. Resolve
+the selected project and writable output directory without overwriting evidence.
+Use the existing dry-run to review requests before live execution; obtain the
+required upload/submission approval. A resume must retain the saved process ID,
+environment, source ordering and original artifacts.
+
+## Failure handling
+
+Follow [Error Handling Guidelines](../../../../governance/error-handling-guidelines.md) for failure classes and diagnostic fields.
+
+Classify invalid input, ambiguous metadata, authentication/privilege, transport,
+Fusion API, process and persistence failures using the guideline taxonomy. Stop
+on rejected uploads or compare submission; preserve any returned file/upload/
+compare IDs and successful artifacts. Never rerun the submission wrapper to
+check status or replay a write after an authentication error. A cached-token
+refresh may retry a safe read once; another write needs idempotency protection
+or explicit approval after reconciling existing IDs.
+
+At the configured polling timeout, stop and report environment, entity codes,
+compare ID, last status, elapsed wait and the safe next-check route. If no
+read-only resume route is available, report that limitation without resubmission.
+For terminal failure, retrieve available status details/diagnostics through the
+existing client. Record failed or unresolved status accurately; an uploaded ZIP,
+partial report or missing result is not successful comparison. Persist redacted
+diagnostics in the selected project with stage, failure_class, message,
+recommended_action, external IDs and artifact_refs, retaining partial errors.

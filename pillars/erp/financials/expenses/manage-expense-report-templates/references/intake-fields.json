@@ -1,5 +1,5 @@
 {
-  "schema_version": "3.1",
+  "schema_version": "3.8",
   "source_layout": "ManageExpenseReportTemplateSeparateSheets_Blank - V3.xlsx",
   "sections": [
     {
@@ -37,13 +37,10 @@
           "label": "Set as Default?",
           "key": "default_template_intent",
           "kind": "text",
-          "note": "Optional. For Edit, blank preserves the existing value. Select Yes, No.",
+          "note": "Select Yes to make this existing card-enabled template the BU default. No or blank leaves the existing default setting in place.",
           "options": [
             "Yes",
             "No"
-          ],
-          "unsupportedValues": [
-            "Yes"
           ],
           "requiredFor": "optional",
           "nullable": false
@@ -176,6 +173,46 @@
           ],
           "requiredFor": "optional",
           "nullable": false
+        },
+        {
+          "label": "Require Corporate Card Receipts?",
+          "key": "receipt_rules.card_receipt_required",
+          "kind": "text",
+          "note": "Select Yes or No. Leave blank to keep the current setting on edits.",
+          "options": ["Yes", "No"],
+          "requiredFor": "optional",
+          "nullable": false,
+          "optionalHeader": true
+        },
+        {
+          "label": "Corporate Card Receipt Threshold",
+          "key": "receipt_rules.card_receipt_threshold",
+          "kind": "number",
+          "note": "Required when the resulting corporate-card receipt flag is Yes. Use Clear on an existing record only when the resulting flag is No.",
+          "requiredFor": "conditional",
+          "requiredWhen": "receipt_rules.card_receipt_required=Yes",
+          "nullable": true,
+          "optionalHeader": true
+        },
+        {
+          "label": "Enable Corporate Card Mapping?",
+          "key": "enable_card_mapping",
+          "kind": "text",
+          "note": "Select Yes to enable mapping on the existing BU default. Select No to disable mapping on a nondefault template with no mapping rows and a valid retained fallback. Leave the fallback blank when disabling.",
+          "options": ["Yes", "No"],
+          "requiredFor": "optional",
+          "nullable": false,
+          "optionalHeader": true
+        },
+        {
+          "label": "Fallback Card Expense Type",
+          "key": "fallback_card_expense_type",
+          "kind": "text",
+          "note": "Enter an existing expense type in this template. It supplies the expense type when no card map matches.",
+          "maximum": 80,
+          "requiredFor": "optional",
+          "nullable": false,
+          "optionalHeader": true
         }
       ],
       "sheet_name": "Report Templates",
@@ -387,10 +424,81 @@
           "note": "Required for Create, including a new type in an existing template. Enter the approved natural expense account as text to preserve leading zeros. The Business Unit primary ledger is resolved automatically. Blank Edit preserves. Clearing is not supported.",
           "requiredFor": "create",
           "nullable": false
+        },
+        {
+          "label": "Require Corporate Card Receipts?",
+          "key": "receipt_rules.card_receipt_required",
+          "kind": "text",
+          "note": "Select Yes or No. Leave blank to keep the current setting on edits.",
+          "options": ["Yes", "No"],
+          "requiredFor": "optional",
+          "nullable": false,
+          "optionalHeader": true
+        },
+        {
+          "label": "Corporate Card Receipt Threshold",
+          "key": "receipt_rules.card_receipt_threshold",
+          "kind": "number",
+          "note": "Required when the resulting corporate-card receipt flag is Yes. Use Clear on an existing record only when the resulting flag is No.",
+          "requiredFor": "conditional",
+          "requiredWhen": "receipt_rules.card_receipt_required=Yes",
+          "nullable": true,
+          "optionalHeader": true
+        },
+        {
+          "label": "Enable Projects?",
+          "key": "project_use",
+          "kind": "text",
+          "note": "Select Yes to enable Projects. Select No on an existing type to disable Projects when project receipts are off and there are no project-unit exceptions. Leave blank to retain the setting.",
+          "options": ["Yes", "No"],
+          "requiredFor": "optional",
+          "nullable": false,
+          "optionalHeader": true
+        },
+        {
+          "label": "Default Project Expenditure Type",
+          "key": "expenditure_type_name",
+          "kind": "text",
+          "note": "Enter the exact destination project expenditure type name. Required when enabling Projects unless the existing default is retained.",
+          "maximum": 240,
+          "requiredFor": "conditional",
+          "requiredWhen": "project_use=Yes",
+          "nullable": false,
+          "optionalHeader": true
+        },
+        {
+          "label": "Require Project Receipts?",
+          "key": "receipt_rules.project_receipt_required",
+          "kind": "text",
+          "note": "Select Yes or No when Projects is enabled. Enabling Projects without a value defaults the receipt control to No.",
+          "options": ["Yes", "No"],
+          "requiredFor": "optional",
+          "nullable": false,
+          "optionalHeader": true
+        },
+        {
+          "label": "Tax Classification Code",
+          "key": "tax_classification_code",
+          "kind": "text",
+          "note": "Enter the exact destination Expenses tax classification code. Enter Clear to remove it from an existing type. Blank on edit keeps the current code.",
+          "maximum": 30,
+          "requiredFor": "optional",
+          "nullable": true,
+          "optionalHeader": true
+        },
+        {
+          "label": "Tax Product Category",
+          "key": "tax_product_category_code",
+          "kind": "text",
+          "note": "Enter the exact active product category code on an existing expense type. Expense Location must be Required. A blank cell retains the current value.",
+          "maximum": 30,
+          "requiredFor": "optional",
+          "nullable": false,
+          "optionalHeader": true
         }
       ],
       "sheet_name": "Expense Types",
-      "description": "Add one row per expense type. Template Name identifies one parent; Business Unit is inherited from it. Expense Type Account accepts the account number as text; the primary ledger is resolved automatically. Tax values remain null and Projects Disabled. A fresh target export determines Create or Edit.\nFor a new type, enter the identity, all † fields, and applicable ‡ values. Existing-record blanks preserve target values. Clear removes a nullable value. No override restores the template field behavior; Blank is an empty cell."
+      "description": "Add one row per expense type. Template Name identifies one parent; Business Unit is inherited from it. Expense Type Account accepts the account number as text; the primary ledger is resolved automatically. To enable Projects, provide the default project expenditure type. A fresh target export determines Create or Edit.\nFor a new type, enter the identity, all † fields, and applicable ‡ values. Existing-record blanks preserve target values. Clear removes a nullable value. No override restores the template field behavior; Blank is an empty cell."
     },
     {
       "key": "itemizations",
@@ -457,6 +565,185 @@
       "pooled": true,
       "sheet_name": "Expense Type Itemizations",
       "description": "Add one row per itemization mapping, only when the parent type’s Itemization Behavior is Enabled or Required. The fresh target export determines the operation from the Business Unit, Template Name, parent type, and itemization type.\nFor a new mapping, enter the identity and all † fields. For an existing mapping, blank values preserve the target value and entered values update it. Clear and Include No remain unsupported because the verified FSM route has no deletion contract."
+    },
+    {
+      "key": "card_mappings",
+      "title": "Corporate Card Mappings",
+      "sheet_name": "Corporate Card Mappings",
+      "optionalSheet": true,
+      "description": "Map an enabled corporate card expense type code to an existing expense type in an existing card-enabled template. Use one row per business unit, template, and card code. For an existing mapping, blank change fields retain the current value.",
+      "fields": [
+        {
+          "label": "Business Unit",
+          "key": "business_unit",
+          "kind": "text",
+          "note": "Enter the business unit name.",
+          "maximum": 240,
+          "requiredFor": "always",
+          "nullable": false
+        },
+        {
+          "label": "Template Name",
+          "key": "template_name",
+          "kind": "text",
+          "note": "Enter the existing card-enabled template name.",
+          "maximum": 80,
+          "requiredFor": "always",
+          "nullable": false
+        },
+        {
+          "label": "Corporate Card Expense Type Code",
+          "key": "card_expense_type_code",
+          "kind": "text",
+          "note": "Enter the exact enabled lookup code as text.",
+          "requiredFor": "always",
+          "nullable": false
+        },
+        {
+          "label": "Mapped Expense Type",
+          "key": "expense_type_name",
+          "kind": "text",
+          "note": "Enter an existing expense type in the selected template.",
+          "maximum": 80,
+          "requiredFor": "create",
+          "nullable": false
+        },
+        {
+          "label": "Automatic Itemization?",
+          "key": "automatic_itemization",
+          "kind": "text",
+          "note": "Select Yes or No. Yes requires a default itemization expense type.",
+          "options": ["Yes", "No"],
+          "requiredFor": "create",
+          "nullable": false
+        },
+        {
+          "label": "Default Itemization Expense Type",
+          "key": "default_itemization_type_name",
+          "kind": "text",
+          "note": "With automatic itemization enabled, use the mapped expense type or one of its existing itemization children.",
+          "maximum": 80,
+          "requiredFor": "conditional",
+          "requiredWhen": "automatic_itemization=Yes",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "key": "project_mappings",
+      "title": "Project Unit Exceptions",
+      "sheet_name": "Project Unit Exceptions",
+      "optionalSheet": true,
+      "description": "Add an expenditure type exception for one project unit on an existing project-enabled expense type. Use a pair already present in the same business unit’s export. An existing identical exception is retained.",
+      "fields": [
+        {
+          "label": "Business Unit",
+          "key": "business_unit",
+          "kind": "text",
+          "note": "Enter the business unit that owns the expense template.",
+          "maximum": 240,
+          "requiredFor": "always",
+          "nullable": false
+        },
+        {
+          "label": "Template Name",
+          "key": "template_name",
+          "kind": "text",
+          "note": "Enter the existing expense template name.",
+          "maximum": 80,
+          "requiredFor": "always",
+          "nullable": false
+        },
+        {
+          "label": "Expense Type",
+          "key": "type_name",
+          "kind": "text",
+          "note": "Enter an existing project-enabled expense type in the selected template.",
+          "maximum": 80,
+          "requiredFor": "always",
+          "nullable": false
+        },
+        {
+          "label": "Project Unit",
+          "key": "project_unit",
+          "kind": "text",
+          "note": "Enter the project unit name from the destination.",
+          "maximum": 240,
+          "requiredFor": "always",
+          "nullable": false
+        },
+        {
+          "label": "Project Expenditure Type",
+          "key": "expenditure_type_name",
+          "kind": "text",
+          "note": "Enter the exact expenditure type name for the project unit.",
+          "maximum": 240,
+          "requiredFor": "always",
+          "nullable": false
+        }
+      ]
+    },
+    {
+      "key": "policy_assignments",
+      "title": "Expense Policy Assignments",
+      "sheet_name": "Expense Policy Assignments",
+      "aliases": ["Meals Policy Assignments"],
+      "optionalSheet": true,
+      "description": "Add an active policy assignment to an existing expense type, or set or clear an existing assignment's end date. The policy name and assignment start date identify the assignment. Date ranges on the same expense type must not overlap.",
+      "fields": [
+        {
+          "label": "Business Unit",
+          "key": "business_unit",
+          "kind": "text",
+          "note": "Enter the business unit that owns the expense template.",
+          "maximum": 240,
+          "requiredFor": "always",
+          "nullable": false
+        },
+        {
+          "label": "Template Name",
+          "key": "template_name",
+          "kind": "text",
+          "note": "Enter the existing expense template name.",
+          "maximum": 80,
+          "requiredFor": "always",
+          "nullable": false
+        },
+        {
+          "label": "Expense Type",
+          "key": "type_name",
+          "kind": "text",
+          "note": "Enter an existing expense type in a supported policy category.",
+          "maximum": 80,
+          "requiredFor": "always",
+          "nullable": false
+        },
+        {
+          "label": "Policy Name",
+          "key": "policy_name",
+          "kind": "text",
+          "note": "Enter the exact active policy name. New assignments require an effective reference in the same business unit.",
+          "maximum": 80,
+          "requiredFor": "always",
+          "nullable": false
+        },
+        {
+          "label": "Assignment Start Date",
+          "key": "start_date",
+          "kind": "date",
+          "note": "Enter YYYY-MM-DD. To edit an assignment, use its existing start date.",
+          "requiredFor": "always",
+          "nullable": false
+        },
+        {
+          "label": "Assignment End Date",
+          "key": "end_date",
+          "kind": "date",
+          "note": "Enter YYYY-MM-DD or enter Clear for an existing assignment. Blank preserves an existing end date or leaves a new assignment open-ended.",
+          "requiredFor": "optional",
+          "nullable": true
+        }
+      ]
     }
   ],
   "header_row": 4,

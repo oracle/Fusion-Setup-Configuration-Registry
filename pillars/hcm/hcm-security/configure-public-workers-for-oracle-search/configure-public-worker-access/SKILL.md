@@ -32,7 +32,9 @@ outputs:
   - "skill_run_record"
   - "token_usage_record"
 depends_on:
-  - "hcm.hcm-security.hcm-security-common.manage-profile-options"
+  - "core.fusion-api.apps-common.profile-options"
+  - "core.fusion-api.apps-common.lookups"
+  - "hcm.hcm-security.hcm-security-common.manage-administrator-profile-values"
   - "shared.setup-export.task-level-export"
   - "shared.validation.setup-data-validator"
   - "shared.validation.reference-data-validator"
@@ -114,7 +116,47 @@ Provides task-specific setup planning, routing, export, import, and validation g
 
 ## Usage
 
-Use this skill when planning, sequencing, exporting, importing, or validating setup data for `Configure Public Worker Access` under `Configure Public Workers for Oracle Search`.
+Use this skill when the user requests creating or editing a Configure Public Worker Access configuration, or when planning, sequencing, exporting, importing, or validating setup data for `Configure Public Worker Access` under `Configure Public Workers for Oracle Search`.
+
+## Common Applications Provider Dependencies
+
+Use `core.fusion-api.apps-common.profile-options` through the existing Manage
+Administrator Profile Values handoff for profile verification. System person
+type resolution explicitly uses the read-only
+`core.fusion-api.apps-common.lookups` provider through `resolve_system_person_type`
+in [reference lookups](ora-resource/ora_reference_lookups.md).
+
+The separately requested Application Lookup Foundation contract
+(`core.fusion-api.apps-common.profile-options.lookup`, route `manage-lookups`)
+is unresolved and is not declared as an executable dependency. Confirm its
+provider ID, route exposure, and any task-specific identifiers before invocation;
+do not infer that the system person type resolver resolves this separate gap.
+
+## Profile-Option Dependency
+
+For every create or edit request, invoke [Manage Administrator Profile Values](../../hcm-security-common/manage-administrator-profile-values/SKILL.md)
+(`hcm.hcm-security.hcm-security-common.manage-administrator-profile-values`)
+before continuing prerequisite checks or package preparation:
+
+1. Resolve `ProfileOptionCode = ORA_PER_PUBLIC_WORKER_ACCESS_ENABLED`
+   (pass `profileOptionCode` to the dependency).
+2. Continue only when verification succeeds and the effective profile value is
+   `Y` or `M`. A site value alone does not establish the effective value.
+3. Require `Y` for Enterprise or `M` for Role Based. When the effective
+   value matches the requested design, continue with its Enterprise or Role
+   Based prerequisite and all remaining Configure Public Worker Access
+   validations. Stop and report the prerequisite if the value does not match
+   the requested design.
+4. Stop and report the prerequisite when the effective value is `N`, missing,
+   ambiguous, cannot be read, or is any value other than `Y` or `M`.
+5. Do not automatically enable or update the profile option.
+6. If the user requests changing the value, execute that change through Manage
+   Administrator Profile Values under its approval and execution workflow.
+   Reinvoke its verification to recheck the effective value before resuming;
+   an update result alone does not satisfy this dependency.
+
+Load [dependency readiness](ora-resource/ora_dependency_readiness.md) and the
+applicable validation and design guidance before continuing.
 
 ## Setup Task Metadata
 

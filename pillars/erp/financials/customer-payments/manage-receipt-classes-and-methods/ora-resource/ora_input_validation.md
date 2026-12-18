@@ -62,10 +62,16 @@ finding is empty.
 
 For account creation, require separate satisfied target evidence for `BuName`,
 `BankAccountName` (including bank, branch, ownership, currency, and effective
-status), `CurrencyCode`, and `AccountingCombinations`. The accounting evidence
-may state that particular roles are not applicable only when that conclusion is
-supported by the selected class/method design. A value copied from this task's
-current export is not cross-task eligibility proof.
+status), `CurrencyCode`, and `AccountingCombinations`. Require populated
+`CashCcidSegments`, `OnAccountCcidSegments`, `UnappliedCcidSegments`, and
+`UnidentifiedCcidSegments`; no not-applicable declaration can waive them.
+For every new or changed accounting value, require the operation-bound report
+defined in `ora_reference_lookups.md`, even when input is already a native vector.
+Only an optional blank role may be not applicable, with its business-branch
+reason recorded in the report. Preserve omitted existing values; reject explicit
+clearing of mandatory accounts. A value copied from this task's current export
+is not cross-task eligibility proof. Reject the entire mixed/bulk package if one
+assignment lacks its own exact accounting evidence.
 
 The task-local adapter enforces the core create choices declared in
 `e2e-adapter.json`. Conditional fields remain governed by the selected business

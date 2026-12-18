@@ -19,11 +19,11 @@
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Validate request context, supplied parent and child shape, and each included section's date-effectivity and effectiveOf availability before derivation",
+          "applies_when": "Ignore the DateEffectivity metadata property; validate request context, supplied parent and child shape, and each included section's effectiveOf availability before derivation; reject DELETE_CHANGES for date-effective objects; allow omitted EffectiveStartDate to reach APPLY_DEFAULTS",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 46
+            "line": 52
           },
           "readiness": {
             "status": "ready",
@@ -43,11 +43,11 @@
             "BEN_RPTG.VALIDATE_INPUT"
           ],
           "on_failure": "stop",
-          "applies_when": "Preserve absent fields and child collections; derive CompensationObjectType and default an omitted create, update, or correction EffectiveEndDate to 4712/12/31",
+          "applies_when": "Preserve absent child collections; default omitted EffectiveStartDate to today's date in the user's timezone for each metadata-confirmed date-effective object row before date validation, lookups, or effectiveOf derivation; preserve supplied dates; derive CompensationObjectType and ignore any supplied Create EffectiveEndDate before validation, notify the user, and proceed; default supported Create rows and omitted Update or Correction EffectiveEndDate to 4712/12/31",
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 34
+            "line": 44
           },
           "readiness": {
             "status": "ready",
@@ -71,7 +71,7 @@
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 35
+            "line": 45
           },
           "readiness": {
             "status": "ready",
@@ -92,7 +92,7 @@
             "BEN_RPTG.DERIVE_EFFECTIVE_OF"
           ],
           "on_failure": "stop",
-          "applies_when": "Confirm the selected task, target, date-effective contract, and applicable metadata and Run Book gates",
+          "applies_when": "Confirm the selected task, target, field and operation contract, and applicable metadata and Run Book gates",
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
@@ -123,7 +123,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 37
+            "line": 41
           },
           "readiness": {
             "status": "ready",
@@ -146,11 +146,11 @@
             "BEN_RPTG.LOOKUP_USAGE"
           ],
           "on_failure": "continue",
-          "applies_when": "When regulatoryBodies.RegulatoryBodyName is supplied, validate it with q=Name equality as of that row's EffectiveStartDate; otherwise skip; 403 records unverified_forbidden",
+          "applies_when": "When regulatoryBodies.RegulatoryBodyName is supplied, validate it with q=Name equality with effectiveDate set to that row's supplied or defaulted EffectiveStartDate as YYYY-MM-DD; on multiple exact matches pick the first record in API response order and continue as matched without asking for user selection; otherwise skip; 403 records unverified_forbidden",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 38
+            "line": 42
           },
           "readiness": {
             "status": "ready",
@@ -173,11 +173,11 @@
             "BEN_RPTG.LOOKUP_BODY"
           ],
           "on_failure": "continue",
-          "applies_when": "When regulatoryBodies.regulatoryPurposes.RegulatoryPurpose is supplied, validate it with its LookupTypeFinder result as of that row's EffectiveStartDate; otherwise skip; 403 records unverified_forbidden",
+          "applies_when": "When regulatoryBodies.regulatoryPurposes.RegulatoryPurpose is supplied, validate it with its LookupTypeFinder result with effectiveDate set to that row's supplied or defaulted EffectiveStartDate as YYYY-MM-DD; otherwise skip; 403 records unverified_forbidden",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 39
+            "line": 43
           },
           "readiness": {
             "status": "ready",
@@ -200,11 +200,11 @@
             "BEN_RPTG.LOOKUP_PURPOSE"
           ],
           "on_failure": "continue",
-          "applies_when": "When regulations.RegulationName is supplied, validate it with q=Name equality as of that row's EffectiveStartDate; otherwise skip; 403 records unverified_forbidden",
+          "applies_when": "When regulations.RegulationName is supplied, validate it with q=Name equality with effectiveDate set to that row's supplied or defaulted EffectiveStartDate as YYYY-MM-DD; otherwise skip; 403 records unverified_forbidden",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 40
+            "line": 44
           },
           "readiness": {
             "status": "ready",
@@ -227,11 +227,11 @@
             "BEN_RPTG.LOOKUP_REGULATION"
           ],
           "on_failure": "continue",
-          "applies_when": "When regulations.RegulatoryPlanType is supplied, validate it with its LookupTypeFinder result as of that row's EffectiveStartDate; otherwise skip; 403 records unverified_forbidden",
+          "applies_when": "When regulations.RegulatoryPlanType is supplied, validate it with its LookupTypeFinder result with effectiveDate set to that row's supplied or defaulted EffectiveStartDate as YYYY-MM-DD; otherwise skip; 403 records unverified_forbidden",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 41
+            "line": 45
           },
           "readiness": {
             "status": "ready",
@@ -254,11 +254,11 @@
             "BEN_RPTG.LOOKUP_REGULATORY_PLAN_TYPE"
           ],
           "on_failure": "continue",
-          "applies_when": "When reportingGroupForProgramsOrPlans.ProgramName is supplied, validate it with q=Name equality as of that row's EffectiveStartDate; otherwise skip; 403 records unverified_forbidden",
+          "applies_when": "When reportingGroupForProgramsOrPlans.ProgramName is supplied, validate it with q=Name equality with effectiveDate set to that row's supplied or defaulted EffectiveStartDate as YYYY-MM-DD; otherwise skip; 403 records unverified_forbidden",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 42
+            "line": 46
           },
           "readiness": {
             "status": "ready",
@@ -281,11 +281,11 @@
             "BEN_RPTG.LOOKUP_PROGRAM"
           ],
           "on_failure": "continue",
-          "applies_when": "When reportingGroupForProgramsOrPlans.PlanName is supplied, validate it with q=Name equality as of that row's EffectiveStartDate; otherwise skip; 403 records unverified_forbidden",
+          "applies_when": "When reportingGroupForProgramsOrPlans.PlanName is supplied, validate it with q=Name equality with effectiveDate set to that row's supplied or defaulted EffectiveStartDate as YYYY-MM-DD; otherwise skip; 403 records unverified_forbidden",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 43
+            "line": 47
           },
           "readiness": {
             "status": "ready",
@@ -312,7 +312,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 44
+            "line": 48
           },
           "readiness": {
             "status": "ready",
@@ -326,9 +326,9 @@
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
-            "matched": "BEN_RPTG.ENFORCE_DESIGN",
-            "skipped": "BEN_RPTG.ENFORCE_DESIGN",
-            "forbidden": "BEN_RPTG.ENFORCE_DESIGN",
+            "matched": "BEN_RPTG.CHECK_INPUT_NAMES",
+            "skipped": "BEN_RPTG.CHECK_INPUT_NAMES",
+            "forbidden": "BEN_RPTG.CHECK_INPUT_NAMES",
             "invalid": "BEN_RPTG.HANDLE_ISSUE"
           },
           "prerequisites": [
@@ -339,7 +339,57 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 45
+            "line": 49
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_RPTG.CHECK_INPUT_NAMES",
+          "node_type": "step",
+          "sequence": 101,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "checked": "BEN_RPTG.LOOKUP_NAME"
+          },
+          "prerequisites": [
+            "BEN_RPTG.LOOKUP_SOURCE_LANGUAGE"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Compare ReportingGroupName within user input for creates or explicit name edits; record duplicates or uncertain identity as advisory evidence without rejecting the load",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 53
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_RPTG.LOOKUP_NAME",
+          "node_type": "decision",
+          "sequence": 102,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "checked": "BEN_RPTG.ENFORCE_DESIGN",
+            "unverified": "BEN_RPTG.ENFORCE_DESIGN",
+            "skipped": "BEN_RPTG.ENFORCE_DESIGN"
+          },
+          "prerequisites": [
+            "BEN_RPTG.CHECK_INPUT_NAMES"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Run check_reporting_group_name_uniqueness for creates or explicit name changes; retain duplicates or lookup failure as advisory evidence; omitted or unchanged edit names skip",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 39
           },
           "readiness": {
             "status": "ready",
@@ -357,14 +407,14 @@
             "blocked": "BEN_RPTG.HANDLE_ISSUE"
           },
           "prerequisites": [
-            "BEN_RPTG.LOOKUP_SOURCE_LANGUAGE"
+            "BEN_RPTG.LOOKUP_NAME"
           ],
           "on_failure": "stop",
-          "applies_when": "Enforce one program or plan per association, derived CompensationObjectType and effectiveOf, and preserved child rows; for live load only, block unresolved references or missing metadata, Run Book, or loader approval; a validation-only 403 continues to results",
+          "applies_when": "Enforce one program or plan per association, derived CompensationObjectType and effectiveOf, and preserved child rows; block mandatory unresolved references or missing metadata or Run Book; name uniqueness remains advisory and loader approval is obtained separately after handoff",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 26
+            "line": 58
           },
           "readiness": {
             "status": "ready",
@@ -378,18 +428,170 @@
           "action_type": "evaluate_result",
           "execution_route": "local",
           "transitions": {
-            "recorded": "BEN_RPTG.RETURN_RESULT",
+            "recorded": "BEN_RPTG.PRESENT_RECOMMENDATION",
             "invalid": "BEN_RPTG.HANDLE_ISSUE"
           },
           "prerequisites": [
             "BEN_RPTG.ENFORCE_DESIGN"
           ],
           "on_failure": "stop",
-          "applies_when": "Aggregate every supplied field result; retain unverified_forbidden without throwing",
+          "applies_when": "Aggregate every supplied field result; retain unverified_forbidden without throwing; name uniqueness findings remain advisory",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 47
+            "line": 54
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_RPTG.PRESENT_RECOMMENDATION",
+          "node_type": "decision",
+          "sequence": 111,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "required": "BEN_RPTG.DECIDE_RECOMMENDATION",
+            "clear": "BEN_RPTG.FINAL_WARNING"
+          },
+          "prerequisites": [
+            "BEN_RPTG.EVALUATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "For applicable duplicate or unverified names present every Recommendation Presentation Contract item; reuse only unchanged recorded decisions and evidence on resume",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 59
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_RPTG.DECIDE_RECOMMENDATION",
+          "node_type": "decision",
+          "sequence": 112,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "apply": "BEN_RPTG.REVALIDATE_APPLY",
+            "keep": "BEN_RPTG.FINAL_WARNING",
+            "skip": "BEN_RPTG.FINAL_WARNING"
+          },
+          "prerequisites": [
+            "BEN_RPTG.PRESENT_RECOMMENDATION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Await and record Apply, Keep as configured, or Skip against the exact displayed proposal; Apply requires concrete shown values and changes only them; Keep and Skip retain submitted values",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 60
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_RPTG.REVALIDATE_APPLY",
+          "node_type": "decision",
+          "sequence": 113,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "BEN_RPTG.RECHECK_APPLIED_NAME",
+            "invalid": "BEN_RPTG.HANDLE_ISSUE"
+          },
+          "prerequisites": [
+            "BEN_RPTG.PRESENT_RECOMMENDATION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Revalidate exactly the applied names against current field and metadata constraints and the full final user input; name duplicates remain advisory; preserve every other submitted value except Create EffectiveEndDate handled by ora_defaulting_rules.md",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 55
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_RPTG.RECHECK_APPLIED_NAME",
+          "node_type": "decision",
+          "sequence": 114,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "checked": "BEN_RPTG.FINAL_WARNING",
+            "unverified": "BEN_RPTG.FINAL_WARNING"
+          },
+          "prerequisites": [
+            "BEN_RPTG.REVALIDATE_APPLY"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Repeat check_reporting_group_name_uniqueness for exactly the applied names; preserve final duplicate or unverified evidence for warning acknowledgment",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 40
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_RPTG.FINAL_WARNING",
+          "node_type": "decision",
+          "sequence": 115,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "warning": "BEN_RPTG.ACKNOWLEDGE_WARNING",
+            "acknowledged": "BEN_RPTG.RETURN_RESULT",
+            "clear": "BEN_RPTG.RETURN_RESULT"
+          },
+          "prerequisites": [
+            "BEN_RPTG.PRESENT_RECOMMENDATION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Compare final evidence with acknowledged fingerprint; display a fresh warning only for unacknowledged duplicate or unverified evidence; prior unchanged acknowledgment and clear evidence proceed",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 61
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "BEN_RPTG.ACKNOWLEDGE_WARNING",
+          "node_type": "decision",
+          "sequence": 116,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "accepted": "BEN_RPTG.RETURN_RESULT",
+            "declined": "BEN_RPTG.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "BEN_RPTG.FINAL_WARNING"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Await explicit acceptance of displayed final uniqueness warning before loader handoff or preview; record its evidence fingerprint; acceptance permits best-practice continuation only and never substitutes for loader approval",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 52
           },
           "readiness": {
             "status": "ready",
@@ -411,7 +613,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 50
+            "line": 53
           },
           "readiness": {
             "status": "ready",
@@ -426,14 +628,14 @@
           "execution_route": "local",
           "transitions": {},
           "prerequisites": [
-            "BEN_RPTG.EVALUATE"
+            "BEN_RPTG.FINAL_WARNING"
           ],
           "on_failure": "stop",
-          "applies_when": "Return field-level validation results and unresolved 403 statuses; this is not load approval",
+          "applies_when": "Return final field-level validation results, name decisions, applied-value rechecks and acknowledged warning evidence for existing Core Data Loader HDL handoff; this is not loader preview or load approval",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 51
+            "line": 54
           },
           "readiness": {
             "status": "ready",
@@ -447,15 +649,13 @@
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
-          "prerequisites": [
-            "BEN_RPTG.HANDLE_ISSUE"
-          ],
+          "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Return blocking issues and safe next actions",
+          "applies_when": "Return blocking issues or declined final-warning acceptance and safe next actions; preserve decisions for resume",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 52
+            "line": 55
           },
           "readiness": {
             "status": "ready",

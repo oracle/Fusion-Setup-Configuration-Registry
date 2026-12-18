@@ -1,0 +1,442 @@
+{
+  "version": 4,
+  "sheets": {
+    "Profiles": [
+      "Profile Reference",
+      "Learning Number or Title",
+      "Learning Type",
+      "Assignment Name",
+      "Assignment Type",
+      "Start Date",
+      "Note to Learners",
+      "Assign As"
+    ],
+    "Audience": [
+      "Profile Reference",
+      "Selection Method",
+      "Reference",
+      "Identifier Kind",
+      "Include Manager",
+      "Roster Sheet",
+      "Identifier Column"
+    ],
+    "Processing": [
+      "Profile Reference",
+      "Audience Evaluation",
+      "Stop Date",
+      "Processing Frequency",
+      "Evaluate As",
+      "Withdraw Active Assignments",
+      "Initial Due Rule",
+      "New Assignee Due Rule",
+      "Minimum Days to Complete",
+      "Rules in Natural Language",
+      "Initial Due Date",
+      "Initial Due Quantity",
+      "Initial Due Unit",
+      "New Assignee Due Date",
+      "New Assignee Due Quantity",
+      "New Assignee Due Unit"
+    ],
+    "Renewal": [
+      "Profile Reference",
+      "Renewal Rule",
+      "Rules in Natural Language",
+      "Renewals Enabled",
+      "Cadence Quantity",
+      "Cadence Unit",
+      "Calendar Day",
+      "Calendar Month",
+      "Start Offset Quantity",
+      "Start Offset Unit",
+      "Start Timing",
+      "Due Quantity",
+      "Due Unit",
+      "Due Anchor"
+    ],
+    "Validity": [
+      "Profile Reference",
+      "Validity Begins",
+      "Expiry Rule",
+      "Expiry Anchor",
+      "Expiry Quantity",
+      "Expiry Unit",
+      "Expiry Calendar Day",
+      "Expiry Calendar Month",
+      "Prior Completion Rule",
+      "Prior Completion Cutoff",
+      "Prior Completion Quantity",
+      "Prior Completion Unit",
+      "Rules in Natural Language",
+      "Earlier Completion Expires"
+    ]
+  },
+  "reference_sheets": [
+    "Instructions",
+    "Field Guide",
+    "Choices"
+  ],
+  "choices": {
+    "Learning Type": [
+      "Course",
+      "Learning Path",
+      "Self-Paced Learning",
+      "Event"
+    ],
+    "Assignment Type": [
+      "Required",
+      "Voluntary"
+    ],
+    "Selection Method": [
+      "Individual",
+      "Person-list file",
+      "Direct reports",
+      "Full reporting hierarchy",
+      "User group",
+      "Worker assignment filtered list",
+      "Learning assignments filtered list",
+      "Analysis report criteria"
+    ],
+    "Identifier Kind": [
+      "Person number",
+      "Work email",
+      "Full name",
+      "Person ID",
+      "Group name",
+      "Group number",
+      "List name",
+      "List number",
+      "Report name",
+      "Report path"
+    ],
+    "Include Manager": [
+      "Reports only",
+      "Manager and reports"
+    ],
+    "Audience Evaluation": [
+      "Once",
+      "Continuous"
+    ],
+    "Withdraw Active Assignments": [
+      "Keep assignments",
+      "Withdraw assignments"
+    ],
+    "Initial Due Rule": [
+      "On a specific date",
+      "After a set period"
+    ],
+    "New Assignee Due Rule": [
+      "On a specific date",
+      "After a set period"
+    ],
+    "Initial Due Unit": [
+      "Days",
+      "Months",
+      "Years"
+    ],
+    "New Assignee Due Unit": [
+      "Days",
+      "Months",
+      "Years"
+    ],
+    "Renewals Enabled": [
+      "Yes",
+      "No"
+    ],
+    "Renewal Rule": [
+      "Due on a specific date",
+      "Starts on a specific date",
+      "Due relative to most recent completion"
+    ],
+    "Cadence Unit": [
+      "Months",
+      "Years"
+    ],
+    "Calendar Month": [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December"
+    ],
+    "Start Offset Unit": [
+      "Days",
+      "Months",
+      "Years"
+    ],
+    "Start Timing": [
+      "After most recent completion date",
+      "After most recent completion due date",
+      "Before due date"
+    ],
+    "Due Unit": [
+      "Days",
+      "Months",
+      "Years"
+    ],
+    "Due Anchor": [
+      "After start date",
+      "After most recent completion date"
+    ],
+    "Validity Begins": [
+      "Completion date",
+      "Due date"
+    ],
+    "Expiry Rule": [
+      "Never",
+      "Relative date",
+      "Calendar date",
+      "Derived from renewals"
+    ],
+    "Expiry Anchor": [
+      "Completion date",
+      "Due date"
+    ],
+    "Expiry Unit": [
+      "Days",
+      "Months",
+      "Years",
+      "Calendar Years"
+    ],
+    "Prior Completion Rule": [
+      "Reassign regardless",
+      "Before date",
+      "Older than duration",
+      "Don't reassign"
+    ],
+    "Prior Completion Unit": [
+      "Days",
+      "Months",
+      "Years"
+    ],
+    "Expiry Calendar Month": [
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December"
+    ],
+    "Earlier Completion Expires": [
+      "After learner completes new assignment",
+      "On new assignment due date",
+      "On new assignment start date",
+      "Calculate from renewal values"
+    ]
+  },
+  "field_notes": {
+    "Profile Reference": "Required. Your temporary link, e.g. SAFETY-1. Reuse it on related sheets; never enter a generated product profile number here.",
+    "Learning Number or Title": "Required. Existing learning item number or exact title. The skill verifies identity, publication and access before loading.",
+    "Learning Type": "Required unless already resolved in conversation. Select the existing item family; self-paced target holds still apply. Events use Once only and a specific due date when Required; renewals need separate qualification.",
+    "Assignment Name": "Required. Your name for this profile. One Profiles row per profile; the same learning can have distinct profiles.",
+    "Assignment Type": "Required or a current effective default. Required assignments need an initial due rule; Voluntary has no due rule or renewals.",
+    "Start Date": "Optional. Blank uses the effective current/configured product date, disclosed in review. ISO date or Excel date.",
+    "Note to Learners": "Optional learner-facing note.",
+    "Assign As": "Optional override. Choose a current target attribution in a target-specific copy, or leave blank for the skill to resolve/select. This is not Evaluate As.",
+    "Selection Method": "Required. Select the requested audience. Analysis report criteria uses an existing analysis in the configured BI folder. Exact catalog access is checked before loading; advance learner count remains unverified. Worker assignment filtered list uses an existing accessible active Learning Worker Assignment Extract list. Learning assignments filtered list uses an existing accessible active Learning Records list. Inline lists remain blocked.",
+    "Reference": "Required. Individual: work email/person number. Hierarchy: manager identifier. File: attachment filename. User group: exact group name or number. Worker assignment filtered list or Learning assignments filtered list: exact list name or native list number. Analysis report criteria: exact name or full catalog path to a report directly in the configured BI folder. Preserve case and spaces. Do not enter a folder alone, browser URL, report ID or list of people.",
+    "Identifier Kind": "Keep identifiers as text. Use person identifiers for Individual and hierarchy rows; Person ID differs from person number. User group: Group name or Group number. Worker or Learning list: List name or List number. Blank group/list kinds preserve ambiguity. File rows need an explicit kind/column. Analysis report criteria: Report name or Report path. Blank infers a path from a leading slash. Paths must match the configured folder. Report IDs and URLs are not accepted.",
+    "Include Manager": "Required hierarchy intent. Applies to this row, not a global exclusion: a manager can also qualify through another hierarchy. No manager is silently added.",
+    "Roster Sheet": "For a multi-sheet person-list attachment, identify the sheet containing the roster.",
+    "Identifier Column": "For a multi-column person-list attachment, identify the exact column. Work email/name resolution uses the existing owner and may need clarification.",
+    "Audience Evaluation": "Once evaluates current members; Continuous reevaluates membership. This is independent of renewal cadence. Blank uses a verified default or follow-up selection. Events support Once only.",
+    "Stop Date": "Optional for Continuous only. Must follow Start Date; omit for Once.",
+    "Processing Frequency": "Continuous only. Select an exact current offered frequency in a target-specific copy, or leave blank for the validated Default. Current metadata, capture and saved-value checks apply. This setting does not specify an exact run time.",
+    "Evaluate As": "Continuous only. Enter the evaluator name, person number, work email or PersonId, or leave blank for the verified logged-in user. Ambiguous names require selection. The skill must verify Choose Run As eligibility and refresh audience evidence before review. Distinct from Assign As attribution.",
+    "Withdraw Active Assignments": "Continuous only. Keep preserves assignments when people leave the audience; Withdraw requests withdrawal. Blank uses a valid effective default.",
+    "Initial Due Rule": "Required assignments: select a mode and supply either Initial Due Date or Initial Due Quantity + Unit, unless a verified default supplies them. Legacy natural language is accepted. Required Events must use On a specific date; never derive the deadline from the Event schedule.",
+    "New Assignee Due Rule": "Required Continuous only. Separate due rule for future entrants; never assume the initial fixed date applies. Legacy natural language is accepted.",
+    "Minimum Days to Complete": "Conditional on supported subsequent specific-date policy; positive whole days. Leave blank unless applicable.",
+    "Rules in Natural Language": "Optional alternative/detail. Retain every instruction; conflicting structured and written rules require clarification before loading.",
+    "Initial Due Date": "Only for a specific initial due date. ISO or Excel date; must not precede Start Date.",
+    "Initial Due Quantity": "Only for an initial period; positive whole number.",
+    "Initial Due Unit": "Business intent choices; current target units must be checked before loading.",
+    "New Assignee Due Date": "Only for a specific future-entrant due date. ISO or Excel date.",
+    "New Assignee Due Quantity": "Only for a relative future-entrant due rule; positive whole number.",
+    "New Assignee Due Unit": "Business intent choices; current target units must be checked before loading.",
+    "Renewal Rule": "Optional Required renewal configuration. Select one of the three supported rule groups; no renewal for Voluntary.",
+    "Renewals Enabled": "Optional Required-only setting. Renewal cadence is separate from Continuous membership. No enables no renewals, not necessarily no expiry.",
+    "Cadence Quantity": "For calendar renewal rules. Positive integer; fixed due uses Years; fixed start uses Months or Years.",
+    "Cadence Unit": "Fixed due: Years. Fixed start: Months or Years. Must be qualified against current product choices.",
+    "Calendar Day": "For calendar renewal rules, day 1\u201331; annual day/month must be valid. Monthly 29/30/31 uses product last-day handling.",
+    "Calendar Month": "For annual calendar renewal rules only. Use a named month; omit for monthly cadence.",
+    "Start Offset Quantity": "Renewal opening offset, subject to product nonoverlap checks. Days 1\u20139999; Months 1\u201399; Years 1\u201310.",
+    "Start Offset Unit": "Select Days, Months or Years; current applicability still requires validation.",
+    "Start Timing": "Select the offset anchor. The skill validates the full timeline; conflicting instructions are not dropped.",
+    "Due Quantity": "Renewal completion interval for fixed-start or completion-relative rule; positive quantity within current bounds.",
+    "Due Unit": "Renewal due interval. Monthly fixed-start cadence excludes Years as due unit.",
+    "Due Anchor": "Fixed start: After start date. Completion-relative: After most recent completion date.",
+    "Validity Begins": "Completion date or Due date. Voluntary permits Completion date only; retain current default origin.",
+    "Expiry Rule": "Optional independent validity. With renewals enabled use Derived from renewals; no absolute-date expiry substitution.",
+    "Expiry Anchor": "Required for Relative date expiry; use Completion date or Due date as applicable.",
+    "Expiry Quantity": "Positive duration; Days up to 9999, Months up to 99, Years/Calendar Years up to 10.",
+    "Expiry Unit": "Calendar date expiry uses Calendar Years plus day/month. Relative expiry uses Days, Months or Years.",
+    "Expiry Calendar Day": "Recurring calendar expiry day; requires a valid annual month/day. Not an absolute date.",
+    "Expiry Calendar Month": "Recurring calendar expiry month; not used for Relative date or Never.",
+    "Prior Completion Rule": "Optional. Renewals require Reassign regardless. Before date/Older than duration need conditional inputs.",
+    "Prior Completion Cutoff": "Only Before date; ISO or Excel date and not in the future.",
+    "Prior Completion Quantity": "Only Older than duration; positive integer within the supported unit bounds.",
+    "Prior Completion Unit": "Only Older than duration; Days, Months or Years.",
+    "Earlier Completion Expires": "When reassigning, choose when an earlier completion becomes invalid. Leave blank for Don't reassign. On new assignment due date is Required only. Calculate from renewal values requires renewals. Blank otherwise needs a verified default or follow-up."
+  },
+  "integer_fields": [
+    "Initial Due Quantity",
+    "New Assignee Due Quantity",
+    "Cadence Quantity",
+    "Start Offset Quantity",
+    "Due Quantity",
+    "Expiry Quantity",
+    "Prior Completion Quantity",
+    "Minimum Days to Complete",
+    "Calendar Day",
+    "Expiry Calendar Day"
+  ],
+  "date_fields": [
+    "Start Date",
+    "Stop Date",
+    "Initial Due Date",
+    "New Assignee Due Date",
+    "Prior Completion Cutoff"
+  ],
+  "target_choice_fields": {
+    "Assign As": "assignAs",
+    "Audience Evaluation": "processingRule",
+    "Initial Due Rule": "assignmentDueDateType",
+    "New Assignee Due Rule": "ongoingDueDateType",
+    "Initial Due Unit": "assignmentDueInUnits",
+    "New Assignee Due Unit": "ongoingDueInUnits",
+    "Processing Frequency": "processingFrequency",
+    "Renewal Rule": "renewalPeriod",
+    "Start Timing": "renewalOption",
+    "Cadence Unit": "assignmentDueInUnits",
+    "Start Offset Unit": "assignmentDueInUnits",
+    "Due Unit": "assignmentDueInUnits",
+    "Expiry Unit": "assignmentDueInUnits",
+    "Calendar Month": "validityPeriodExpiryMonth",
+    "Expiry Calendar Month": "validityPeriodExpiryMonth",
+    "Validity Begins": "validityPeriodBeginRule",
+    "Expiry Anchor": "validityPeriodExpiryFrom",
+    "Prior Completion Rule": "retakeRule",
+    "Prior Completion Unit": "retakeInUnitOfMeasure",
+    "Earlier Completion Expires": "existingCompletionValidityRule"
+  },
+  "target_meaning_aliases": {
+    "Initial Due Rule": {
+      "Relative date": "After a set period",
+      "Specific date": "On a specific date"
+    },
+    "New Assignee Due Rule": {
+      "Relative date": "After a set period",
+      "Specific date": "On a specific date"
+    }
+  },
+  "target_code_labels": {
+    "Renewal Rule": {
+      "ORA_ANNUAL_DUE_DATE": "Due on a specific date",
+      "ORA_START_SPECIFIC_DATE": "Starts on a specific date",
+      "ORA_REL_TO_PRIOR_COMPLETION": "Due relative to most recent completion"
+    },
+    "Start Timing": {
+      "ORA_RENEW_AC": "After most recent completion date",
+      "ORA_RENEW_AD": "After most recent completion due date",
+      "ORA_RENEW_BF": "Before due date"
+    },
+    "Validity Begins": {
+      "ORA_AFT_COMP": "Completion date",
+      "ORA_AFT_DUEDATE": "Due date"
+    },
+    "Expiry Anchor": {
+      "ORA_AFT_COMP": "Completion date",
+      "ORA_AFT_DUEDATE": "Due date"
+    },
+    "Prior Completion Rule": {
+      "ORA_RETAKE_LEARNING": "Reassign regardless",
+      "ORA_EXEMPT_LEARNING": "Don't reassign",
+      "ORA_RETAKE_WITH_EXEMPT_DATE": "Before date",
+      "ORA_RETAKE_LEARN_COMPL_BEFORE": "Older than duration"
+    },
+    "Earlier Completion Expires": {
+      "ORA_FORCE_RETAKE_EXP_COMPL_CD": "After learner completes new assignment",
+      "ORA_FORCE_RETAKE_EXP_COMPL_DD": "On new assignment due date",
+      "ORA_FORCE_RETAKE_EXP_COMPL_AD": "On new assignment start date",
+      "ORA_FORCE_RETAKE_EXP_COMPL_RN": "Calculate from renewal values"
+    },
+    "Initial Due Unit": {
+      "ORA_DAYS": "Days",
+      "ORA_MONTHS": "Months",
+      "ORA_YEARS": "Years",
+      "ORA_CAL_YEARS": "Calendar Years"
+    },
+    "New Assignee Due Unit": {
+      "ORA_DAYS": "Days",
+      "ORA_MONTHS": "Months",
+      "ORA_YEARS": "Years",
+      "ORA_CAL_YEARS": "Calendar Years"
+    },
+    "Cadence Unit": {
+      "ORA_DAYS": "Days",
+      "ORA_MONTHS": "Months",
+      "ORA_YEARS": "Years",
+      "ORA_CAL_YEARS": "Calendar Years"
+    },
+    "Start Offset Unit": {
+      "ORA_DAYS": "Days",
+      "ORA_MONTHS": "Months",
+      "ORA_YEARS": "Years",
+      "ORA_CAL_YEARS": "Calendar Years"
+    },
+    "Due Unit": {
+      "ORA_DAYS": "Days",
+      "ORA_MONTHS": "Months",
+      "ORA_YEARS": "Years",
+      "ORA_CAL_YEARS": "Calendar Years"
+    },
+    "Expiry Unit": {
+      "ORA_DAYS": "Days",
+      "ORA_MONTHS": "Months",
+      "ORA_YEARS": "Years",
+      "ORA_CAL_YEARS": "Calendar Years"
+    },
+    "Calendar Month": {
+      "ORA_JAN": "January",
+      "ORA_FEB": "February",
+      "ORA_MAR": "March",
+      "ORA_APR": "April",
+      "ORA_MAY": "May",
+      "ORA_JUN": "June",
+      "ORA_JUL": "July",
+      "ORA_AUG": "August",
+      "ORA_SEP": "September",
+      "ORA_OCT": "October",
+      "ORA_NOV": "November",
+      "ORA_DEC": "December"
+    },
+    "Expiry Calendar Month": {
+      "ORA_JAN": "January",
+      "ORA_FEB": "February",
+      "ORA_MAR": "March",
+      "ORA_APR": "April",
+      "ORA_MAY": "May",
+      "ORA_JUN": "June",
+      "ORA_JUL": "July",
+      "ORA_AUG": "August",
+      "ORA_SEP": "September",
+      "ORA_OCT": "October",
+      "ORA_NOV": "November",
+      "ORA_DEC": "December"
+    }
+  }
+}

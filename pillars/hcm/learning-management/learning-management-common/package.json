@@ -1,0 +1,9 @@
+{
+  "name": "fscr-learning-spreadsheet-runtime",
+  "private": true,
+  "version": "1.0.0",
+  "description": "External PNG preview dependency for Learning intake templates",
+  "dependencies": {
+    "@napi-rs/canvas": "0.1.100"
+  }
+}

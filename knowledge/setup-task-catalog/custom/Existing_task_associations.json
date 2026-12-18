@@ -1,6 +1,6 @@
 {
-  "count": 49,
-  "totalResults": 49,
+  "count": 51,
+  "totalResults": 51,
   "items": [
     {
       "TaskCode": "HRT_MANAGE_QUESTIONS",
@@ -474,6 +474,24 @@
       "OfferingName": "Financials",
       "FunctionalAreaCode": "ORA_FIN_CUSTOMER_PAYMENTS",
       "FunctionalAreaName": "Customer Payments"
+    },
+    {
+      "TaskCode": "ORA_MANAGE_WORKFLOW_RULES_IN_SPREADSHEET",
+      "TaskName": "Manage Workflow Rules in Spreadsheet",
+      "Pillar": "ERP",
+      "OfferingCode": "XLE_FINANCIALS_JUR",
+      "OfferingName": "Financials",
+      "FunctionalAreaCode": "ORA_ASK_APPLICATION_EXTENSIONS",
+      "FunctionalAreaName": "Application Extensions"
+    },
+    {
+      "TaskCode": "ORA_IBY_MANAGE_USER_DEFINED_RULES_FOR_EMP_BANK_ACCT_APPROVALS",
+      "TaskName": "Manage User-Defined Rules for Employee Bank Account Approvals",
+      "Pillar": "ERP",
+      "OfferingCode": "XLE_FINANCIALS_JUR",
+      "OfferingName": "Financials",
+      "FunctionalAreaCode": "ORA_FIN_PAYMENTS",
+      "FunctionalAreaName": "Payments"
     }
   ]
 }

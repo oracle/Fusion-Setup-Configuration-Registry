@@ -1,80 +1,30 @@
-# Talent Notifications Input Validation
+# Request and selection validation
 
-Classify guidance, blank-template, draft-questionnaire, and implementation
-requests before any Fusion-dependent validation. Only implementation validates
-hybrid identity-or-business-intent intake against the dynamic Profile
-Management partition of a fresh FSM export.
-
-## Required Inputs
-
-| Task Code | Task Name | Input | Requirement | If Missing or Invalid | Applies When | Resolver |
-|---|---|---|---|---|---|---|
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | Request intent | Classify guidance_only, blank_template, draft_questionnaire, or implementation from the user's requested outcome before any dependent work | Never infer implementation from informational questions; use draft_questionnaire for supplied values with ambiguous change intent and ask whether implementation is wanted | Every request | |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | Project and authenticated target | Initialized project_id and run_id plus nonblank environment and restBaseUrl from the active core.auth.fusion-oauth-authentication context | Block validation with login or environment-configuration guidance; never request a quarterly release | Implementation only | |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | Quarterly release metadata | Optional explicit quarterly-release value from authenticated FDOS metadata or validated same-environment FSM metadata, with source and timestamp | Omit the value and source when unavailable; block conflicting trusted values without asking the user | Implementation only, when trusted metadata supplies it | |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | Configuration source | Direct conversation, XLSX, CSV, DOCX, PDF, or plain-text file | Permit no source for guidance or blank template; permit partial source for draft; require one supported source for implementation | Draft questionnaire or implementation | |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | Configuration set | One or more complete notification rows | Missing or partial rows remain open questions in draft mode; implementation requires at least one notification identity or business intent and one explicit enabled state | Draft questionnaire or implementation | |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | Draft target or context | Any notification identity, label, business intent, or context explicitly supplied by the user | Preserve exact supplied text; list missing target or context as an open question without resolving it | Draft questionnaire | |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | Draft enabled state | Any enabled-state value explicitly supplied by the user | Preserve exact supplied text; list an absent state as an open question without normalizing or inferring it | Draft questionnaire | |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | Implementation notification target | Notification Identifier, Label, or Business Intent; accept Notification Identifier or Label, Business Intent, and Desired Workforce Outcome as source aliases | Return validation_failed for the complete implementation set | Every implementation row | resolve_talent_notification_targets |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | Implementation Notification Enabled | Explicit Yes, No, Y, N, true, false, Enabled, Disabled, On, or Off | Return validation_failed and never infer solely from business intent | Every implementation row | |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | Current FSM scope evidence | Fresh validated export in which every row retains its exact ProductCode | Return validation_failed when a selected row has missing, conflicting, or ambiguous product scope | Resolution, comparison, packaging, and readback | resolve_talent_notification_targets |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | Continuation | Same project_id, run_id, original request, confirmed mappings or candidates, and immutable fingerprints | Return validation_failed; never reconstruct or resubmit | Clarification, approval, or pending_readback continuation | |
+Classify the requested outcome before live dependencies. Use contextual intent,
+not a keyword classifier. See [business workflow](../SKILL.md) for dialogue and
+[review interface](../references/selection-review.md) for the offline helper.
 
 ## Validation Rules
 
-| Task Code | Task Name | Rule | Expected Behavior | Applies When | Resolver |
-|---|---|---|---|---|---|
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | Classify before dependencies | Select request mode before project initialization, authentication, REST, FSM export, target resolution, or Data Loader work | Every request | |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | Guidance-only boundary | Answer from local skill and task guidance without requiring a project, authenticated environment, complete rows, or persistence approval | A guidance question has no environment inspection or change request | |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | Blank-template boundary | Return assets/talent-profile-notifications-requirements.xlsx unchanged without copying, generating, populating, renaming, or Fusion validation | The blank or fillable template is requested | |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | Draft-questionnaire boundary | Retain only user-supplied values, mark the result UNVALIDATED DRAFT, preserve missing values as open questions, and make no Fusion call | Requirements are being collected or values are supplied without explicit implementation intent | |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | Explicit implementation authority | Enter implementation only for an explicit configure, enable, disable, turn-on, turn-off, stop, start, apply, submit, or equivalent change request | Before any authenticated or persistent step | |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | Accepted source | Accept direct conversation, XLSX, CSV, DOCX, PDF, or plain text; preserve uploaded files unchanged | A source is supplied | |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | No forced workbook conversion | Do not generate XLSX from conversational or non-XLSX sources in draft or implementation mode; preserve accepted sources and normalize only during implementation | Every accepted source | |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | Authenticated environment authority | Use only environment and restBaseUrl from the active FDOS authentication context; reject a host obtained from input, source files, documentation, prior conversation, or project artifacts | Before any Fusion request | |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | Release optionality | Proceed when quarterly-release metadata is absent; when trusted metadata provides it, retain the explicit value, source, and timestamp | Every run | |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | Release non-inference | Never derive a quarterly release from REST API version 11.13.18.05, hostname text, documentation, current date, catalog paths, or prior conversation | Every run | |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | Target value | Require nonblank identity, label, or business intent; classify the original supplied value without rewriting it | Every row | resolve_talent_notification_targets |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | Enabled value | Normalize Yes, Y, true, Enabled, or On to Y and No, N, false, Disabled, or Off to N, case-insensitively | Every row | |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | Scope partition | Before matching, classify exact ProductCode HRT rows as eligible, other nonblank product codes as out of scope, and blank or ambiguous selected scope as invalid evidence | Every fresh export | resolve_talent_notification_targets |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | Dynamic eligibility | Admit every current or future export row with exact ProductCode HRT; never use a fixed notification-name or row-count allowlist | Every fresh export | resolve_talent_notification_targets |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | Scope non-inference | Never infer Profile Management scope from a code prefix, label, description, business intent, or user-supplied tab | Every target | resolve_talent_notification_targets |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | Exact matching | One unique exact case-sensitive NotifId, NotifName, or NotifLabel within the eligible HRT partition resolves automatically | Direct identity or label is supplied | resolve_talent_notification_targets |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | Case or whitespace correction | A unique case/whitespace-only correction within the eligible HRT partition requires explicit mapping confirmation and preserves the delivered value | No exact eligible direct match exists | resolve_talent_notification_targets |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | Business-intent discovery | Search only eligible HRT export rows and their allowed candidate fields; require candidate confirmation even for one strong semantic result | Business intent or a non-direct value is supplied | resolve_talent_notification_targets |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | Candidate response | Permit one or more selected candidates, rejection of all candidates, or refinement; preserve the original intent and candidate evidence | candidate_selection_required resumes | resolve_talent_notification_targets |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | Out-of-scope exact identity | Return validation_failed with reason out_of_scope_notification when the exact identity exists only in an exported non-HRT row; never expose that row as a candidate | No eligible exact match exists | resolve_talent_notification_targets |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | Unsupported identity | Return validation_failed with reason unsupported_by_current_fsm_provider when the current export establishes no requested identity | No current FSM identity match exists | resolve_talent_notification_targets |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | No eligible semantic candidate | Request more event or recipient context with unsupported_by_current_fsm_provider; never search non-HRT rows for candidates or invent a delivered notification | No meaningful eligible candidate exists | resolve_talent_notification_targets |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | Provider key | Prefer unique nonblank NotifId; otherwise require unique nonblank NotifName and mark provisional_notifname | After target confirmation | resolve_talent_notification_targets |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | Legacy channel migration | Reject Worklist Notification Enabled or Email Notification Enabled; do not merge them; request one Notification Enabled value | Legacy columns appear | |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | Duplicate target | Consolidate identical duplicates with trace; reject conflicting enabled values for the same confirmed row | After resolution | resolve_talent_notification_targets |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | Correction retention | A corrected or refined row resumes the same run without discarding unrelated confirmed rows | A clarification state resumes | |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | Complete-set behavior | If any row is unsupported, out of scope, ambiguous, or otherwise invalid, return validation_failed for the complete set before preview or package preparation | Any row fails | |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | Approval boundary | Mapping confirmation, candidate selection, upload, validation, and silence are not persistence approval | Every run | |
-
-## Validation Outcomes
-
-| Task Code | Task Name | Condition | Result | Guidance | Resolver |
-|---|---|---|---|---|---|
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | User asks only for explanation, examples, scope, input formats, or process guidance | guidance_provided | Answer locally and state that no Fusion lookup or implementation occurred | |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | User asks for the blank or fillable requirements template | blank_template_provided | Return the checked-in workbook unchanged and make no Fusion-dependent request | |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | User asks to draft or collect requirements, or supplies values without explicit change intent | draft_questionnaire_provided | Return only supplied values and open questions under the unvalidated-draft label | |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | User explicitly requests a configuration change | Satisfied | Continue to implementation input validation and authenticated preflight | |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | Exact identity and enabled value are valid | Satisfied | Continue with provider-key and current-state comparison | resolve_talent_notification_targets |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | Unique case/whitespace correction is unconfirmed | mapping_confirmation_required | Show the exact delivered identity and request mapping clarification | resolve_talent_notification_targets |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | One or more semantic candidates are meaningful | candidate_selection_required | Show up to five candidates and wait for selection, rejection, or refinement | resolve_talent_notification_targets |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | Exact identity exists only under a non-HRT product code | validation_failed | Return reason out_of_scope_notification and do not expose or package the row | resolve_talent_notification_targets |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | Identity is absent from current FSM evidence or no meaningful eligible candidate exists | validation_failed | Return reason unsupported_by_current_fsm_provider and request exact identity or more event or recipient context | resolve_talent_notification_targets |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | Selected row has blank, conflicting, or ambiguous ProductCode evidence | validation_failed | Refresh or correct the FSM evidence; never infer scope | resolve_talent_notification_targets |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | Provider key is missing, duplicated, or changed | validation_failed | Refresh evidence or obtain provider confirmation; do not persist | resolve_talent_notification_targets |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | Identical duplicate resolves to the same row and state | Satisfied with trace | Consolidate one normalized row and preserve every source location | resolve_talent_notification_targets |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | Duplicate resolves to the same row with conflicting states | validation_failed | Request one enabled value for the confirmed target | resolve_talent_notification_targets |
+| Input | Required behavior |
+|---|---|
+| Guidance, blank template, draft | No authentication or Fusion access. Preserve the existing blank workbook and user-supplied draft values; missing draft values are open questions. |
+| Runbook creation only | Hand back to router/core.runbook; do not execute notification configuration. |
+| Live inspection | Require a durable project/run, explicit inspection intent, and authenticated environment; do not require or prefill a desired state. |
+| Implementation | Require explicit change intent and an explicit enabled value per selected row. Supplied files alone are not authority. |
+| Business ambiguity | Reuse known context. Clarify conflicting product/event scope; broad manager/employee scope is valid and is not a feedback default. |
+| Source | Accept conversation, XLSX, CSV, DOCX, PDF, and text unchanged. Never force XLSX conversion. Preserve original intent and source locations. |
+| State aliases | Normalize Yes/No, Y/N, true/false, Enabled/Disabled, On/Off. Retain legacy target header aliases. Reject separate Worklist/Email columns; do not merge them. |
+| Review CSV | Exact seven business columns; first five reference-only; Selected accepts Yes/No/blank. Require requested state only for Yes rows. Reordering/omission allowed. Unknown IDs, changed references, or duplicate/conflicting choices block the complete selection. |
+| Chat | Resolve numbers, exact names, and explicit event groups against the displayed inventory. A single recorded proposal can accept Yes; multiple options or an open selection cannot. |
+| Multiple sources | Identical choices reconcile. Conflicting enabled values, selections, or deselections require clarification or an explicit replacement; never silently merge. |
+| Continuation | Bind project, run, environment, reviewed export, provider identities, and source intent. A changed export fingerprint invalidates the review. Retain unrelated confirmed choices when correcting business input. |
+| Whole set | Unsupported, out-of-scope, ambiguous, or invalid selected rows fail the complete set before preview or package preparation. |
 
 ## Task Nodes
 
 | Task Code | Task Name | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|---|---|
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | TPN.CLASSIFY_REQUEST | decision | 1 | evaluate_result | guidance_only->TPN.RETURN_GUIDANCE;blank_template->TPN.RETURN_BLANK_TEMPLATE;draft_questionnaire->TPN.RETURN_DRAFT_QUESTIONNAIRE;implementation->TPN.VALIDATE_INPUT | none | stop | Classify request intent locally before project, authentication, REST, FSM, or Data Loader work; never infer implementation from an informational question, file, row, or ambiguous desired state |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | TPN.VALIDATE_INPUT | step | 2 | validate_input | valid->TPN.CHECK_REST_CAPABILITY;invalid->TPN.RETURN_VALIDATION_FAILED | TPN.CLASSIFY_REQUEST | stop | For explicit implementation only, resolve the authenticated FDOS environment without release intake, then validate hybrid target input, explicit enabled state, whole-set behavior, or a durable clarification, approval, or readback continuation before any package or Fusion mutation |
+| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | TPN.CLASSIFY_REQUEST | decision | 1 | evaluate_result | guidance_only->TPN.RETURN_GUIDANCE;blank_template->TPN.RETURN_BLANK_TEMPLATE;draft_questionnaire->TPN.RETURN_DRAFT_QUESTIONNAIRE;runbook_only->TPN.RETURN_RUNBOOK_HANDOFF;continuation->TPN.RESUME_EXECUTION;inspect_current_settings->TPN.VALIDATE_INPUT;implementation->TPN.VALIDATE_INPUT | none | stop | Classify intent before project or Fusion work; inspection is not configuration and runbook creation is not execution |
+| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | TPN.VALIDATE_INPUT | step | 2 | validate_input | valid->TPN.CHECK_DEPENDENCIES;diagnostics_requested->TPN.CHECK_REST_CAPABILITY;clarification->TPN.RETURN_INPUT_CLARIFICATION;invalid->TPN.RETURN_VALIDATION_FAILED | TPN.CLASSIFY_REQUEST | stop | Validate mode-specific input and trusted environment without release intake; resolve material user ambiguity before exports; valid skips auxiliary REST and diagnostics_requested requires a separate explicit diagnostic request after validation |
+| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | TPN.RESUME_EXECUTION | decision | 9 | evaluate_result | valid->TPN.EXECUTION_GATE;invalid->TPN.RETURN_READBACK_FAILED | TPN.CLASSIFY_REQUEST | stop | Resume an accepted pending_readback run only after verifying saved environment, runbook binding, approved archive and execution reference; restore prior validation evidence, do not re-export, reselect, upload, or initiate |

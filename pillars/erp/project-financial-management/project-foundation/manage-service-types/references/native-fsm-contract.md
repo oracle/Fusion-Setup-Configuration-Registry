@@ -4,8 +4,9 @@ This is the task-owned original-input workflow for `PJF_MANAGE_SERVICE_TYPES`.
 It selects `shared.setup-export.task-level-export` for source discovery and
 independent saved-state exports and `core.data-loader` for import. It never
 submits with an ad hoc API or uses the browser to repair skill-created data.
-Apps Common remains available for read-only review; REST mutations and the
-task-local submission path are retired. Select the route before external work.
+Select this route for explicitly requested native maintenance. Ordinary
+lookup-code and parent text mutations use the documented Standard Lookup
+workflow through Apps Common Lookups.
 
 ## Authority and supported representation
 
@@ -72,8 +73,9 @@ Review produces no ZIP or import. Duplicate request identities are rejected.
 Meaning uniqueness is checked against the complete resulting baseline and
 the requested batch; matching the same record is permitted, colliding with
 another code is blocked. Unchanged updates are no-ops and produce no ZIP.
-Tag is represented only by the native route; DFF, translations, deletion,
-parent mutations and consumer configuration remain unsupported.
+The native package supports Tag. DFF and parent changes stay in the
+Standard Lookup workflow; translations, deletes and consumer configuration
+are outside this native contract.
 
 ## Original export and input lifecycle
 
@@ -154,9 +156,8 @@ actual process, retain terminal results and underlying FSM/ESS identifiers,
 and stop on failure, timeout or uncertain status. Independently export the
 same task after completion, inspect selected saved rows field by field and
 verify preservation of all unrelated baseline records and parent fields.
-Reopen every skill-created/updated configuration through Fusion UI and compare
-list, edit controls and export values separately. Cancel inspection dialogs
-without saving. Any mismatch stays Fail or Blocked; never compensate silently.
+Use independent saved business values as acceptance evidence. Any mismatch
+stays Fail or Blocked and requires reconciliation.
 
 ## Documentation and evidence limits
 

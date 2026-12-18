@@ -80,8 +80,15 @@ required_setup_tasks:
   - "ORA_VRM_MANAGE_SOURCE_DOCUMENT_TYPES"
   - "ORA_VRM_MANAGE_REVENUE_ITEM_GROUPS"
   - "ORA_VRM_MANAGE_PERFORMANCE_OBLIGATION_TEMPLATES"
+  - "ORA_VRM_MANAGE_IMPLIED_PERFORMANCE_OBLIGATION_TEMPLATES"
   - "ORA_VRM_MANAGE_CONTRACT_IDENTIFICATION_RULES"
   - "ORA_VRM_MANAGE_REVENUE_SYSTEM_OPTIONS"
+  - "ORA_VRM_MANAGE_PERFORMANCE_OBLIGATION_IDENTIFICATION_RULES"
+  - "ORA_VRM_MANAGE_REVENUE_PRICING_DIMENSION_ASSIGNMENTS"
+  - "ORA_VRM_MANAGE_REVENUE_PRICE_PROFILES"
+  - "ORA_VRM_MANAGE_STANDALONE_SALES_POOL_EXCLUSION_RULES"
+  - "ORA_VRM_MANAGE_REVENUE_PRICING_DIMENSION_BANDS"
+  - "ORA_MANAGE_ADDITIONAL_SATISFACTION_EVENT_RULES"
 applicability:
   industries:
     - "All"
@@ -103,6 +110,8 @@ Provides ERP Financials implementation guidance for the Revenue Management funct
 
 Use this functional-area skill after Financials scope is confirmed and the project needs revenue management setup planning, baseline export, import sequencing, or validation checkpoints.
 
+When a configuration request names Revenue Management but leaves the setup task unclear, ask one question and wait for the answer: “Which Revenue Management setup task would you like to configure?” Offer the task list if helpful. When the implementor explicitly names multiple setup tasks, acknowledge each by name and ask which one to handle first. Collect ledger, source and rule details after the implementor selects the task.
+
 ## Catalog Metadata
 
 - Pillar: `ERP`
@@ -115,8 +124,15 @@ Use this functional-area skill after Financials scope is confirmed and the proje
 2. [Manage Source Document Types](manage-source-document-types/SKILL.md) (`ORA_VRM_MANAGE_SOURCE_DOCUMENT_TYPES`)
 3. [Manage Item Groups for Revenue Management](manage-item-groups-for-revenue-management/SKILL.md) (`ORA_VRM_MANAGE_REVENUE_ITEM_GROUPS`)
 4. [Manage Performance Obligation Templates](manage-performance-obligation-templates/SKILL.md) (`ORA_VRM_MANAGE_PERFORMANCE_OBLIGATION_TEMPLATES`)
-5. [Manage Contract Identification Rules](manage-contract-identification-rules/SKILL.md) (`ORA_VRM_MANAGE_CONTRACT_IDENTIFICATION_RULES`)
-6. [Manage System Options for Revenue Management](manage-system-options-for-revenue-management/SKILL.md) (`ORA_VRM_MANAGE_REVENUE_SYSTEM_OPTIONS`)
+5. [Manage Implied Performance Obligation Templates](manage-implied-performance-obligation-templates/SKILL.md) (`ORA_VRM_MANAGE_IMPLIED_PERFORMANCE_OBLIGATION_TEMPLATES`)
+6. [Manage Contract Identification Rules](manage-contract-identification-rules/SKILL.md) (`ORA_VRM_MANAGE_CONTRACT_IDENTIFICATION_RULES`)
+7. [Manage System Options for Revenue Management](manage-system-options-for-revenue-management/SKILL.md) (`ORA_VRM_MANAGE_REVENUE_SYSTEM_OPTIONS`)
+8. [Manage Performance Obligation Identification Rules](manage-performance-obligation-identification-rules/SKILL.md) (`ORA_VRM_MANAGE_PERFORMANCE_OBLIGATION_IDENTIFICATION_RULES`)
+9. [Manage Pricing Dimension Assignments for Revenue Management](manage-pricing-dimension-assignments-for-revenue-management/SKILL.md) (`ORA_VRM_MANAGE_REVENUE_PRICING_DIMENSION_ASSIGNMENTS`)
+10. [Manage Standalone Selling Price Profiles](manage-standalone-selling-price-profiles/SKILL.md) (`ORA_VRM_MANAGE_REVENUE_PRICE_PROFILES`)
+11. [Manage Standalone Sales Pool Exclusion Rules](manage-standalone-sales-pool-exclusion-rules/SKILL.md) (`ORA_VRM_MANAGE_STANDALONE_SALES_POOL_EXCLUSION_RULES`)
+12. [Manage Pricing Dimension Bands for Revenue Management](manage-pricing-dimension-bands-for-revenue-management/SKILL.md) (`ORA_VRM_MANAGE_REVENUE_PRICING_DIMENSION_BANDS`)
+13. [Manage Additional Satisfaction Event Rules](manage-additional-satisfaction-event-rules/SKILL.md) (`ORA_MANAGE_ADDITIONAL_SATISFACTION_EVENT_RULES`)
 
 ## Inputs
 

@@ -1,7 +1,8 @@
 # Defaulting Rules
 
-Skill preparation defaults fill absent business inputs in a mutable draft before
-CSV construction and Core source capture. They are disclosed proposals with user
+Skill preparation defaults fill absent business inputs and a blank Archive
+After Import choice in a mutable create draft before CSV construction and Core
+source capture. They are disclosed proposals with user
 override, not claims that Fusion defaults blank CSV cells. The user-approved
 creation policy below adds two bounded raw-import dependencies and qualified
 unchecked-field encoding; Fusion owns remaining eligibility and UI behavior.
@@ -24,7 +25,7 @@ unchecked-field encoding; Fusion owns remaining eligibility and UI behavior.
 | Document Commitment Source / CommitmentFlag | None; unchecked native representation is blank | New document draft; omitted choice or an explicit choice resolved to No | Omission stays blank. Resolve explicit No through current FND YES_NO, retain code N and business intent in evidence, then emit blank native_value. Explicit Yes emits Y and activates required type/raw rules; no guessed type or class | resolve_transaction_source_boolean_setting |
 | Entry Allow Adjustments, Allow Reversals and Process Cross-Charge / AllowAdjustmentsFlag, AllowReversalFlag, CcProcessFlag | Business meaning No, locale en for each independent field | New entry draft; individual business key absent | Preserve each override independently; resolve each supported member/field through FND YES_NO. No class-dependent correction or combination check | resolve_transaction_source_boolean_setting |
 | Entry Modify Unprocessed Transactions / ModifyInterfaceFlag | None; unchecked native representation is blank | New entry draft; omitted choice or an explicit choice resolved to No | Omission stays blank. Resolve explicit No, retain lookup_code N and emit blank native_value; explicit Yes emits Y. No class-dependent correction | resolve_transaction_source_boolean_setting |
-| Archive After Import / PurgeableFlag | None | Business choice absent | Native diagnostics require a value, but control was not visible in fresh document form. Collect explicit business choice; never copy v4 N as default | resolve_transaction_source_boolean_setting |
+| Archive After Import / PurgeableFlag | Business meaning No, locale en | The new document draft omits the field or supplies empty or whitespace-only text | Preserve explicit Yes and No. Flag a null or an unsupported choice for correction. Resolve through current FND YES_NO and disclose the applied default | resolve_transaction_source_boolean_setting |
 | Reconcile with Source / TiebackToSource | Business meaning No, locale en only for the qualified Supplier invoice commitment profile below; otherwise none | New document draft; business key absent and complete qualified prepared profile matches | Preserve every supplied value. Outside that profile retain optional blank; resolve each proposal or explicit choice through current FND YES_NO | resolve_transaction_source_boolean_setting |
 | Names, parent relationships, from date and expenditure class | None | Required identity, date or class absent | Obtain missing business input. Do not invent names, today's date or Usages; derive repeated parent-name columns from supplied hierarchy | resolve_transaction_source_input_codes |
 | Commitment type | None | Business type absent | Commitment source Yes requires the business type under ora_input_validation.md. Otherwise retain optional blank. Never infer External or another type | resolve_transaction_source_commitment_type |
@@ -55,13 +56,14 @@ CommitmentFlag and ModifyInterfaceFlag only, resolved No now emits a blank
 native cell under the 2026-11-01 requested UI-aligned encoding. Retain the
 business meaning, lookup_code N and serialization blank_for_unchecked in
 resolver evidence; never substitute lookup_code for native_value. All other
-flags retain their existing resolved encoding. Explicit blank/null business
-input remains a separate serialization-review issue. This does not establish a
+flags retain their existing resolved encoding. A blank Archive After Import
+choice follows its preparation rule above. Other blank inputs and null inputs
+follow their field rules. This does not establish a
 universal importer blank default. The narrowly qualified commitment exception
 below applies independently to organization override and Reconcile only.
 
 Archive After Import and Reconcile with Source were not visible in the complete
-fresh document form. Archive receives no guessed default; Reconcile has only the
+fresh document form. Archive uses the documented FSCR preparation policy. Reconcile has only the
 qualified saved-state proposal below. Import Accounted Cost When Project Periods
 Are Closed remains unsupported: the fresh checked/unchecked Raw pair reopens
 with distinct UI states but exports identical native document values. Both have
@@ -152,8 +154,10 @@ The initial all-blank import rejected BatchSize and three entry flags and failed
 the CostedFlag setter. Corrected experiments identified required AllowBurdenFlag,
 CostAccJournalFlag, PurgeableFlag, AllowDuplicateRefFlag and AdjustAccJournalFlag.
 These govern prepared values, not whether each must be asked of the user.
-A verified preparation default can supply missing input before capture. Archive
-After Import still needs an explicit choice because no UI default was verified.
+Apply the FSCR preparation default for omitted or blank Archive After Import before
+capture. The policy uses the observed successful create with explicit N and
+the PNTIFAQQY setup-data export, where all 29 predefined documents had N.
+Fresh UI behavior and Fusion importer defaulting remain unverified.
 
 V4 succeeded with explicit BatchSize 10000, Usages/USG, accounting N, six
 document N values and three entry N values. Independent readback preserved all
@@ -207,8 +211,8 @@ and independent result verification remain required.
 | Missing defaultable setting | Fresh draft omits verified-default business key | Record/disclose proposal, resolve meaning through current lookup and preserve user override before capture |
 | Missing optional checkbox setting | Optional checkbox business key is absent outside the qualified Supplier invoice commitment profile | Keep key absent and native cell blank; no invented No meaning or applied-default provenance; preserve explicit choices |
 | Qualified commitment omissions | Complete qualified prepared Supplier invoice profile matches and organization override or Reconcile is absent | Propose each missing No independently with branch evidence provenance; dynamically resolve; preserve all supplied values; other profiles remain unchanged |
-| Explicit value | User supplies No, another meaning, zero, blank or null | Preserve supplied value; validate shape/supported null behavior without replacing as missing |
-| Missing archive choice | Archive After Import absent | Collect explicit business choice; no UI preparation default verified |
+| Explicit value | User supplies No, another meaning, zero, blank or null | Preserve supplied values and apply field validation. A blank Archive After Import value follows its documented preparation default |
+| Missing or blank archive choice | New document draft omits Archive After Import or supplies empty or whitespace-only text | Prepare and disclose No, resolve through current FND YES_NO, and preserve any explicit supported choice |
 | User override | Processing size, class, accounting or flag differs from observed UI state | Preserve supported serialization; Fusion owns eligibility and business bounds |
 | Initially disabled control | Control initially disabled and No | Apply absent-input proposal only; do not reject override or implement enabling/reset rule |
 | Lookup failure | No proposal has no unique current match | Stop mapping without static N fallback, security change or guessed translated meaning |

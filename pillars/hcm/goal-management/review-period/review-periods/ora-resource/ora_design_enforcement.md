@@ -29,11 +29,22 @@
 | RP.DELETE.CONTRACT | review_period_describe | Delete | Relative item action, DELETE capability, concurrency contract | ora_reference_lookups.md |
 | RP.LOV.READONLY | review_period_lookup | Any write | Exact management identity | ora_reference_lookups.md |
 
+## Loader design outcome
+
+For a policy-selected Data Loader create/update request, apply the same applicable
+identity, duplicate, date, usage, status, Runbook and writable-field policies.
+When they pass, return loader from REVIEW_PERIODS.DESIGN. For REST retain
+passed. Unsupported loader operations or unmet policies return blocked.
+Approval-freshness checks here invalidate stale preparation; the Core load
+session owns the later approval. The loader path never enters REST preview,
+approval or mutation nodes. Approval grouping does not select REST transport
+for a loader request.
+
 ## Task Nodes
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| REVIEW_PERIODS.DESIGN | decision | 60 | design_enforcement | passed->REVIEW_PERIODS.REST_DESCRIBE;blocked->REVIEW_PERIODS.BLOCKED | REVIEW_PERIODS.DEFAULTS | stop | A mutation is ready for design checks |
+| REVIEW_PERIODS.DESIGN | decision | 60 | design_enforcement | passed->REVIEW_PERIODS.REST_DESCRIBE;loader->REVIEW_PERIODS.LOADER_VALIDATE;blocked->REVIEW_PERIODS.BLOCKED | REVIEW_PERIODS.DEFAULTS | stop | A mutation is ready for design checks |
 
 
 ---

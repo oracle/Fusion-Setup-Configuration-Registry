@@ -1,5 +1,18 @@
 # Manage Communication Teams Design Enforcement
 
+## REST child session boundary
+
+For REST child associations, use `scripts/build_child_association_archive.py` under the task's declared child session route.
+Use one current XLSX, one verified persisted TeamId, and the selected active Run Book task context.
+The core validates captured source bytes, current registered UCM schema, and task binding once.
+The adapter retains root METADATA with zero parent records and preserves every validated child tuple.
+Require direct registered child relationships, exact TeamId references, and POST child operations.
+Evaluate task rules using captured records, then obtain approval through the same retained core session.
+Generate DAT and ZIP only after approval in memory; do not persist payloads, hashes, previews, approvals, or validation reports.
+For this child route, these rules replace disk-archive, file-path, immutable-file, and persisted-SHA requirements below.
+Do not use the legacy offline archive builder or another endpoint for live submission.
+Parent creation, FSM, lifecycle, identity, business-default, and readback rules retain their existing boundaries.
+
 ## Enforcement Order
 
 | Sequence | Step | What Must Happen |
@@ -7,7 +20,7 @@
 | 1 | Enforce import route | Resolve the live registered communicateUICommTeams capability for setup-data import and communicateUICommTeams_updateTeamDetails separately for lifecycle updates; select REST only when the scope-specific registration is usable |
 | 2 | Enforce team identity and type | Require a nonblank unique TeamName and one documented TypeCode |
 | 3 | Enforce current import scope and creator membership | On FSM fallback, change only the FSM task CSV's six top-level fields; with confirmed REST capability, change only current generated communicateUICommTeams root or child metadata and require the persisted creator's TeamMembers row after a parent create |
-| 4 | Enforce immutable archive | Bind the selected FSM or REST create archive, or confirmed REST activation archive, to its exact SHA-256; require POST for REST create and POST with communicateUICommTeams_updateTeamDetails for activation |
+| 4 | Enforce immutable archive | Bind the selected FSM or REST create candidate, or confirmed REST activation candidate, to the retained session; require POST for REST create and POST with communicateUICommTeams_updateTeamDetails for activation |
 | 4 | Enforce lifecycle updates | Permit REST activation only from ORA_DRAFT with action=activate and verify ORA_ACTIVE afterward. Permit REST inactivation only from ORA_ACTIVE with action=inactivate and verify ORA_INACTIVE afterward. Use communicateUICommTeams_updateTeamDetails POST with the exact TeamId in attributes for each action |
 | 5 | Bound validation claims | Treat current child-sheet metadata as an import contract, but do not claim individual-child readback from Data Loader counts or the top-level TASK_CSV export |
 
@@ -22,6 +35,8 @@
 | An FSM fallback archive is prepared | Blocker | | ASM_SETUP_CSV_METADATA.xml is absent, the top-level CSV is not ORA_IRC_EMP_CAMP_COMM_TEAMS_DATA.csv, a row uses fields outside TeamName, StatusCode, TeamId, DownloadFlag, SubscriberCode, and TypeCode, or a child association is requested | Rebuild from the current task export and keep the import top-level only | Yes |
 | A member, purpose, sender profile, audience, template, contact preference, Slack, or Microsoft Teams association is requested in the same import | Blocker | | The child sheet, exact parent `TeamId`, or referenced dependency was not resolved from current generated metadata and documented LOVs | Rebuild from the current generated child sheet and resolve every dependency exactly | Yes |
 | A REST parent create's child archive is prepared | Blocker | find_team_member_by_word | Fresh parent readback lacks CreatedBy or CreatedByDisplayName, workersLov does not yield one exact active creator PersonId/AssignmentId pair, or the TeamMembers sheet lacks the creator row | Resolve the persisted creator exactly and rebuild the separate child archive; never substitute the OAuth login identity or omit the creator | No undocumented automatic fix |
+| TeamMembers rows are prepared | Blocker | find_team_member_by_word | Current mandatory status cannot be verified, required metadata/header/operation support is missing, identity is unresolved, supplied values conflict, or creator-versus-manager or duplicate classifications conflict | Apply the Team Member Policy in ora_defaulting_rules.md after exact identity resolution. Require correction before preview; do not overwrite or clear supplied values | No undocumented automatic fix |
+| IsTeamMemberAdministrator is prepared | Blocker | | MemberTypeCode is mandatory and creator flag differs from Y or noncreator flag differs from N; MemberTypeCode is optional and the flag is nonblank; or administrator metadata independently requires a value when policy requires blank | Use current operation-applicable mandatory metadata, regardless of release label. Stop on contradictions and require correction | No undocumented automatic fix |
 | A Contact Preferences association is requested | Blocker | verify_contact_preference_profile_option | The exact effective ORA_IRC_COMMUNICATE_CONTACT_PREFERENCE profileValues item is missing, ambiguous, unreadable, or its ProfileOptionValue is not `Y` | Do not prepare the ContactPreferences worksheet row until the exact effective value is freshly verified; this check does not apply to lifecycle activation | No |
 | Activate is requested | Blocker | | The exact team is not uniquely resolved, current status is not ORA_DRAFT, current REST metadata lacks communicateUICommTeams_updateTeamDetails POST, action is not activate, attributes lacks one exact TeamId, exposed top-level TeamId differs, optional headers contain placeholders, or unrequested fields are present | Rebuild only the activate action row from current metadata; keep optional headers blank, validate through Data Loader, and verify ORA_ACTIVE after approval and submission | Yes |
 | Inactivate is requested | Blocker | | The exact team is not uniquely resolved, current status is not ORA_ACTIVE, or the current communicateUICommTeams_updateTeamDetails POST metadata is unusable | Stop before archive preparation; resolve current identity, status, and metadata | No undocumented automatic fix |
@@ -44,7 +59,7 @@
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| MCT.ENFORCE_DESIGN | decision | 5 | design_enforcement | passed->MCT.EXECUTION_GATE;blocked->MCT.HANDLE_ERROR | MCT.APPLY_DEFAULTS | stop | After import route, top-level inputs, exact-name evidence, dependencies, and defaults are evaluated |
+| MCT.ENFORCE_DESIGN | decision | 5 | design_enforcement | passed->MCT.EXECUTION_GATE;blocked->MCT.HANDLE_ERROR | MCT.APPLY_DEFAULTS | stop | After import route, top-level inputs, exact-name evidence, dependencies, and defaults are evaluated For TeamMembers, apply user-defined role policy after exact persisted-creator and active worker/primary-assignment resolution: creator ORA_TEAM_MEMBER, manager ORA_TEAM_MANAGER, other member ORA_TEAM_MEMBER. Determine MemberTypeCode mandatory status from current exact metadata using core is_mandatory and operation-applicable is_required_for_create, regardless of release label. When mandatory, IsTeamMemberAdministrator is Y for creator and N for others; when optional, keep it blank for every classification. Require current compatible metadata and template headers. Stop for unverifiable mandatory status, missing required fields, operation or independent administrator-requiredness conflicts, unresolved identity, contrary supplied values, or ambiguous creator-versus-manager and duplicate classifications. Require correction; never silently replace or clear supplied values. For REST child associations, use build_child_association_archive.py with current captured XLSX and registered UCM schema, zero parent records, one verified TeamId, direct child relationships, and POST operations. Use same-session core preview and later approval; generate payloads only in memory after approval. Never require disk payloads, saved previews, or persisted hashes for this route. |
 
 ## Open TBD Items
 

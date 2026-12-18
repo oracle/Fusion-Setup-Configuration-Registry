@@ -23,7 +23,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 78
+            "line": 80
           },
           "readiness": {
             "status": "ready",
@@ -44,11 +44,11 @@
             "HRA_SECTIONS.VALIDATE_CONFIG"
           ],
           "on_failure": "continue",
-          "applies_when": "A direct REST request requires describe metadata or an existing section target",
+          "applies_when": "Applicable section feature, reference, LOV, describe, or existing-target lookups are required; skip inapplicable lookups",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 43
+            "line": 47
           },
           "readiness": {
             "status": "ready",
@@ -73,7 +73,7 @@
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 42
+            "line": 68
           },
           "readiness": {
             "status": "ready",
@@ -97,7 +97,7 @@
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 66
+            "line": 78
           },
           "readiness": {
             "status": "ready",
@@ -122,7 +122,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 48
+            "line": 106
           },
           "readiness": {
             "status": "ready",
@@ -147,7 +147,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 49
+            "line": 107
           },
           "readiness": {
             "status": "ready",
@@ -172,7 +172,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 61
+            "line": 65
           },
           "readiness": {
             "status": "ready",
@@ -194,7 +194,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 62
+            "line": 66
           },
           "readiness": {
             "status": "ready",
@@ -216,7 +216,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 63
+            "line": 67
           },
           "readiness": {
             "status": "ready",
@@ -236,7 +236,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 64
+            "line": 68
           },
           "readiness": {
             "status": "ready",

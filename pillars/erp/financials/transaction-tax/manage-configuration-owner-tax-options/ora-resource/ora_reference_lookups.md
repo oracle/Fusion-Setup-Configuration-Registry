@@ -1,0 +1,32 @@
+# Reference resolution
+
+Use only the standard shared export and read-only REST routes. Native import source is field-mapping evidence, not a callable API or proof that every UI LOV is enforced at import. An unavailable or incomplete read cannot prove absence. No SQL, UI Save, direct REST business mutation or implicit prerequisite creation.
+
+## Lookup Operations
+
+| Resolver | Runs When | Source Values | Request Path or URL | Requested Fields | Match Rule | Values to Fill | If No Match or Many Matches |
+|---|---|---|---|---|---|---|---|
+| resolve_configuration_owner_ptp | Before create/update | Exact owner name/type and target | shared.setup-export.task-level-export for ORA_ZX_MANAGE_PARTY_TAX_PROFILES; BU identity GET /fscmRestApi/resources/11.13.18.05/finBusinessUnitsLOV through core.fusion-api.rest-api-client | Exact BU/LE identity and successful corresponding PTP object row | Complete fresh export; unique exact owner/type; reconcile verified BU/LE reference identity; native PartyVVO/importData resolves PTP ID | PartyName; PartyTypeCode; prerequisite evidence | Missing: separate approved PTP handoff; ambiguous or failed object: block; never use importer first() as uniqueness evidence |
+| resolve_application_event_context | Before create/update | Application/entity/event, tax mode | For WHT: GET /fscmRestApi/resources/11.13.18.05/accountingEventClassesLOV with PrimaryKey finder; documented Payables WHT domain; fresh task FSM export; references/api-fsm-event-validation.md | ApplicationId; ApplicationShortName; EntityCode; EventClassCode; IndirectTaxOrWhtFlag | Require exact resolved tuple, tax mode, complete unique REST response and same-target FSM binding; validate_event_reference.py rejects UI/stale/mismatched evidence; aliases must agree; never derive source EBS IDs | Canonical application/entity/event and derived application aliases | Missing/ambiguous: clarify; unavailable: stop affected create |
+| resolve_option_references | When reference options supplied | Exact control value and event/mode | Source-confirmed native RegimeDeterminationSetLovVO/RoundingLevelHiersLovVO/LookupVVO contracts; selected-target corresponding reference read evidence | Requested codes; type; scope; activity/effective dates where exposed | Verify membership and context before preview; native importer only provides validations actually traced in source | Explicit validated control values and source references | Missing/ambiguous/unverified code: block affected input; do not assert generic native LOV enforcement |
+| resolve_provider_prerequisites | Affected provider-calculation create/update before preview | Exact operation/provider/owner/scope/period and selected source artifacts | scripts/verify_provider_prerequisites.py; declared standard REST identity reads and native ZX_MANAGE_TAX_REGIMES export through shared clients | Complete identity/profile/owner evidence; scope; activity; dates; source and context hashes | Exact context, unique eligible source record and no matching service exclusion; apply references/provider-evidence-contract.md | Bound providerEvidenceBindings and task-owned passed ruleResult | Block missing/inactive/stale/mismatched/ambiguous/out-of-scope proof; no override or implicit inheritance |
+
+## Mandatory native owner uniqueness gate
+
+resolve_configuration_owner_ptp must also apply [native owner uniqueness](../references/native-owner-uniqueness.md) and scripts/validate_owner_reference.py before building or previewing a candidate. Require fresh, complete, all-type PartyId evidence from the declared standard REST client in addition to exact owner-name/type validation. The native PartyVVO does not constrain stored profile type and its importer currently selects first(). One exact OU/FIRST_PARTY profile plus another stored type for the same numeric ID is therefore ambiguous and blocks COTO. A type-filtered finder cannot satisfy this gate. Do not change either profile or retry an uncertain import. This changes reference validation only; owner-key mutation remains unsupported.
+
+## Task Nodes
+
+| Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
+|---|---|---|---|---|---|---|---|
+| COTO.REFERENCES | step | 2 | evaluate_result | verified->COTO.DEPENDENCIES;unresolved->COTO.BLOCKED | COTO.INPUT | stop | Require exact current owner/PTP, application/event and requested-code evidence; native mapping alone is not reference success |
+
+API/FSM-only policy: never use current Fusion page LOVs, dropdowns, page searches or screenshots for reference validation. Historical UI receipts cannot close current checks. Browser authentication is permitted. Unavailable APIs block affected references unless a separately source-proven native FSM validation contract exists; no speculative import fallback.
+
+COTO-34 enforcement (`SRC-COTO-APPLICATION-TARGET-MAPPING`): a supplied nonblank ApplicationShortName must agree with the unique populated native target application join in the selected, environment-checked, hash-bound FSM baseline. Matching numeric IDs alone do not validate a short name. Reject contradictions and unknown/inconsistent/ambiguous mappings. Standalone request inspection requires `--application-baseline` for this evidence; request-provided row lists/mapping dictionaries do not prove target provenance. Missing aliases never justify guessing a mapping. Joined aliases remain excluded from updates.
+
+## Provider prerequisite reference gate
+
+`resolve_provider_prerequisites` is required for affected provider-calculation operations. Capture the declared organization, all-type provider profile, exact-name owner and native service-scope artifacts using the existing REST/FSM routes. Apply scripts/verify_provider_prerequisites.py with current baseline and normalized blueprint for this component only; it does not certify other dependencies. Use verify_coto_dependencies.py for the complete resource result. Missing, stale, inactive, changed or mismatched scope/effectivity evidence blocks; no implicit owner inheritance or caller status assertion. The full artifact/context protocol is references/provider-evidence-contract.md.
+
+COTO-44 existing-owner proof is mechanically enforced by scripts/owner_prerequisites.py using the exact-name identity capture and validate_owner_reference.py all-type profile checks. Raw prerequisite labels, copy intent and provider-only success are not owner evidence. Carry the complete aggregate to approval; see references/owner-evidence-contract.md.

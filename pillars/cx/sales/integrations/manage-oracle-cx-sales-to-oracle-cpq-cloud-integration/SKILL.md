@@ -17,7 +17,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "orchestration"
 execution_mode: "hybrid"
 owner_team: "CX sales pillar team"
-version: "0.12.7"
+version: "0.12.12"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -455,6 +455,64 @@ Write the ZIP and preview only beneath an initialized repository
 `--overwrite-output` only after the user explicitly approves replacing both
 named artifacts. Persist the package digest plus the baseline, metadata, and
 action-contract digests in the preview.
+
+Reject traversal, symlinked workspace/output paths or initialization evidence,
+and destinations outside the project's artifact areas. Recheck destinations
+before temporary-file creation and publication; preserve a file that appears
+without overwrite approval. If a parent is redirected, stop and skip cleanup
+through that untrusted path.
+
+The builder reads one immutable baseline snapshot through Core Data Loader's
+local processing interfaces (`processing_limits.read_source`, `scope`,
+`GuardedZip`, and `csv_rows`). Core's configured file, compressed/expanded ZIP,
+entry-count, CSV and processing-time budgets apply to every member, including
+unchanged content. FACPQ additionally rejects member compression ratios over
+200. Reject a failed bound before publishing either output; do not bypass it
+with a direct ZIP read or a different builder.
+
+Before retaining baseline members, the CPQ builder independently validates their
+original ZIP names and file types. Reject absolute, parent-relative, drive,
+backslash or control-character paths, duplicate/case-colliding destinations,
+symbolic links and other non-regular entries, and file/directory conflicts.
+Keep this task-package validation active even when the target Core reader lacks
+equivalent name checks. Continue using Core's bounded reader and budgets;
+reject unsafe input before publishing either the ZIP or approval preview.
+
+Approval covers the **entire generated package**. Show `package_contents` from
+the preview: every member's name, source, size and digest, every CSV column and
+complete row, and the full text of other retained members. This includes
+non-target integrations, mappings, revenue rows and extra baseline members;
+configuration deltas alone are insufficient. Preserve retained content only
+when it is included in this review. Binary/non-text content, ambiguous CSV
+columns or row shapes, and credential-bearing content block package
+publication. Keep this complete preview in the selected project workspace and
+use the existing immutable-package import approval gate for its exact digest.
+
+Retained members must be CSV, JSON, XML/RELS or plain TXT, or empty directory
+entries. Reject unsupported formats, including YAML, instead of copying them
+through or adding a parser dependency. Require well-formed JSON/XML, including
+embedded structured values. Limit structured-value inspection and XML nesting
+to 64 levels. Preserve the original bytes of accepted content.
+
+Apply one credential-validation path to literal text, CSV cells and headers,
+decoded JSON strings and keys, XML text and attributes, and preview-only
+before/after values. Check password, secret, token, authorization, cookie and
+credential fields, including the legacy `user`/`psword` names. Recognize colon
+or equals assignments with quoted keys, mixed case and Unicode whitespace,
+including folded header values; allow empty values. XML inspection includes
+CDATA, character references, namespace-local
+fields, comments, processing instructions and `name`/`key` credential labels.
+Check ordinary description values
+as well as explicitly sensitive fields. Join decoded XML text fragments before
+inspection. Recognize leading BOMs and whitespace and inspect nested JSON/XML
+strings after decoding. Reject malformed structured content and DTD/entity
+declarations.
+
+Complete these checks before writing the approval preview or publishing either
+output. Reject unsafe input even with `--overwrite-output`, preserve existing
+outputs byte-for-byte, clean temporary files through the existing containment
+guards, and omit sensitive input from error messages. Set `credentials_present`
+to false only after all retained content and preview deltas pass validation.
 
 When `--deactivate-existing` is selected, change only reviewed configuration
 fields: set `ActiveFlag=N` for active non-target integrations and clear their

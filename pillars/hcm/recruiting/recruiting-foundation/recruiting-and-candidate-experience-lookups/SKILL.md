@@ -136,6 +136,32 @@ Use this skill when planning, sequencing, exporting, importing, or validating se
 - Require the task-local immutable preview and exact approval immediately before one delegated mutation, then freshly verify the affected resource and persist only sanitized evidence.
 - Use CSV export or FSM CSV import only when explicitly requested; neither is a fallback for review or CRUD.
 
+## Preflight, Failure Handling, and Redaction
+
+Before delegating an operation, apply the task-local input, lookup, and design
+rules and Common Lookups preflight for target environment, privileges, resource
+identity, supported fields, and body. Use only the Common view and approved
+case-sensitive ownership prefix baseline. Retain the required fresh exact parent
+and code reads or verified create absence; do not infer missing field support,
+protection, or module metadata. Translations remain read-only.
+
+Bind one explicit approval to the exact immutable preview immediately before each
+delegated type or code create, update, or delete. Preserve minimal supported
+payloads and protected and unrequested values. Explicit CSV requests retain their
+declared validation and Core approval workflow; they are never a fallback route.
+
+Follow `ora-resource/ora_error_handling.md` and the delegated Core failure
+classification and recovery rules. Treat `401` or `403` as authentication or
+privilege failures, never resource absence; permit only the delegated single
+cached-token refresh. Stop on unresolved identity or evidence gaps, uncertain
+outcomes, or verification mismatch without automatic retry or corrective mutation.
+Freshly verify the exact affected resource, including exact absence after delete,
+and do not claim durable completion if required project evidence cannot be saved.
+
+Redact credentials, tokens, headers, and sensitive lookup values from diagnostics
+and project records. Persist only sanitized evidence, artifact references, run
+metadata, and token usage under the declared project workspace policy.
+
 ## Task-Local Resource Read Order
 
 1. `ora-resource/ora_input_validation.md`

@@ -1,0 +1,280 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "PJB_MANAGE_INVOICE_FORMATS",
+      "task_name": "Manage Invoice Formats",
+      "start_node": "PJBIF.VALIDATE",
+      "nodes": [
+        {
+          "id": "PJBIF.VALIDATE",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PJBIF.DEPENDENCIES",
+            "issues": "PJBIF.ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every request",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 24
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJBIF.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "PJBIF.FORMAT_TYPE",
+            "blocked": "PJBIF.ISSUES"
+          },
+          "prerequisites": [
+            "PJBIF.VALIDATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Valid request",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 30
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJBIF.FORMAT_TYPE",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJBIF.INVOICE_GROUP",
+            "failure": "PJBIF.ISSUES"
+          },
+          "prerequisites": [
+            "PJBIF.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Valid request",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 117
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJBIF.INVOICE_GROUP",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJBIF.GROUP_COLUMN",
+            "failure": "PJBIF.ISSUES"
+          },
+          "prerequisites": [
+            "PJBIF.FORMAT_TYPE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Valid request",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 118
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJBIF.GROUP_COLUMN",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "PJBIF.DEFAULTS",
+            "failure": "PJBIF.ISSUES"
+          },
+          "prerequisites": [
+            "PJBIF.INVOICE_GROUP"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Valid request",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 119
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJBIF.DEFAULTS",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "PJBIF.DESIGN",
+            "issues": "PJBIF.ISSUES"
+          },
+          "prerequisites": [
+            "PJBIF.GROUP_COLUMN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Valid request",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 16
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJBIF.DESIGN",
+          "node_type": "step",
+          "sequence": 70,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "PJBIF.EXECUTION_GATE",
+            "blocked": "PJBIF.ISSUES"
+          },
+          "prerequisites": [
+            "PJBIF.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Valid request",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 31
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJBIF.EXECUTION_GATE",
+          "node_type": "decision",
+          "sequence": 80,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "create_ready": "PJBIF.DONE_CREATE",
+            "update_ready": "PJBIF.DONE_UPDATE",
+            "blocked": "PJBIF.ISSUES"
+          },
+          "prerequisites": [
+            "PJBIF.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Valid request with immutable approved package",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 33
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJBIF.DONE_CREATE",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJBIF.EXECUTION_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Create package delegated to core.data-loader",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 34
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJBIF.DONE_UPDATE",
+          "node_type": "terminal",
+          "sequence": 91,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PJBIF.EXECUTION_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Update package delegated to core.data-loader",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 35
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PJBIF.ISSUES",
+          "node_type": "terminal",
+          "sequence": 99,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Any issue",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 36
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

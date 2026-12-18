@@ -84,6 +84,8 @@ required_setup_tasks:
   - "POR_CONFIGURE_REQUISITIONING_BUSINESS_FUNCTION"
   - "PO_MANAGE_PURCHASING_PROFILE_OPTIONS"
   - "PO_CONFIGURE_PROCUREMENT_BUSINESS_FUNCTION"
+  - "PO_MANAGE_FOB_LOOKUP"
+  - "PO_MANAGE_FREIGHT_TERM_LOOKUP"
 applicability:
   industries:
     - "All"
@@ -121,6 +123,8 @@ Use this functional-area skill after Procurement scope is confirmed and the proj
 6. [Configure Requisitioning Business Function](configure-requisitioning-business-function/SKILL.md) (`POR_CONFIGURE_REQUISITIONING_BUSINESS_FUNCTION`)
 7. [Manage Purchasing Profile Options](manage-purchasing-profile-options/SKILL.md) (`PO_MANAGE_PURCHASING_PROFILE_OPTIONS`)
 8. [Configure Procurement Business Function](configure-procurement-business-function/SKILL.md) (`PO_CONFIGURE_PROCUREMENT_BUSINESS_FUNCTION`)
+9. [Manage FOB Lookup](manage-fob-lookup/SKILL.md) (`PO_MANAGE_FOB_LOOKUP`)
+10. [Manage Freight Terms Lookup](manage-freight-terms-lookup/SKILL.md) (`PO_MANAGE_FREIGHT_TERM_LOOKUP`)
 
 ## Inputs
 

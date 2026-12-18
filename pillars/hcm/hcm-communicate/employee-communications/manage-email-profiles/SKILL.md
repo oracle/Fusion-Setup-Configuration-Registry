@@ -137,7 +137,7 @@ Use this skill when planning, sequencing, exporting, importing, or validating se
 ## Sender Profile FSM Create Contract
 
 When creating a new sender profile, build the
-`ORA_IRC_EMP_CAMP_VANITY_CONFIG.csv` member from the current task export and
+sender-profile CSV member identified by the current task export metadata and
 retain its `ASM_SETUP_CSV_METADATA.xml` member. The create CSV header and row
 must **omit the `ConfigId` column entirely**; do not include it with a blank
 value. Include exactly one new `ORA_ACTIVE` profile row with `ConfigName`,
@@ -157,6 +157,13 @@ Use this task metadata when invoking those skills:
 
 
 
+
+## Prepare setup data for approval
+
+Follow the [setup data session contract](../references/communicate-setup-data-session.md).
+Supported task operations: `profile-create` or `profile-delete`.
+The offering-local adapter preserves unchanged Core and this task's business rules.
+Do not use legacy offline artifact builders for live candidate preparation.
 
 ## Inputs
 

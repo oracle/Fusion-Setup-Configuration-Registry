@@ -13,20 +13,18 @@ Use only the `Organization` root and the operation-required
 Organization Information EFF section from every generated DAT file, even when
 present in a live template or source workbook.
 
-## Classification derivation
+## Classification defaults
 
-Do not ask for or accept `ClassificationCode` or `ClassificationName` as task
-inputs. Before source construction, use the declared shared REST client for:
-
-`GET /hcmRestApi/resources/latest/organizationClassificationsLOV?q=ClassificationCode='BEN TPA'`
-
-Send `REST-Framework-Version: 9`. Require exactly one result with a nonblank
-`ClassificationName`; place that returned value in both the `Organization` and
-`OrgUnitClassification` rows. Do not hard-code the name.
-
-`ClassificationCode` is non-mandatory for create and update rows. Leave every
-DAT `ClassificationCode` attribute blank, including in `Organization` and
-`OrgUnitClassification` rows.
+Always apply `ClassificationName=Third Party Administrator` to the `Organization` and
+`OrgUnitClassification` rows before required-field validation and source
+preparation. This task default is fixed: fill an omitted name and replace a
+blank or conflicting supplied name with `Third Party Administrator`, disclosing any replacement.
+Do not ask for `ClassificationCode`, derive a code, or perform a classification
+reference lookup. Use the name alone; omit `ClassificationCode` from generated
+DAT metadata, or leave its column blank when the current template retains it.
+Validate the name-based source through `core.data-loader`. If live metadata
+does not support that source, report a catalog/metadata gap without requesting
+a classification code, inventing a value, or bypassing Core.
 
 ## Location derivation and defaults
 
@@ -48,11 +46,23 @@ omitted, default it to `A`. Do not apply `Status` to the `Organization` row
 unless the live operation-specific template requires it. Use `YYYY/MM/DD` date
 format.
 
+## Reference lookup access denial
+
+HTTP 403 from `locationsLov` is a non-error `unverified_forbidden` warning
+under [reference resolution](../ora-resource/ora_reference_lookups.md#reference-lov-http-403).
+Preserve input and continue independent checks without a validation error,
+token refresh, retry, fallback endpoint, or a dependent gate failure solely for
+this response. Do not use partial results or guess location codes. Missing
+required location codes remain a separate source-readiness gap before DAT
+preparation or preview. Restore authorized access to resume location resolution,
+or revalidate a newly supplied complete explicit location code pair. Metadata
+and supplied HDL key validation remain mandatory.
+
 ## Preflight and DAT validation
 
 - Validate supported operation; selected environment and matching active Run
   Book; nonblank metadata-valid organization name; valid effective date; and
-  an unambiguous identity for update or inactivation.
+  metadata-valid supplied HDL keys for update or inactivation.
 - Reject whitespace-only values, unsupported attributes, DAT delimiters or line
   breaks in scalar values, over-length values, invalid dates, and an update
   without a supported change.
@@ -61,12 +71,23 @@ format.
   allowed status values. Stop for incompatible or ambiguous metadata.
 - Require an `Organization` MERGE row and an operation-required
   `OrgUnitClassification` association. Reject `OrgInformation` `METADATA` or
-  `MERGE` sections and populated `ClassificationCode` fields.
-- Before preview, ensure both classification names exactly equal the single
-  `BEN TPA` LOV result; a missing, zero-row, multi-row, or blank-name lookup is
-  a blocking catalog-or-metadata mismatch.
+  `MERGE` sections. Apply the fixed classification name to both applicable rows.
+- Before preview, validate `ClassificationName=Third Party Administrator` in both applicable
+  rows through current loader metadata. Do not populate or request
+  `ClassificationCode`.
 
 ## Submission and recovery
+
+Before Core Data Loader handoff or preview, follow the
+[Name recommendation contract](../ora-resource/ora_design_enforcement.md).
+For Create or an edit explicitly changing Name, validate uniqueness only within
+user input. Record the displayed recommendation and Apply, Keep as configured,
+or Skip. Apply changes only exact displayed selected values and revalidates
+them, including corresponding association name references. Keep as configured
+and Skip retain submitted values. Permit explicit acceptance of any remaining
+warning; show a fresh warning only when final evidence has not already been
+acknowledged. Duplicate input names do not block load after that explicit
+decision. Never invent naming patterns or business values. Supplied HDL keys and mandatory metadata validation remain required.
 
 Use `core.data-loader` for source conversion, validation, immutable archive
 preparation, approval binding, upload, and status retrieval. Present approval

@@ -19,7 +19,7 @@ Defines safe defaults and preservation rules for Manage Grades.
 | Field | Default Value | Applies When | Can User Override? | Resolver | If Unavailable or Invalid |
 |---|---|---|---|---|---|
 | ActiveStatus | A | An included Grade row omits ActiveStatus | Yes |  | Block when an explicit value is invalid |
-| SetCode | COMMON | An included Grade row omits both SetId and SetCode | Yes |  | Block when an explicit set is invalid |
+| SetCode | Verified SetCode from resolve_grade_set; COMMON is the candidate when both SetId and SetCode are omitted | Every create | Yes | resolve_grade_set | Block when the explicit Set or COMMON default candidate does not resolve to one consistent SetId and SetCode |
 | EFF_CATEGORY_CODE | GRADE_LEG | A GradeLegislative row is authored | No |  | Block a conflicting value |
 
 ## Preservation and No-Default Rules
@@ -34,4 +34,4 @@ Defines safe defaults and preservation rules for Manage Grades.
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| GRD.DEFAULTS | decision | 5 | apply_default | applied->GRD.DESIGN;preserved->GRD.DESIGN;not_required->GRD.DESIGN;blocked->GRD.ERROR | GRD.DEPENDENCIES | stop | After validation, current-state reads, and required resolvers are complete |
+| GRD.DEFAULTS | decision | 5 | apply_default | applied->GRD.DESIGN;preserved->GRD.DESIGN;not_required->GRD.DESIGN;blocked->GRD.ERROR | GRD.HISTORY | stop | After validation, dependency resolution, current-state reads, and required history resolution are complete |

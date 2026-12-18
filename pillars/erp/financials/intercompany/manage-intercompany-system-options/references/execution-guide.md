@@ -51,12 +51,10 @@ workflow; this partial-update flow does not require an additional export.
    Complete source validation and Task Hook evaluation using the workflow's
    captured data, then obtain approval through its normal preview. Do not load
    the unchanged original by mistake or edit the source after capture. Further
-   corrections require a new prepared copy and fresh preflight and Task Hook validation.
-5. Submit through the approved Data Loader workflow and return its accepted
-   initiation report immediately. Retrieve native import status and results only
-   after a later explicit status request through Core's declared workflow.
-   Report failure or uncertainty through that workflow's diagnostics and
-   recovery; do not automatically retry to discover accepted values.
+   corrections require a new prepared copy and fresh preflight and Task Hook validation validation.
+5. Submit through the approved Data Loader workflow and verify the native import
+   result. Report failure or uncertainty through its existing diagnostic and
+   recovery workflow; do not automatically retry to discover accepted values.
 
 Here, the populated FSM export supplies the current values for preparing the
 partial update. References below to avoiding a separate baseline read mean

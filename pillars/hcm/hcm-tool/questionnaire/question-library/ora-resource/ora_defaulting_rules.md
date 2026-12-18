@@ -11,7 +11,7 @@ Do not promote values observed in a sample DAT, FSM export, another subscriber, 
 | QuestionText, QuestionType, ResponseTypeName, CategoryName, Status, PrivacyFlag, and OwnerPersonNumber | No default | Always | No | |
 | Approved QuestionType and ResponseTypeName correction | Exact canonical pair selected from the current target candidate catalog | QuestionType or ResponseTypeName was blank or non-exact, the user explicitly approves one complete proposed pair, and the live permitted-type and exact-pair lookups both succeed again immediately before preview | No | propose_question_response_type_pair |
 | Approved suggestion-capable reference correction | Exact canonical value or complete compatible value set selected from the declared current-target catalog | The original exact resolver returned zero, the user approved the bound candidate, and the original exact resolver plus compatibility checks succeed again immediately before preview | No | propose_reference_value |
-| Question control, scoring, conditional, Recruiting-context, and attachment values | No default | Always | No | |
+| Question control (including AttachmentAllowed), scoring, conditional, and Recruiting-context values | No default | Always | No | |
 | AnswerCode, answer text, score, correctness, feedback, and rating values | No default | Always | No | |
 | Approved AnswerCode correction | QuestionCode_QstnVersionNum_OriginalAnswerCode | A nonblank AnswerCode has failed uniqueness validation, the composed proposal satisfies the live contract and both uniqueness checks, and the user explicitly approves the exact old-to-new mapping | No | propose_question_specific_answer_code |
 | Existing required values | Preserve the exact approved current target value | A change omits a field that must remain present and preservation is allowed by the live operation | No | |
@@ -19,6 +19,8 @@ Do not promote values observed in a sample DAT, FSM export, another subscriber, 
 | New context sequence or internal identifiers | No default | Always | No | |
 | Loader or product default | Do not materialize locally | A route-specific default exists but the approved design does not explicitly select a value | No | |
 | UpdateAllowed | Preserve the exact approved target value; no create-time default | A supported update includes the field | No | |
+
+Attachment components and content have no supported default or mutation path in this task. `AttachmentAllowed` is only a scalar Question control and never authorizes attachment rows or packaged content.
 
 Any value filled from current target state is preservation or an explicitly approved correction, not a universal default. Show original, preserved, approved-correction, and explicitly supplied values separately in the preview. Approval of one proposed reference never authorizes any other inferred or corrected field.
 

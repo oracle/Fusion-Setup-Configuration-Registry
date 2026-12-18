@@ -1,7 +1,7 @@
 ---
 skill_id: "hcm.global-payroll.payroll-balances.balance-exceptions"
 name: "Balance Exceptions Setup Task Guidance"
-description: "Provides task-specific setup guidance and read-only ID resolution for Balance Exceptions under the Payroll Balances functional area."
+description: "Checks Balance Exception existence and guides FSM creation and reference resolution under Payroll Balances."
 layer: "pillar"
 pillar: "HCM"
 offering: "Global Payroll"
@@ -19,13 +19,18 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "hybrid"
 owner_team: "HCM global payroll pillar team"
-version: "0.1.0"
+version: "0.1.8"
 inputs:
+  - "requested_operation"
+  - "balance_exception_name"
+  - "ldg_context"
+  - "fusion_environment_context"
   - "implementation_objective"
   - "project_context"
   - "setup_task_scope"
   - "setup_data_artifacts"
 outputs:
+  - "balance_exception_existence_result"
   - "setup_task_plan"
   - "setup_data_routing"
   - "validation_checkpoints"
@@ -38,6 +43,7 @@ depends_on:
   - "shared.validation.reference-data-validator"
   - "core.data-loader"
 uses_core:
+  - "core.fusion-api.rest-api-client"
   - "core.project-mgmt.artifact-version-manager"
   - "core.project-mgmt.artifact-registry-manager"
   - "core.project-mgmt.project-state-manager"
@@ -86,6 +92,7 @@ applicability:
   fusion_releases:
     - "Current Oracle Fusion Cloud release"
 side_effects:
+  - "Read-only Redwood queries to check for an existing exception in the configured pod."
   - "Read-only reference GET requests to the configured Fusion pod when live resolution is selected."
   - "Writes redacted resolution evidence to the active project workspace."
 required_privileges:
@@ -104,7 +111,7 @@ Provides task-specific setup planning, routing, export, import, and validation g
 - task_name: `Balance Exceptions`
 - parent_skill_id: `hcm.global-payroll.payroll-balances`
 - pillar: `HCM`
-- offering: `Payroll`
+- offering: `Global Payroll`
 - functional_area: `Payroll Balances`
 - functional_area_code: `ORA_PAYROLL_BALANCES`
 - available_flag: `Y`
@@ -161,56 +168,170 @@ Use this task metadata when invoking those skills:
 
 Use the parent functional-area skill `hcm.global-payroll.payroll-balances` for functional-area sequencing and scope decisions. Track token usage for any generated project artifact or skill-run record using the manifest policy.
 
+## Creation Route and Authentication Reuse
+
+For creation, use **REST validation → FSM CSV preparation → approved Data Loader
+submission**. Run local input checks first, then the declared read-only REST
+duplicate and reference checks. Prepare the FSM source from the verified task
+template and route validation, preview, approval, upload, and initiation through
+`core.data-loader`. Before preparation and again against Data Loader's captured
+native CSV rows, enforce the [FSM import scope gate](ora-resource/ora_input_validation.md#fsm-import-scope-gate).
+An LDG-scoped parent row must leave `LegislationCode` blank. Both values are
+needed by reference lookups, but must not be copied together into the import.
+Conflicting rows block the Task Hook preview and submission.
+Balance Exceptions is an FSM CSV setup task, not an HDL
+business object. Do not open the Fusion application UI to create the exception
+or use browser automation as a fallback for this route.
+
+Let the shared REST/export/Data Loader clients obtain authentication through
+`core.auth.fusion-oauth-authentication` and its managed profile cache. Reuse a
+valid token for the selected environment, client, and service scope. A new create
+request or a transition between validation, export, and submission is not a
+reason to run `fusion_login.py`, pass `--force-login`, set `force_login=True`,
+clear the cache, or request another browser sign-in.
+
+Interactive OAuth is appropriate only when valid API authentication is
+unavailable or rejected, following the shared authentication recovery contract.
+Configuration/trust mismatches require correction, not a login against a guessed
+environment. Permit the declared one-refresh recovery for read-only cached-token
+401/403 failures; stop if access remains denied. Do not replay a state-changing
+request after an authentication failure or uncertain dispatch.
+
+An application browser session and an OAuth API token are separate. A browser
+login alone does not prove valid API access, and a valid API token does not
+require an application UI session. When OAuth interaction is actually needed,
+explain that it authorizes API access; it is not a request to enter the application
+and create data manually. Never ask the user to paste credentials or tokens.
+
+Classify template-export, network, TLS, timeout, and process failures by their
+actual stage and evidence. They do not by themselves establish expired
+authentication. Preserve certificate verification; do not open a login browser,
+force authentication, or switch to UI creation solely because an export fails
+or returns no artifact. Follow the task-local error handling and routed
+executor's recovery rules.
+
+## Preflight Checks
+
+Follow [Error Handling Guidelines](../../../../../governance/error-handling-guidelines.md)
+and load [task-local error handling](ora-resource/ora_error_handling.md) before
+preview or live execution.
+
+1. Identify `requested_operation` and the active project/run book. Before
+   authentication or a live lookup, verify the configured environment and
+   `restBaseUrl` against the intended pod, session state, and privileges to view
+   the selected LDG and required balances or groups.
+2. For creation, enforce the mandatory business-input gate in
+   `ora-resource/ora_input_validation.md` before package preparation. Ask for
+   all missing business choices together; do not choose Comparison Type,
+   Dimension, Variance Type, or Severity from examples, prior unrelated requests,
+   existing records, or LOV defaults. Reuse explicit choices from this request's
+   conversation. A populated payload alone does not prove complete user input.
+   Before preparing a create or import, enforce the name-length gate in
+   `ora-resource/ora_input_validation.md`: reject blank names and names longer
+   than 80 characters, report the actual length and maximum, and request a
+   corrected name. Do not truncate the name or prepare a package until corrected.
+   For an existence check, require only the exact exception name and LDG
+   context. Verify LDG identity through the declared lookup when necessary;
+   do not require creation-only inputs. For creation planning, validate the
+   conditional inputs, fresh reference IDs, and compatibility rules in the
+   task-local intake, validation, dependency, and lookup resources.
+3. Confirm task code `PAY_MANAGE_BALANCE_EXCEPTIONS`, availability and CSV
+   support against the effective catalog. Require the selected workflow's
+   source guidance; fail closed on ambiguous matches or unsupported flags.
+4. Before export/import handoff, validate source file existence, payload and
+   ZIP shape against the target-pod FSM template through the routed skills.
+   Validate destination paths within the active project workspace and stop on
+   unsafe paths or overwrite conflicts.
+5. State whether the operation is read-only, preview, or live. Use the routed
+   preview or validation step before mutation. Creation remains routed through
+   `core.data-loader`, whose immutable-artifact approval workflow governs
+   execution. Missing approval blocks execution; a successful lookup does not
+   authorize an import. Do not substitute captured REST mutation calls for
+   creation.
+
+## Failure Behavior and Recovery
+
+Classify failures using `governance/error-handling-guidelines.md`:
+`input_validation`, `catalog_or_metadata_mismatch`, `auth_expired_or_invalid`,
+`authorization_or_privilege`, `transport_or_environment`, `fusion_api_error`,
+`process_timeout`, `process_failed`, `artifact_persistence`, or
+`approval_blocker`. Stop dependent work and identify the affected field or
+stage, failure class, and corrective action. Invalid input, unsupported
+metadata, missing privileges, unsafe paths, and missing approval require
+correction before resuming.
+
+- Return `blocked` when an existence lookup fails, identity is uncertain, or
+  paging is incomplete. Return `not_found` only after all pages complete
+  successfully with no exact match. An existing exact match stops duplicate
+  creation.
+- Allow the shared client one refresh retry for a cache-managed token rejected
+  with 401/403; never silently replace an explicitly supplied token. Stop after
+  refresh fails or access remains denied. Do not retry other lookup failures
+  or substitute endpoints. Do not retry live POST/PATCH/DELETE, import, loader,
+  or ESS operations without the routed workflow's idempotency guarantee or
+  explicit approval.
+- For routed FSM processes, use the executor's declared `wait_seconds` and
+  polling interval. On timeout, stop polling and report the environment,
+  operation, task code, ProcessId/requestId, last status, elapsed wait, and
+  next-check path. Ask before retrying or submitting a replacement operation.
+- On terminal process failure, retrieve ProcessLog or status evidence when
+  available. Preserve successful outputs and list failed units in an `errors`
+  array; record failed, partial, or timed-out status and propagate the routed
+  executor's nonzero exit status. Do not present partial output as success or
+  attempt automatic rollback or resubmission.
+- Persist durable diagnostics under `project/{project_id}` with `status`,
+  `stage`, `failure_class`, `message`, `recommended_action`, `environment`,
+  `skill_id`, `artifact_refs`, available ProcessId/requestId/ECID, and checks
+  run or skipped. If persistence fails, retain redacted diagnostics in a safe
+  temporary location and report that path and the recovery action.
+- Redact credentials, tokens, token caches, private keys, tenant secrets,
+  sensitive customer details, and full base64 payloads from all output.
+  Preserve only the selected lookup evidence allowed by the task-local
+  reference contract; do not persist raw reports, headers, or runtime routes.
+
 ## Reference ID Resolution
 
-Before preparing an FSM import, use the read-only resolver in
-`scripts/resolve_balance_reference.py` only after the router, active project/run
-book, target environment, OAuth, and a workflow-approved current UI runtime
-context have been checked. For a user-supplied HAR from the exact target pod,
-`--har-source` may select one successful GET route captured within 24 hours as
-a candidate for this run. Require a fresh exact LDG GET through that candidate
-before any dependent lookup; do not persist or reuse the context as a stable
-endpoint. Reject a wrong-host, stale, or ambiguous HAR. Do not obtain a context
-through an undeclared browser route.
-Oracle's documented public payrollGenericLOV collection returned no selectable
-Current period option for the BalanceExceptionUI comparison provider in
-`cptczmdqy` QA, so it is not a validated substitute. If neither a current
-workflow context nor a recent same-pod HAR candidate passes the fresh LDG
-check, record a catalog mismatch and stop. Select exactly one source:
-`--balance-name` with `--dimension-name`, or `--balance-group-name`. Pass the
-exact LDG name, expected environment label, token cache, and an evidence path
-under the active project's `artifacts` directory. The resolver uses the shared
-Fusion OAuth client and only GET requests; it does not create an exception.
+### Check whether an exception exists
 
-```text
-py -3 pillars/hcm/global-payroll/payroll-balances/balance-exceptions/scripts/resolve_balance_reference.py \
-  --ldg-name "<exact LDG name>" \
-  --balance-name "<exact balance name>" \
-  --dimension-name "<exact dimension name>" \
-  --comparison-type "<exact selectable comparison label or code>" \
-  --variance-type "<exact variance type label or code>" \
-  --variance-operator "<exact operator label or code>" \
-  --severity-level "<exact severity label or code>" \
-  --har-source "<user-supplied same-pod HAR path>" \
-  --expect-environment "<configured environment>" \
-  --token-cache .fusionaim_token.json \
-  --output project/<project_id>/artifacts/pillars/hcm/global-payroll/payroll-balances/balance-exceptions/current/defined-balance-reference.json
-```
+For an existence request, or before preparing a create, select
+`check_balance_exception_exists` in
+[`ora-resource/ora_reference_lookups.md`](ora-resource/ora_reference_lookups.md).
+Use the configured pod and shared OAuth REST client with the declared Redwood
+GET contract. This route needs no HAR, browser session, UI runtime context,
+template export, or balance/dimension LOV resolution. Do not ask the user for
+those items to check existence. Resolve the LDG name through the declared
+public LDG GET when its ID and legislation are not already verified.
 
-Use `--runtime-context` instead only when the active UI workflow supplied a
-current context independently. Both routes require the fresh LDG and dependent
-provider GET checks before an ID is accepted.
+For check-only requests, require only the exact exception name and LDG context;
+report `exists`, `not_found`, or `blocked` with redacted evidence. For creates,
+an existing exact match stops duplicate creation. An absent match continues to
+the separate creation prerequisites below; it does not validate new balance or
+dimension selections or authorize an import. Follow the task-node branches in
+`ora_rule_registry.json` for both modes.
 
-For a group, replace `--balance-name` and `--dimension-name` with
-`--balance-group-name` and use a separate `balance-group-reference.json` output.
-Omit `--variance-type` for a group source until the group ID is resolved;
-its available variance choices depend on the selected group.
-The returned `DefinedBalanceId` or `BalanceGroupId` is an internal target-pod
-identifier, never a value inferred from display text. Require exactly one
-positive numeric ID in the same LDG. The resolver uses the harvested
-`BalanceExceptionUI` comparison, balance, dimension, and group providers;
-the current target response must confirm their contract. If the target service does not return the
-ID, reports an ambiguous match, or cannot prove complete paging, stop before
-building the import ZIP. Preserve the FSM template and all existing preflight
-evidence. See `ora-resource/ora_reference_lookups.md` for the precise request
-and matching contract.
+### Resolve references for a new exception
+
+Use the shared `core.fusion-api.rest-api-client` with the task-local lookup
+workflow in `ora-resource/ora_reference_lookups.md`. This contract uses the
+shipped core client directly and requires no pillar-local helper script.
+Read the configured environment and active project/run book. Use only a
+workflow-declared same-pod lookup route and validate it with a fresh exact LDG
+GET before any dependent lookup. The task-local resource owns the finder
+parameters and response mappings. Temporary development reports are not runtime
+inputs. Do not require a HAR or ask the business user for a runtime context.
+
+Resolve comparison type, balance type, compatible defined balance/dimension,
+variance type, operator, and severity through the declared GET providers, in
+that dependency order. Use the resource's finder parameters and current selected
+LDG; never copy historical selected IDs. The comparison provider has a special
+ResultValue2 code mapping documented in the resource. Retain only fresh, unique,
+compatible results as redacted project evidence.
+
+The task-local resource declares the public `payrollGenericLOV` route verified
+for comparison, balance, dimension, amount variance, operator, and severity
+lookups. Use its exact provider contracts and fresh target-pod results. Other
+providers require separate route verification. If a required route is
+unavailable or fails validation, report the specific contract failure; do not
+ask the user to restore a development file, invent an endpoint, request a HAR,
+or bypass FSM creation gates. Creation remains routed through `core.data-loader`
+with its own validation and immutable-artifact approval.

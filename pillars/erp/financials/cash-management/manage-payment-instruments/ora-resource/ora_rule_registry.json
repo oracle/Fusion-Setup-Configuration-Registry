@@ -1,0 +1,231 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "ORA_CE_MANAGE_PAYMENT_INSTRUMENTS",
+      "task_name": "Manage Payment Instruments",
+      "start_node": "PI.INPUT",
+      "nodes": [
+        {
+          "id": "PI.INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PI.LOOKUPS",
+            "missing": "PI.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Every normalized request, including every bulk/mixed row",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 122
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PI.LOOKUPS",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "resolved": "PI.DEPENDENCIES",
+            "missing": "PI.ERROR"
+          },
+          "prerequisites": [
+            "PI.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate exact request-applicable reference evidence gathered through its documented owner; unresolved, stale or ambiguous used/preserved values stop this request",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 56
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PI.DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "PI.DEFAULTS",
+            "blocked": "PI.ERROR"
+          },
+          "prerequisites": [
+            "PI.LOOKUPS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Applicable task prerequisites and complete parent/child request graph",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 46
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PI.DEFAULTS",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "checked": "PI.DESIGN",
+            "missing": "PI.ERROR"
+          },
+          "prerequisites": [
+            "PI.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Leave values unchanged unless an exact import-applicable default has been independently established",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 26
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PI.DESIGN",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "PI.GATE",
+            "blocked": "PI.ERROR"
+          },
+          "prerequisites": [
+            "PI.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Complete requested after-image including preserved and related rows",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 62
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PI.GATE",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "PI.DONE",
+            "blocked": "PI.ERROR"
+          },
+          "prerequisites": [
+            "PI.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return validated task-rule results to the governing Data Loader workflow; this node authorizes no write",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 41
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PI.DONE",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PI.GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Task validation results ready for the next governed workflow step, not import success",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 42
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "PI.ERROR",
+          "node_type": "step",
+          "sequence": 90,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "issues": "RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Any missing, blocked, invalid, unavailable or uncertain result",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 43
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 100,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "PI.ERROR"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return exact issues and safe next action without side effects",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 44
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

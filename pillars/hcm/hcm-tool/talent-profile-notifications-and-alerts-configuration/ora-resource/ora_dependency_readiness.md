@@ -1,47 +1,28 @@
-# Talent Notifications Dependency Readiness
+# Live dependency readiness
 
-Evaluate this dependency graph only after request classification selects
-explicit implementation. Guidance-only, blank-template, and draft-questionnaire
-requests terminate before every dependency below.
+Only inspection and implementation reach these dependencies. The exact technical
+checks are in the [execution contract](../references/execution-contract.md).
 
-## Required Dependency Order
+## Dependencies
 
-| Task Code | Task Name | Sequence | Dependency | What Must Happen |
-|---|---|---|---|---|
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | 1 | Durable project and authenticated environment | Resolve project_id, run_id, immutable source, environment, and restBaseUrl from the active FDOS authentication context without release intake |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | 2 | Bounded REST capability | Verify the source-backed Talent Notifications collection GET through the shared REST client before any FSM export |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | 3 | Supported task identity | Confirm the task code and catalog FSM export/import support |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | 4 | Fresh template and current exports | Validate required members, exact schema, native CSV conventions, and current rows |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | 5 | Profile Management FSM partition | Classify exact ProductCode HRT rows as eligible before any resolution and retain non-HRT or invalid scope evidence for diagnostics only |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | 6 | Target resolution | Bind exact or confirmed semantic selections only to eligible current-export rows |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | 7 | Provider identity | Select unique NotifId or provisional unique NotifName and lock the export fingerprint and HRT scope |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | 8 | Minimal FSM package | Retain metadata and all required CSV members while including only approved changed HRT rows |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | 9 | Immutable Data Loader handoff | Bind ZIP, hash, task context, preview, and the single approval to core.data-loader |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | 10 | Readback continuation | Confirm completion and obtain a new export before HRT-scoped verification |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | 11 | Optional release evidence | Record explicit trusted quarterly-release metadata when present; absence remains valid and no user question is allowed |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | 12 | Optional Alert Foundation handoff | Route when available or retain explicit alert scope as deferred |
+| Order | Dependency | Boundary |
+|---:|---|---|
+| 1 | Initialized project and active authenticated target | Reuse known context; stop on mismatch. No user-supplied host or inferred quarterly release. |
+| 2 | Optional bounded REST diagnostics | Skip by default. Only an explicit diagnostic request selects the GET; retain a sanitized receipt and treat failure as advisory for FSM. Returned notification data is not runtime evidence. |
+| 3 | Effective task catalog and export privileges | Confirm available task and supported CSV export/import flags before dispatch. |
+| 4 | Validated native template and fresh current export | Reuse a valid same-environment native template; age alone is advisory. Export a template only when required metadata is missing or invalid. Obtain fresh current business-state evidence through shared.setup-export.task-level-export and shared.validation.setup-data-validator; preserve required job approval and never retry a POST automatically. |
+| 5 | Validated evidence | Match task, environment, required members, exact schema, encoding/BOM/quoting/line endings, timestamp, and hash. Trusted quarterly release is optional and must not conflict. |
+| 6 | Review artifacts | Account for every eligible row in scope decisions; create complete chat inventory and selection CSV with immutable provenance. |
+| 7 | Selection and import dependencies | Implementation only: confirmed unique targets, explicit states, raw-row package, then core.data-loader/Task Hook validation and its submission approval. |
+| 8 | Continuation | Existing execution reference and approved archive are required for status/readback; do not re-enter submission. |
 
-## Dependency Rules
-
-| Task Code | Task Name | Dependency ID | Dependency | Mandatory | Applies When | Status | Value Source | Resolver | Why | User Guidance | Values to Fill |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | durable_run | Initialized project and append-only run | Yes | Implementation only | Satisfied | Project and run context | | Preserves resumable evidence | Select or initialize the project | project_run_root; request_fingerprint |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | authenticated_environment | Active authenticated FDOS Fusion environment | Yes | Before every Fusion operation | Verify | core.auth.fusion-oauth-authentication context | | Prevents a user, file, document, or stale artifact from selecting the host | Complete Fusion login or correct conflicting project/environment configuration; do not request a release | environment; restBaseUrl; authentication_checked_at |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | talent_notifications_rest_capability | Bounded read-only Talent Notifications REST capability | Yes | Before any FSM export | Verify | core.fusion-api.rest-api-client against authenticated restBaseUrl | verify_talent_notifications_rest_capability | Confirms that the selected authenticated environment exposes an authorized readable Talent Notifications collection | Correct authentication, privilege, endpoint availability, or environment connectivity; preserve the distinct failure reason and do not substitute another route | capability_status; capability_failure_reason when blocked; api_version; method; relative_path; limit; only_data; timeout_seconds; checked_at; http_status; returned_item_count |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | quarterly_release_metadata | Explicit trusted quarterly-release metadata | No | Authenticated FDOS or validated same-environment FSM metadata supplies a release | Conditional | Trusted metadata already in the run | | Retains release provenance without making release an input or preflight gate | Omit when unavailable; reconcile conflicting trusted metadata outside user intake | quarterly_release; quarterly_release_source; quarterly_release_recorded_at |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | task_support | Catalog task and supported FSM flags | Yes | Implementation only | Satisfied | Effective catalog and task metadata | | Prevents unsupported routing | Correct a catalog mismatch before export | task_code; task_name; support_flags |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | task_template | Fresh validated template package | Yes | New intake or changed evidence | Verify | shared.setup-export.task-level-export and shared.validation.setup-data-validator | | Establishes required member and CSV serialization contract | Export and validate the exact task template | template_reference; member_inventory; ordered_headers; csv_conventions |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | current_state | Fresh validated current-data package | Yes | Discovery, comparison, packaging, or readback | Verify | Fresh target task export in local run context | resolve_talent_notification_targets | Supplies exact product scope, candidates, identities, state, keys, and complete rows | Re-export stale, incomplete, ambiguous, or wrong-environment evidence | current_export_reference; export_fingerprint; technical_rows |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | profile_management_scope | Dynamic eligible FSM row partition | Yes | Resolution, comparison, packaging, or readback | Verify | Exact ProductCode values in the fresh current export | resolve_talent_notification_targets | Prevents other Talent Notifications product scopes from entering V1 | Use only exact HRT rows; never infer scope or use a fixed inventory | eligible_rows; out_of_scope_rows; invalid_scope_rows; scope_disposition; scope_reason |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | target_confirmation | Exact or user-confirmed eligible target mapping | Yes | Every requested row | Verify | User input and eligible HRT rows from the fresh current export | resolve_talent_notification_targets | Prevents non-HRT or semantic selection without consent | Confirm an eligible delivered target or refine the business intent | original_intent; resolved_rows; confirmation_evidence; scope_disposition |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | provider_identity | Stable unique provider key and HRT scope | Yes | Every confirmed target | Verify | Eligible rows in the fresh current export | resolve_talent_notification_targets | Prevents ambiguous or out-of-scope persistence and readback | Use NotifId when available or disclose provisional NotifName; retain exact HRT scope | provider_identifier; provider_identifier_field; provider_key_status; product_scope |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | minimal_upsert_package | Immutable minimal FSM package | Conditional | At least one approved value differs | Satisfied | Fresh export contract and approved changed rows | | Applies Oracle upsert semantics without transporting unrelated rows | Rebuild after any input, evidence, member, or byte change | package_path; package_sha256; member_inventory; changed_row_count; header_only_members |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | data_loader_handoff | Final ZIP and task context | Conditional | A minimal package exists | Satisfied | Final package and core.data-loader contract | | Prevents bypass or stale approval | Use the latest immutable preview and one approval | preview_fingerprint; approval_evidence; task_context |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | readback_run | Accepted execution and successful completion | Conditional | pending_readback | Satisfied | Persisted execution and core.data-loader status | | Prevents resubmission during verification | Continue the same project_id and run_id | execution_reference; completion_status |
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | alert_foundation | Alert Foundation Skill hcm.hcm-tool.alert | Conditional | Alerts Composer requirements are explicit | Blocked | Explicit alert requirements and runtime skill availability | | Alerts Composer is outside this task | Route when available; otherwise retain a deferred handoff | handoff_status; requirement_reference; open_questions |
+Show export consent as environment, purpose, exact request values, and effect in
+chat. Keep export-intent.json internal; it is not a business deliverable.
+Permission for export jobs does not authorize notification changes. Follow
+repository approval requirements without adding another import approval gate.
 
 ## Task Nodes
 
 | Task Code | Task Name | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|---|---|
-| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | TPN.CHECK_DEPENDENCIES | step | 4 | resolve_dependency | ready->TPN.RESOLVE_TARGETS;blocked->TPN.RETURN_VALIDATION_FAILED | TPN.CHECK_REST_CAPABILITY | stop | For explicit implementation only, validate run, authenticated environment, optional trusted release evidence, task support, fresh export and exact product-scope evidence, continuation, minimal-package, Data Loader, and optional Alert Foundation readiness for the current phase |
+| HRT_MANAGE_TALENT_NOTIFICATIONS | Talent Notifications | TPN.CHECK_DEPENDENCIES | step | 4 | resolve_dependency | ready->TPN.REVIEW_INVENTORY;blocked->TPN.RETURN_VALIDATION_FAILED | TPN.VALIDATE_INPUT | stop | Validate task support and required export consent, reuse a valid native template or obtain one when needed, obtain required fresh current evidence through shared services, and validate it; optional diagnostics never gate FSM and inspection never reaches import |

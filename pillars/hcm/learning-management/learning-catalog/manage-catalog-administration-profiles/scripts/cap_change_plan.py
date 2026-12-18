@@ -16,6 +16,7 @@ import sys
 from urllib.parse import urlsplit
 
 import cap_proposal
+import cap_environment
 
 
 ROOT_FIELDS = ("name", "description", "visibility")
@@ -50,17 +51,7 @@ def _text(value, *, maximum=4000):
 
 
 def _target(environment, confirmed_host):
-    if not isinstance(environment, str) or not re.fullmatch(r"[A-Za-z0-9_.-]{1,80}", environment):
-        raise ValueError("An explicit environment is required")
-    if not isinstance(confirmed_host, str):
-        raise ValueError("An explicit HTTPS origin is required")
-    parsed = urlsplit(confirmed_host)
-    if (parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password
-            or parsed.path or parsed.query or parsed.fragment
-            or not re.fullmatch(r"https://[A-Za-z0-9.-]+(?::[0-9]{1,5})?", confirmed_host)):
-        raise ValueError("The target must be an HTTPS origin without credentials or paths")
-    if parsed.port is not None and not 1 <= parsed.port <= 65535:
-        raise ValueError("Invalid target port")
+    cap_environment.identity(environment, confirmed_host)
     return {"environment": environment, "host": confirmed_host}
 
 
@@ -85,7 +76,7 @@ def _proposal_rows(proposal):
 
 
 def _request(request, rows):
-    allowed = {"row_id", "operation", "selector", "fields", "change_ref", "change_sha256"}
+    allowed = {"row_id", "operation", "selector", "fields", "change_ref", "change_sha256", "default_choice"}
     if not isinstance(request, dict) or set(request) - allowed:
         raise ValueError("Unknown change request field; raw REST payloads are not accepted")
     row_id, operation = request.get("row_id"), request.get("operation")
@@ -93,6 +84,9 @@ def _request(request, rows):
         raise ValueError("Select a proposal row and an explicit supported planning operation")
     if operation != rows[row_id]["intent"]:
         raise ValueError("Revise the proposal explicitly before changing its operation")
+    if "default_choice" in request:
+        if operation != "create" or request["default_choice"] != "new_profile" or not rows[row_id]["broad_general"]:
+            raise ValueError("Default override is an explicit new broadly managed profile choice only")
     if operation == "create":
         if "selector" in request:
             raise ValueError("Creation must not select an existing profile")
@@ -162,10 +156,11 @@ def _plan_row(request, proposal_row, items, baseline_error):
         if any(item["name"] == proposal_row["name"] for item in items):
             _block(result, "existing_profile_requires_explicit_reuse_or_update")
         if proposal_row["broad_general"] and any(item.get("isSystemDefault") == "Y" for item in items):
-            _block(result, "seeded_profile_suitability_review_required")
-        for field in ("ownership", "contributors"):
-            if proposal_row[field] is None:
-                _block(result, "missing_" + field)
+            if request.get("default_choice") == "new_profile":
+                result["default_choice"] = "new_profile"
+            else:
+                _block(result, "seeded_profile_suitability_review_required")
+        # Optional business ownership/roster must not block a root-only create.
         for field in request.get("fields", ROOT_FIELDS):
             if proposal_row[field] is None:
                 _block(result, "missing_" + field)

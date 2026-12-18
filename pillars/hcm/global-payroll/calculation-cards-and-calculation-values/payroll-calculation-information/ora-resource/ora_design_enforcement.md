@@ -1,5 +1,17 @@
 # Wage Basis Rules Design Enforcement
 
+## Minimum Release Design Rules
+
+| Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
+|---|---|---|---|---|---|
+| Minimum-release eligibility is checked by WBR.CHECK_RELEASE | Blocker | find_target_environment_release | Current releaseVersion is missing, malformed, unverified for the exact target, or lower than 11.13.27.01.0 | Compare the five numeric components as an integer tuple against (11, 13, 27, 1, 0), inclusively; never compare version strings lexicographically. A lower release is unavailable; unknown or invalid evidence is blocked. Stop at WBR.RELEASE_BLOCKED before task input validation, calculation-card or reference reads, metadata, sample generation, export, preparation, preview, approval, or import. No waiver, alternate route, or registry-readiness override may bypass eligibility. | No |
+
+## Minimum Release Lookup Requirements
+
+| Resolver | When Required | Values Needed | Source File |
+|---|---|---|---|
+| find_target_environment_release | Every task operation before task-specific reads or artifacts | Verified current target releaseVersion and target identity | ora_reference_lookups.md |
+
 ## Delivery Boundary
 
 Wage Basis Rules is implemented here, inside Payroll Calculation Information.
@@ -29,7 +41,7 @@ existing future changes need separate contract coverage; no REST fallback.
 | 1 | Classify business intent | Distinguish new version, correction, finite applicability and whole-history deletion; refuse unsupported semantics |
 | 2 | Resolve current scope | Complete declared read-only lookups and preserve both context representations |
 | 3 | Baseline and expected effect | Prove absence or one logical target, complete history and unaffected sibling state; calculate exact expected before/after timeline. Apply Create Preparation Readiness or Existing-Rule Maintenance Gates before core prepares an archive. |
-| 4 | Core artifact preparation | Core prepares/validates one immutable native archive and invokes Task Hook before approval |
+| 4 | Core artifact preparation | For Update, Correct, or whole-history Delete, use scripts/wbr_native_session.py after readiness to supply one native DAT source in memory. Update/Correct include SET PURGE_FUTURE_CHANGES N; Delete uses the directive-free DELETE profile. Core validates/captures the source and invokes Task Hook before approval; ZIP packaging occurs only after approval. Create retains its existing core source route. |
 | 5 | Task contract checks | Evaluate exact ordered attributes, values, row counts, date syntax, shape and semantic safeguards; offline helper is supplemental |
 | 6 | Core approval handoff | Return accepted Task Hook result bound to exact artifact, environment and business effect; core renders its authoritative approval report |
 | 7 | Governed execution | Core alone performs the authorized upload/initiation lifecycle; no task-local submission or replay |
@@ -40,10 +52,10 @@ existing future changes need separate contract coverage; no REST fallback.
 WBR.CHECK_PREPARATION evaluates business readiness before the conversational
 flow hands complete selections to core preparation: input/identity completeness,
 supported effect, native-key mappings, duplicate/history checks and NO_CHANGE.
-It excludes checks whose Applies When requires a prepared archive, Task Hook
+It excludes checks whose Applies When requires a captured native source, prepared archive, Task Hook
 or approval preview. Read/reconciliation takes its read_only outcome without
 applying mutation gates. WBR.ENFORCE_DESIGN is the later artifact/summary gate.
-When core invokes this graph for an already prepared archive, the same
+When core invokes this graph for a captured native source or supplied archive, the same
 business gates still run before approval; this does not reorder core's loader
 lifecycle or invoke a second Task Hook.
 
@@ -78,23 +90,27 @@ core approval.
 
 ## Create Business Summary
 
-Supply the following resolved business facts to core's authoritative preview;
-do not introduce another task-owned approval prompt. Keep IDs and native
-encodings in core's protected evidence, not in user questions or the business
-summary. This summary is complete only after the readiness gates pass.
+After Create readiness passes, disclose the following resolved business facts
+during task-rule evaluation before requesting core's preview. Keep IDs, native
+encodings and loader mechanics in core's protected evidence. The disclosure
+asks no approval question. Then display core's preview Markdown verbatim and
+use its single approval question; do not require these business facts inside
+core's validation table.
 
 | Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
 |---|---|---|---|---|---|
-| Create preview: target and scope | Blocker | | Target or shared business scope is absent from the summary | Show configured business environment and verified nonproduction status, LDG, component group, reference level and ordered context business values, or explicit No References, plus primary classification. | Yes |
-| Create preview: secondary scope | Blocker | | Summary omits secondary membership or represents a filtered subset as All | Show selected secondary labels or explicit None. For All show full expanded membership and count per distinct date scope. Use readable continuation for large summaries without claiming a truncated list is complete. | Yes |
-| Create preview: component effects | Blocker | | Any combination lacks its component, decision, date or open-ended effect | Show each component, Included or Excluded, effective start, No end date (open-ended), and applicable secondary combinations. Group repeated shared facts only when every resulting combination remains identifiable. | Yes |
-| Create preview: counts and boundaries | Blocker | | Summary counts only Included rules or obscures pending date operations | Show total physical rules and separate Included/Excluded counts after expansion. One secondary with two Included components and one Excluded means three new rules. Explain that Excluded creates a rule too, and that finite-end Create and later End Date remain pending. | Yes |
-| Create handoff: verification and approval | Blocker | | Summary implies intake alone authorizes execution or proves successful creation | Disclose the single TaxabilityRule.dat archive shape and expected readback effect through core's authoritative report. Exact native values/counts and independently resolved REST expectations must agree. Use core's existing preparation, schema, Task Hook and approval lifecycle, not an extra task-owned confirmation. | Yes |
+| Create disclosure: target and scope | Blocker | | Target or shared business scope is absent from the summary | Show configured business environment and verified nonproduction status, LDG, component group, reference level and ordered context business values, or explicit No References, plus primary classification. | Yes |
+| Create disclosure: secondary scope | Blocker | | Summary omits secondary membership or represents a filtered subset as All | Show selected secondary labels or explicit None. For All show full expanded membership and count per distinct date scope. Use readable continuation for large summaries without claiming a truncated list is complete. | Yes |
+| Create disclosure: component effects | Blocker | | Any combination lacks its component, decision, date or open-ended effect | Show each component, Included or Excluded, effective start, No end date (open-ended), and applicable secondary combinations. Group repeated shared facts only when every resulting combination remains identifiable. | Yes |
+| Create disclosure: counts and boundaries | Blocker | | Summary counts only Included rules or obscures pending date operations | Show total physical rules and separate Included/Excluded counts after expansion. One secondary with two Included components and one Excluded means three new rules. Explain that Excluded creates a rule too, and that finite-end Create and later End Date remain pending. | Yes |
+| Create handoff: verification and approval | Blocker | | Summary implies intake alone authorizes execution or proves successful creation | Disclose the expected business readback effect before core's preview. Internally validate the single TaxabilityRule.dat member and agreement between exact native values/counts and independently resolved REST expectations. Use core's existing preparation, schema, Task Hook and approval lifecycle with its unchanged preview and single approval question. | Yes |
 
 ## Existing-Rule Maintenance Gates
 
-Apply these gates before core preparation and against the resulting immutable
-archive at Task Hook. Derive the expected timeline from the original complete
+Apply these gates before core preparation and against the resulting captured
+native source at Task Hook (or the captured member of a supplied archive).
+Do not require an already generated ZIP for the native-source route.
+Derive the expected timeline from the original complete
 baseline and explicit requested effect, not from the DAT or observed result.
 The offline helper checks that supplied expectation; it does not select intent
 or prove that the live reads are complete.
@@ -102,13 +118,15 @@ or prove that the live reads are complete.
 | Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
 |---|---|---|---|---|---|
 | Before maintenance preparation | Blocker | read_wbr_history | Existing-Rule Maintenance Intake is incomplete, target/history changed without revalidation, or the exact non-predefined rule and full physical timeline are not established | Finish only the missing input or lookup; preserve accepted business answers. Show the selected logical rule and history before core approval, not a new Create questionnaire. | Yes |
+| Before Update or Correct native preparation | Blocker | find_wbr_classifications | Applicable date-sensitive eligibility and baseline checks do not cover the current operation, target and requested date, or validated_request differs from operation/change | Revalidate the changed scope before preparing native source bytes. A check for 1-Jan-2027 does not establish eligibility for a request changed to 1-Oct-2026. Preserve unrelated still-valid choices; never update the receipt without performing the required checks. | Yes |
+| Native maintenance preparation | Blocker | | The plan uses workbook conversion, omits or changes the operation-specific directive/instruction, adds source content after approval, or persists generated transport/approval files | Use the in-memory native preparation contract in ora_input_validation.md and scripts/wbr_native_session.py. Retain SET PURGE_FUTURE_CHANGES N for Update/Correct and the directive-free DELETE profile for whole-history Delete inside the source captured by core before Task Hook and preview. Core owns approval, packaging and submission; no task-owned mutation client or alternative approval. | Yes |
 | Update | Blocker | read_wbr_history | Boundary is not strictly after the selected last slice start, last slice is not open-ended, a later slice already exists beyond the selected slice, or fields other than inclusion would change | The supported effect splits only the last open-ended slice: its old inclusion remains through boundary minus one calendar day; a new slice begins at the boundary with requested inclusion and the original open end. Preserve all earlier history. Do not purge future changes, move the boundary or substitute Correct. | Yes |
 | Correct | Blocker | read_wbr_history | An exact existing version is not selected, either physical date would change, identity would change, or a version would be added/removed | Change only the selected slice's inclusion; retain its start, end and the number of slices. Preserve predecessor and future versions, even when correcting an older period. A user as-of selector is not a new effective start. | Yes |
 | Update or Correct with unchanged inclusion | Blocker | read_wbr_history | Selected applicable slice already has the requested inclusion | Report NO_CHANGE with the existing period and decision; do not prepare or submit a redundant MERGE or claim a new successful change. | Yes |
 | Whole-history Delete | Blocker | read_wbr_history | Intent is ambiguous or version-limited, complete history is unavailable, or the summary hides any past, current or future version | Require explicit removal of every version of this one logical rule. Disclose each full-year period and inclusion plus the version count; expected target history is empty. Native identity dates do not narrow deletion, and no extra task-owned approval is needed when core presents its authoritative approval. | Yes |
 | Maintenance scope | Blocker | read_wbr_history | More than one logical target is included in a single archive, or any unrelated component, secondary, jurisdiction or legislative identity would change | One logical rule and one native data row per supported maintenance operation. Keep all observed siblings unchanged, even if they share the same aggregate UI row, component label or classification. Separate explicitly requested additional rules into their own reviewed operations. | Yes |
-| Maintenance Task Hook | Blocker | verify_wbr_hdl_contract | Native identity, helper keys, operation, dates or inclusion differ from the selected rule and expected effect, or the independent readback expectation omits prior/sibling state | Reject and rebuild through core. Update uses the new boundary and retained open end; Correct uses both original selected-slice dates; Delete uses verified anchor dates and the whole-history profile. Do not reinterpret a mismatched archive as another operation. | Yes |
-| Maintenance preview | Blocker | | Core summary omits target business identity, selected operation, before/after periods and inclusion, affected logical-rule/version counts, or unchanged sibling scope | Supply business environment, LDG, component, classifications and ordered contexts plus the complete expected timeline to core. Distinguish one loader row from versions affected: Update adds one, Correct adds none, whole-history Delete removes every target version. Keep internal keys out of the business summary. | Yes |
+| Maintenance Task Hook | Blocker | verify_wbr_hdl_contract | Native identity, helper keys, operation, dates, inclusion or required SET control differ from the selected rule and expected effect, or the independent readback expectation omits prior/sibling state | Validate the exact captured nativeSources text with wbr_contract.validate_dat and independently resolved expected rows (taskValidation.wbrMaintenance.expectedRows for the native adapter). Reject and start fresh on disagreement. Update uses the new boundary and retained open end; Correct uses both original selected-slice dates; Delete uses verified anchor dates and the whole-history profile. Do not reinterpret a mismatched source as another operation. | Yes |
+| Maintenance business disclosure before core preview | Blocker | | Task preparation has not disclosed target business identity, selected operation, before/after periods and inclusion, affected logical-rule/version counts, or unchanged sibling scope | Before requesting core's preview, show the business environment, LDG, component, classifications and ordered contexts plus the complete expected timeline. State versions affected: Update adds one, Correct adds none, whole-history Delete removes every target version. Keep internal keys and loader mechanics out of this disclosure. Then display core's preview Markdown verbatim and use its single approval question; do not require these business details inside core's validation table or ask for a second approval. | Yes |
 
 End Date and single-version Delete remain pending under Delivery Boundary.
 They must not be represented as inclusion Excluded, Correction or whole-history
@@ -124,7 +142,7 @@ operation-selection question; ambiguous or conflicting intent does.
 | find_wbr_classifications | Create readiness and applicable maintenance date-sensitive eligibility | Validated selections at the relevant dates; complete secondary membership for explicit Create all only | ora_reference_lookups.md |
 | find_wbr_components | Create native component identity | Selected component business identity and evidence that its native PayrollComponent user key is unambiguous | ora_reference_lookups.md |
 | find_wbr_context_values | Context-sensitive native mutation | HDL business keys and corresponding REST values with mapping evidence | ora_reference_lookups.md |
-| verify_wbr_hdl_contract | Task Hook | Current native contract and same immutable archive validation | ora_reference_lookups.md |
+| verify_wbr_hdl_contract | Task Hook | Current native contract and same captured native source or supplied archive-member validation | ora_reference_lookups.md |
 
 ## Core Handoff and Persistence
 
@@ -165,5 +183,10 @@ only the current tested native contracts are insufficient.
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| WBR.CHECK_PREPARATION | decision | 4 | design_enforcement | ready->WBR.APPLY_DEFAULTS;read_only->WBR.APPLY_DEFAULTS;blocked->WBR.HANDLE_ERROR | WBR.RESOLVE_REFERENCES | stop | Evaluate only pre-preparation business readiness as scoped in Design Rules; block conflicts, unresolved native keys, pending effects and NO_CHANGE before native-archive validation; no prepared artifact or approval is required for this check; read/reconciliation returns read_only |
-| WBR.ENFORCE_DESIGN | decision | 7 | design_enforcement | compliant->WBR.EXECUTION_GATE;noncompliant->WBR.HANDLE_ERROR | WBR.VALIDATE_NATIVE_CONTRACT | stop | Supported mutation passed exact Task Hook archive validation and the applicable Create readiness/summary or Existing-Rule Maintenance Gates; incomplete input, ambiguous intent or a mismatched timeline is never compliant |
+| WBR.CHECK_RELEASE | decision | 2 | design_enforcement | supported->WBR.VALIDATE_INPUT;unsupported->WBR.RELEASE_BLOCKED;blocked->WBR.RELEASE_BLOCKED | WBR.LOOKUP_RELEASE | stop | Every task operation; evaluate only minimum-release eligibility, not later calculation design rules |
+| WBR.CHECK_PREPARATION | decision | 6 | design_enforcement | ready->WBR.APPLY_DEFAULTS;read_only->WBR.APPLY_DEFAULTS;blocked->WBR.HANDLE_ERROR | WBR.RESOLVE_REFERENCES | stop | Evaluate only pre-preparation business readiness as scoped in Design Rules; block conflicts, unresolved native keys, pending effects and NO_CHANGE before native-archive validation; no prepared artifact or approval is required for this check; read/reconciliation returns read_only |
+| WBR.ENFORCE_DESIGN | decision | 9 | design_enforcement | compliant->WBR.EXECUTION_GATE;noncompliant->WBR.HANDLE_ERROR | WBR.VALIDATE_NATIVE_CONTRACT | stop | Supported mutation passed exact Task Hook validation of the captured native source or supplied archive member and the applicable Create readiness/summary or Existing-Rule Maintenance Gates; incomplete input, ambiguous intent or a mismatched timeline is never compliant |
+
+## Minimum Release Enforcement Source
+
+- Developer instruction: all Calculation Cards and Calculation Values tasks must be unavailable in environments below 11.13.27.01.0. Only release-discovery preflight may run before eligibility passes. Informational help may explain availability without executing the tasks.

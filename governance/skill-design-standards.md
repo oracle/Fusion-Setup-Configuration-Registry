@@ -160,3 +160,17 @@ When endpoint execution, preview/live retries, or task-specific diagnosis is in
 scope, include `ora_error_handling.md` and load it before preview or live
 execution. Unknown Oracle behavior should be marked `TBD`, clarified, or handled
 as an explicit gap instead of invented.
+
+## Scoped Task Composition
+
+Nested pillar task manifests may declare `scope_overlays`, a map of exact scope
+values to `{scope}/SKILL.overlay.md`. Only `core.fusion-dev.scoped-skill-gen`
+generates this relationship; the original pillar generator remains unchanged.
+Each overlay uses `schemas/skill-overlay.schema.json` and must point back to the
+same task identity and `../SKILL.md`. The read-only resolver at
+`core/fusion-dev/scoped-skill-gen/scripts/resolve_scope_overlay.py` validates both
+sides and loads base then selected overlay. Consumers must use that resolver
+before applying scoped guidance and read referenced resources relative to each
+document. Apply overlay directives on overlap and retain other generic
+directives. Metadata does not authorize execution or automatically merge prose
+or executable resource registries.

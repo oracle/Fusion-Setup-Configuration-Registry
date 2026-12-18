@@ -1,7 +1,7 @@
 ---
 skill_id: "erp.financials.expenses"
 name: "Expenses Implementation Guidance"
-description: "Provides ERP Financials implementation guidance for the Expenses functional area."
+description: "Routes Expenses setup work, including supplied EBS/Fusion assignment CSVs, audit-list-rule and profile CSVs, to the matching task skills."
 layer: "pillar"
 pillar: "ERP"
 offering: "Financials"
@@ -10,7 +10,7 @@ functional_area_code: "FIN_EXPENSES_DEPLOYED"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "ERP financials pillar team"
-version: "0.2.1"
+version: "0.2.3"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -79,6 +79,8 @@ workspace_outputs:
     default_location: "project/{project_id}/artifacts/shared/token-usage/current/token-usage-log.md"
     versioning_policy: "append-only"
 required_setup_tasks:
+  - "EXM_MANAGE_EXPENSE_AUDIT_RULE_ASSIGNMENTS"
+  - "EXM_MANAGE_AUDIT_RULES_BY_TEMPLATES_AND_TYPES"
   - "EXM_MANAGE_CONVERSION_RATES_AND_POLICIES"
   - "EXM_MANAGE_EXPENSE_FIELDS_BY_CATEGORY"
   - "EXM_MANAGE_EXPENSE_REPORT_TEMPLATES"
@@ -95,6 +97,15 @@ required_setup_tasks:
   - "EXM_MANAGE_MIS_INDUSTRY_CODES"
   - "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES_MAPPING"
   - "EXM_MANAGE_DETAIL_TRANSACTION_CODES"
+  - "EXM_MANAGE_CORPORATE_CARD_USAGE_POLICIES"
+  - "EXM_MANAGE_CORPORATE_CARD_TRANSACTION_SUBMISSION_POLICIES"
+  - "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPE_MAPPING_RULES"
+  - "EXM_MANAGE_EXPENSE_REPORT_AUDIT_RULES"
+  - "EXM_MANAGE_EXPENSE_AUDIT_LIST_RULES"
+  - "ORA_EXM_MANAGE_DELEGATIONS"
+  - "EXM_MANAGE_RECEIPT_AND_NOTIFICATION_RULES"
+  - "EXM_MANAGE_EMPLOYEE_MATCHING_RULES"
+  - "ORA_EXM_MANAGE_PERSONAL_EXPENSE"
 applicability:
   industries:
     - "All"
@@ -125,6 +136,28 @@ Use this functional-area skill after Financials scope is confirmed and the proje
 
 ## Setup Tasks
 
+Route Business Unit audit or receipt rule assignment intent and CSV/XLSX
+assignment records to [Manage Expense Report Audit and Receipt Rule Assignments](manage-expense-report-audit-and-receipt-rule-assignments/SKILL.md).
+Inspect BuName/Business Unit, RuleName/Name, RuleSetType and effective-date
+headers together with actual record types. Receipt parent-reference headers
+identify receipt assignments; use the assignment skill's four-family contracts
+for other native signatures. Distinguish assignments from rule definitions;
+ambiguous generic headers require supported mapping clarification. Customers
+need not choose EBS or Fusion or re-enter complete CSV data into a workbook.
+
+
+When a customer supplies CSV data and asks to find the suitable skill and
+import it, inspect the headers and discriminating values locally. Do not ask
+them to choose EBS or Fusion, infer the task from the filename, or ask them to
+run an extraction query. `RULE_SET_ID`, `RULE_SET_NAME`, `RULE_SET_TYPE`, the
+four audit criterion flags and `AUDIT_LIST` records identify
+[Manage Expense Audit List Rules](manage-expense-audit-list-rules/SKILL.md).
+Its task-local `manage-expense-audit-list-rules/scripts/ebs_intake.py --detect <csv>` confirms that signature
+without environment calls. Follow its source-bound CSV mapping into the existing
+FSM import workflow; a complete source needs no customer workbook re-entry.
+Unmatched or ambiguous structures require another owning skill or a specific
+mapping clarification, never a guessed import.
+
 For EBS profile-option CSVs, first use the [shared Expenses profile intake](references/ebs-profile-migration.md)
 and `scripts/ebs_profile_intake.py`. Account for every profile, retain unknown
 profiles as explicit mapping questions, and route maintained mappings to their
@@ -153,9 +186,22 @@ evidence. Register the report and retain its core token-usage record before hand
 14. [Manage MIS Industry Codes](manage-mis-industry-codes/SKILL.md) (`EXM_MANAGE_MIS_INDUSTRY_CODES`)
 15. [Manage Corporate Card Expense Types Mapping](manage-corporate-card-expense-types-mapping/SKILL.md) (`EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPES_MAPPING`)
 16. [Manage Corporate Card Issuer Product Codes](manage-corporate-card-issuer-product-codes/SKILL.md) (`EXM_MANAGE_DETAIL_TRANSACTION_CODES`)
+17. [Manage Corporate Card Usage Policies](manage-corporate-card-usage-policies/SKILL.md) (`EXM_MANAGE_CORPORATE_CARD_USAGE_POLICIES`)
+18. [Manage Corporate Card Transaction Submission Policies](manage-corporate-card-transaction-submission-policies/SKILL.md) (`EXM_MANAGE_CORPORATE_CARD_TRANSACTION_SUBMISSION_POLICIES`)
+19. [Manage Corporate Card Expense Type Mapping Rules](manage-corporate-card-expense-type-mapping-rules/SKILL.md) (`EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPE_MAPPING_RULES`)
+20. [Manage Expense Report Audit Selection Rules](manage-expense-report-audit-selection-rules/SKILL.md) (`EXM_MANAGE_EXPENSE_REPORT_AUDIT_RULES`)
+21. [Manage Expense Audit List Rules](manage-expense-audit-list-rules/SKILL.md) (`EXM_MANAGE_EXPENSE_AUDIT_LIST_RULES`)
+22. [Manage Expense Report Audit and Receipt Rule Assignments](manage-expense-report-audit-and-receipt-rule-assignments/SKILL.md) (`EXM_MANAGE_EXPENSE_AUDIT_RULE_ASSIGNMENTS`)
+23. [Manage Expense Report Audit Rules by Expense Templates and Types](manage-expense-report-audit-rules-by-expense-templates-and-types/SKILL.md) (`EXM_MANAGE_AUDIT_RULES_BY_TEMPLATES_AND_TYPES`)
+24. [Manage Delegations](manage-delegations/SKILL.md) (`ORA_EXM_MANAGE_DELEGATIONS`)
+25. [Manage Expense Report Receipt and Notification Rules](manage-expense-report-receipt-and-notification-rules/SKILL.md) (`EXM_MANAGE_RECEIPT_AND_NOTIFICATION_RULES`)
+26. [Manage Employee Matching Rules](manage-employee-matching-rules/SKILL.md) (`EXM_MANAGE_EMPLOYEE_MATCHING_RULES`)
+27. [Manage Personal Expense Categorization](manage-personal-expense-categorization/SKILL.md) (`ORA_EXM_MANAGE_PERSONAL_EXPENSE`)
 
 For Report Templates, System Options, Conversion Rates and Policies, and Merchant Category Codes, use each linked skill's task-local
 input workbook and setup contract.
+For a new Manage Expense Report Templates request, follow the task's first-response
+workbook instructions as soon as it is selected, before project readiness intake.
 
 Issuer Product Codes, System Options, Merchant Category Codes, MIS Industry Codes
 and Policies use the Expenses offline workbook runtime. Provision the versions

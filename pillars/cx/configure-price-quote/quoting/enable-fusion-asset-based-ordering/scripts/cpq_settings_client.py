@@ -23,6 +23,11 @@ from cpq_rest_service import (  # noqa: E402
     add_connection_arguments,
     client_from_args,
 )
+from cpq_rest_transport import (
+    CPQ_COMMERCE_SETTINGS_PATH,
+    CPQ_COMMERCE_PROCESS_PATH_PREFIX,
+    CPQ_FUSION_ABO_DELTA_ACTION_LIBRARY_FUNCTION_PATH,
+)
 from fusion_abo_prerequisites import (  # noqa: E402
     CPQ_ABO_PREREQUISITE_FEATURE_CODES,
     FUSION_ABO_PREREQUISITE_FEATURE_CODES,
@@ -40,11 +45,6 @@ PROCESS_SELECTION_SOURCE_EXPLICIT = "explicit"
 PROCESS_SELECTION_SOURCE_CPQ_DEFAULT = "cpq_default"
 FUSION_ABO_DELTA_ACTION_LIBRARY_FUNCTION_KEY = "defineFieldsForModifyActionFunction"
 FUSION_ABO_DELTA_ACTION_LIBRARY_FUNCTION_VALUE = "_s_getAttributesForABODeltaActionCalculation"
-CPQ_COMMERCE_SETTINGS_PATH = "/rest/v19/commerceUISettings"
-CPQ_COMMERCE_PROCESS_PATH_PREFIX = "/rest/v19/commerceProcesses/"
-CPQ_FUSION_ABO_DELTA_ACTION_LIBRARY_FUNCTION_PATH = (
-    "/rest/v19/settings/COMMERCE/defineFieldsForModifyActionFunction"
-)
 
 
 def validate_process_variable_name(value: str) -> str:
@@ -307,8 +307,7 @@ class CpqSettingsClient:
     def read_abo_delta_action_library_function(self) -> AboDeltaActionLibraryFunctionSummary:
         """Read and validate the fixed Commerce Library Function required by ABO.
 
-        This task selects one fixed GET route; the shared CPQ transport has no
-        knowledge of the Fusion ABO setting key.
+        This task selects one fixed GET route from the ABO read allowlist.
         """
 
         response = _read_cpq_response(
@@ -691,7 +690,11 @@ def classify_fusion_abo_preflight(
             "stage": "preflight_complete",
             "feature_states": feature_states,
             "cpq_preflight": cpq_plan,
-            "next_action": "Record the verified state in the project workspace; no CPQ write is required.",
+            "next_action": (
+                "No CPQ write is required. Continue through preview-cpq-preparation to record "
+                "verified commerce readiness and present the separate Partial Publish preparation proposal. "
+                "Partial Publish and ESS are still required."
+            ),
         }
 
     return {

@@ -22,7 +22,6 @@ depends_on:
   - "shared.project-intake.scope-definition"
   - "shared.implementation-planning.offering-task-map-builder"
 uses_core:
-  - "core.fusion-dev.pillar-skill-gen"
   - "core.project-mgmt.project-state-manager"
 persists_project_state: true
 token_usage_tracking:
@@ -73,7 +72,9 @@ Coordinates implementation work for offering `Compensation` (`ORA_COMPENSATION`)
 
 ## Routing Responsibility
 
-Use `core.fusion-dev.pillar-skill-gen` to create functional-area child skills registered under this offering in the effective catalog.
+Use `shared.implementation-planning.offering-task-map-builder` to identify the in-scope functional areas and setup tasks from the effective catalog for `ORA_COMPENSATION`. Route each functional area to an existing child skill only after verifying that its manifest matches the catalog functional-area code and this offering.
+
+If a required child skill is missing or the catalog match is ambiguous, record the capability gap and recommended contributor follow-up in the current project's offering scope and functional-area skill plan, then stop the affected route. Missing skills must be authored and reviewed through the repository contribution workflow before implementation routing can resume.
 
 ## Functional Areas From Effective Catalog
 

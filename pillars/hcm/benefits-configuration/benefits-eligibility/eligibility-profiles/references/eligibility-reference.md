@@ -21,6 +21,8 @@ by the shared reader, not additional files. `mapping-reference.json:section_name
 denotes an array inside `mapping_catalog`. Historical CSV references identify
 the same preserved fields and rows. Loose custom files take precedence.
 
+- [How to fill the Excel workbook](#fill-workbook)
+- [UI criteria coverage](#ui-criteria-coverage)
 - [Eligibility best practices and evaluation](#eligibility-best-practices)
 - [Eligibility Workbook to Plan Copy XML](#eligibility-profiles)
 - [Postal Code Ranges and Service Areas Workbook to Plan Copy XML](#postal-ranges-and-service-areas)
@@ -29,6 +31,242 @@ the same preserved fields and rows. Loose custom files take precedence.
 - [Eligibility Plan Copy REST Import](#import-and-recovery)
 - [HCM Lookups Used by Eligibility Profile Criteria](#hcm-lookup-criteria)
 - [REST API Resolvers for Eligibility-Profile Mappings](#rest-api-resolvers)
+
+<a id="fill-workbook"></a>
+
+## How to fill the Excel workbook
+
+Make a copy of [Fusion_Elpro_Setup.xlsx](Fusion_Elpro_Setup.xlsx), replace the
+example rows with your intended setup, and save it as `.xlsx`. Any filename is
+accepted. In the sample, row 4 contains the headers and data starts on row 5.
+Keep the tab names, headers, and column order for populated sections, including
+the two `Name` columns and the repeated date columns. Keep populated setup tabs
+visible. Unused tabs may be deleted, cleared completely, or left with headers
+only; at least one setup row must remain. Removing just some example rows still
+leaves every remaining example in scope for creation.
+
+### Fill Participant Eligibility
+
+Start each profile on a new row with columns A-F filled in. Add one criterion
+per row in columns G-J. For additional criteria in the same profile, leave A-F
+blank and fill G-J; those rows belong to the preceding profile. To begin the
+next profile, enter a new, unique profile name in A and its details in B-F.
+Keep each profile and its continuation rows together when moving or sorting
+rows. Repeating a profile name in A starts a duplicate profile and is rejected.
+
+| Column | Header | What to enter |
+| --- | --- | --- |
+| A | `Name` | Unique profile name describing who qualifies, such as `Active Full-Time Employees`. |
+| B | `Description` | Optional explanation of the business rule. |
+| C | `Status` | `Active` or `Inactive`. |
+| D | `Profile Type` | `Participant`. Dependent profiles are not supported by this workbook workflow. |
+| E | `Profile Usage` | Intended product, such as `Benefits`, `Global`, or `Opportunity Marketplace`; use the [supported product list](#eligibility-profiles). |
+| F | `Assignment to Use` | Any supported UI name or code from [Assignment to Use values](#assignment-to-use-values), including `Specific assignment` (`APS`). Preserve the intended assignment scope. |
+| G | `Eligibility - Criteria` | A supported workbook label from the [coverage table](#ui-criteria-coverage), such as `Assignment Status` or `Age`. |
+| H | `Sequence` | Positive whole number, such as `10`, `20`, `30`, ordering values within the same criterion type. Numbers may restart for a different type. Marital Status may leave this blank. |
+| I | `Name` | The criterion's value or referenced setup-object name, not the profile name. Enter one value per row. |
+| J | `Exclude` | Blank, `No`, or `N` includes matching people; `Yes` or `Y` excludes them. For Formula, leave this blank or `No`: the converter does not emit an Exclude flag for formulas. |
+
+For example, the following rows describe a profile requiring an active
+assignment, full-time assignment category, and an age factor. Empty cells in
+the example mean leave the Excel cell blank. Lookup values are illustrative;
+replace them with the exact active values in your target environment.
+
+| Name (A) | Description | Status | Profile Type | Profile Usage | Assignment to Use | Eligibility - Criteria | Sequence | Name (I) | Exclude |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Active Full-Time Employees | Active full-time workers aged 18 to under 65 | Active | Participant | Benefits | Any assignment - enterprise | Assignment Status | 10 | Active - Payroll Eligible | No |
+| | | | | | | Assignment Category | 10 | Full-time | No |
+| | | | | | | Age | 10 | Age 18 to Under 65 | No |
+
+Create `Age 18 to Under 65` in `Derived Factors - Age` with lower bound `18`
+and upper bound `65`, and choose the required age, units, and determination
+rule. Its name alone does not define the age band. Multiple included values
+of the same criterion type are alternatives; different criterion types must
+each be satisfied. Adding a second included age row broadens the permitted
+ages, while adding an Assignment Category criterion adds another requirement.
+Review mixed include/exclude rules against the intended eligible and ineligible
+population rather than copying the sample's combinations.
+
+`Name` in I must match the selected lookup meaning/code or setup name.
+Common lookups accept an exact active meaning or code; object criteria such as
+Department, Legal Employer, Salary Basis, and Formula use their exact target
+names. Person Type is restricted to active employee (`EMP`) person types.
+Tobacco Use accepts the tobacco lookup meaning/code, not an assumed Boolean.
+Do not enter database IDs, comma-separated values, or Excel calculation formulas
+in the criterion value cell. Formula criteria reference an existing Fast Formula
+by name. A misspelled, missing, or ambiguous lookup value can block preparation.
+
+### Fill the supporting tabs you reference
+
+Enter a factor's definition in its tab before referencing its name in
+Participant Eligibility. Use a unique factor name in each tab and keep the
+names consistent across tabs. The six derived-factor types and postal/service
+objects are created from this workbook; an existing target factor does not
+replace a missing workbook definition in this package workflow.
+
+| Tab | What to fill and how it is used |
+| --- | --- |
+| `Postal Code Ranges` | One row per From/To range, with Start Date and optional End Date. The profile criterion's Name is `From Value-To Value`, for example `52001-52050`. Store postal codes as text to preserve leading zeros. |
+| `Service Areas` | Name, Service Type, parent dates in C-D, and a postal range with link dates in G-H. Repeat the same Name, Service Type, and parent dates for each additional range in that area. Every child range must exist in Postal Code Ranges. Reference the area Name in the profile. |
+| `Derived Factors - Age` | Factor name, Age to use, Units, age bounds, and Determination Rule; optional calculation and rounding settings. The sample header `Calcualtion Formula` is accepted despite its spelling. Reference `Derived factor Name` in the profile. |
+| `Derived Factors - Comp` | Name, currency Unit of Measure, Source, source formula/balance name, compensation bounds, and Determination Rule. Supported sources are `Formula` and `Benefits balance type`. The formula/balance must already exist in the target. |
+| `Derived Factors - LOS` | Name, time Unit of Measure, service bounds, Determination Rule, and Period Start Date Rule, plus optional rounding/formulas. Reference Name for Length of Service. |
+| `Derived Factors - Age and LOS` | Name, Age Factor, Length of Service Factor, and combined bounds. Both referenced factors must be defined in this workbook's Age and LOS tabs. Reference Name using `Age and Service`. |
+| `Derived Factors - Hours Worked` | Name, Source, Benefit Balance, Payroll Frequency, hours bounds, and Determination Rule, plus optional rounding/formulas. The current contract supports the Benefits balance source; that balance must already exist in the target. |
+| `Derived Factors - FTE` | Name, `Primary Assignment` or `Sum of all assignments`, FTE bounds, and optional rounding/formula. Use the scale shown for the factor in the UI; a descriptive name does not validate or change numeric values. |
+
+Use dates such as `2026-08-01` or `2026/08/01`; avoid ambiguous dates such as
+`01/08/26`. End Date is optional but cannot precede Start Date. A Service Area
+link's dates must fall within both the area's dates and its referenced postal
+range's dates. For derived-factor range columns, `Greater than or equal to`
+includes the lower bound and `Less than` excludes the upper bound. Enter
+plain decimal numbers between `0` and `999,999,999,999` inclusive, with at most
+12 integer digits and two digits after the decimal point. Scientific notation
+is rejected. Thousands separators are optional and must be correctly grouped
+(for example, `100,000.25`). Blank optional bounds remain supported. Keep the
+lower bound below the upper bound when both are populated. An age range of
+`18` to `65` means 18 through under 65. Fill
+conditional formula names when selecting a Formula determination or rounding
+rule; those Fast Formulas must already exist in the target.
+
+The template has no Benefit Groups or Benefit Balances setup tab. A supported
+`Benefit Groups` criterion references a group already in the target; the
+Compensation and Hours Worked tabs likewise reference existing balances. The
+workbook does not create those dependencies. Populated Benefit Groups or Benefit
+Balances setup tabs are rejected; use their dedicated setup skills instead.
+See the [detailed contracts](#derived-factors)
+for required and conditional fields before choosing a source or formula rule.
+
+### Check before handing over the workbook
+
+Check that every remaining example row is intentional, profile details appear
+only at the beginning of each profile, and every criterion has a supported
+label, value, valid Sequence where required, and deliberate Exclude choice.
+Check referenced factor names, postal ranges, service areas, and target setup
+dependencies. Save the completed `.xlsx` copy and provide its full path or
+upload it. Validation and a package preview follow; providing the workbook
+does not approve import. Profile-to-plan/rate/template associations and evidence
+of correct eligibility outcomes require their own setup and verification.
+
+Oracle's [Eligibility Profiles documentation](https://docs.oracle.com/en/cloud/saas/human-resources/faibf/eligibility-profiles.html)
+explains prerequisite setup, sequence, inclusion/exclusion, and multiple-criteria
+behavior. Its [examples](https://docs.oracle.com/en/cloud/saas/human-resources/faibf/examples-of-eligibility-profiles.html)
+illustrate plan and compensation rules. The current workbook has a narrower
+criterion contract than the UI. All 12 active profile Assignment to Use choices
+are supported; choose the one required by the consuming product. Accepting a
+Profile Usage does not configure downstream associations or prove that the
+selected assignment scope meets that product's requirements.
+
+<a id="ui-criteria-coverage"></a>
+
+## UI criteria coverage
+
+The participant UI source inventory was checked on 2026-10-12; workbook
+coverage was refreshed on 2026-10-14. This is not a live tenant screen review.
+`Participant Eligibility` contains 11 sample
+profiles, 115 criterion rows, and **32 distinct criterion types**. The converter
+supports **32 distinct types**, all of which now have sample rows. The source
+defines **65 criterion tabs**, leaving **33 unsupported by this converter**.
+Aliases count as one type. All six derived-factor types have both sample
+criteria and definition tabs. The updated sample covers every converter-supported type, but is not a
+complete inventory of UI capabilities or a validated design for a target.
+
+`Sample` means at least one row exists in Participant Eligibility. `Missing
+example` means the converter supports that type and a user may add a row using
+the workbook label. `Unsupported` means neither a sample row nor conversion
+support exists; use a separately supported setup route or extend and validate
+the converter before preparing an import for that criterion. Do not insert
+unsupported placeholder criteria into a workbook intended for import.
+
+| UI category | UI criterion | Workbook label | Coverage |
+| --- | --- | --- | --- |
+| Personal | Gender | Gender | Sample |
+| Personal | Person Type | Person Type | Sample |
+| Personal | Disabled | Disabled | Sample |
+| Personal | Uses Tobacco | Tobacco Use | Sample |
+| Personal | Service Areas | Service Area / Service Areas | Sample |
+| Personal | Home Location | — | Unsupported |
+| Personal | Postal Code Ranges | Postal Code Range / Postal Code Ranges | Sample |
+| Personal | Opted for Medicare | — | Unsupported |
+| Personal | Leave of Absence | — | Unsupported |
+| Personal | Termination Reason | Termination Reason | Sample |
+| Personal | Qualification | — | Unsupported |
+| Personal | Competency | — | Unsupported |
+| Personal | Marital Status | Marital Status | Sample |
+| Personal | Religion | Religion | Sample |
+| Employment | Assignment Status | Assignment Status | Sample |
+| Employment | Hourly or Salaried | Hourly or Salaried | Sample |
+| Employment | Assignment Category | Assignment Category | Sample |
+| Employment | Grade | — | Unsupported |
+| Employment | Job | — | Unsupported |
+| Employment | Position | — | Unsupported |
+| Employment | Payroll | — | Unsupported |
+| Employment | Salary Basis | Salary Basis | Sample |
+| Employment | Department | Department | Sample |
+| Employment | Legal Entities | Legal Employer | Sample |
+| Employment | Performance Rating | — | Unsupported |
+| Employment | Quartile in Range | Quartile in Range | Sample |
+| Employment | Work Location | — | Unsupported |
+| Employment | Range of Scheduled Hours | — | Unsupported |
+| Employment | People Manager | People Manager | Sample |
+| Employment | Job Function | Job Function | Sample |
+| Employment | Job Family | Job Family | Sample |
+| Employment | Hire Date | — | Unsupported |
+| Employment | Probation Period | — | Unsupported |
+| Employment | Business Unit | Business Unit | Sample |
+| Derived Factors | Age | Age | Sample |
+| Derived Factors | Length of Service | Length of Service | Sample |
+| Derived Factors | Compensation | Compensation | Sample |
+| Derived Factors | Hours Worked | Hours Worked | Sample |
+| Derived Factors | Full-Time Equivalent | Full-Time Equivalent | Sample |
+| Derived Factors | Combined Age and Length of Service | Age and Service / Combined Age and Length of Service | Sample |
+| Other | Benefit Groups | Benefit Groups | Sample |
+| Other | Continuing Participation (conditional) | — | Unsupported |
+| Other | Health Coverage Selected | — | Unsupported |
+| Other | Participation in Another Plan | — | Unsupported |
+| Other | Formula | Formula | Sample |
+| Other | Total Coverage Volume (conditional) | — | Unsupported |
+| Other | Total Participants (conditional) | — | Unsupported |
+| Other | User-Defined Criteria | — | Unsupported |
+| Related Coverage | Covered by Another Plan | — | Unsupported |
+| Related Coverage | Covered by Another Plan in Program | — | Unsupported |
+| Related Coverage | Covered by Another Plan Type in Program | — | Unsupported |
+| Related Coverage | Covered by Another Program | — | Unsupported |
+| Related Coverage | Dependent Eligible for Another Plan Type in Program | — | Unsupported |
+| Related Coverage | Eligible for Another Plan | — | Unsupported |
+| Related Coverage | Eligible for Another Plan Type in Program | — | Unsupported |
+| Related Coverage | Enrolled in Another Option in Plan | — | Unsupported |
+| Related Coverage | Enrolled in Another Plan | — | Unsupported |
+| Related Coverage | Enrolled in Another Plan in Program | — | Unsupported |
+| Related Coverage | Enrolled in Another Plan Type in Program | — | Unsupported |
+| Related Coverage | Enrolled in Another Program | — | Unsupported |
+| Related Coverage | Other Coverage | — | Unsupported |
+| Labor Relations | Bargaining Unit | Bargaining Unit | Sample |
+| Labor Relations | Labor Union Member | Labor Union Member | Sample |
+| Labor Relations | Union | Union | Sample |
+| Labor Relations | Collective Agreement | Collective Agreement | Sample |
+
+The three conditional Other tabs render only when `pProduct` is null or
+`AAAAA`; Related Coverage renders only when `pProduct` is null or `BNFT`.
+Counts describe the union of tabs in source, not 65 tabs guaranteed visible in
+every product context. Dependent-profile-specific criteria are outside this
+participant workbook review. The current public guide omits Opted for Medicare
+and the three conditional Other tabs; the local source establishes those
+additional entries. Recheck visibility for the intended product and release
+before using this inventory as a tenant-specific checklist.
+
+Evidence used for the comparison:
+
+- UI categories, region bindings, and render conditions:
+  `fusionapps/hcm/components/hcmBenefits/eligibility/ui/public_html/oracle/apps/hcm/eligibility/ui/page/EligibilityProfileMainPF.jsff`
+  in the local ADE source view; English labels from the associated resource
+  bundles and the [current Oracle guide](https://docs.oracle.com/en/cloud/saas/human-resources/faibf/eligibility-profiles.html).
+- Converter labels and aliases: `CRITERION_SPECS` in
+  `../scripts/eligibility.py` (`excel_to_plan_copy_xml` component), plus
+  `eligibility-contracts.json` lookup declarations.
+- Sample presence: actual populated criterion rows in
+  [Fusion_Elpro_Setup.xlsx](Fusion_Elpro_Setup.xlsx), not a list inferred from
+  the converter's support table or XML structural samples.
 
 <a id="eligibility-profiles"></a>
 
@@ -45,6 +283,10 @@ Use `scripts/eligibility.py convert-profiles` to convert the human-readable elig
 - The bundled Oracle-exported sample at `assets/plan-copy/BEN_ELIGY_PRFL.xml`. It contains a real `EligibilityProfileVORow`; a staging-only placeholder is not a conversion template.
 - The selected target environment's OAuth properties and token cache. Lookup values are resolved from the HTTPS origin in `restBaseUrl` before the output file is written.
 
+Use `Quartile in Range` and `People Manager`, matching the UI and updated
+workbook. Earlier labels `Quartile in Grade` and `Manager` are still accepted
+as aliases for the same criteria; XML element names and lookup codes are unchanged.
+
 Continuation rows may leave the profile columns blank and add another criterion to the preceding profile.
 Sequence is required and must be positive for every supported criterion except Marital Status, whose Plan Copy row has no sequence element.
 
@@ -55,9 +297,9 @@ Sequence is required and must be positive for every supported criterion except M
 | Status | Active / Inactive | A / I |
 | Profile Type | Participant | PRTP |
 | Profile Usage | Enabled `BEN_BNFT_CAGR_PRTN` product name or code; see below | Corresponding product code, preserved without substituting BNFT |
-| Assignment to Use | Any assignment - enterprise | ANE |
-| Criteria | Assignment Status, Bargaining Unit, Business Unit, Hourly or Salaried, Job Function, Labor Union Member, Legal Employer, Marital Status, Manager, Religion, Union | Corresponding sample `*CriteriaVO` structure |
-| Criteria | Tobacco Use, Gender, Disabled, Termination Reason, Assignment Category, Salary Basis, Quartile in Grade, Formula, Department | Corresponding sample `*CriteriaVO` structure |
+| Assignment to Use | All 12 active `BEN_ASMT_TO_USE` names or codes; see below | Corresponding code in `AsmtToUseCd`, without substituting ANE |
+| Criteria | Assignment Status, Bargaining Unit, Business Unit, Hourly or Salaried, Job Function, Labor Union Member, Legal Employer, Marital Status, People Manager, Religion, Union | Corresponding sample `*CriteriaVO` structure |
+| Criteria | Tobacco Use, Gender, Disabled, Termination Reason, Assignment Category, Salary Basis, Quartile in Range, Formula, Department | Corresponding sample `*CriteriaVO` structure |
 | Criteria | Job Family, Collective Agreement, Person Type | Corresponding V2 sample `*CriteriaV2VO` structure |
 | Criteria | Age, Compensation, Benefit Groups | `AgeCriteriaVO`, `CompensationCriteriaVO`, or `BenefitsGroupCriteriaVO` |
 | Criteria | Length of Service, Age and Service, Hours Worked, Full-Time Equivalent | Corresponding package-local derived-factor `*CriteriaVO` structure |
@@ -65,6 +307,43 @@ Sequence is required and must be positive for every supported criterion except M
 | Exclude | blank, N/No, Y/Yes | N or Y |
 | Person Type value | Exact active `UserPersonType` whose `SystemPersonType` is `EMP`, such as Employee | `UserPersonType` from the matched lookup row and `SystemPersonType` fixed by that row to EMP |
 | Tobacco Use value | Exact active `TOBACCO_USER` meaning, such as Cigar | Returned `LookupCode`, such as CIGAR |
+
+<a id="assignment-to-use-values"></a>
+
+#### Assignment to Use values
+
+These 12 active `BEN_ASMT_TO_USE` options were verified through the CPTCZMDQY
+`commonLookupsLOV` `LookupTypeFinder` on 2026-10-14. The converter accepts the
+display name or code, case-insensitively, with surrounding whitespace and dash
+variants normalized. `benefits relationship` is also accepted where the live
+label says `benefit relationship`, matching Oracle's documentation wording.
+Unknown or incomplete values fail during local workbook parsing before lookups.
+
+| Assignment to Use | Plan Copy `AsmtToUseCd` |
+| --- | --- |
+| Any assignment - benefit relationship | ANR |
+| Any assignment - enterprise | ANE |
+| Any assignment - legal employer | ANL |
+| Any assignment exclude inactive - enterprise | EIS |
+| Benefit nonworker assignment - benefit relationship | BAB |
+| Employee assignment only - benefit relationship | EAR |
+| Employee assignment only - enterprise | EAE |
+| Employee assignment only - legal employer | EAL |
+| Primary employee assignment only - benefit relationship | PAR |
+| Primary employee assignment only - enterprise | PAE |
+| Primary employee assignment only - legal employer | PAL |
+| Specific assignment | APS |
+
+Select the scope required by the consuming product; accepting a value is not
+evidence that it meets the business requirement. `Specific assignment` evaluates
+the assignment supplied at runtime, so verify the consumer's assignment context.
+Benefit-relationship and legal-employer choices have relationship prerequisites;
+enterprise/legal-employer scopes can include inactive assignments unless the
+chosen option or criteria exclude them. See Oracle's
+[assignment guidance](https://docs.oracle.com/en/cloud/saas/human-resources/faibf/types-of-assignments-you-can-use-in-eligibility-profiles.html).
+This table applies to the Participant Eligibility profile header, not the
+separate `Derived Factors - FTE` choice of `Primary Assignment` or
+`Sum of all assignments`.
 
 #### Supported Profile Usage products
 
@@ -201,7 +480,19 @@ within one Service Area block the package.
 Service Type resolution is read-only and uses
 `/fscmRestApi/resources/11.13.18.05/genericLookups`, finder
 `LookupTypeFinder;LookupType=BEN_PRDCT,ViewApplicationId=3`, nested
-`lookupCodes`, and active HCM lookup dates. The resolved `LookupCode` is
+`lookupCodes`, and active HCM lookup dates. REST framework 9 wraps expanded
+children as `lookupCodes.items`; legacy array responses remain supported.
+The resolver retains links in nested lookup responses and completes each wrapped
+child collection independently of the parent pages. It uses a returned child
+collection link, checks that it belongs to the selected target and lookup
+endpoint, and follows the child's own `offset`, `count`, and `hasMore` values.
+It never constructs a lookup identity or reuses a parent offset or finder for
+a child request. Missing or unsafe links, malformed paging metadata, empty
+nonterminal pages, or the page limit block resolution without caching partial
+rows. Enabled flags, effective dates, exact code/meaning matching, and ambiguity
+checks apply after all child pages have been read. This applies to `BEN_PRDCT`,
+`BEN_COMP_SRC`, and the other lookups using this resolver.
+The resolved `LookupCode` is
 written to `OrgUnitPrdct`; no database lookup or manually supplied code is
 accepted.
 
@@ -384,6 +675,26 @@ Use the selected target environment's OAuth properties and token cache:
 
 The sample is structural input and must not be overwritten. The generator creates neither a ZIP nor a checksum.
 
+### Current import entry point
+
+Imports now use the persistent native session documented in
+[Eligibility Profiles](../SKILL.md#submit-and-monitor-the-eligibility-plan-copy-import).
+Capture the workbook with `--interactive-session --input`, evaluate captured
+records, request the detailed native preview, and send approval with its current preview
+ID on that same connection. Do not run the historical saved-preview submission
+commands below. Native REST payloads and final-result verification remain the
+maintained contract; approval-file descriptions below are historical context.
+
+The Benefits-owned preview shows the target, effective date, each eligibility
+profile with its criterion count, and total setup
+records (including criteria and service-area postal-range associations). It
+uses captured data without rereading the workbook, repeating lookups, building
+a ZIP, or writing to Fusion. Render it verbatim with the unchanged core
+validation table and one final approval question. Show best-practice findings
+immediately before this preview; technical validation does not replace them.
+Do not display the per-object setup-count breakdown in the approval preview;
+retain the complete inventory internally for validation and approval integrity.
+
 <a id="import-and-recovery"></a>
 
 ## Eligibility Plan Copy REST Import
@@ -491,13 +802,21 @@ Only after a later standalone `approve`, rerun the identical command with:
 ZIP. It does not authorize a Fusion write by itself. The importer separately
 verifies the immutable preview and requires exact interactive approval.
 
-Do not rerun an approved command after a partial live failure. Preserve the
-Plan Copy ID, combined mapping/import request ID, stage, and raw statuses in
-internal recovery state. User-facing output shows the approved Plan Copy name,
-a `SUCCESS` or `ERROR` status derived from `MappingRequestStatus`, and, on
-failure, sanitized error details from `RequestLogs`; it does not display the
-internal IDs or ESS status. Resume or retry only through the purpose-built path
-and with the required approval.
+Plan Copy setup import is all-or-nothing. A confirmed application failure rolls
+back the imported setup changes; do not claim partially created supporting
+setup objects or require partial-setup reconciliation. Metadata rows, uploaded
+content and job/log records may remain without constituting imported setup.
+After the user corrects the workbook and requests retry, start a fresh native
+session using the updated source, validate it, show the best-practice findings
+and new core preview, and wait for a later contextual approval. Never reuse the
+failed session's approval or automatically resubmit a write.
+
+A timeout, connection loss or uncertain action response does not establish
+application failure or rollback. Preserve the Plan Copy and combined request
+identifiers, stage and last statuses internally; resolve the existing request
+through read-only tracking before considering a replacement. User-facing output
+shows the Plan Copy name, verified outcome and sanitized `RequestLogs` errors,
+not internal IDs or raw ESS statuses.
 
 ### Environment handling
 
@@ -513,6 +832,10 @@ the OAuth properties `restBaseUrl`; an explicit target override must match it.
   wait internally; it does not display them or submit a replacement request.
 - An unsuccessful combined request or any unresolved mapping is a failed import;
   there is no second `submitImport` action.
+- Confirmed Plan Copy application failure rolls back all imported setup changes.
+  A user-requested retry of corrected data needs fresh validation and approval,
+  not partial-setup reconciliation. Do not infer rollback from an uncertain
+  submission, timeout or unavailable final result.
 - A successful mapping/import ESS request does not override the Plan Copy parent.
   `ImportPlDesign=10` is a failed import; only `ImportPlDesign=12` is reported
   as success. A nonterminal or missing value is polled until the existing
@@ -584,7 +907,7 @@ These lookup codes are the main selectable value of the criterion.
 | Military Status | — | `YES_NO` | `MltryStatCd` |
 | Opted for Medicare | — | `YES_NO` | `OptdMdcrFlag` |
 | Other Coverage | — | `YES_NO` | `CoordBenNoCvgFlag` |
-| Quartile in Grade | — | `CMP_QUAR_IN_GRD` | `QuarInGradeCd` |
+| Quartile in Range | — | `CMP_QUAR_IN_GRD` | `QuarInGradeCd` |
 | Religion | `REL` | `PER_RELIGION` | `CritChar1` |
 | Student Status | — | `BEN_STUDENT_STATUS` | `StdntStatCd` |
 | Tobacco Use | — | `TOBACCO_USER` | `UsesTbcoFlag` |
@@ -988,8 +1311,10 @@ ID before querying. This is stronger than the old display string
 
 ## Eligibility profile best practices
 
-Use the 30 runtime review practices below. Internal numbering BP-01 through
-BP-30 identifies each check in import evaluation output.
+Use the 30 reusable practices in the canonical
+[Eligibility Profile Best Practices](../../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/eligibility-profiles-best-practices.md).
+Internal numbering BP-01 through BP-30 identifies each check in import
+evaluation output. The task-specific evaluation procedure remains below.
 
 ### How to evaluate an import
 
@@ -1020,11 +1345,18 @@ or migration. If that evidence is missing, say readiness is
 unverified and ask for it before claiming best-practice readiness. Do not label
 a successful import as proof that this requirement has been met.
 
-Present the approval preview and every review finding in the user-facing
-response before asking for import approval; links to saved artifacts are
-supplemental, not a substitute for showing their contents. Identify the exact
-target, operation, effective date, archive, profile inventory, setup-object
-counts, finding disposition, evidence, impact, and recommended action. State
+Present every review finding immediately before the detailed native approval
+preview in the same user-facing response that asks for import approval. Earlier
+progress updates, internal rule results, or artifact links alone are insufficient.
+Use a compact table with Profile / worksheet rows, Practice ID, Disposition,
+Evidence and impact, and Recommended action. Include applicable BEN-BP findings
+alongside BP-01–30 findings. Group repeated findings only while identifying all
+affected profiles/rows. If no recommendations were identified, state the scope
+reviewed and any checks still needing evidence, not an unsupported all-clear.
+The core Passed/None validation table describes technical import validation,
+not business or best-practice readiness. Identify the exact
+target, operation, effective date, archive, profile inventory, total setup
+records, finding disposition, evidence, impact, and recommended action. State
 when source provenance or expected-versus-actual eligibility test evidence is
 missing. Do not ask for approval when preview validation has failed.
 Do not silently edit, rename, merge, exclude, or change assignment options in
@@ -1036,200 +1368,39 @@ record that gap and recommend the appropriate follow-up.
 
 ### Runtime practices
 
-Eligibility Profiles provide a flexible way to define who qualifies for programs, plans, and processes, but thoughtful design is essential to keeping eligibility rules clear, reusable, and easy to maintain. This reference guide brings together practical best practices for designing, configuring, testing, and managing Eligibility Profiles It covers how to define target populations, select the appropriate profile usage and assignment, structure criteria and profile logic, and make effective use of seeded criteria, derived factors, user-defined criteria, and Fast Formulas. It also highlights important considerations for effective dating, profile reuse, validation, and ongoing maintenance. Whether you are creating a new eligibility rule or refining an existing configuration, these practices can help you build eligibility profiles that are easier to understand, validate, and manage over time.
+The practice definitions are maintained once in
+[the shared Benefits knowledge guide](../../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/eligibility-profiles-best-practices.md).
+The links below preserve existing practice anchors for prior references.
 
-| Design principle: Define the business population and rule first, then select the simplest configuration that represents it clearly. |
-| --- |
-
-#### Quick Reference
-
-| Best practice | What it means |
+| Practice | Canonical definition |
 | --- | --- |
-| Purpose | Define and reuse consistent rules that identify people or dependents who qualify for a business process or offering. |
-| Profile logic | Within one profile, multiple values of the same criterion type are OR; different criterion types are AND. |
-| Profile reuse | Reuse a common profile when the same business rule applies. Avoid duplicating equivalent criteria across profiles. |
-| Criteria selection | Use seeded criteria and derived factors first. Use user-defined criteria or Fast Formulas only when the requirement cannot be represented by standard functionality. |
-| Assignment | Choose the assignment to evaluate based on the consuming business process, especially for workers with multiple assignments. |
-| Validation | Test representative populations, boundaries, effective dates, and exception cases before activation or migration. |
-
-### 1. Start with the Business Rule
-
-<a id="bp-01"></a>
-
-1. Define the purpose and target population.  Clearly define the eligibility profile's business purpose, target population, profile usage, and expected outcome before adding criteria.
-
-<a id="bp-02"></a>
-
-2. Choose the correct profile usage.  Set the profile usage to the business process where it will be used, such as Benefits, Compensation, Performance, Goals, or Checklist. Use Global only when the same profile is intentionally shared across multiple business processes.
-
-<a id="bp-03"></a>
-
-3. Separate participant and dependent profiles.  Use participant profiles for employees or workers. Use dependent profiles only when evaluating spouses, children, or other eligible dependents for Benefits plans or plan types.
-
-<a id="bp-04"></a>
-
-4. Use reusable, criteria-based names.  Name the profile for the eligibility rule rather than the object that uses it, for example, Age 20-25 and Non-Tobacco User rather than Supplemental Life Plan Eligibility. Apply a consistent naming standard that identifies the population or rule, profile usage, participant or dependent type, and, were useful, the country, legislative group, or effective period. Avoid naming a reusable profile solely after one plan or program.
-
-<a id="bp-05"></a>
-
-5. Choose the correct assignment to evaluate.  Carefully select Assignment to Use based on the business process consuming the eligibility profile, particularly for workers with multiple assignments. For active employee Benefits programs, generally use the employee's primary assignment or the applicable Benefits relationship assignment. For profiles used outside Benefits, select the specific assignment option required by the consuming product. Avoid broad options such as Any Assignment - Enterprise unless the business requirement explicitly requires evaluation across all assignments. Evaluating unnecessary assignments can increase processing time and may produce unexpected eligibility results. Validate the selected assignment option using workers with primary, secondary, inactive, suspended, and Benefits-related assignments. Do not assume that the default assignment selection is appropriate for every use case.
-
-#### Example: A clear reusable rule
-
-Example business rule: Employees in Florida who are salaried and active as of the effective date qualify for a defined Benefits offering.
-
-The profile should express that rule through the appropriate participant criteria and effective-dated setup, rather than being named only for the plan that happens to consume it.
-
-### 2. Structure Profile Logic Carefully
-
-<a id="bp-06"></a>
-
-6. Use one profile when the criteria form one rule.  Use a single profile when the conditions form one eligibility rule.
-
-<a id="bp-07"></a>
-
-7. Use multiple profiles for alternative qualification paths.  Attach separate profiles when the object needs alternative paths, such as Executive employees OR employees in a specific bargaining unit. Separate profiles are also appropriate when rules need to be reused independently or when some profiles must be required and others optional.
-
-<a id="bp-08"></a>
-
-8. Understand AND OR behavior.  Within one profile, multiple values of the same criterion type are evaluated as OR; different criterion types are evaluated as AND. Example: (Toronto OR Ottawa) AND Full-time employee belongs naturally in one profile.
-
-<a id="bp-09"></a>
-
-9. Use Required and Optional deliberately.  When multiple profiles are attached, mark a profile as Required when every eligible participant must satisfy it. Participants must satisfy all required profiles. Optional profiles represent alternative qualification paths. When required and optional profiles are attached, the participant must satisfy all required profiles and at least one optional profile. When all attached profiles are optional, the participant must satisfy at least one. When only one profile is attached, the participant must satisfy that profile regardless of whether Required is selected.
-
-<a id="bp-10"></a>
-
-10. Confirm the consuming object's profile limit.  Before deciding between one or multiple profiles, confirm whether the target object supports multiple eligibility profiles. Some objects, including checklist tasks, variable rate and coverage profiles, total compensation statements, and absence types, accept only one profile; Benefits offerings, compensation plans, performance documents, goal plans, and absence plans can accept multiple profiles.
-
-#### Multiple-profile behavior
-
-| Configuration | Result |
-| --- | --- |
-| Required profiles | The participant must satisfy all required profiles. |
-| Required + optional | The participant must satisfy all required profiles and at least one optional profile. |
-| All optional | The participant must satisfy at least one optional profile. |
-| Single attached profile | The participant must satisfy the profile whether or not Required is selected. |
-
-### 3. Select Criteria at the Right Level
-
-<a id="bp-11"></a>
-
-11. Create prerequisites first.  Create and validate any derived factors, user-defined criteria, and Fast Formulas before building the eligibility profile that references them.
-
-<a id="bp-12"></a>
-
-12. Use seeded criteria first.  Use seeded criteria first for worker type, assignment status, legal employer, location, job, grade, hours, age, service, and dependent relationship.
-
-<a id="bp-13"></a>
-
-13. Use derived factors for supported calculations.  Use derived factors for age, length of service, compensation, hours worked, full-time equivalent, or age-and-service combinations rather than reproducing these calculations in formulas.
-
-<a id="bp-14"></a>
-
-14. Use user-defined criteria for organization-specific attributes.  Use user-defined criteria for reusable organization-specific attributes that seeded criteria and derived factors cannot represent. Document the source, data type, value set, null handling, ownership, and effective-dating behavior of the underlying data.
-
-<a id="bp-15"></a>
-
-15. Use Fast Formula only when necessary.  Use seeded eligibility criteria and derived factors before using a Fast Formula. Use a Fast Formula only when the required calculation, derived value, or business rule cannot be supported by standard eligibility functionality. Where practical, use no more than one eligibility Fast Formula in a profile. Consolidate closely related logic into one clearly documented formula with explicit return paths. Using multiple formulas in the same profile can make the combined outcome difficult to understand and may complicate testing, troubleshooting, and maintenance. When a formula is required, explicitly control every return path; document input values, defaults, null handling, and expected results; test the formula independently using the Fast Formula testing capability; test positive, negative, boundary, null-data, and effective-dated scenarios; and validate the final result through the eligibility profile evaluation UI and diagnostics.
-
-| Rule of thumb  Prefer the most standard representation that expresses the business rule clearly: seeded criterion, then derived factor, then user-defined criterion, and finally Fast Formula when required. |
-| --- |
-
-### 4. Keep Criteria Clear and Maintainable
-
-<a id="bp-16"></a>
-
-16. Choose inclusion or exclusion deliberately.  For each criterion type, use either included values or excluded values whenever possible. Avoid mixing included and excluded values for the same criterion type because the resulting population can be difficult to interpret, validate, and maintain. For example, if 100 jobs exist and 80 should be eligible, either include the 80 eligible jobs or exclude the 20 ineligible jobs. Choose the approach that uses fewer rows and produces the clearest rule. When values are included, values not listed are normally treated as ineligible. When values are excluded, the remaining values are normally treated as eligible. Clearly document the intended treatment of blank, null, inactive, and unmapped values.
-
-<a id="bp-17"></a>
-
-17. Use the simpler row set.  When inclusion and exclusion approaches produce the same population, choose the approach that requires fewer rows and is easier to understand. Do not reduce the number of rows at the expense of clarity or correctness.
-
-<a id="bp-18"></a>
-
-18. Document blank, null, inactive, and unmapped values.  Clearly define the intended treatment of missing or unmapped data so the profile behaves predictably as workforce data changes.
-
-<a id="bp-19"></a>
-
-19. Assign criterion sequence deliberately.  Assign criterion sequence numbers deliberately and consistently. The system uses sequence numbers to determine the evaluation order of criteria of the same type, which can also make logs and troubleshooting easier to interpret. Do not rely on sequence to replace correctly designed AND/OR logic.
-
-<a id="bp-20"></a>
-
-20. Minimize unnecessary criteria rows.  Design eligibility profiles using the smallest practical number of criteria rows. When inclusion and exclusion approaches produce the same population, use the approach that requires fewer rows and is easier to understand. Do not reduce the number of rows at the expense of clarity or correctness. The selected approach must remain understandable to administrators and produce deterministic results. Large or unnecessarily repetitive criteria sets can increase configuration effort, complicate diagnostic output, and add processing overhead during eligibility evaluation and event processing.
-
-### 5. Reuse, Placement, and Impact
-
-<a id="bp-21"></a>
-
-21. Search for an existing reusable profile before creating a new one.  Before creating a new profile, search for an existing reusable profile that represents the required population. Reuse common profiles for common rules such as active employment, legal employer, assignment status, location, job population, or service requirements.
-
-<a id="bp-22"></a>
-
-22. Avoid duplicating equivalent criteria.  Do not duplicate the same eligibility criteria across multiple profiles. Create reusable profiles for common rules such as active employment, legal employer, assignment status, location, job population, or service requirements and associate those profiles with the appropriate consuming objects rather than recreating the criteria. Duplication increases configuration and evaluation overhead, creates inconsistent results when one copy is changed and another is not, makes testing and troubleshooting more difficult, and increases the risk that different profiles represent what should be the same business rule. When reuse is not appropriate, document why a separate profile is required.
-
-<a id="bp-23"></a>
-
-23. Perform impact analysis before changing a shared profile.  Before changing, copying, or replacing an eligibility profile, identify all objects that currently consume it. Determine whether the proposed change applies to every consuming object. When only one consumer requires different behavior, create a separate profile rather than modifying the shared profile. Do not duplicate an existing profile solely to associate the same criteria with another object. Reuse common profiles whenever the same eligibility rule applies. Maintain a record of the profile's consuming objects and review downstream impact before promoting any change.
-
-<a id="bp-24"></a>
-
-24. Attach profiles at the highest appropriate reusable level.  Attach an eligibility profile at the highest appropriate reusable level after confirming inheritance, scope, and downstream impact. Do not repeat identical criteria in profiles attached at multiple levels. Define common population rules in separate reusable profiles and associate them with the applicable programs, plans, options, rates, tasks, or processes. For example, maintain a common active-employee profile separately rather than recreating the same active-assignment criteria in multiple plan-specific profiles. Before placing a shared profile, confirm whether the consuming object supports multiple profiles, whether the profile is required or optional, whether inherited eligibility applies, which effective date the consumer uses, and whether all consumers require the same rule.
-
-#### Before reusing or changing a profile, confirm
-
-All current consuming objects
-
-Whether the consuming object supports multiple profiles
-
-Whether each profile is Required or Optional
-
-Whether inherited eligibility applies
-
-Which effective date the consumer uses
-
-Whether all consumers require the same rule
-
-### 6. Test Before Activation or Migration
-
-<a id="bp-25"></a>
-
-25. Test by person, assignment, and effective date.  Test representative workers against the eligibility profile using the available Eligibility Evaluation UI and diagnostic tools. Validate the profile and criteria evaluated, the assignment selected for evaluation, the result of each criterion, inclusion and exclusion outcomes, blank, null, and unmapped-value behavior, derived-factor results, Fast Formula results, and the final eligibility determination. Use the generated eligibility logs and diagnostics to determine whether an unexpected result is caused by profile logic, assignment selection, source data, effective dating, derived factors, or formula behavior. Test each Fast Formula independently before validating it through the eligibility profile.
-
-<a id="bp-26"></a>
-
-26. Test boundary and lifecycle conditions.  Test null or missing data, exact age and service boundaries, hires, rehires, transfers, terminations, future-dated changes, multiple assignments, and dependents aging out, not only straightforward eligible and ineligible cases.
-
-<a id="bp-27"></a>
-
-27. Validate effective-dated behavior.  Confirm the effective date used by the consuming process before testing or changing a profile. Test the profile before, on, and after the effective date of relevant worker, assignment, organizational, or dependent changes. Avoid overwriting an existing rule when a future-dated rule or separate profile is required.
-
-<a id="bp-28"></a>
-
-28. Test formulas independently when used.  When a formula is required, explicitly control every return path; document input values, defaults, null handling, and expected results; test the formula independently using the Fast Formula testing capability; test positive, negative, boundary, null-data, and effective-dated scenarios; and validate the final result through the eligibility profile evaluation UI and diagnostics.
-
-<a id="bp-29"></a>
-
-29. Record expected and actual results.  Do not activate or migrate an eligibility profile until expected results have been documented, tested, and approved. Use the eligibility evaluation UI, generated logs, and available diagnostics to validate eligible and ineligible participants, included and excluded populations, primary and secondary assignments, multiple-assignment workers, null, blank, and unmapped values, boundary conditions, hires, rehires, transfers, and terminations, future-dated changes, dependent scenarios, Fast Formula results, and effective dates before, on, and after a relevant change. Record the expected and actual outcome for each test case. Resolve unexplained differences before activating or migrating the profile.
-
-#### Validation checklist
-
-| Area | What to validate |
-| --- | --- |
-| Population | Eligible and ineligible participants are confirmed. |
-| Assignments | Primary, secondary, inactive, suspended, and Benefits-related assignments are covered as applicable. |
-| Data values | Included, excluded, blank, null, inactive, and unmapped values are tested. |
-| Boundaries | Relevant age, service, effective-date, and other threshold boundaries are tested. |
-| Lifecycle | Hires, rehires, transfers, terminations, future-dated changes, and dependent scenarios are covered as applicable. |
-| Diagnostics | Eligibility evaluation output and available logs/diagnostics explain the final determination. |
-
-### 7. Document Ownership and Design Intent
-
-<a id="bp-30"></a>
-
-30. Maintain design documentation.  Record the business owner, functional owner, profile usage, consuming objects, criteria logic, formula names, derived factors, assumptions, effective dates, test cases, and change history. This is particularly important for reusable and formula-based profiles.
-
-| Customer-ready outcome A well-designed Eligibility Profile makes the intended population easy to explain, the configuration easy to validate, and the rule safe to reuse as business requirements evolve. |
-| --- |
-
-Oracle Benefits | Eligibility Profiles Best Practices
+| <a id="bp-01"></a>BP-01 | [Read practice 1](../../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/eligibility-profiles-best-practices.md#bp-01) |
+| <a id="bp-02"></a>BP-02 | [Read practice 2](../../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/eligibility-profiles-best-practices.md#bp-02) |
+| <a id="bp-03"></a>BP-03 | [Read practice 3](../../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/eligibility-profiles-best-practices.md#bp-03) |
+| <a id="bp-04"></a>BP-04 | [Read practice 4](../../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/eligibility-profiles-best-practices.md#bp-04) |
+| <a id="bp-05"></a>BP-05 | [Read practice 5](../../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/eligibility-profiles-best-practices.md#bp-05) |
+| <a id="bp-06"></a>BP-06 | [Read practice 6](../../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/eligibility-profiles-best-practices.md#bp-06) |
+| <a id="bp-07"></a>BP-07 | [Read practice 7](../../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/eligibility-profiles-best-practices.md#bp-07) |
+| <a id="bp-08"></a>BP-08 | [Read practice 8](../../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/eligibility-profiles-best-practices.md#bp-08) |
+| <a id="bp-09"></a>BP-09 | [Read practice 9](../../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/eligibility-profiles-best-practices.md#bp-09) |
+| <a id="bp-10"></a>BP-10 | [Read practice 10](../../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/eligibility-profiles-best-practices.md#bp-10) |
+| <a id="bp-11"></a>BP-11 | [Read practice 11](../../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/eligibility-profiles-best-practices.md#bp-11) |
+| <a id="bp-12"></a>BP-12 | [Read practice 12](../../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/eligibility-profiles-best-practices.md#bp-12) |
+| <a id="bp-13"></a>BP-13 | [Read practice 13](../../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/eligibility-profiles-best-practices.md#bp-13) |
+| <a id="bp-14"></a>BP-14 | [Read practice 14](../../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/eligibility-profiles-best-practices.md#bp-14) |
+| <a id="bp-15"></a>BP-15 | [Read practice 15](../../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/eligibility-profiles-best-practices.md#bp-15) |
+| <a id="bp-16"></a>BP-16 | [Read practice 16](../../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/eligibility-profiles-best-practices.md#bp-16) |
+| <a id="bp-17"></a>BP-17 | [Read practice 17](../../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/eligibility-profiles-best-practices.md#bp-17) |
+| <a id="bp-18"></a>BP-18 | [Read practice 18](../../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/eligibility-profiles-best-practices.md#bp-18) |
+| <a id="bp-19"></a>BP-19 | [Read practice 19](../../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/eligibility-profiles-best-practices.md#bp-19) |
+| <a id="bp-20"></a>BP-20 | [Read practice 20](../../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/eligibility-profiles-best-practices.md#bp-20) |
+| <a id="bp-21"></a>BP-21 | [Read practice 21](../../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/eligibility-profiles-best-practices.md#bp-21) |
+| <a id="bp-22"></a>BP-22 | [Read practice 22](../../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/eligibility-profiles-best-practices.md#bp-22) |
+| <a id="bp-23"></a>BP-23 | [Read practice 23](../../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/eligibility-profiles-best-practices.md#bp-23) |
+| <a id="bp-24"></a>BP-24 | [Read practice 24](../../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/eligibility-profiles-best-practices.md#bp-24) |
+| <a id="bp-25"></a>BP-25 | [Read practice 25](../../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/eligibility-profiles-best-practices.md#bp-25) |
+| <a id="bp-26"></a>BP-26 | [Read practice 26](../../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/eligibility-profiles-best-practices.md#bp-26) |
+| <a id="bp-27"></a>BP-27 | [Read practice 27](../../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/eligibility-profiles-best-practices.md#bp-27) |
+| <a id="bp-28"></a>BP-28 | [Read practice 28](../../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/eligibility-profiles-best-practices.md#bp-28) |
+| <a id="bp-29"></a>BP-29 | [Read practice 29](../../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/eligibility-profiles-best-practices.md#bp-29) |
+| <a id="bp-30"></a>BP-30 | [Read practice 30](../../../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/eligibility-profiles-best-practices.md#bp-30) |

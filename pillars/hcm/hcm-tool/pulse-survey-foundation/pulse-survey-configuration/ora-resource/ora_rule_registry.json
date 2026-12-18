@@ -1,0 +1,316 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "CUSTOM_PULSE_SURVEY_CONFIGURATION",
+      "task_name": "Pulse Survey Configuration",
+      "start_node": "CHKT.APPLY_DEFAULTS",
+      "nodes": [
+        {
+          "id": "CHKT.APPLY_DEFAULTS",
+          "node_type": "step",
+          "sequence": 5,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "CHKT.RESOLVE_CATEGORY",
+            "invalid": "CHKT.HANDLE_ISSUE"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Before resolving and validating a parent or child Checklist request",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 52
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CHKT.RESOLVE_CATEGORY",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "CHKT.RESOLVE_SUBCATEGORY",
+            "not_found": "CHKT.HANDLE_ISSUE",
+            "ambiguous": "CHKT.HANDLE_ISSUE",
+            "lookup_contract_incomplete": "CHKT.HANDLE_ISSUE"
+          },
+          "prerequisites": [
+            "CHKT.APPLY_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Before validating a parent-level Checklist Template request",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 34
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CHKT.RESOLVE_SUBCATEGORY",
+          "node_type": "step",
+          "sequence": 11,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "CHKT.RESOLVE_TEMPLATE_STATUS",
+            "invalid": "CHKT.HANDLE_ISSUE",
+            "not_found": "CHKT.HANDLE_ISSUE",
+            "ambiguous": "CHKT.HANDLE_ISSUE",
+            "lookup_contract_incomplete": "CHKT.HANDLE_ISSUE"
+          },
+          "prerequisites": [
+            "CHKT.RESOLVE_CATEGORY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every parent-level Checklist Template create or update request",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 35
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CHKT.RESOLVE_TEMPLATE_STATUS",
+          "node_type": "step",
+          "sequence": 12,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "CHKT.RESOLVE_CHILD_TASK_LOVS",
+            "not_found": "CHKT.HANDLE_ISSUE",
+            "ambiguous": "CHKT.HANDLE_ISSUE",
+            "lookup_contract_incomplete": "CHKT.HANDLE_ISSUE"
+          },
+          "prerequisites": [
+            "CHKT.RESOLVE_SUBCATEGORY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Before validating a parent-level Checklist Template request",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 36
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CHKT.RESOLVE_CHILD_TASK_LOVS",
+          "node_type": "step",
+          "sequence": 15,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "CHKT.RESOLVE_SCHEDULE_LOVS",
+            "invalid": "CHKT.HANDLE_ISSUE",
+            "not_found": "CHKT.HANDLE_ISSUE",
+            "ambiguous": "CHKT.HANDLE_ISSUE",
+            "lookup_contract_incomplete": "CHKT.HANDLE_ISSUE"
+          },
+          "prerequisites": [
+            "CHKT.RESOLVE_TEMPLATE_STATUS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Before validating a child Checklist Task request",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 37
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CHKT.RESOLVE_SCHEDULE_LOVS",
+          "node_type": "step",
+          "sequence": 16,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "CHKT.VALIDATE_INPUT",
+            "no_schedule": "CHKT.VALIDATE_INPUT",
+            "invalid": "CHKT.HANDLE_ISSUE",
+            "lookup_contract_incomplete": "CHKT.HANDLE_ISSUE"
+          },
+          "prerequisites": [
+            "CHKT.RESOLVE_CHILD_TASK_LOVS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "For a Checklist schedule, resolve Repeat Type, Number of Runs per Period, and End Recurrence; when Repeat Type is week, also resolve Repeats On Day; when it is year, also resolve Repeat in Month; when it is calendar month or year and monthly option 2 is selected, resolve Week of the Month and Day of the Week to their returned LookupCodes",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 38
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CHKT.VALIDATE_INPUT",
+          "node_type": "step",
+          "sequence": 20,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "CHKT.CHECK_DEPENDENCIES",
+            "invalid": "CHKT.HANDLE_ISSUE"
+          },
+          "prerequisites": [
+            "CHKT.RESOLVE_SCHEDULE_LOVS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Before preview, upload, or initiation",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 57
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CHKT.CHECK_DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "CHKT.ENFORCE_ROUTE",
+            "blocked": "CHKT.HANDLE_ISSUE"
+          },
+          "prerequisites": [
+            "CHKT.VALIDATE_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "After source validation",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 30
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CHKT.ENFORCE_ROUTE",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "compliant": "CHKT.DONE_VALIDATED",
+            "blocked": "CHKT.HANDLE_ISSUE"
+          },
+          "prerequisites": [
+            "CHKT.CHECK_DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Before an import preview or submission",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 22
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CHKT.HANDLE_ISSUE",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "handled": "CHKT.RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Any validation, dependency, route, approval, or process issue",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 57
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CHKT.RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 60,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "A blocking issue was classified and disclosed",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 58
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CHKT.DONE_VALIDATED",
+          "node_type": "terminal",
+          "sequence": 70,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "CHKT.ENFORCE_ROUTE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Combined Checklist source is validated and ready for one Data Loader call",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 59
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

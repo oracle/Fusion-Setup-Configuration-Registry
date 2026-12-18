@@ -7,13 +7,13 @@ pillar: "HCM"
 type: "import"
 execution_mode: "hybrid"
 owner_team: "HCM Benefits Configuration pillar team"
-version: "0.5.0"
+version: "0.6.0"
 inputs:
   - "implementation_objective"
   - "project_context"
   - "fusion_environment_context"
   - "effective_date"
-  - "carrier_id"
+  - "carrier_name"
   - "extract_type"
   - "transmit"
   - "ess_execution_options"
@@ -60,10 +60,21 @@ side_effects:
   - "After explicit approval, submits one confirmed Benefits Extract ESS request through core.fusion-api.ess-job-submitter."
   - "Polls the submitted or explicitly supplied ESS request until terminal status or the approved timeout."
 required_privileges:
+  - "Fusion privileges to read benefitPlanCarriers and the required lookup values."
   - "Fusion privileges to submit and monitor the confirmed Benefits Extract scheduled process."
 ---
 
 # Benefits Extract
+
+## Shared Benefits Knowledge
+
+For requirements, design or validation guidance, read the applicable checks in
+[Benefits base practices](../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/benefits-base-practices.md) and use the
+[Benefits reference index](../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/reference.md) for Oracle sources.
+Select practices relevant to this task; record findings with their IDs and
+supporting evidence in the task's existing output when applicable. Shared
+knowledge is advisory: retain this skill's implemented scope, validation,
+execution route and approval gates. Placeholder capabilities remain unsupported.
 
 ## Purpose
 
@@ -98,7 +109,7 @@ these parameters in this order in `requestParameters`; do not renumber them.
 | User input | Scheduler parameter | Type | Payload value |
 |---|---|---|---|
 | Effective Date | `submit.argument2` | `STRING` | Parsed then formatted as `YYYY-MM-DD` |
-| Carrier ID | `submit.argument1` | `STRING` | Supplied Carrier ID |
+| Carrier ID | `submit.argument1` | `STRING` | Carrier ID derived from the exact Carrier Name match |
 | Extract Type | `submit.argument4` | `STRING` | Resolved `BEN_EXT_TYP` LookupCode |
 | Transmit | `submit.argument5` | `STRING` | Resolved `BEN_YES_NO` LookupCode |
 
@@ -123,6 +134,45 @@ remove, renumber, or override them:
   ]
 }
 ```
+
+## Carrier Name Resolution
+
+For a new submission, require `carrier_name` (Carrier Name). Derive `carrier_id`
+through `core.fusion-api.rest-api-client` using a read-only GET of
+`/hcmRestApi/resources/latest/benefitPlanCarriers`. Carrier Name is a resolution
+input, not an additional Scheduler parameter; the ESS payload still contains
+exactly the four parameters above.
+
+Match the supplied Carrier Name exactly against the returned `Name` field,
+including case and whitespace. Do not trim, normalize, use partial matches, or
+select the first result. Follow the resource's pagination through the shared
+REST client before concluding that the exact match is unique or absent. A
+server-side filter may narrow the results only when its syntax is confirmed;
+still verify exact equality against the returned `Name`.
+
+Require exactly one matching carrier and a nonblank carrier identifier confirmed
+by the selected environment's resource metadata. Convert that identifier to a
+`STRING` as `carrier_id` for `submit.argument1`. Never substitute the carrier
+name or infer an identifier field from another resource. `carrier_id` is an
+internal derived value, not a user input. Never ask the user for Carrier ID or
+accept a supplied ID as an override; derive it only from Carrier Name.
+
+Treat an empty service response, an empty `items` collection, no exact match,
+multiple exact matches, a missing `Name` or carrier identifier, an unconfirmed
+identifier field, or incomplete pagination as a blocker. Record a
+`catalog_or_metadata_mismatch` diagnostic and stop before payload approval or
+submission. A failed REST request is also a blocker; preserve its auth/authz,
+transport/environment, or Fusion API failure classification. Do not fall back
+to user input for Carrier ID, cached carrier data, another endpoint, or a guessed value.
+
+Retain the supplied Carrier Name, matched `Name`, confirmed identifier field,
+resolved `carrier_id`, and source resource in the redacted preflight artifact.
+
+Source boundary: the requested `benefitPlanCarriers` resource was not listed in
+Oracle's current public [HCM REST endpoint index](https://docs.oracle.com/en/cloud/saas/human-resources/farws/rest-endpoints.html)
+when checked against the latest available HCM release (26D). The resource path
+and `Name` match rule are user-specified; confirm the identifier field from the
+selected environment's metadata through the shared REST client before use.
 
 ## Lookup-code Resolution
 
@@ -152,7 +202,8 @@ that includes:
 
 1. scheduled-job name `Extract Benefits Data`;
 2. the fixed job definition ID, application `EarHcmEss`, and product `BEN`;
-3. each business input, its Scheduler parameter name, `STRING` type, resolved
+3. Carrier Name and its exact-match carrier resolution evidence, plus each
+   Scheduler business value, its parameter name, `STRING` type, resolved
    payload value, and ordinal position; and
 4. the resolved `requestParameters` list in that confirmed ordinal order.
 
@@ -163,22 +214,25 @@ it does not infer Benefits business defaults or parameter mappings.
 ## Preflight and Approval
 
 Before a new request, require an initialized project workspace with active Run
-Book control, target-environment identity, resolved Effective Date, Carrier ID,
-Extract Type, and Transmit values, and privileges to submit and monitor
+Book control, target-environment identity, Carrier Name, resolved Effective
+Date, Carrier ID, Extract Type, and Transmit values, and privileges to submit and monitor
 `Extract Benefits Data`.
 
-Validate that every supplied business value maps once to a confirmed Scheduler
-parameter. Resolve Extract Type and Transmit to their verified LookupCodes
-before building the payload, and serialize Effective Date as `YYYY-MM-DD`.
+Validate that every supplied business value maps once through its declared
+resolution to a confirmed Scheduler parameter. Resolve Carrier Name to Carrier
+ID first without requesting Carrier ID from the user. Resolve Extract Type and Transmit
+to their verified LookupCodes before building the payload, and serialize
+Effective Date as `YYYY-MM-DD`.
 Reject unknown, omitted required, duplicate, out-of-order, or unresolved
 parameters. Build one immutable payload with the fixed Scheduler contract and
 review it with the environment, job name, application, product, ordered
-parameters, poll interval, timeout, and artifact destination.
+parameters, Carrier Name resolution evidence, poll interval, timeout, and
+artifact destination.
 
 Obtain explicit approval immediately before submission. Approval for setup,
 another extract, a prior request, or a plan does not approve a new ESS POST.
-Any change to the environment, job contract, parameter values, or polling
-options invalidates the review.
+Any change to the environment, Carrier Name or its resolved ID, job contract,
+parameter values, or polling options invalidates the review.
 
 ## Submission and Terminal-status Tracking
 
@@ -202,6 +256,11 @@ new submission.
 
 ## Failure Handling
 
+- Missing Carrier Name is an `input_validation` blocker; request Carrier Name
+  from the user, never Carrier ID. Empty carrier data, missing or ambiguous exact
+  matches, unresolved identifiers, and incomplete pagination are
+  `catalog_or_metadata_mismatch` blockers. Record the diagnostic and stop before
+  approval or submission; never ask for Carrier ID to bypass a blocked lookup.
 - An invalid/ambiguous Effective Date or failed/ambiguous lookup-code resolution
   is an `input_validation` or `catalog_or_metadata_mismatch` failure. Record it
   and stop before approval or submission.

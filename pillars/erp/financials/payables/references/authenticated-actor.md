@@ -75,14 +75,31 @@ retain their standard Fusion actor gate and existing approval requirements.
 
 ## Selected execution paths
 
-| Operation | Required entry point |
-| --- | --- |
-| Standard Fusion Lookup or Profile REST reads | [Guarded REST](../scripts/guarded_rest.py), wrapping the unchanged public Core client. Initial and refreshed tokens pass the gate before each business request. Retain the first account for later invocations. |
-| Lookup BOSS taxonomy reference | Guarded REST with --reference-service boss uses the bounded read exception above; Fusion scope verifies selfDetails and boss_scope reads taxonomy. No BOSS actor identity or mutation authorization is inferred. |
-| Profile configured-value writes | The same guarded REST in-process entry point with the exact approved actor and explicit token. Preserve Core's body, scope, approval and single-submission behavior. |
-| Lookup type writes and supported non-view-200 code creates | The existing [Lookup write preflight](../manage-payables-lookups/scripts/write_transport.py) with `actor_gate`, selected `properties` and `access_token`. The gate must name the approved actor; the request must carry exactly that token and target origin. |
-| Task exports | [Guarded export](../scripts/guarded_task_export.py), which checks the token before task discovery and verifies the same context at creation, polling and download boundaries. Supply `--expected-username` when the workflow has selected or already resolved the account. |
-| Lookup view-200 FSM preflight, upload/initiation and status | [Guarded Data Loader](../scripts/guarded_data_loader.py), following the native Core workflow and its exact-artifact approval. Every initial, explicit or refreshed session token is verified before a business request. The approved preflight binds the acting account. |
+- **Standard Fusion Lookup or Profile REST reads.** Use
+  [Guarded REST](../scripts/guarded_rest.py) with the public Core client.
+  Initial and refreshed tokens pass the gate before each business request.
+  Retain the first account for later invocations.
+- **Lookup BOSS taxonomy reference.** Use Guarded REST with
+  `--reference-service boss` and the bounded read exception above.
+  Fusion scope verifies `selfDetails` and `boss_scope` reads taxonomy.
+  Do not infer BOSS actor identity or permission to mutate.
+- **Payables lookup-type text PATCH.** Core Apps Common Lookups uses the
+  guarded REST in-process entry point with the approved parent request,
+  exact actor and explicit token. See
+  [parent PATCH](../manage-payables-lookups/references/parent-patch.md).
+- **Profile configured-value writes.** Use the same guarded REST in-process
+  entry point with the exact approved actor and explicit token. Preserve
+  Core's body, scope, approval and single-submission behavior.
+- **Task exports.** Use [Guarded export](../scripts/guarded_task_export.py).
+  It checks the token before task discovery and verifies the same context
+  at creation, polling and download. Supply `--expected-username` when the
+  workflow has selected or resolved the account.
+- **Lookup view-200 FSM preflight, upload, initiation and status.** Use
+  [Guarded Data Loader](../scripts/guarded_data_loader.py) with the native Core
+  workflow and its exact-artifact approval. Verify every initial, explicit
+  or refreshed session token before a business request. The retained preflight
+  binds the acting account for file-based approval. With interactive approval,
+  the authenticated Core session binds the account for preview and submission.
 
 Run adapters in a dedicated single-threaded process. They restore wrapped public
 entry points on success and failure. They do not authorize an action, broaden

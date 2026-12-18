@@ -23,7 +23,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 151
+            "line": 204
           },
           "readiness": {
             "status": "ready",
@@ -45,11 +45,11 @@
             "FF.VALIDATE_INPUT"
           ],
           "on_failure": "stop",
-          "applies_when": "Validated Fast Formula request with an explicit formula type and legislative scope",
+          "applies_when": "Validated Fast Formula MERGE request with formula type and legislative scope, or DELETE request with a target identity and intended scope",
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 61
+            "line": 64
           },
           "readiness": {
             "status": "ready",
@@ -71,11 +71,11 @@
             "FF.RESOLVE_DEPENDENCIES"
           ],
           "on_failure": "stop",
-          "applies_when": "A Fast Formula Type or Legislative Data Group reference or LOV-style value requires validation or resolution",
+          "applies_when": "HDL metadata, a DELETE target, or a Fast Formula Type or Legislative Data Group reference requires validation or resolution",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 96
+            "line": 115
           },
           "readiness": {
             "status": "ready",
@@ -97,11 +97,11 @@
             "FF.RESOLVE_REFERENCES"
           ],
           "on_failure": "stop",
-          "applies_when": "EffectiveEndDate is blank or explicitly supplied",
+          "applies_when": "Every supported HDL preparation; enforce blank source-system values, apply FormulaCode and EffectiveEndDate defaults only for MERGE, and preserve existing identity for DELETE",
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 14
+            "line": 20
           },
           "readiness": {
             "status": "ready",
@@ -126,7 +126,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 63
+            "line": 72
           },
           "readiness": {
             "status": "ready",
@@ -152,7 +152,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 80
+            "line": 93
           },
           "readiness": {
             "status": "ready",
@@ -174,7 +174,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 81
+            "line": 94
           },
           "readiness": {
             "status": "ready",
@@ -196,7 +196,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 82
+            "line": 95
           },
           "readiness": {
             "status": "ready",
@@ -218,7 +218,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 83
+            "line": 96
           },
           "readiness": {
             "status": "ready",
@@ -238,7 +238,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 84
+            "line": 97
           },
           "readiness": {
             "status": "ready",

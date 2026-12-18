@@ -34,4 +34,4 @@ FSM import and must not be interpreted as deletions.
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---:|---|---|---|---|---|
-| DAAS.ENFORCE_SELECTED_ROWS | step | 4 | design_enforcement | pass->DAAS.APPROVAL;fail->DAAS.ERROR | DAAS.RESOLVE_FUSION_ATTRIBUTES | stop | Before an immutable Data Loader approval preview |
+| DAAS.ENFORCE_SELECTED_ROWS | step | 4 | design_enforcement | pass->DAAS.READY;fail->DAAS.ERROR | DAAS.RESOLVE_FUSION_ATTRIBUTES | stop | Before an immutable Data Loader approval preview |

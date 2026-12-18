@@ -4,6 +4,7 @@
 
 | Field | Default Value | Applies When | Override User Value? | Resolver |
 |---|---|---|---|---|
+| Explicit field-clear intent | No default | Input validation has accepted an explicit clear under its Field Validation contract; preserve #NULL in the provider-bound input. Treat this state separately from omission, incomplete input and current-value preservation, including when another default row would otherwise apply | No; never overwrite accepted clear intent | |
 | Description | No default | Description is omitted | No | |
 | Event Mappings | No default | A Mapping Set is prepared | No; at least one user-selected Event Mapping is required | |
 
@@ -29,4 +30,4 @@
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| TDEMSET_APPLY_DEFAULTS | step | 6 | apply_default | applied->TDEMSET_ENFORCE_SUMMARY;not_applicable->TDEMSET_ENFORCE_SUMMARY;blocked->TDEMSET_DEFAULTS_BLOCKED | TDEMSET_RESOLVE_MAPPING_IDS | stop | A request passed input, criteria search, parent-child, and Event Mapping validation |
+| TDEMSET_APPLY_DEFAULTS | step | 60 | apply_default | applied->TDEMSET_ENFORCE_SUMMARY;not_applicable->TDEMSET_ENFORCE_SUMMARY;blocked->TDEMSET_DEFAULTS_BLOCKED | TDEMSET_RESOLVE_MAPPING_IDS | stop | A request passed input, criteria search, parent-child, and Event Mapping validation |

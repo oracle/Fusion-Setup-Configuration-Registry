@@ -36,9 +36,9 @@ Classify failures, disclose the exact blocker without sensitive runtime data, an
 | MISSING | One required exact identity, input, current definition, segment, contract, or approval is absent | Supply or resolve only the missing item |
 | AMBIGUOUS | Multiple targets match | Resolve one exact target |
 | CONFLICT | Existing configuration duplicates or overlaps the proposed segment | Obtain an explicit design decision |
-| BLOCKED | Compatibility, storage, sequence, value-set, sandbox, or deployment readiness fails | Correct the named blocker and generate a new preview |
+| BLOCKED | Compatibility, storage, sequence, or value-set readiness fails | Correct the named blocker and generate a new preview |
 | UNSUPPORTED | Request crosses the exact task, DFF, scope, context, mutation, database, or execution-route boundary | Return the supported boundary; do not substitute another path |
-| AUTHORIZATION | Required access is absent or rejected | Route to the Recruiting security owner |
+| AUTHORIZATION | Fusion rejects access | Route to the Recruiting security owner |
 | APPROVAL_REQUIRED | A state-changing handoff lacks approval bound to its exact current preview | Obtain explicit approval immediately before the handoff |
 | PROCESS_FAILED | A save, export, import, or transport failed or returned an uncertain result | Preserve diagnostics, reconcile state, and stop without retry |
 | PRODUCT_OR_DEPLOYMENT | Deployment failed, is uncertain, or reports an unresolved diagnostic | Preserve diagnostics, inspect deployment state, and require approval for a safe next attempt |
@@ -53,7 +53,7 @@ Classify failures, disclose the exact blocker without sensitive runtime data, an
 | CSV route rejection | Exact task code, export stage, sanitized process status, artifact or extraction state, and safe retry path through shared.setup-export.task-level-export |
 | Readiness rejection | Dependency status, sanitized evidence, unresolved owner or contract, and the safe next action |
 | Design rejection | Exact proposed rule, current conflicting configuration identity, blocker, and permitted correction |
-| Approval gate | Target environment, exact task and DFF identity, operation, scope, segment identity, proposed delta, unresolved items, verification plan, and immutable preview fingerprint |
+| Approval gate | Target environment, exact task and DFF identity, operation, scope, segment identity, proposed delta, unresolved items, and immutable preview fingerprint |
 | Failure after a state-changing action | Environment, operation, sanitized diagnostic, known or uncertain result, last completed stage, and read-only reconciliation action |
 | Verification result | Approved segment identity and scope, checked properties, deployment state, sanitized test outcome, reporting-owner result when applicable, and any remaining issue |
 

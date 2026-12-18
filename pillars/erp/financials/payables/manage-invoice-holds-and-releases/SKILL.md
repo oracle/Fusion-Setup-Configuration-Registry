@@ -192,11 +192,9 @@ product reviewers are the Payables Pillar Lead or SME and an FSCR core reviewer.
 
 ### Maintenance
 
-scripts/fsm_task_adapter.py and e2e-adapter.json are the tracked task
-implementation. The developer [test catalog](../noship/tests/manage-invoice-holds-and-releases/e2e-test-catalog.json)
-and regression tests reside in the Payables noship test bundle. The local
-scripts/fsm_package_runtime.py is a thin
-bridge to the task-owned package primitives.
+`scripts/fsm_task_adapter.py` and `e2e-adapter.json` are the tracked task
+implementation. `scripts/fsm_package_runtime.py` is a thin bridge to the
+task-owned package primitives.
 Package [the local primitives script](scripts/fsm_package_primitives.py) with this
 task. It owns package parsing, structural validation, candidate assembly,
 comparison, safe publication and CLI diagnostics. This task extends its isolated
@@ -213,10 +211,7 @@ contract paths are rejected. The lower-level primitives CLI requires an explicit
 complete task-owned scripts and follow
 [package prerequisites](ora-resource/ora_dependency_readiness.md#package-and-runtime-prerequisites).
 
-After changing the adapter, wrapper or primitives, run
-`python3 -m unittest discover -s ../noship/tests/manage-invoice-holds-and-releases/tests`
-from this task folder. The noship bundle is developer-only and is not required
-by the runtime. CLI outputs must use new, distinct paths
+CLI outputs must use new, distinct paths
 inside --workspace (the current directory by default); reports cannot overwrite
 inputs or existing artifacts.
 Candidate ZIPs are published only after independent validation. Reconciliation

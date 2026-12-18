@@ -83,6 +83,13 @@ required_setup_tasks:
   - "AR_MANAGE_INTEREST_TIERS"
   - "AR_MANAGE_RECEIVABLES_ACTIVITIES"
   - "ORA_AR_MANAGE_RECEIVABLES_DOCUMENT_SEQUENCES"
+  - "AR_MANAGE_STATEMENT_CYCLES"
+  - "ORA_AR_MANAGE_CREDIT_CASE_FOLDER_TEMPLATES"
+  - "ORA_AR_MANAGE_CREDIT_SCORING_MODELS"
+  - "AR_MANAGE_RECEIVABLES_DISTRIBUTION_SETS"
+  - "AR_MANAGE_STANDARD_MESSAGES"
+  - "AR_MANAGE_RECEIVABLES_LOOKUPS"
+  - "AR_MANAGE_RECEIVABLES_PROFILE_OPTIONS"
 applicability:
   industries:
     - "All"
@@ -119,6 +126,13 @@ Use this functional-area skill after Financials scope is confirmed and the proje
 5. [Manage Interest Tiers](manage-interest-tiers/SKILL.md) (`AR_MANAGE_INTEREST_TIERS`)
 6. [Manage Receivables Activities](manage-receivables-activities/SKILL.md) (`AR_MANAGE_RECEIVABLES_ACTIVITIES`)
 7. [Manage Receivables Document Sequences](manage-receivables-document-sequences/SKILL.md) (`ORA_AR_MANAGE_RECEIVABLES_DOCUMENT_SEQUENCES`)
+8. [Manage Statement Cycles](manage-statement-cycles/SKILL.md) (`AR_MANAGE_STATEMENT_CYCLES`)
+9. [Manage Credit Case Folder Templates](manage-credit-case-folder-templates/SKILL.md) (`ORA_AR_MANAGE_CREDIT_CASE_FOLDER_TEMPLATES`)
+10. [Manage Credit Scoring Models](manage-credit-scoring-models/SKILL.md) (`ORA_AR_MANAGE_CREDIT_SCORING_MODELS`)
+11. [Manage Receivables Distribution Sets](manage-receivables-distribution-sets/SKILL.md) (`AR_MANAGE_RECEIVABLES_DISTRIBUTION_SETS`)
+12. [Manage Standard Messages](manage-standard-messages/SKILL.md) (`AR_MANAGE_STANDARD_MESSAGES`)
+13. [Manage Receivables Lookups](manage-receivables-lookups/SKILL.md) (`AR_MANAGE_RECEIVABLES_LOOKUPS`)
+14. [Manage Receivables Profile Options](manage-receivables-profile-options/SKILL.md) (`AR_MANAGE_RECEIVABLES_PROFILE_OPTIONS`)
 
 ## Inputs
 

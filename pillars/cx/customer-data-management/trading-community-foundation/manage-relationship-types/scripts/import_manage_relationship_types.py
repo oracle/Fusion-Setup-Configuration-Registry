@@ -9,6 +9,7 @@ from pathlib import Path
 
 TASK_CODE = "HZ_MANAGE_RELATIONSHIP_TYPES"
 TASK_NAME = "Manage Relationship Types"
+ARTIFACT_SLUG = "manage-relationship-types"
 EXECUTION_ADAPTER = (
     "cx.customer-data-management.trading-community-foundation."
     "manage-relationship-types.native-fsm-import"
@@ -24,6 +25,7 @@ def _shared_adapter():
     specification.loader.exec_module(module)
     module.TASK_CODE = TASK_CODE
     module.TASK_NAME = TASK_NAME
+    module.ARTIFACT_SLUG = ARTIFACT_SLUG
     module.EXECUTION_ADAPTER = EXECUTION_ADAPTER
     module.CREATE_RESOURCE = f"{module.engine.SETUP_TASK_CSV_IMPORTS_RESOURCE}/{TASK_CODE}/child/SetupTaskCSVImportProcess"
     return module
@@ -31,7 +33,6 @@ def _shared_adapter():
 
 _adapter = _shared_adapter()
 validate_fsm_archive = _adapter.validate_fsm_archive
-load_approved_final_data = _adapter.load_approved_final_data
 main = _adapter.main
 
 

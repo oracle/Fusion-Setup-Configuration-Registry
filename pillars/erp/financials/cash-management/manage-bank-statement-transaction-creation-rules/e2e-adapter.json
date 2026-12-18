@@ -1,0 +1,1085 @@
+{
+  "schemaVersion": "fscr-fsm-task-adapter-v2",
+  "task": {
+    "name": "Manage Bank Statement Transaction Creation Rules",
+    "code": "CE_MANAGE_BANK_STATEMENT_TRANSACTION_CREATION_RULES",
+    "offering": "Financials",
+    "functionalArea": "Cash Management",
+    "csvSupported": true,
+    "importMode": "FSM"
+  },
+  "package": {
+    "metadataMember": "ASM_SETUP_CSV_METADATA.xml",
+    "objectShortName": "CE_MANAGE_BANK_STATEMENT_TRANSACTION_CREATION_RULES",
+    "evidenceRelease": "11.13.27.01.0",
+    "schemaFingerprint": "63f77401cb3df7a61b7c0dcb8f3d9dab9e0f27ef3337b3cc65aedc2e72287d68",
+    "entities": [
+      {
+        "name": "CE_CASHFLOW_MAPPING_RULE",
+        "member": "CE_CASHFLOW_MAPPING_RULE.csv",
+        "nodePath": "/BankStatementTransactionCreationRuleVO/BankStatementTransactionCreationRuleVORow",
+        "nodeSequence": "1",
+        "headers": [
+          "RuleName",
+          "AccountingFlag",
+          "ActiveFlag",
+          "BankTrxType",
+          "CreatedBy",
+          "CreationDate",
+          "Description",
+          "LastUpdateDate",
+          "LastUpdateLogin",
+          "LastUpdatedBy",
+          "SearchField",
+          "SearchStringTxt",
+          "StmtTrxType",
+          "TrxnSubtypeCode",
+          "BuName",
+          "TrxCode",
+          "LegalEntityIdentifier",
+          "GlCashSegments",
+          "GlOffsetSegments",
+          "LedgerName"
+        ],
+        "types": {
+          "RuleName": "string",
+          "AccountingFlag": "string",
+          "ActiveFlag": "string",
+          "BankTrxType": "string",
+          "CreatedBy": "string",
+          "CreationDate": "dateTime",
+          "Description": "string",
+          "LastUpdateDate": "dateTime",
+          "LastUpdateLogin": "string",
+          "LastUpdatedBy": "string",
+          "SearchField": "string",
+          "SearchStringTxt": "string",
+          "StmtTrxType": "string",
+          "TrxnSubtypeCode": "string",
+          "BuName": "string",
+          "TrxCode": "string",
+          "LegalEntityIdentifier": "string",
+          "GlCashSegments": "string",
+          "GlOffsetSegments": "string",
+          "LedgerName": "string"
+        },
+        "keyFields": [
+          "RuleName"
+        ],
+        "auditFields": [
+          "CreatedBy",
+          "CreationDate",
+          "LastUpdateDate",
+          "LastUpdateLogin",
+          "LastUpdatedBy"
+        ],
+        "createFields": {
+          "AccountingFlag": {
+            "sourceIds": [
+              "SRC-CODE-AMIMPL",
+              "SRC-CODE-AM",
+              "SRC-CODE-VO",
+              "SRC-CODE-EO"
+            ]
+          },
+          "ActiveFlag": {
+            "sourceIds": [
+              "SRC-CODE-AMIMPL",
+              "SRC-CODE-AM",
+              "SRC-CODE-VO",
+              "SRC-CODE-EO"
+            ]
+          },
+          "BankTrxType": {
+            "sourceIds": [
+              "SRC-CODE-AMIMPL",
+              "SRC-CODE-AM",
+              "SRC-CODE-VO",
+              "SRC-CODE-EO"
+            ]
+          },
+          "Description": {
+            "sourceIds": [
+              "SRC-CODE-AMIMPL",
+              "SRC-CODE-AM",
+              "SRC-CODE-VO",
+              "SRC-CODE-EO"
+            ]
+          },
+          "RuleName": {
+            "sourceIds": [
+              "SRC-CODE-AMIMPL",
+              "SRC-CODE-AM",
+              "SRC-CODE-VO",
+              "SRC-CODE-EO"
+            ]
+          },
+          "SearchField": {
+            "sourceIds": [
+              "SRC-CODE-AMIMPL",
+              "SRC-CODE-AM",
+              "SRC-CODE-VO",
+              "SRC-CODE-EO"
+            ]
+          },
+          "SearchStringTxt": {
+            "sourceIds": [
+              "SRC-CODE-AMIMPL",
+              "SRC-CODE-AM",
+              "SRC-CODE-VO",
+              "SRC-CODE-EO"
+            ]
+          },
+          "StmtTrxType": {
+            "sourceIds": [
+              "SRC-CODE-AMIMPL",
+              "SRC-CODE-AM",
+              "SRC-CODE-VO",
+              "SRC-CODE-EO"
+            ]
+          },
+          "BuName": {
+            "sourceIds": [
+              "SRC-CODE-AMIMPL",
+              "SRC-CODE-AM",
+              "SRC-CODE-VO",
+              "SRC-CODE-EO"
+            ]
+          },
+          "TrxCode": {
+            "sourceIds": [
+              "SRC-CODE-AMIMPL",
+              "SRC-CODE-AM",
+              "SRC-CODE-VO",
+              "SRC-CODE-EO"
+            ]
+          },
+          "LegalEntityIdentifier": {
+            "sourceIds": [
+              "SRC-CODE-AMIMPL",
+              "SRC-CODE-AM",
+              "SRC-CODE-VO",
+              "SRC-CODE-EO"
+            ]
+          },
+          "GlCashSegments": {
+            "sourceIds": [
+              "SRC-CODE-AMIMPL",
+              "SRC-CODE-AM",
+              "SRC-CODE-VO",
+              "SRC-CODE-EO"
+            ]
+          },
+          "GlOffsetSegments": {
+            "sourceIds": [
+              "SRC-CODE-AMIMPL",
+              "SRC-CODE-AM",
+              "SRC-CODE-VO",
+              "SRC-CODE-EO"
+            ]
+          },
+          "LedgerName": {
+            "sourceIds": [
+              "SRC-CODE-AMIMPL",
+              "SRC-CODE-AM",
+              "SRC-CODE-VO",
+              "SRC-CODE-EO"
+            ]
+          }
+        },
+        "updateFields": {
+          "AccountingFlag": {
+            "sourceIds": [
+              "SRC-CODE-AMIMPL",
+              "SRC-CODE-AM",
+              "SRC-CODE-VO",
+              "SRC-CODE-EO"
+            ]
+          },
+          "ActiveFlag": {
+            "sourceIds": [
+              "SRC-CODE-AMIMPL",
+              "SRC-CODE-AM",
+              "SRC-CODE-VO",
+              "SRC-CODE-EO"
+            ]
+          },
+          "BankTrxType": {
+            "sourceIds": [
+              "SRC-CODE-AMIMPL",
+              "SRC-CODE-AM",
+              "SRC-CODE-VO",
+              "SRC-CODE-EO"
+            ]
+          },
+          "Description": {
+            "sourceIds": [
+              "SRC-CODE-AMIMPL",
+              "SRC-CODE-AM",
+              "SRC-CODE-VO",
+              "SRC-CODE-EO"
+            ]
+          },
+          "SearchField": {
+            "sourceIds": [
+              "SRC-CODE-AMIMPL",
+              "SRC-CODE-AM",
+              "SRC-CODE-VO",
+              "SRC-CODE-EO"
+            ]
+          },
+          "SearchStringTxt": {
+            "sourceIds": [
+              "SRC-CODE-AMIMPL",
+              "SRC-CODE-AM",
+              "SRC-CODE-VO",
+              "SRC-CODE-EO"
+            ]
+          },
+          "StmtTrxType": {
+            "sourceIds": [
+              "SRC-CODE-AMIMPL",
+              "SRC-CODE-AM",
+              "SRC-CODE-VO",
+              "SRC-CODE-EO"
+            ]
+          },
+          "BuName": {
+            "sourceIds": [
+              "SRC-CODE-AMIMPL",
+              "SRC-CODE-AM",
+              "SRC-CODE-VO",
+              "SRC-CODE-EO"
+            ]
+          },
+          "TrxCode": {
+            "sourceIds": [
+              "SRC-CODE-AMIMPL",
+              "SRC-CODE-AM",
+              "SRC-CODE-VO",
+              "SRC-CODE-EO"
+            ]
+          },
+          "LegalEntityIdentifier": {
+            "sourceIds": [
+              "SRC-CODE-AMIMPL",
+              "SRC-CODE-AM",
+              "SRC-CODE-VO",
+              "SRC-CODE-EO"
+            ]
+          },
+          "GlCashSegments": {
+            "sourceIds": [
+              "SRC-CODE-AMIMPL",
+              "SRC-CODE-AM",
+              "SRC-CODE-VO",
+              "SRC-CODE-EO"
+            ]
+          },
+          "GlOffsetSegments": {
+            "sourceIds": [
+              "SRC-CODE-AMIMPL",
+              "SRC-CODE-AM",
+              "SRC-CODE-VO",
+              "SRC-CODE-EO"
+            ]
+          },
+          "LedgerName": {
+            "sourceIds": [
+              "SRC-CODE-AMIMPL",
+              "SRC-CODE-AM",
+              "SRC-CODE-VO",
+              "SRC-CODE-EO"
+            ]
+          }
+        },
+        "unresolvedUpdateFields": {},
+        "requiredFields": [
+          "RuleName",
+          "LegalEntityIdentifier"
+        ],
+        "createDefaults": {
+          "AccountingFlag": {
+            "value": "Y",
+            "sourceIds": [
+              "SRC-CODE-EO"
+            ]
+          },
+          "ActiveFlag": {
+            "value": "Y",
+            "sourceIds": [
+              "SRC-CODE-EO"
+            ]
+          }
+        },
+        "nonPersistedFields": {},
+        "valueContracts": {
+          "AccountingFlag": {
+            "constraintKind": "seeded-enumeration",
+            "sourceKind": "lookup_type",
+            "allowedValues": [
+              {
+                "code": "N",
+                "label": "No",
+                "synonyms": []
+              },
+              {
+                "code": "Y",
+                "label": "Yes",
+                "synonyms": []
+              }
+            ],
+            "normalization": "trim-case-insensitive-label-or-exact-code",
+            "sourceIds": [
+              "SRC-CODE-EO",
+              "SRC-CODE-LOOKUP",
+              "SRC-CODE-CE-LOOKUP-SEEDS"
+            ],
+            "valuePopulation": "seeded",
+            "extensible": false,
+            "environmentVerificationRequired": true,
+            "publicPreflightPolicy": "optional_when_fsm_import_confirmed",
+            "authoritativeFallback": "fsm-import-validated"
+          },
+          "ActiveFlag": {
+            "constraintKind": "seeded-enumeration",
+            "sourceKind": "lookup_type",
+            "allowedValues": [
+              {
+                "code": "N",
+                "label": "No",
+                "synonyms": []
+              },
+              {
+                "code": "Y",
+                "label": "Yes",
+                "synonyms": []
+              }
+            ],
+            "normalization": "trim-case-insensitive-label-or-exact-code",
+            "sourceIds": [
+              "SRC-CODE-EO",
+              "SRC-CODE-LOOKUP",
+              "SRC-CODE-CE-LOOKUP-SEEDS"
+            ],
+            "valuePopulation": "seeded",
+            "extensible": false,
+            "environmentVerificationRequired": true,
+            "publicPreflightPolicy": "optional_when_fsm_import_confirmed",
+            "authoritativeFallback": "fsm-import-validated"
+          },
+          "BankTrxType": {
+            "constraintKind": "seeded-enumeration",
+            "sourceKind": "lookup_type",
+            "allowedValues": [
+              {
+                "code": "ACH",
+                "label": "Automated clearing house",
+                "synonyms": []
+              },
+              {
+                "code": "BKA",
+                "label": "Bank adjustment",
+                "synonyms": []
+              },
+              {
+                "code": "BKF",
+                "label": "Fee",
+                "synonyms": []
+              },
+              {
+                "code": "CHK",
+                "label": "Check",
+                "synonyms": []
+              },
+              {
+                "code": "EFT",
+                "label": "Electronic funds transfer",
+                "synonyms": []
+              },
+              {
+                "code": "INT",
+                "label": "Interest",
+                "synonyms": []
+              },
+              {
+                "code": "LBX",
+                "label": "Lockbox",
+                "synonyms": []
+              },
+              {
+                "code": "MSC",
+                "label": "Miscellaneous",
+                "synonyms": []
+              },
+              {
+                "code": "ORA_REV",
+                "label": "Reversal",
+                "synonyms": []
+              },
+              {
+                "code": "ORA_SWP",
+                "label": "Sweep",
+                "synonyms": []
+              },
+              {
+                "code": "ZBA",
+                "label": "Zero balancing",
+                "synonyms": []
+              }
+            ],
+            "normalization": "trim-case-insensitive-label-or-exact-code",
+            "sourceIds": [
+              "SRC-CODE-EO",
+              "SRC-CODE-LOOKUP",
+              "SRC-CODE-CE-LOOKUP-SEEDS"
+            ],
+            "valuePopulation": "mixed",
+            "extensible": true,
+            "environmentVerificationRequired": true,
+            "publicPreflightPolicy": "optional_when_fsm_import_confirmed",
+            "authoritativeFallback": "fsm-import-validated"
+          },
+          "SearchField": {
+            "constraintKind": "seeded-enumeration",
+            "sourceKind": "lookup_type",
+            "allowedValues": [
+              {
+                "code": "ACCOUNT_SERV_REFERENCE",
+                "label": "Account Servicer Reference",
+                "synonyms": []
+              },
+              {
+                "code": "ADDENDA",
+                "label": "Additional Entry Information",
+                "synonyms": []
+              },
+              {
+                "code": "ATTRIBUTE1",
+                "label": "Flexfield Attribute1",
+                "synonyms": []
+              },
+              {
+                "code": "ATTRIBUTE10",
+                "label": "Flexfield Attribute10",
+                "synonyms": []
+              },
+              {
+                "code": "ATTRIBUTE11",
+                "label": "Flexfield Attribute11",
+                "synonyms": []
+              },
+              {
+                "code": "ATTRIBUTE12",
+                "label": "Flexfield Attribute12",
+                "synonyms": []
+              },
+              {
+                "code": "ATTRIBUTE13",
+                "label": "Flexfield Attribute13",
+                "synonyms": []
+              },
+              {
+                "code": "ATTRIBUTE14",
+                "label": "Flexfield Attribute14",
+                "synonyms": []
+              },
+              {
+                "code": "ATTRIBUTE15",
+                "label": "Flexfield Attribute15",
+                "synonyms": []
+              },
+              {
+                "code": "ATTRIBUTE2",
+                "label": "Flexfield Attribute2",
+                "synonyms": []
+              },
+              {
+                "code": "ATTRIBUTE3",
+                "label": "Flexfield Attribute3",
+                "synonyms": []
+              },
+              {
+                "code": "ATTRIBUTE4",
+                "label": "Flexfield Attribute4",
+                "synonyms": []
+              },
+              {
+                "code": "ATTRIBUTE5",
+                "label": "Flexfield Attribute5",
+                "synonyms": []
+              },
+              {
+                "code": "ATTRIBUTE6",
+                "label": "Flexfield Attribute6",
+                "synonyms": []
+              },
+              {
+                "code": "ATTRIBUTE7",
+                "label": "Flexfield Attribute7",
+                "synonyms": []
+              },
+              {
+                "code": "ATTRIBUTE8",
+                "label": "Flexfield Attribute8",
+                "synonyms": []
+              },
+              {
+                "code": "ATTRIBUTE9",
+                "label": "Flexfield Attribute9",
+                "synonyms": []
+              },
+              {
+                "code": "CHECK_NUMBER",
+                "label": "Check Number",
+                "synonyms": []
+              },
+              {
+                "code": "CLEARING_SYS_REF",
+                "label": "Clearing System Reference",
+                "synonyms": []
+              },
+              {
+                "code": "CONTRACT_IDENT",
+                "label": "Contract ID",
+                "synonyms": []
+              },
+              {
+                "code": "CUSTOMER_REF",
+                "label": "Customer Reference",
+                "synonyms": []
+              },
+              {
+                "code": "END_TO_END_ID",
+                "label": "End to End ID",
+                "synonyms": []
+              },
+              {
+                "code": "INSTR_IDENT",
+                "label": "Instruction ID",
+                "synonyms": []
+              },
+              {
+                "code": "ORIG_BANK_ACCOUNT",
+                "label": "Counterparty bank account",
+                "synonyms": []
+              },
+              {
+                "code": "RECON_REFERENCE",
+                "label": "Reconciliation Reference",
+                "synonyms": []
+              },
+              {
+                "code": "TRANS_IDENT",
+                "label": "Transaction ID",
+                "synonyms": []
+              }
+            ],
+            "normalization": "trim-case-insensitive-label-or-exact-code",
+            "sourceIds": [
+              "SRC-CODE-EO",
+              "SRC-CODE-LOOKUP",
+              "SRC-CODE-CE-LOOKUP-SEEDS",
+              "SRC-BSTC-2610-SEARCH-SEEDS"
+            ],
+            "valuePopulation": "seeded",
+            "extensible": false,
+            "environmentVerificationRequired": true,
+            "publicPreflightPolicy": "optional_when_fsm_import_confirmed",
+            "authoritativeFallback": "fsm-import-validated"
+          },
+          "StmtTrxType": {
+            "constraintKind": "seeded-enumeration",
+            "sourceKind": "lookup_type",
+            "allowedValues": [
+              {
+                "code": "ACH",
+                "label": "Automated clearing house",
+                "synonyms": []
+              },
+              {
+                "code": "BKA",
+                "label": "Bank adjustment",
+                "synonyms": []
+              },
+              {
+                "code": "BKF",
+                "label": "Fee",
+                "synonyms": []
+              },
+              {
+                "code": "CHK",
+                "label": "Check",
+                "synonyms": []
+              },
+              {
+                "code": "EFT",
+                "label": "Electronic funds transfer",
+                "synonyms": []
+              },
+              {
+                "code": "INT",
+                "label": "Interest",
+                "synonyms": []
+              },
+              {
+                "code": "LBX",
+                "label": "Lockbox",
+                "synonyms": []
+              },
+              {
+                "code": "MSC",
+                "label": "Miscellaneous",
+                "synonyms": []
+              },
+              {
+                "code": "ORA_REV",
+                "label": "Reversal",
+                "synonyms": []
+              },
+              {
+                "code": "ORA_SWP",
+                "label": "Sweep",
+                "synonyms": []
+              },
+              {
+                "code": "ZBA",
+                "label": "Zero balancing",
+                "synonyms": []
+              }
+            ],
+            "normalization": "trim-case-insensitive-label-or-exact-code",
+            "sourceIds": [
+              "SRC-CODE-EO",
+              "SRC-CODE-LOOKUP",
+              "SRC-CODE-CE-LOOKUP-SEEDS"
+            ],
+            "valuePopulation": "mixed",
+            "extensible": true,
+            "environmentVerificationRequired": true,
+            "publicPreflightPolicy": "optional_when_fsm_import_confirmed",
+            "authoritativeFallback": "fsm-import-validated"
+          }
+        },
+        "fieldConstraints": {},
+        "conditionallyBlockedFields": [
+          {
+            "field": "TrxnSubtypeCode",
+            "status": "partial",
+            "resolver": "RES-BSTC-SUBTYPE",
+            "reason": "The model defines LOV_TrxnSubtypeCode for CE_EXT_TRANSACTION_SUBTYPE, but the inspected create/edit page and page definition contain no subtype control or binding. No executable UI selection or nonblank import membership/applicability route is qualified. The original 11-row baseline contains only blank subtypes; preserving those blanks does not qualify nonblank create/update behavior."
+          }
+        ]
+      }
+    ]
+  },
+  "capabilities": {
+    "identity": {
+      "status": "ready",
+      "evidence": [
+        "effective setup-task catalog selected_tasks entry",
+        "Nested task metadata generated by pillar-skill-gen"
+      ]
+    },
+    "promptNormalization": {
+      "status": "ready",
+      "evidence": [
+        "schema-constrained agent-assisted normalization",
+        "deterministic stable requirement generation"
+      ]
+    },
+    "prerequisiteChecks": {
+      "status": "ready",
+      "evidence": [
+        "compiled ora_rule_registry.json",
+        "selected task CE_MANAGE_BANK_STATEMENT_TRANSACTION_CREATION_RULES readiness=ready",
+        "baseline exact-key and conditional-field checks"
+      ]
+    },
+    "packageBuild": {
+      "status": "ready",
+      "evidence": [
+        "genuine template-derived schema/header preservation without manual retyping",
+        "exact row field-count validation with explicit trailing blank serialization",
+        "fresh-current metadata and row preservation"
+      ]
+    },
+    "rollbackBuild": {
+      "status": "ready",
+      "evidence": [
+        "original-to-current narrow update reversal"
+      ]
+    },
+    "semanticValidation": {
+      "status": "ready",
+      "evidence": [
+        "independent blueprint/baseline/candidate comparison"
+      ]
+    },
+    "determinism": {
+      "status": "ready",
+      "evidence": [
+        "template ZipInfo reuse and stable CSV serialization",
+        "repeat-build SHA-256 comparison"
+      ]
+    },
+    "reconciliation": {
+      "status": "ready",
+      "evidence": [
+        "stable requirement matrix",
+        "target and unspecified-row preservation comparison"
+      ]
+    }
+  },
+  "entrypoints": {
+    "runtime": "scripts/fsm_task_adapter.py",
+    "descriptor": "e2e-adapter.json",
+    "commands": {
+      "manifest": "manifest",
+      "normalize": "normalize",
+      "build": "build",
+      "validate": "validate",
+      "determinism": "determinism",
+      "rollback": "rollback",
+      "reconcile": "reconcile"
+    }
+  },
+  "protocol": {
+    "name": "fscr-fsm-task-runtime",
+    "version": "1.0",
+    "implementationKind": "generated-generic",
+    "commands": {
+      "manifest": {
+        "command": "manifest",
+        "requiredArguments": [
+          "package",
+          "environment",
+          "base-url",
+          "template-only"
+        ],
+        "outputs": [
+          "sourceManifest"
+        ]
+      },
+      "normalize": {
+        "command": "normalize",
+        "requiredArguments": [
+          "baseline",
+          "request",
+          "design",
+          "blueprint-output",
+          "preview-output",
+          "requirements-output"
+        ],
+        "outputs": [
+          "blueprint",
+          "preview",
+          "requirements"
+        ]
+      },
+      "build": {
+        "command": "build",
+        "requiredArguments": [
+          "template",
+          "baseline",
+          "blueprint",
+          "requirements",
+          "output"
+        ],
+        "outputs": [
+          "candidateZip",
+          "candidateHandoff"
+        ]
+      },
+      "validate": {
+        "command": "validate",
+        "requiredArguments": [
+          "template",
+          "baseline",
+          "blueprint",
+          "requirements",
+          "package"
+        ],
+        "outputs": [
+          "validationReport"
+        ]
+      },
+      "determinism": {
+        "command": "determinism",
+        "requiredArguments": [
+          "template",
+          "baseline",
+          "blueprint",
+          "requirements"
+        ],
+        "outputs": [
+          "determinismReport"
+        ]
+      },
+      "rollback": {
+        "command": "rollback",
+        "requiredArguments": [
+          "template",
+          "before",
+          "current",
+          "forward-blueprint",
+          "blueprint-output",
+          "requirements-output",
+          "output",
+          "reverse-evidence"
+        ],
+        "outputs": [
+          "rollbackBlueprint",
+          "rollbackRequirements",
+          "candidateZip",
+          "candidateHandoff"
+        ]
+      },
+      "reconcile": {
+        "command": "reconcile",
+        "requiredArguments": [
+          "baseline",
+          "candidate",
+          "blueprint",
+          "requirements",
+          "export"
+        ],
+        "outputs": [
+          "reconciliationReport"
+        ]
+      }
+    },
+    "artifacts": {
+      "sourceManifest": {
+        "format": "json-object",
+        "producer": "manifest",
+        "requiredFields": [
+          "environment",
+          "baseUrl",
+          "taskName",
+          "taskCode",
+          "status",
+          "templateOnly",
+          "release",
+          "schemaFingerprint",
+          "members",
+          "headers",
+          "populatedMembers",
+          "unrelatedPopulatedMembers"
+        ]
+      },
+      "blueprint": {
+        "format": "json-object",
+        "producer": "normalize",
+        "requiredFields": [
+          "task",
+          "operations",
+          "resolvedScope",
+          "explicitDefaults",
+          "preservedValues",
+          "prerequisites",
+          "warnings"
+        ]
+      },
+      "preview": {
+        "format": "json-object",
+        "producer": "normalize",
+        "requiredFields": [
+          "task",
+          "operations",
+          "explicitDefaults",
+          "preservedValues",
+          "prerequisites",
+          "warnings",
+          "designSha256"
+        ]
+      },
+      "requirements": {
+        "format": "json-array",
+        "producer": "normalize",
+        "requiredFields": [
+          "id",
+          "requirement"
+        ]
+      },
+      "candidateHandoff": {
+        "format": "json-object",
+        "producer": "build",
+        "requiredFields": [
+          "status",
+          "task",
+          "candidateSha256",
+          "templateSha256",
+          "baselineSha256",
+          "designSha256",
+          "schemaFingerprint",
+          "memberInventory",
+          "rowCounts",
+          "errors",
+          "warnings",
+          "unresolvedWarnings",
+          "businessSummary"
+        ]
+      },
+      "validationReport": {
+        "format": "json-object",
+        "producer": "validate",
+        "requiredFields": [
+          "status",
+          "task",
+          "candidateSha256",
+          "designSha256",
+          "requirementIds",
+          "errors",
+          "warnings",
+          "unresolvedWarnings"
+        ]
+      },
+      "reconciliationReport": {
+        "format": "json-object",
+        "producer": "reconcile",
+        "requiredFields": [
+          "status",
+          "task",
+          "candidateSha256",
+          "exportSha256",
+          "requirementMatrix",
+          "mismatchCount"
+        ]
+      }
+    },
+    "governance": {
+      "offlineOnly": true,
+      "fusionMutationAllowed": false,
+      "importApprovalOwner": "core.data-loader"
+    }
+  },
+  "semanticModel": {
+    "mode": "generated-contract",
+    "rulePlan": "ora-resource/ora_rule_registry.json",
+    "fieldContract": "package.entities",
+    "relationships": [],
+    "extension": {
+      "status": "not_applicable",
+      "runtime": "",
+      "validatorCommand": "",
+      "evidence": [
+        "No task-specific semantic extension is registered; deterministic behavior is generated from the descriptor and compiled rule plan."
+      ]
+    },
+    "coverage": {
+      "entityCount": 1,
+      "fieldCount": 20,
+      "relationshipCount": 0,
+      "conditionalBlockerCount": 1,
+      "supportedOperations": [
+        "create",
+        "update"
+      ]
+    }
+  },
+  "normalization": {
+    "mode": "agent-assisted-schema-validated",
+    "supportedOperations": [
+      "create",
+      "update"
+    ],
+    "procedure": [
+      "Preserve the unchanged customer request outside the business blueprint.",
+      "Use the selected task skill and compiled ora_rule_registry.json to resolve task semantics and blockers.",
+      "Write only explicit operations, target keys, requested values, resolved scope, defaults, prerequisites, preservation assertions, and warnings into the normalized design input.",
+      "Apply every known deterministic validation first; when an update field remains explicitly evidence-unresolved, disclose the gap and offer the implementor the exact governed application-validation override without relabeling the field as supported.",
+      "Run the normalize command to validate the design and emit the portable blueprint, complete preview, and stable requirements list."
+    ],
+    "designInput": {
+      "required": [
+        "operations"
+      ],
+      "operationRequired": [
+        "id",
+        "action",
+        "entity",
+        "targetKey",
+        "values"
+      ],
+      "optional": [
+        "evidenceUnresolvedUpdateOverrides"
+      ],
+      "defaults": {
+        "preserveOtherValues": true,
+        "preserveUnspecifiedRows": true
+      }
+    },
+    "evidenceUnresolvedUpdateOverridePolicy": {
+      "mode": "governed-application-validation",
+      "operation": "update",
+      "requiresExplicitImplementorApproval": true,
+      "requiresEnvironmentAuthorization": true,
+      "requiresExactOperationBinding": true,
+      "requiresExactFieldBinding": true,
+      "requiresImmutablePreview": true,
+      "requiresCandidateSpecificApproval": true,
+      "requiresPreserveOtherValues": true,
+      "requiresPreserveUnspecifiedRows": true,
+      "singleSubmissionOnly": true,
+      "automaticRetryAllowed": false,
+      "authoritativeValidator": "FSM",
+      "executionOwner": "runbook-and-core.data-loader"
+    }
+  },
+  "reconciliationPolicy": {
+    "baselineRows": "fail-on-change-or-removal",
+    "concurrentUnrelatedRows": "allow",
+    "requestedRows": "exact",
+    "duplicateRequestedRows": "fail"
+  },
+  "deletionPolicy": {
+    "disposition": "unresolved",
+    "executionOwner": "unresolved",
+    "mechanism": "TBD - no source-backed removal mechanism recorded",
+    "exactKeyRequired": true,
+    "childHandling": "TBD - child/cascade behavior unresolved",
+    "recovery": "TBD - recovery or recreation path unresolved",
+    "irreversible": true,
+    "sourceIds": [],
+    "boundary": "Do not infer physical delete from status or end-date updates."
+  },
+  "generation": {
+    "generator": "fscr-deliverable-builder/scripts/generate_fsm_task_adapter.py",
+    "contractReference": "fscr-deliverable-builder/references/fsm-task-adapter-contract-v1.md",
+    "sourceEvidence": [
+      "run-state.json selected task and representation",
+      "same-task current export, template export, and ASM_SETUP_CSV_METADATA.xml",
+      "Attributes Workbook field roles",
+      "Resolver Coverage readiness",
+      "compiled ora_rule_registry.json"
+    ],
+    "operationEvidence": {
+      "create": [
+        "SRC-CODE-AMIMPL",
+        "SRC-CODE-AM",
+        "SRC-CODE-VO",
+        "SRC-CODE-EO"
+      ],
+      "update": [
+        "SRC-CODE-AMIMPL",
+        "SRC-CODE-AM",
+        "SRC-CODE-VO",
+        "SRC-CODE-EO"
+      ]
+    },
+    "keyInferenceEvidence": [
+      "Attributes Workbook marks CE_CASHFLOW_MAPPING_RULE.RuleName as a portable/business record key"
+    ],
+    "auditInferenceEvidence": [
+      "Attributes Workbook marks CE_CASHFLOW_MAPPING_RULE.CreatedBy system-managed",
+      "Attributes Workbook marks CE_CASHFLOW_MAPPING_RULE.CreationDate system-managed",
+      "Attributes Workbook marks CE_CASHFLOW_MAPPING_RULE.LastUpdateDate system-managed",
+      "Attributes Workbook marks CE_CASHFLOW_MAPPING_RULE.LastUpdateLogin system-managed",
+      "Attributes Workbook marks CE_CASHFLOW_MAPPING_RULE.LastUpdatedBy system-managed",
+      "Standard Fusion who-column names are cleared for import candidates"
+    ],
+    "readiness": "ready",
+    "blockers": []
+  }
+}

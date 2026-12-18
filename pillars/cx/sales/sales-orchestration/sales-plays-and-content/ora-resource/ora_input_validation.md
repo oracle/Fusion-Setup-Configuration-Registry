@@ -38,8 +38,8 @@
 | LIST has an explicit CONTENT_BUNDLE type | Build the raw filter value exactly as ((salesPlayType = 'CONTENT_BUNDLE')); do not use eq. | LIST |  |
 | LIST $filter uses OData eq or another unverified equality form | Block before Fusion and rebuild only from the runtime-validated BOSS type-filter templates. | LIST |  |
 | LIST query values are already percent-encoded | Block execution and pass decoded raw key=value query arguments to the shared client so it performs encoding once. | LIST |  |
-| LIST $sortBy is present | Require a target-release sortable field and field:direction syntax; timeCreated:desc is the runtime-validated descending creation-time form. | LIST |  |
-| Query parameter is not documented by the target-release contract | Block and request a supported query. | LIST or GET |  |
+| LIST $sortBy is present | Require a documented sortable field and field:direction syntax; timeCreated:desc is the runtime-validated descending creation-time form. | LIST |  |
+| The BOSS read contract omits the query parameter | Block and request a supported query. | LIST or GET |  |
 | QUERY collection.limit is not a positive integer or collection.offset is not a nonnegative integer | Block and identify the invalid collection field. | QUERY |  |
 | QUERY has an explicit record status | Normalize only DRAFT, ACTIVE, or ARCHIVE; reject another value. Build the status comparison inside collection.filter, never as a root request property. | QUERY |  |
 | LIST has an explicit record type | Apply the corresponding runtime-validated raw LIST type-filter template and include salesPlayType in the returned fields. | LIST |  |
@@ -47,8 +47,8 @@
 | QUERY combines record status and type | Build collection.filter with each normalized equality comparison joined by lowercase and; for example, status = 'ACTIVE' and salesPlayType = 'SALES_PLAY'. | QUERY |  |
 | QUERY salesPlayArtifacts type is supplied | Normalize only CUSTOMER, PRODUCT, PERSONA, SALESMOTION, or DOCUMENTS; reject another value. | QUERY with salesPlayArtifacts |  |
 | QUERY salesPlayArtifacts status is supplied | Normalize only NOT_STARTED, WARN, or COMPLETE; reject another value. | QUERY with salesPlayArtifacts |  |
-| QUERY filter or sortBy uses a field that is not respectively searchable or sortable in the target-release contract | Block and identify the unsupported field. | QUERY |  |
-| QUERY accessors are supplied | Allow only accessors documented by the target-release contract, including salesPlayArtifacts and $translations. | QUERY |  |
+| QUERY filter or sortBy uses a field that is not respectively searchable or sortable in the documented BOSS read contract | Block and identify the unsupported field. | QUERY |  |
+| QUERY accessors are supplied | Allow only accessors listed in the BOSS read contract, including salesPlayArtifacts and $translations. | QUERY |  |
 | QUERY has no explicit sort criterion | Preserve service order and disclose that top or first N refers to service order. | QUERY |  |
 | Content Intelligence question is blank | Block and request one non-empty user question. | CONTENT_SEARCH |  |
 | Content Intelligence Sales Play ID is blank or ambiguous | Block and request one exact Sales Play ID; do not infer it from a display name. | CONTENT_SEARCH |  |

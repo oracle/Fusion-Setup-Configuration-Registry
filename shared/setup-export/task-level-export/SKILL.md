@@ -23,7 +23,6 @@ depends_on:
   - "core.auth.fusion-oauth-authentication"
 uses_core:
   - "core.auth.fusion-oauth-authentication"
-  - "core.project-mgmt.artifact-registry-manager"
 token_usage_tracking:
   enabled: true
   granularity: "per_skill_run"
@@ -58,6 +57,16 @@ required_privileges:
 ---
 
 # Task Level Export
+
+## FSM Run Book exception
+
+Read [FSM prerequisites](../fsm-csv-export/references/prerequisites.md) before applying framework gates.
+This skill does not require Run Book creation or an active Run Book.
+
+## Purpose
+
+Exports a task-level Oracle Fusion CSV template/spec package by default, or a
+current setup-data package only when the user explicitly requests it.
 
 Use this skill to export a setup-task CSV template/spec package by default. Use
 it to capture the current Fusion configuration baseline only when the request
@@ -297,18 +306,13 @@ process. Omit it only when retrying an explicitly requested setup-data process.
 
 ## After Download
 
-Inspect the ZIP as data and preserve the original unchanged. Before deriving CSV
-files, validate every member name, type, duplicate, CRC, entry count and total
-uncompressed size within Core's declared processing limits. Reject absolute,
-drive-qualified, traversing or linked members, encrypted/unsupported archives
-and embedded executable content. Do not use overwrite-mode extraction.
+Verify and extract the artifact:
 
-Read verified CSV members without `extract` or `extractall`. Publish each
-requested flat filename beneath the selected project's exports directory using
-the artifact registry manager's public `project_export_storage.write_export_bytes`
-helper. It refuses existing files and link/reparse destinations. Do not bypass
-that refusal or repeat a Fusion export for a local persistence failure. Report
-partial derivation and the safe next action if any publication fails.
+```bash
+unzip -l project/{project_id}/exports/<offering>/<functional-area>/<task_name>/<export-file>.zip
+unzip -o project/{project_id}/exports/<offering>/<functional-area>/<task_name>/<export-file>.zip \
+  -d project/{project_id}/exports/<offering>/<functional-area>/<task_name>/<export-folder>
+```
 
 In the final response, include:
 
@@ -341,3 +345,16 @@ task lookup, task-name disambiguation, local setup-task catalog fallback, and
 `CSVExportImportSupportedFlag` checks here. Use
 `shared.setup-export.fsm-csv-export` for raw `TaskCode` process creation,
 polling, result download, log fallback, retry handling, and artifact packaging.
+
+## Preflight
+
+Before process creation, confirm the selected environment/profile and OAuth
+scope, required access, entity identifiers, requested mode and payload shape.
+Resolve one TaskCode, disambiguate its offering/functional-area context, and
+confirm CSVExportImportSupportedFlag is Y before process creation.
+Keep the current template/spec default and require an explicit setup-data
+request for data mode. Review the exact endpoint and payload before approval;
+do not send data-export criteria to a template endpoint. Confirm the selected
+project, writable export destination and overwrite protections. For a supplied
+ProcessId, verify the saved environment/scope/mode binding and use the existing
+result route; never create a new export just to check status.

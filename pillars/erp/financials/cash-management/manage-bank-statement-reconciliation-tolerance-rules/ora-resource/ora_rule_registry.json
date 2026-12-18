@@ -1,0 +1,207 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "CE_MANAGE_BANK_STATEMENT_RECONCILIATION_TOLERANCE_RULES",
+      "task_name": "Manage Bank Statement Reconciliation Tolerance Rules",
+      "start_node": "CETOL.INPUT",
+      "nodes": [
+        {
+          "id": "CETOL.INPUT",
+          "node_type": "decision",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "CETOL.IDENTITY",
+            "blocked": "RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Exact task create or update design is supplied",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 32
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CETOL.IDENTITY",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "CETOL.DEPENDENCIES",
+            "blocked": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "CETOL.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Approved shared workflow returns fresh exact-task export evidence",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 24
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CETOL.DEPENDENCIES",
+          "node_type": "decision",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "CETOL.DEFAULTS",
+            "blocked": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "CETOL.IDENTITY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Check applicable workflow and field-specific prerequisite receipts",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 34
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CETOL.DEFAULTS",
+          "node_type": "decision",
+          "sequence": 40,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "CETOL.DESIGN",
+            "blocked": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "CETOL.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only the four source-confirmed create defaults, never update defaults",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 20
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CETOL.DESIGN",
+          "node_type": "decision",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "CETOL.HANDOFF",
+            "blocked": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "CETOL.DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validate complete source-backed business design and preservation",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 30
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CETOL.HANDOFF",
+          "node_type": "decision",
+          "sequence": 60,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "CETOL.DONE",
+            "blocked": "RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "CETOL.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return validated task-rule results to the active Run Book/Data Loader workflow",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 38
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CETOL.DONE",
+          "node_type": "terminal",
+          "sequence": 70,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "CETOL.HANDOFF"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Task-rule evaluation succeeded; this is not live import success",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 39
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 90,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "A preceding task rule reports an issue",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 40
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

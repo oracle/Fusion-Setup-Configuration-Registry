@@ -4,6 +4,9 @@
 
 | Situation | What Should Happen |
 |---|---|
+| Verified target release is below 11.13.27.01.0, or release verification is missing, invalid, or failed | Return RETURN_ISSUES. For a verified lower release, classify as input_validation and report status unavailable with detected and required versions; unknown or invalid evidence returns status blocked with input_validation. Classify retrieval failures under their actual auth/authz, transport/environment, Fusion API, or timeout failure class. Stop before task-specific reads, metadata, sample generation, preparation, preview, approval, or load; no waiver or alternate route may bypass eligibility. |
+| The exclusion-without-noneditable-methods policy in ora_design_enforcement.md blocks a request | Return BLOCKED through RETURN_ISSUES with the required exclusion-without-noneditable-methods message below. Await the user choice before creating a preview, requesting upload approval, or submitting. If the user chooses ignore, remove only the explicitly requested exclusion change; for CREATE leave it unset rather than defaulting No, and for MERGE preserve the fresh unchanged value. If the user chooses selection, resolve each chosen OPM through the existing LDG-scoped lookup. Rerun affected validation and design checks and rebuild any affected artifact; do not treat either choice as upload approval. |
+| CREATE omits optional preference settings | This is not MISSING, BLOCKED, or an override. Follow the CREATE required-business-value rule in ora_input_validation.md without asking for optional values or a waiver; retain the separate validation and upload approval gates. |
 | Finder or Intent is missing or incompatible with the requested search | Stop and state the required finder and Intent pairing. |
 | LDG name has no match or many matches | Stop and ask for a more precise LDG identifier; do not select an LDG automatically. |
 | OPM lookup is requested without a resolved LDG | Stop before the lookup and request or resolve the LDG. |
@@ -16,7 +19,7 @@
 | YES_NO lookup does not return one applicable code | Stop and request an approved value; do not assume Y or N. |
 | ValidationExclusionFlag is not Y or N | Stop and request Yes or No or a valid code. |
 | PaymentAmountTypes is outside A, P, or B | Stop and request Amount, Percentage, or Both. |
-| PaymentMethodsMaximumNumber is not a whole number | Stop and request digits only; do not accept decimals or nonnumeric text. |
+| A supplied PaymentMethodsMaximumNumber fails the whole-number rule in ora_input_validation.md | Stop before preview or load and return the invalid maximum payment-method count message. Correct the supplied value to digits 0–9 only; do not round or coerce it. An omitted optional CREATE maximum is not an error. |
 | Preference SEARCH returns an ambiguous result | Stop and request resolution of the duplicate or ambiguous preference data; do not derive operation. |
 | A caller supplies operation | Ignore the supplied value, derive operation from SEARCH and deletion intent, and do not ask the user to provide operation. |
 | The custom-action path has an extra or missing slash, uses an HTTP method other than POST, has another media type, or has RestAction other than POST | Stop before submission and correct it to the supplied custom-action transport contract. RestAction is POST regardless of operation. |
@@ -32,6 +35,7 @@
 
 | Error Condition | Required User-Facing Message |
 |---|---|
+| Exclusion without noneditable methods | Exclude from 100% Validation cannot be set when no OPMs are selected for Noneditable Payment Methods. Do you want to continue by ignoring Exclude from 100% Validation or selecting at least one OPM for Noneditable Payment Methods? |
 | No reference or lookup match | No valid <REFERENCE_TYPE> was found for "<INPUT_VALUE>" in field "<FIELD_NAME>". |
 | Multiple reference or lookup matches | Multiple <REFERENCE_TYPE> records matched "<INPUT_VALUE>" in field "<FIELD_NAME>". Provide a unique name or ID. |
 | OPM outside the resolved LDG | Organization Payment Method "<OPM_NAME_OR_ID>" is not valid for Legislative Data Group "<LDG_NAME>". |
@@ -75,23 +79,28 @@
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| PPMP.EXECUTION_GATE | decision | 9 | execution_gate | ready_read->PPMP.DONE_READ;ready_mutation->PPMP.DONE_MUTATION;blocked->RETURN_ISSUES | PPMP.ENFORCE_DESIGN | stop | Any request after validation and design enforcement |
-| RETURN_ISSUES | terminal | 10 | terminal | none | none | stop | A validation, lookup, dependency, design, or write-contract blocker occurs |
-| PPMP.DONE_READ | terminal | 11 | terminal | none | PPMP.EXECUTION_GATE | stop | A read-only request completed with documented results |
-| PPMP.DONE_MUTATION | terminal | 12 | terminal | none | PPMP.EXECUTION_GATE | stop | A separately authorized and verified CREATE, MERGE, or DELETE action completed; MERGE used a fresh complete-state payload or DAT row including optional returned attributes. |
+| PPMP.EXECUTION_GATE | decision | 11 | execution_gate | ready_read->PPMP.DONE_READ;ready_mutation->PPMP.DONE_MUTATION;blocked->RETURN_ISSUES | PPMP.ENFORCE_DESIGN | stop | Any request after validation and design enforcement |
+| RETURN_ISSUES | terminal | 12 | terminal | none | none | stop | A validation, lookup, dependency, design, or write-contract blocker occurs |
+| PPMP.DONE_READ | terminal | 13 | terminal | none | PPMP.EXECUTION_GATE | stop | A read-only request completed with documented results |
+| PPMP.DONE_MUTATION | terminal | 14 | terminal | none | PPMP.EXECUTION_GATE | stop | A separately authorized and verified CREATE, MERGE, or DELETE action completed; MERGE used a fresh complete-state payload or DAT row including optional returned attributes. |
 
 ## Sources
 
 - Developer-supplied safety requirements and REST scope.
+- Developer instruction: absence of optional CREATE values is not a validation failure and must not cause a prompt or waiver request.
 
 ## Data Loader Route Guard
 
 | Situation | What Should Happen |
 |---|---|
-| Actual data create, import, or load is requested | Route the request to core.data-loader using paymentMethodOptions. The existing REST material remains reference-only. |
+| Actual data create, import, or load is requested | Route the request to core.data-loader using PaymentMethodOptions. The existing REST material remains reference-only. |
 | A CRUD endpoint or custom action is proposed for actual data creation, import, or load | Stop before execution and require the Data Loader business-object workflow. |
 | The Data Loader source changes after preview | Stop and require a new preview and approval before any load. |
 
 ## Execution Policy Source
 
 - Developer instruction: retain documented instructions for reference; perform actual data create, import, and load through the documented business object.
+
+## Validation Exclusion Error Source
+
+- Developer instruction: block exclusion without Noneditable Payment Methods and ask whether to ignore the requested exclusion setting or select at least one OPM; never make either choice automatically.

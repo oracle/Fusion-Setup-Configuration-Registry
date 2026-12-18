@@ -1,10 +1,28 @@
 # Native Profile Types FSM Package Contract
 
+> For FSM imports, [existing-record policy](fsm-existing-record-policy.md) governs duplicate-only checks and reporting: no duplicate-check exports, REST failures are advisory, and users may continue with existing records or optionally remove them. Older duplicate-only blocking rules in this resource are superseded; required payload/provider checks and non-FSM contracts still apply.
+
+
 Use a validated native FSM CSV export for the `HRT_MANAGE_PROFILE_TYPES` setup
 object as the package-shape template. The archive must contain exactly one
 `ASM_SETUP_CSV_METADATA.xml` marker identifying that setup object. Do not use a
 handmade blank ZIP, rename unrelated CSV files, or treat example rows as
 configuration defaults.
+
+## Governed unchanged XLSX round trip
+
+An Excel view previously generated from one complete candidate ZIP may be
+restored only by validating it against that exact source ZIP. Require the
+`Summary` worksheet to map every governed worksheet to one required CSV member
+and to carry the exact source filename and SHA-256. Require the `FSM Metadata
+XML` worksheet and all mapped CSV cells to equal the source archive content.
+Reject formulas and any changed, missing, duplicate, extra, or unsafe mapping.
+
+Use `scripts/rebuild_fsm_zip_from_excel.py` in `--dry-run` mode before writing.
+On an exact match, copy the validated source ZIP bytes to a new path and verify
+the output SHA-256 is identical. Do not regenerate CSV quoting or the metadata
+marker. Any workbook edit leaves this narrow round-trip route and requires the
+full normalization, metadata, duplicate, package, preview, and approval gates.
 
 The validated native metadata marker is also the provider-registration
 evidence for this task. Require it to declare `HRT_MANAGE_PROFILE_TYPES`, the
@@ -46,7 +64,16 @@ filenames and metadata relationships.
 - Inspect every parent, section, property, content-source, qualifier,
   subscriber-property, and translation row against the approved business
   scope. Structural validity alone is not sufficient.
-- Treat `ORA_HRT_PROFILE_TYPE_CONTENT_SOURCE.csv` as the section-to-subscriber
+- Clear the [owning-profile parent serialization gate](#owning-profile-parent-serialization-gate)
+  before Task Hook preview or import. An existing-owner GET and an ownerless
+  archive do not satisfy the native parent relationship.
+- Run subscriber-closure validation for every candidate, including supplied
+  ZIPs. Model profiles do not support subscribers: reject their assignment,
+  subscriber-property or subscriber-property translation rows; preserve native
+  header-only members. No subscriber choice or explicit decline is needed for
+  models. For Person, retain the recorded selection or explicit decline and
+  compare it to the exact assignment set before preview.
+- Treat `ORA_HRT_PROFILE_TYPE_CONTENT_SOURCE.csv` as the Person section-to-subscriber
   assignment. When a subscriber is explicitly supplied, require exactly one
   content-source row matching its exact profile type, content context, section
   context, and predefined source code. Subscriber-property rows configure that
@@ -58,34 +85,96 @@ filenames and metadata relationships.
   no subscriber attribute selections.
 - Reject a custom parent profile type for a Profiles V2 outcome. Do not rewrite
   `ProfileTypeCode` or `ProfileUsageCode` into a seeded profile-type key.
-- Run the exact duplicate lookup for every candidate content section. The gate
-  clears only when every candidate has zero exact matches. If any one section
-  is an exact duplicate, reject the entire archive; do not partially import its
-  new sections or offer approval to update, merge, overwrite, resubmit, or add
-  child rows. Continue only with a new archive that excludes every duplicate
-  and completes a fresh validation and approval cycle. Multiple exact rows for
-  any candidate are ambiguous and also reject the entire archive.
+- Apply [FSM existing-record policy](fsm-existing-record-policy.md). Efficient
+  REST checks are advisory; do not export for duplicates. Existing records may
+  continue in the ZIP with the user's normal immutable approval, including the
+  possible unchanged/update effects. Removing selected records is optional.
 - Preserve the exact validated archive bytes and SHA-256 from preview through
   submission. Any content change requires a new validation and approval cycle.
 - Use the archive only through Core Data Loader's Task Hook and authorized
   task-level adapter. A reusable example must never contain customer-specific
   or production-sensitive values.
 
+## Owning-Profile Parent Serialization Gate
+
+Every candidate section requires its owning profile-type row in
+`HRT_PROFILE_TYPES_B.csv`, even when the owner already exists in Fusion.
+An ownerless package can skip section rows while the aggregate loader reports
+success. Header-only unused members and a supported task do not clear this gate.
+
+The normal source is an **empty native template plus the actual Profile Types
+GET**, not a populated owner-reference ZIP. Resolve the exact seeded ID/code
+and all supported returned attributes. Use `resolve_profile_type_owner.py`
+to apply supported mappings, prior approved owner answers and explicit skill
+defaults. See [Owner attribute resolution](owner-metadata-intake.md) for the
+field-by-field contract and descriptive questions.
+
+Require exactly one resolved owner row and consistent owner keys on the section
+and all applicable children. Preserve native headers, inventory and metadata.
+Require a nonblank owner `Description`; use the configured seeded-name mapping
+only for GET-based preparation when the name is missing/blank. Preserve a
+nonblank observed name or approved override. An optional native reference with
+a blank name cannot pass import readiness; do not silently repair that archive.
+Show provenance for observed, derived, approved, defaulted and unavailable
+values; defaults are not saved-state evidence. Missing optional DateTo/ModuleId
+remain blank. Native headers/types alone do not make every column mandatory.
+Do not invent owner identity, copy section answers into owner fields, or claim
+the parent's complete saved state is unchanged when some fields are unobserved.
+Present potential owner effects with the exact package for approval.
+
+For submission preparation, use `--require-import-ready`. Unresolved preparation
+values must produce descriptive questions and stop before output creation.
+Draft mode may retain an unresolved package with `import_ready=false`, never
+promote it merely because a dry-run succeeded.
+
+Before Task Hook preview, recompute and validate the owner independently:
+
+```text
+python3 scripts/validate_fsm_owner_parent.py <candidate.zip> \
+  --source-template-zip <native-empty-template.zip> \
+  --profile-types-response <actual-profile-types-get.json> \
+  --owner-values-json <approved-owner-answers.json> \
+  --profile-type-id <seeded-id> --profile-type-code <seeded-code>
+```
+
+Omit `--owner-values-json` if no additional approved answers are needed.
+The validator compares the candidate to the resolver's expected owner row,
+checks native structure and all parent/child relationships, and rejects missing
+or altered rows. It never synthesizes a populated source archive to pass a gate.
+
+An already supplied trusted current `--owner-reference-zip` remains an optional
+preservation mode: copy exactly one matching native owner row, preserve every
+cell, and validate ID/code, headers, environment and provenance. Do not combine
+this mode with owner-value overrides, require a populated archive, or silently
+acquire a current-data export. Seeded owners may not be included in such exports.
+
+`import_ready=true` denotes a local package gate only. Source currentness,
+provider support, duplicate and subscriber/model-parent checks, Task Hook,
+immutable artifact approval and Core Data Loader execution remain independent.
+`execution_authorized` and `live_acceptance_verified` remain false until their
+separate workflow steps establish them. Inspect detailed import logs and
+perform declared readback before reporting successful creation.
+
+This is distinct from the corresponding Person **section** required by a model
+section. A Person-only request needs no corresponding Person-section lookup,
+but still requires its owner row. A model request requires both relationships.
+
 ## New Person Section Key Resolution
 
-The owning `HRT_PROFILE_TYPES_B` row uses `ProfileUsageCode=P` for Person
-profiles; Model profiles use `M`. Populate a missing usage code from the
-validated profile classification and reject conflicting supplied values.
-Do not confuse this classification with a profile ID or a parent section.
-Other required owner metadata and import validation remain independent gates.
+The new-section builder owns `SectionContext`; it is not an editable workbook
+or JSON input. It derives a repeatable template-context-prefixed identity and
+binds all section/DFF/security/child keys to it. Its numeric suffix is an FSCR
+digest, not the database-generated SectionId. Preserve the returned preparation
+receipt and immutable ZIP; a known existing generated context requires
+reconciliation or an explicit existing-data workflow, not another create.
+This rule does not rewrite contexts carried by existing native migration
+archives or selected Person-parent references.
 
-Require the owning profile name (`HRT_PROFILE_TYPES_B.Description`), start
-date (`DateFrom`), and end date (`DateTo`) when preparing the package. Use the
-verified owning-profile reference or explicit approved values; format dates
-as `YYYY/MM/DD`, validate calendar dates, and require `DateFrom <= DateTo`.
-The PERSON profile name is `Person`, distinct from a new section name such as
-`FSCR Education`. A populated section name does not satisfy the owner name.
-Do not infer an environment-independent start/end date from a lookup or clock.
+After independently resolving the exact existing seeded profile type, retain
+its verified `HRT_PROFILE_TYPES_B.ProfileTypeCode` business key on every
+generated section and child. Missing, conflicting, or ambiguous identity
+blocks even draft preparation. The field rules below define draft relationship
+shape; they do not bypass the owning-profile parent serialization gate above.
 
 For a generated Person content section, leave the section row's `SectionId`,
 `ProfileTypeId`, and `ContentTypeId` empty. Do not write the literal `#null` to
@@ -99,12 +188,17 @@ and `SectionContext`. Apply the same business-key relationship rule to section
 and property translations. A mismatch or a literal-null parent relationship is
 an input-validation blocker before immutable preview.
 
-After an approved import succeeds, fully paginate the documented
+After an approved import passes the terminal-status and detailed-log checks in
+[Status continuation](status-continuation.md), and the selected workflow includes
+exact section verification, fully paginate the documented
 `profileTypeSectionsLOV` `findByProfileTypeId` read and require exactly one row
 with the approved `ProfileTypeId` and `SectionContext`. Compare the returned
 name, content type, template flag, approval flag, and default flag when exposed.
 Missing, ambiguous, incomplete, or different readback is not successful
-persistence.
+persistence. A status-only or submission-only request does not start this
+readback; state its absence without asking an optional follow-up question.
+Saved-settings export
+approval remains separate.
 
 ## Non-Person Content-Section Parent Anchors
 
@@ -132,8 +226,11 @@ parent fields. Keep raw evidence in temporary storage outside project artifacts.
 The validator checks every Model row, exact active Person match, content type
 and context, seeded target identity, absence of existing target/parent use,
 portable parent keys, empty parent surrogate IDs, and unchanged native metadata.
-This clears only the parent-anchor gate; template/property eligibility, archive
-scope, environment, privilege, Task Hook and import approval remain independent.
+This clears only the Person-section parent-anchor gate; the owning-profile
+parent serialization gate, template/property eligibility, archive scope,
+environment, authentication, Task Hook and import approval remain independent.
+For authorization, follow [Import access handling](../SKILL.md#import-access-handling);
+the package validator does not require a separate role-inspection result.
 
 ### Archive-derived relationship
 
@@ -174,13 +271,19 @@ immutable preview when any of the three parent business-key fields or
 
 When no exact active Person section exists, return the missing prerequisite to
 the skill. The skill discloses it and requests explicit approval to add the
-Person section to the implementation scope. After approval, the FSM processing
-layer owns missing-parent package construction and parent-before-target
-ordering. When the Person section already exists, the REST-metadata candidate
-builder may construct one target section and must reject a second use of that
-parent in the same target profile type. This validator does not create the
-Person section, split the archive, or replace Core Data Loader's final approval
-gate.
+Person section to the implementation scope. After approval, it collects the
+separate Person-section attributes and prepares a Person-only review draft.
+Only after the owning-profile parent serialization gate is resolved may that
+package proceed through its own immutable preview, final approval, submission,
+and exact readback. Only that successful readback permits the separate model
+package to be prepared; the model package must independently clear the same
+owning-profile gate.
+The FSM processing layer owns package construction, parent-before-target
+ordering, and uniqueness controls. When the Person section already exists, the
+REST-metadata candidate builder may construct one target section and must reject
+a second use of that parent in the same target profile type. This validator does
+not create the Person section by direct REST write, combine Person and model
+archives, or replace Core Data Loader's final approval gate for either package.
 
 Run `scripts/validate_fsm_parent_anchors.py` with the candidate ZIP, the current
 source-template ZIP, the exact source section context, and the complete read-only

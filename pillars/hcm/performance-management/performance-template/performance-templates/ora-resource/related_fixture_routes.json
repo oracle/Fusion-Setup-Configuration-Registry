@@ -1,7 +1,8 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "2.2",
   "resource_version": "11.13.18.05",
-  "route": "task_local_related_fixture_rest",
+  "route": "task_local_read_only_related_rest",
+  "write_policy": "This adapter never writes setup resources. Delegate prerequisite creation to the owning skill and its supported route; template root and children remain FSM-only.",
   "required_headers": {
     "REST-Framework-Version": "9",
     "Content-Type": "application/vnd.oracle.adf.resourceitem+json"
@@ -31,6 +32,11 @@
       "path": "/hcmRestApi/resources/11.13.18.05/talentPerformanceDocumentTypes/describe",
       "resource": "talentPerformanceDocumentTypes",
       "source": "talentPerformanceDocumentTypes target Describe metadata"
+    },
+    "check_in_templates_describe": {
+      "path": "/hcmRestApi/resources/11.13.18.05/talentCheckInTemplates/describe",
+      "resource": "talentCheckInTemplates",
+      "source": "template-structure/chains/vbEnterChangeListener.js: isProfileV2Enabled capability"
     }
   },
   "lookup_routes": {
@@ -41,8 +47,19 @@
       "match_fields": ["DocumentTypeId", "DocumentTypeName"],
       "identity_field": "DocumentTypeId",
       "status": {"field": "Status", "allowed": ["A"]},
-      "effectivity": {"start": "DateFrom", "end": "DateTo"},
+      "date_selection": {"mode": "optional_template_range", "start": "DateFrom", "end": "DateTo"},
+      "allow_declared_list": true,
       "source": "Configured target reference lookup: document_types"
+    },
+    "period_document_types": {
+      "path": "/hcmRestApi/resources/11.13.18.05/talentPerformanceDocumentTypes",
+      "fields": ["DocumentTypeId", "DocumentTypeName", "DocumentTypeDescription", "DateFrom", "DateTo", "Status", "InUseFlag"],
+      "fixed_query": {"orderBy": "DocumentTypeName"},
+      "match_fields": ["DocumentTypeId", "DocumentTypeName"],
+      "identity_field": "DocumentTypeId",
+      "date_selection": {"mode": "unfiltered"},
+      "allow_declared_list": true,
+      "source": "Performance Template period document-type selection (no UI date/status predicate)"
     },
     "process_flows": {
       "path": "/hcmRestApi/resources/11.13.18.05/talentPerformanceProcessFlows",
@@ -77,21 +94,18 @@
           "A"
         ]
       },
-      "effectivity": {
-        "start": "DateFrom",
-        "end": "DateTo"
-      },
+      "date_selection": {"mode": "template_range", "start": "DateFrom", "end": "DateTo"},
       "allow_declared_list": true,
       "source": "Configured target reference lookup: process_flows"
     },
     "review_periods": {
       "path": "/hcmRestApi/resources/11.13.18.05/reviewPeriodsLOV",
       "fields": ["ReviewPeriodId", "ReviewPeriodName", "StartDate", "EndDate", "StatusCode"],
-      "fixed_query": {"q": "StatusCode='A'", "orderBy": "ReviewPeriodName"},
+      "fixed_query": {},
       "match_fields": ["ReviewPeriodId", "ReviewPeriodName"],
       "identity_field": "ReviewPeriodId",
-      "status": {"field": "StatusCode", "allowed": ["A"]},
-      "effectivity": {"start": "StartDate", "end": "EndDate"},
+      "date_selection": {"mode": "unfiltered"},
+      "allow_declared_list": true,
       "source": "Configured target reference lookup: review_periods"
     },
     "eligibility_profiles": {
@@ -126,12 +140,12 @@
     },
     "template_sections": {
       "path": "/hcmRestApi/resources/11.13.18.05/talentPerformanceTemplateSections",
-      "fields": ["SectionId", "Name", "Description", "DateFrom", "DateTo", "Status", "SectionType"],
+      "fields": ["SectionId", "Name", "Description", "DateFrom", "DateTo", "Status", "SectionType", "EnableSyncFlag", "ReferenceSectionId", "EvaluationTypeCode"],
+      "match_template_sync": true,
       "fixed_query": {"orderBy": "Name"},
       "match_fields": ["SectionId", "Name"],
       "identity_field": "SectionId",
-      "status": {"field": "Status", "allowed": ["A"]},
-      "effectivity": {"start": "DateFrom", "end": "DateTo"},
+      "date_selection": {"mode": "template_range", "start": "DateFrom", "end": "DateTo", "current_item_field": "SectionId"},
       "allow_declared_list": true,
       "source": "Configured target reference lookup: template_sections"
     },
@@ -169,10 +183,13 @@
       "path": "/hcmRestApi/resources/11.13.18.05/ratingLevelsLOV",
       "fields": ["RatingLevelId", "RatingLevelCode", "RatingModelId", "RatingModelCode", "RatingModelName", "RatingShortDescr", "NumericRating", "StarRating"],
       "required_filters": ["RatingModelId"],
-      "filter_templates": {"RatingModelId": "RatingModelId={value}"},
+      "filter_templates": {
+        "RatingModelId": "RatingModelId={value}"
+      },
       "match_fields": ["RatingLevelId", "RatingLevelCode", "RatingShortDescr"],
       "identity_field": "RatingLevelId",
-      "source": "Configured target reference lookup: rating_levels"
+      "source": "Configured target reference lookup: rating_levels",
+      "validate_filter_fields": ["RatingModelId"]
     },
     "content_items_for_section": {
       "path": "/hcmRestApi/resources/11.13.18.05/contentItemsLov",
@@ -188,10 +205,170 @@
       "fields": ["ContentItemId", "Name", "ItemDescription", "RatingModelId", "ContentSectionId", "ContentTypeName", "GoalSubType"],
       "required_finder_arguments": ["ItemText9", "DateFrom", "DateTo"],
       "allowed_finder_values": {"ItemText9": ["DEVELOPMENT", "PERFORMANCE"]},
+      "goal_exclusion_by_section_type": {"GOAL": "DEVELOPMENT", "ORA_DEVGOAL": "PERFORMANCE"},
       "finder": "findActiveContentItemByDate;ContentTypeId=124,ItemText9={ItemText9},DateFrom={DateFrom},DateTo={DateTo}",
       "match_fields": ["ContentItemId", "Name"],
       "identity_field": "ContentItemId",
       "source": "Configured target reference lookup: content_items_for_goal"
+    },
+    "scored_questionnaires": {
+      "path": "/hcmRestApi/resources/11.13.18.05/questionnairesLOV",
+      "fields": ["QuestionnaireId", "QuestionnaireCode", "Name", "QstnrVersionNumber", "SubscriberId", "SubscriberCode", "Status", "LatestVersion", "TemplateFlag", "ScoredFlag"],
+      "fixed_query": {"q": "SubscriberId=1 and Status='A' and LatestVersion='Y' and TemplateFlag=false and ScoredFlag=true", "orderBy": "Name"},
+      "match_fields": ["QuestionnaireId", "QuestionnaireCode", "Name"],
+      "identity_field": "QuestionnaireId",
+      "status": {"field": "Status", "allowed": ["A"]},
+      "required_values": {"SubscriberId": "1", "LatestVersion": "Y", "TemplateFlag": false, "ScoredFlag": true},
+      "allow_declared_list": true,
+      "source": "template-periods/chains/populateQuestionnaireLOVChain.json scored-section branch"
+    },
+    "section_rating_models": {
+      "path": "/hcmRestApi/resources/11.13.18.05/talentRatingModels",
+      "fields": ["RatingModelId", "RatingModelCode", "RatingName", "RatingDescription", "DateFrom", "DateTo"],
+      "fixed_query": {"orderBy": "RatingName"},
+      "match_fields": ["RatingModelId", "RatingModelCode", "RatingName"],
+      "identity_field": "RatingModelId",
+      "source": "template-structure/chains/vbEnterChangeListener.js: template date range or existing template rating model IDs",
+      "date_selection": {"mode": "template_range", "start": "DateFrom", "end": "DateTo", "nullable_end": true, "current_item_field": "RatingModelId"},
+      "allow_declared_list": true
+    },
+    "item_rating_models": {
+      "path": "/hcmRestApi/resources/11.13.18.05/talentRatingModels",
+      "fields": ["RatingModelId", "RatingModelCode", "RatingName", "RatingDescription", "DateFrom", "DateTo"],
+      "fixed_query": {"orderBy": "RatingName"},
+      "match_fields": ["RatingModelId", "RatingModelCode", "RatingName"],
+      "identity_field": "RatingModelId",
+      "source": "template-content/chains/vbEnterChangeListener.js: unfiltered model collection",
+      "date_selection": {"mode": "unfiltered"},
+      "allow_declared_list": true
+    },
+    "profile_types": {
+      "path": "/hcmRestApi/resources/11.13.18.05/talentProfileTypes",
+      "fields": ["ProfileTypeId", "ProfileTypeCode", "Name", "Summary"],
+      "fixed_query": {"q": "ProfileTypeId in (1,2,3,4)"},
+      "match_fields": ["ProfileTypeId", "ProfileTypeCode", "Name"],
+      "identity_field": "ProfileTypeId",
+      "allow_declared_list": true,
+      "source": "Developer-provided performance-ui template-structure and template-content fragment lookup chains"
+    },
+    "competency_profiles": {
+      "path": "/hcmRestApi/resources/11.13.18.05/profilesLov",
+      "fields": ["ProfileId", "ProfileCode", "ProfileName"],
+      "fixed_query": {"finder": "findByContentTypeId;ContentTypeId=104"},
+      "match_fields": ["ProfileId", "ProfileCode", "ProfileName"],
+      "identity_field": "ProfileId",
+      "allow_declared_list": true,
+      "source": "Developer-provided performance-ui template-structure and template-content fragment lookup chains",
+      "omit_fields": true
+    },
+    "model_profiles": {
+      "path": "/hcmRestApi/resources/11.13.18.05/profilesLov",
+      "fields": ["ProfileId", "ProfileCode", "ProfileName"],
+      "fixed_query": {},
+      "match_fields": ["ProfileId", "ProfileCode", "ProfileName"],
+      "identity_field": "ProfileId",
+      "allow_declared_list": true,
+      "source": "Developer-provided performance-ui template-structure and template-content fragment lookup chains",
+      "required_finder_arguments": ["ProfileTypeId"],
+      "allowed_finder_values": {"ProfileTypeId": ["2", "3", "4"]},
+      "finder": "findByWord;ProfileTypeId={ProfileTypeId},ProfileUsageCode=M",
+      "omit_fields": true
+    },
+    "model_profile_sections": {
+      "path": "/hcmRestApi/resources/11.13.18.05/talentProfileTypes/{ProfileTypeId}/child/contentSections",
+      "fields": ["SectionId", "ParentSectionId", "ContentTypeId"],
+      "fixed_query": {"q": "ContentTypeId=104"},
+      "match_fields": ["SectionId"],
+      "identity_field": "SectionId",
+      "allow_declared_list": true,
+      "source": "Developer-provided performance-ui template-structure and template-content fragment lookup chains",
+      "path_arguments": ["ProfileTypeId"],
+      "required_filters": ["ParentSectionId"],
+      "filter_templates": {
+        "ParentSectionId": "ParentSectionId={value}"
+      },
+      "validate_filter_fields": ["ParentSectionId"],
+      "required_values": {"ContentTypeId": "104"}
+    },
+    "model_profile_competencies": {
+      "path": "/hcmRestApi/resources/11.13.18.05/talentModelProfiles/{ProfileId}/child/competencySections",
+      "fields": ["SectionId", "competencyItems"],
+      "fixed_query": {"expand": "competencyItems"},
+      "match_fields": ["SectionId"],
+      "identity_field": "SectionId",
+      "allow_declared_list": true,
+      "source": "Developer-provided performance-ui template-structure and template-content fragment lookup chains",
+      "path_arguments": ["ProfileId"],
+      "required_filters": ["SectionId"],
+      "filter_templates": {
+        "SectionId": "SectionId={value}"
+      },
+      "validate_filter_fields": ["SectionId"],
+      "complete_child_collections": ["competencyItems"]
+    },
+    "dynamic_skill_sections": {
+      "path": "/hcmRestApi/resources/11.13.18.05/profileTypeSectionsLOV",
+      "fields": ["SectionId", "ContentTypeId", "SubscriberCode"],
+      "fixed_query": {"q": "ContentTypeId=134 and SourceId in (120,103)"},
+      "match_fields": ["SectionId"],
+      "identity_field": "SectionId",
+      "allow_declared_list": true,
+      "source": "Developer-provided performance-ui template-structure and template-content fragment lookup chains",
+      "required_values": {"ContentTypeId": "134"}
+    },
+    "overall_qualifier_sets": {
+      "path": "/hcmRestApi/resources/11.13.18.05/talentProfileQualifierSets",
+      "fields": ["QualifierSetId", "QualifierSetCode", "qualifiers"],
+      "fixed_query": {"q": "QualifierSetCode='PERFORMANCE_RATING'", "expand": "qualifiers"},
+      "match_fields": ["QualifierSetId", "QualifierSetCode"],
+      "identity_field": "QualifierSetId",
+      "allow_declared_list": true,
+      "source": "Developer-provided performance-ui template-structure and template-content fragment lookup chains",
+      "required_values": {"QualifierSetCode": "PERFORMANCE_RATING"}
+    },
+    "legacy_qualifier_sets": {
+      "path": "/hcmRestApi/resources/11.13.18.05/talentProfileQualifierSets",
+      "fields": ["QualifierSetId", "QualifierSetCode", "qualifiers"],
+      "fixed_query": {"q": "QualifierSetCode='EVAL_TYPE'", "expand": "qualifiers"},
+      "match_fields": ["QualifierSetId", "QualifierSetCode"],
+      "identity_field": "QualifierSetId",
+      "allow_declared_list": true,
+      "source": "Developer-provided performance-ui template-structure and template-content fragment lookup chains",
+      "required_values": {"QualifierSetCode": "EVAL_TYPE"}
+    },
+    "section_qualifier_sets": {
+      "path": "/hcmRestApi/resources/11.13.18.05/talentProfileQualifierSets",
+      "fields": ["QualifierSetId", "SectionId", "qualifiers"],
+      "fixed_query": {"expand": "qualifiers"},
+      "match_fields": ["QualifierSetId"],
+      "identity_field": "QualifierSetId",
+      "allow_declared_list": true,
+      "source": "Developer-provided performance-ui template-structure and template-content fragment lookup chains",
+      "required_filters": ["SectionId"],
+      "filter_templates": {
+        "SectionId": "SectionId={value}"
+      },
+      "validate_filter_fields": ["SectionId"]
+    },
+    "qualifiers": {
+      "path": "/hcmRestApi/resources/11.13.18.05/talentProfileQualifierSets/{QualifierSetId}/child/qualifiers",
+      "fields": ["QualifierId", "QualifierCode"],
+      "fixed_query": {},
+      "match_fields": ["QualifierId", "QualifierCode"],
+      "identity_field": "QualifierId",
+      "allow_declared_list": true,
+      "source": "Developer-provided performance-ui template-structure and template-content fragment lookup chains",
+      "path_arguments": ["QualifierSetId"]
+    },
+    "section_definition_items": {
+      "path": "/hcmRestApi/resources/11.13.18.05/talentPerformanceTemplateSections/{SectionId}/child/templateSectionItems",
+      "path_arguments": ["SectionId"],
+      "fields": ["ContentItemId"],
+      "omit_fields": true,
+      "match_fields": ["ContentItemId"],
+      "identity_field": "ContentItemId",
+      "allow_declared_list": true,
+      "source": "template-content/chains/copyFromSectionButtonActionChain.js; verify definition PerformanceRatingModelId before copy"
     }
   },
   "setup_routes": {
@@ -207,7 +384,7 @@
         "match_field": "DocumentTypeName",
         "fields": ["DocumentTypeId", "DocumentTypeName", "DocumentTypeDescription", "DateFrom", "DateTo", "Status", "InUseFlag"]
       },
-      "allowed_operations": {"create": "POST", "update": "PATCH", "delete": "DELETE"},
+      "allowed_operations": {},
       "identity_field": "DocumentTypeId"
     },
     "template_sections": {
@@ -215,7 +392,7 @@
       "resource": "talentPerformanceTemplateSections",
       "metadata_route": "template_sections_describe",
       "provider_skill": "hcm.performance-management.performance-template-section.performance-template-sections",
-      "allowed_operations": {"create": "POST", "update": "PATCH", "delete": "DELETE"},
+      "allowed_operations": {},
       "identity_field": "SectionId"
     },
     "performance_roles": {
@@ -223,22 +400,19 @@
       "resource": "talentPerformanceRoles",
       "metadata_route": "performance_roles_describe",
       "provider_skill": "hcm.performance-management.performance-role.performance-roles",
-      "allowed_operations": {"create": "POST", "update": "PATCH", "delete": "DELETE"},
+      "allowed_operations": {},
       "identity_field": "RoleId"
     },
     "review_periods": {
       "path": "/hcmRestApi/resources/11.13.18.05/reviewPeriods",
       "resource": "reviewPeriods",
       "metadata_route": "review_periods_describe",
-      "provider_skill": "catalog:ORA_GOAL_MANAGEMENT/ORA_REVIEW_PERIOD/ORA_HRG_MANAGE_REVIEW_PERIODS",
+      "provider_skill": "hcm.goal-management.review-period.review-periods",
       "provider_offering": "Goal Management",
       "provider_task_code": "ORA_HRG_MANAGE_REVIEW_PERIODS",
       "provider_catalog_flags": {"export_import_supported": true, "csv_export_import_supported": true},
-      "duplicate_guard": {
-        "match_field": "ReviewPeriodName",
-        "fields": ["ReviewPeriodId", "ReviewPeriodName", "StartDate", "EndDate", "StatusCode", "InUseFlag"]
-      },
-      "allowed_operations": {"create": "POST", "update": "PATCH", "delete": "DELETE"},
+      "duplicate_guard": {"match_field": "ReviewPeriodName", "fields": ["ReviewPeriodId", "ReviewPeriodName", "StartDate", "EndDate", "StatusCode", "InUseFlag"]},
+      "allowed_operations": {},
       "identity_field": "ReviewPeriodId"
     }
   }

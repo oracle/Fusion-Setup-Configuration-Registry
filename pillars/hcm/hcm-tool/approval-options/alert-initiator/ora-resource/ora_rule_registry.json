@@ -50,7 +50,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 20
+            "line": 22
           },
           "readiness": {
             "status": "ready",
@@ -123,7 +123,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 26
+            "line": 27
           },
           "readiness": {
             "status": "ready",
@@ -141,11 +141,11 @@
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Exact Process Name lookup has no single result",
+          "applies_when": "Lookup has no exact result or multiple records requiring a fresh user choice; disclose the corresponding NOT_FOUND or AMBIGUOUS code",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 27
+            "line": 28
           },
           "readiness": {
             "status": "ready",
@@ -167,7 +167,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 28
+            "line": 29
           },
           "readiness": {
             "status": "ready",
@@ -189,7 +189,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 29
+            "line": 30
           },
           "readiness": {
             "status": "ready",
@@ -209,7 +209,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 30
+            "line": 31
           },
           "readiness": {
             "status": "ready",

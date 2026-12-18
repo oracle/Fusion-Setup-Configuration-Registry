@@ -98,6 +98,8 @@ Provides HCM Performance Management implementation guidance for the Performance 
 
 Use this functional-area skill after Performance Management scope is confirmed and the project needs performance template section setup planning, baseline export, import sequencing, or validation checkpoints.
 
+For every template section response that mentions an attribute, read and use the exact [Performance Template Section UI labels](performance-template-sections/references/ui-labels.md). This also applies to informational questions and plain-language prompts. Preserve Worker and Manager wording, and distinguish section settings, item-processing settings, and individual Content Items by their displayed context.
+
 ## Catalog Metadata
 
 - Pillar: `HCM`
@@ -107,6 +109,23 @@ Use this functional-area skill after Performance Management scope is confirmed a
 ## Setup Tasks
 
 1. [Performance Template Sections](performance-template-sections/SKILL.md) (`HRA_MANAGE_SECTIONS`)
+
+## Related skills — reference only
+
+These additional references identify profile and rating setup owners, not new
+execution dependencies. Supplied labels are not registered aliases. Only the
+selected section design activates task-local readiness checks; listing an owner
+does not require its setup for every section or authorize creation or changes.
+Keep reference resolution separate from approved prerequisite creation and
+configuration delegation through the owning task's existing workflow.
+
+| Skill ID or supplied reference label (reference only) | Repository-local skill |
+| --- | --- |
+| `core.fusion-api.apps-common.profile-options` | [core.fusion-api.apps-common.profile-options](../../../../core/fusion-api/apps-common/profile-options/SKILL.md) |
+| `hcm-tool: profile-types-and-content-section-configuration` | [hcm.hcm-tool.profile-types-and-content-section-configuration](../../hcm-tool/profile-types-and-content-section-configuration/SKILL.md) |
+| `hcm-tool: profile-rating-model-configuration` | [hcm.hcm-tool.profile-rating-model-configuration](../../hcm-tool/profile-rating-model-configuration/SKILL.md) |
+| `hcm.hcm-tool.profile-management-data-load-migration-and-maintenance-skill` | [hcm.hcm-tool.profile-management-data-load-migration-and-maintenance](../../hcm-tool/profile-management-data-load-migration-and-maintenance/SKILL.md) |
+| `hcm-tool: profile-management-content-library-configuration` | [hcm.hcm-tool.profile-management-content-library-configuration](../../hcm-tool/profile-management-content-library-configuration/SKILL.md) |
 
 ## Inputs
 

@@ -1,0 +1,233 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "ZX_MANAGE_TAX_DETERMINING_FACTOR_SETS",
+      "task_name": "Manage Tax Determining Factor Sets",
+      "start_node": "TDFS.INPUT",
+      "nodes": [
+        {
+          "id": "TDFS.INPUT",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "complete": "TDFS.LEDGER_LOOKUP",
+            "missing_code_or_factor_inputs": "TDFS.BLOCKED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Require a user-provided set code. Map the set display name to `DetFactorTemplName`; if absent, propose the code for that field and show it for review. Do not place the set code/name in generic `Name`, which is the Ledger BO reference in the current FSM import contract.",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 49
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TDFS.LEDGER_LOOKUP",
+          "node_type": "step",
+          "sequence": 2,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "exact_ledger_and_chart_found": "TDFS.TAX_REGIME_LOOKUP",
+            "missing_ambiguous_or_no_chart": "TDFS.BLOCKED",
+            "ledger_not_required": "TDFS.TAX_REGIME_LOOKUP"
+          },
+          "prerequisites": [
+            "TDFS.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve a supplied or required ledger to one target ledger. For this import contract, serialize the returned target ledger name in root `Name`; block if required mapping is missing or unclear.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 29
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TDFS.TAX_REGIME_LOOKUP",
+          "node_type": "step",
+          "sequence": 3,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "exact_regime_found": "TDFS.FACTOR_EVIDENCE",
+            "regime_not_supplied": "TDFS.FACTOR_EVIDENCE",
+            "missing_mismatched_or_ambiguous": "TDFS.BLOCKED"
+          },
+          "prerequisites": [
+            "TDFS.LEDGER_LOOKUP"
+          ],
+          "on_failure": "stop",
+          "applies_when": "If `TaxRegimeCode` is supplied, verify one exact target match; skip only when regime is optional and absent.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 30
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TDFS.FACTOR_EVIDENCE",
+          "node_type": "step",
+          "sequence": 4,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "factor_value_present": "TDFS.CLASS_AND_FACTOR_LOOKUP",
+            "factor_value_missing": "TDFS.BLOCKED"
+          },
+          "prerequisites": [
+            "TDFS.TAX_REGIME_LOOKUP"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Record source provenance when supplied and require target class-filtered LOV validation for every factor value.",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 50
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TDFS.CLASS_AND_FACTOR_LOOKUP",
+          "node_type": "step",
+          "sequence": 5,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "exact_match": "TDFS.CSV_RELATIONSHIPS",
+            "suggestion_requires_customer_confirmation": "TDFS.RETURN_MAPPING_CONFIRMATION_REQUIRED",
+            "unverified_incomplete_or_ambiguous": "TDFS.BLOCKED"
+          },
+          "prerequisites": [
+            "TDFS.FACTOR_EVIDENCE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Resolve the active class and factor within its complete target LOV; use a suggestion only after customer confirmation.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 31
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TDFS.CSV_RELATIONSHIPS",
+          "node_type": "step",
+          "sequence": 6,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "package_relationships_valid": "TDFS.READY",
+            "invalid_or_unknown": "TDFS.BLOCKED",
+            "ledger_required_but_unserializable": "TDFS.BLOCKED"
+          },
+          "prerequisites": [
+            "TDFS.CLASS_AND_FACTOR_LOOKUP"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validate the current template and parent/child relationships. Confirm `DetFactorTemplName` holds the set name and generic `Name` holds the resolved target ledger name; block on ambiguity or an unsupported mapping.",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 51
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TDFS.READY",
+          "node_type": "terminal",
+          "sequence": 7,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TDFS.CSV_RELATIONSHIPS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Local checks complete; shared validators and Data Loader workflow remain required.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 16
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TDFS.RETURN_MAPPING_CONFIRMATION_REQUIRED",
+          "node_type": "terminal",
+          "sequence": 98,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TDFS.CLASS_AND_FACTOR_LOOKUP"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Show same-class suggestions with codes and match basis; pause until one is confirmed.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 15
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TDFS.BLOCKED",
+          "node_type": "terminal",
+          "sequence": 99,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Record the reason and next action; do not proceed with an uncertain candidate.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 17
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

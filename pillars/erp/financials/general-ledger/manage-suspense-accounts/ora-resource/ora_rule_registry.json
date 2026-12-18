@@ -1,0 +1,329 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "GL_MANAGE_SUSPENSE_ACCOUNTS",
+      "task_name": "Manage Suspense Accounts",
+      "start_node": "MSA.VALIDATE_INPUT",
+      "nodes": [
+        {
+          "id": "MSA.VALIDATE_INPUT",
+          "node_type": "decision",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "MSA.CHECK_PACKAGE",
+            "blocked": "MSA.HANDLE_ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Apply input/shape checks to the explicit request, selected artifact and receipt provenance; do not validate DFF",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 67
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MSA.CHECK_PACKAGE",
+          "node_type": "decision",
+          "sequence": 15,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "MSA.RESOLVE_REFERENCES",
+            "blocked": "MSA.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "MSA.VALIDATE_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate inspect_suspense_package against source/candidate and declared export receipts; no REST call or export-job creation",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 221
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MSA.RESOLVE_REFERENCES",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "pass": "MSA.CHECK_ACCOUNT_ELIGIBILITY",
+            "blocked": "MSA.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "MSA.CHECK_PACKAGE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Run declared GETs, physical-map and Reference3 N checks; no browser acquisition from this node",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 222
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MSA.CHECK_ACCOUNT_ELIGIBILITY",
+          "node_type": "decision",
+          "sequence": 22,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "MSA.CHECK_BASELINE",
+            "blocked": "MSA.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "MSA.RESOLVE_REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate verify_suspense_ui_eligibility against fresh native-task receipt from explicitly selected assisted preparation; missing receipt returns MISSING for acquisition/resume, never inferred passed",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 223
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MSA.CHECK_BASELINE",
+          "node_type": "decision",
+          "sequence": 25,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "MSA.CHECK_DEPENDENCIES",
+            "no_change": "MSA.NO_CHANGE",
+            "blocked": "MSA.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "MSA.CHECK_ACCOUNT_ELIGIBILITY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate find_suspense_row using exact current receipt and resolved identities; pass for an eligible create or changed update; no_change only for an identical update excluding FSM-managed audit values, with DFF comparison limited to transport equality; blocked for unresolved/conflicting evidence",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 224
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MSA.CHECK_DEPENDENCIES",
+          "node_type": "decision",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "MSA.APPLY_DEFAULTS",
+            "blocked": "MSA.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "MSA.CHECK_BASELINE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate applicable dependencies from completed live and native-export evidence; no implicit related setup creation",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 43
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MSA.APPLY_DEFAULTS",
+          "node_type": "step",
+          "sequence": 40,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "MSA.ENFORCE_DESIGN",
+            "blocked": "MSA.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "MSA.CHECK_DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply only documented technical derivations and preservation; no fabricated audit values or DFF validation/defaults",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 25
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MSA.ENFORCE_DESIGN",
+          "node_type": "decision",
+          "sequence": 50,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "MSA.EXECUTION_GATE",
+            "blocked": "MSA.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "MSA.APPLY_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply policy to resolved current evidence and final candidate; do not interpret UI editability as import rename support",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 41
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MSA.EXECUTION_GATE",
+          "node_type": "decision",
+          "sequence": 60,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "MSA.READY",
+            "blocked": "MSA.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "MSA.ENFORCE_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Verify task-rule readiness and exact artifact/context for return to invoking framework; no upload, import or second approval occurs here",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 60
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MSA.READY",
+          "node_type": "terminal",
+          "sequence": 70,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "MSA.EXECUTION_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return task-rule results and readiness to invoking workflow; never claim Fusion import or posting completed",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 61
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MSA.NO_CHANGE",
+          "node_type": "terminal",
+          "sequence": 75,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "MSA.CHECK_BASELINE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return no_change and current business-state comparison evidence for an identical update; invoking workflow skips loader handoff, upload, approval and import; do not report an import success",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 62
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MSA.HANDLE_ERROR",
+          "node_type": "step",
+          "sequence": 90,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "reported": "MSA.RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Classify, disclose and persist sanitized missing/failed/unsupported results; never retry a mutation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 63
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MSA.RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 100,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "MSA.HANDLE_ERROR"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return blockers and evidence with safe next action; no approval or execution handoff",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 64
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

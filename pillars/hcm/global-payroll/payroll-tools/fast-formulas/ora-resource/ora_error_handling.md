@@ -4,9 +4,9 @@
 
 | Situation | What Should Happen |
 |---|---|
-| A required HDL identity, formula type, effective date, scope decision, or text file is missing | Classify as input validation, return every affected field, and stop before DAT or ZIP preparation. |
-| FormulaText isn't a filename for one file under ClobFiles | Classify as input validation and stop before ZIP preparation. |
-| DELETE or an action other than MERGE is requested | Classify as unsupported because the supplied HDL sources establish only MERGE. |
+| A required operation-specific HDL identity, date, scope decision, or MERGE formula type/text file is missing | Classify as input validation, return every affected field, and stop before DAT or ZIP preparation. |
+| MERGE formula source is supplied but FormulaText isn't a filename for one file under ClobFiles | Classify as input validation and stop before ZIP preparation. |
+| An action other than MERGE or DELETE is requested, or current component metadata does not support the selected action | Classify as unsupported or catalog mismatch; MERGE_DELETE confirms create/update/delete and must not be misread as MERGE-only. |
 | FormulaId or GUID is supplied for a new record, or FormulaCode is changed on update | Classify as input validation and preserve the exported identity and immutability rules. |
 | Formula text has invalid statement order, syntax, assignment, alias, default, context, operator, or data-type usage | Return the compilation category and affected source location when available; correct and compile again before use. |
 | Formula execution encounters an uninitialized variable, divide by zero, missing or multiple database rows, null data, invalid number, range overflow, invalid array access, incompatible called-formula types, recursion, or excessive calls | Classify as process failed, preserve sanitized execution evidence, and correct the formula or its data assumptions before another test. |
@@ -21,7 +21,7 @@
 | A reference or LOV name returns multiple matches | Return an ambiguity error and don't select a value automatically. |
 | A reference or LOV lookup endpoint or response contract is incomplete | Classify as catalog mismatch and stop before claiming the task is ready. |
 | A reference lookup has no active session | Establish or refresh the configured authorized session and retry only the read-only lookup once. |
-| FormulaTypeCode or LegislativeDataGroupName is absent or blank in a generated FastFormula DAT record | Classify as input validation and stop before preview; populate both fields before preparing a new archive. |
+| FormulaTypeCode or LegislativeDataGroupName is absent or blank in a generated MERGE FastFormula DAT record | Classify as input validation and stop before preview; populate both fields before preparing a new archive. |
 | FormulaName or FormulaId doesn't resolve to exactly one effective persisted formula before a content or compilation action | Return not found or ambiguity as applicable and don't call the custom action. |
 | getFormulaContent fails or returns no result | Classify as process failed, preserve the sanitized response status, and don't substitute supplied, cached, or generated formula text. |
 | submitCompileJob fails or its result omits formulaId, essJobId, essJobState, or effectiveDate | Classify as process failed, preserve the accepted identifiers that were returned, and don't poll or resubmit automatically. |
@@ -29,12 +29,25 @@
 | Compiled is Y and CompileStatus is I or E | Call getFormulaCompileMsg with the resolved formulaId and effectiveDate, then display the returned compiler message. |
 | Compilation polling reaches the workflow timeout | Classify as process timeout and report the formula identity, ESS job identifier and last state when available, elapsed wait, Compiled, CompileStatus, and a safe next-check path; don't submit another compile job. |
 | getFormulaCompileMsg fails or returns no result | Classify as process failed and report that compiler diagnostics couldn't be retrieved; don't invent or suppress a compiler message. |
+| A DELETE target is missing or ambiguous | Return NOT_FOUND or AMBIGUOUS; stop before archive preparation and don't choose a similarly named formula or another LDG. |
+| A user-key DELETE lacks either effective date, or a surrogate-ID DELETE is rejected solely for missing create-only values | Validate the chosen key strategy: both dates are required for user keys; non-user keys don't inherit MERGE field, CLOB, or compilation requirements. |
+| A DELETE would remove an individual physical date-effective slice or lacks exact approval | Stop before submission and disclose the intended whole-object effect or missing approval requirement. |
+| A loader rejects a required ClobFiles member during MERGE preparation | Report the local validator gap before upload; don't inline formula source, omit the required file, or use a direct REST write as a workaround. Key-only DELETE doesn't need a ClobFiles member. |
+
+## Source-System Value Handling
+
+| Situation | What Should Happen |
+|---|---|
+| SourceSystemOwner or SourceSystemId input is absent or blank | Continue without prompting, defaults, or fabricated values; permit omitted DAT columns and keep any included source-key values empty |
+| A source-key value is nonblank or a source-key-qualified reference is supplied | Reject before preview, identify the prohibited field, and use supported business identity; never ask for replacement source-key values |
+| A generated DAT omits either or both source-key columns | Continue without adding columns, prompting, or blocking; any included source-key column must have an empty value and correct header/value alignment |
+| Live metadata cannot represent the declared source-key-free identity strategy | Stop with catalog mismatch; never fill source keys, invent identifiers, or substitute another execution route |
 
 ## Error Classifications
 
 | Result Category | When Used | Next Action |
 |---|---|---|
-| INPUT_VALIDATION | Required values, file shape, source keys, scope, formula contract, or effective dates are missing or invalid | Correct all reported fields and validate again. |
+| INPUT_VALIDATION | Required business values, file shape, scope, formula contract, or effective dates are missing or invalid, or a source-key value is nonblank | Correct all reported fields and validate again. |
 | CATALOG_MISMATCH | A target HDL export conflicts with the supplied FastFormulasExport.xls contract | Stop and reconcile the action, keys, attributes, lengths, requiredness, and CLOB rule before preparing a new archive. |
 | AUTH_AUTHZ | Authentication, Data Exchange access, functional privilege, or LDG security fails | Correct access through the authorized environment owner. |
 | TRANSPORT_ENVIRONMENT | The authorized loader workflow can't safely reach the target | Preserve sanitized diagnostics and retry only after the environment issue is resolved. |
@@ -51,7 +64,7 @@
 |---|---|
 | Input validation | Business object, operation, affected fields, sanitized supplied values, and required corrections. |
 | Metadata readiness | Environment, FastFormula metadata source/date, selected operation and key strategy, FormulaText filename, and affected DAT header. |
-| HDL handoff | Environment, archive identity and fingerprint, operation, source-key strategy, formula code/type/name, effective date, scope, business effect, unresolved risks, and approval status. |
+| HDL handoff | Environment, archive identity and fingerprint, operation, supported business-key or validated-identifier strategy, confirmation of blank source-key values, formula code/type/name, effective date, scope, business effect, unresolved risks, and approval status. |
 | Compilation or loader failure | Environment, formula identity, phase, request ID when available, sanitized messages, and one safe next action. |
 | Formula content retrieval | Environment, resolved formula identity and effective date, retrieval outcome, and returned persisted formula text; don't expose credentials or raw response wrappers. |
 | Formula compilation | Environment, formula identity and effective date, ESS job ID and state when returned, Compiled, CompileStatus, sanitized compiler message when required, elapsed wait, and approval status. |
@@ -66,7 +79,7 @@
 | A route other than HCM Data Loader is proposed for setup-data mutation | Don't perform the mutation; route through core.data-loader. |
 | Preview or approval is absent or changed | Don't upload or submit the archive. |
 | A mutation fails or its outcome is uncertain | Don't retry without safe reconciliation and fresh approval where required. |
-| A formula hasn't compiled successfully | Don't present it as ready for payroll or other application use. |
+| A created or MERGE-updated formula hasn't compiled successfully | Don't present it as ready for payroll or other application use. |
 | Backend behavior is undocumented | Don't fabricate fields, keys, formula-type semantics, CLOB handling, error payloads, or retry behavior. |
 | A reference or LOV lookup is unresolved | Don't send the unresolved name in a field that requires a code or ID. |
 | A formula-content or compilation action target is unresolved | Don't guess formulaId or effectiveDate and don't call the custom action. |
@@ -96,3 +109,6 @@
 - Oracle Fusion Cloud HCM, Formula Execution Errors: https://docs.oracle.com/en/cloud/saas/human-resources/oapff/formula-execution-errors.html
 - Oracle Fusion Cloud HCM, Formula Compilation: https://docs.oracle.com/en/cloud/saas/human-resources/oapff/formula-compilation.html
 - Oracle Fusion Cloud HCM, Improve Formula Performance: https://docs.oracle.com/en/cloud/saas/human-resources/oapff/improve-formula-performance.html
+
+- Live authenticated FastFormula Data Loader component, attribute metadata, and UCM template in HCM_FSCR_BRONZE_2701B, accessed 2026-10-16: business object 300100124409165; SupportedActionsCode=MERGE_DELETE; SupportedActions=Create, update and delete; DateEffectivity=Date effective; IntkeySupportFlag=true. Read-only GETs only.
+- Oracle Fusion Cloud HCM, Data Deletion Using HCM Data Loader, accessed 2026-10-16: https://docs.oracle.com/en/cloud/saas/human-resources/fahdl/data-deletion-using-hcm-data-loader.html

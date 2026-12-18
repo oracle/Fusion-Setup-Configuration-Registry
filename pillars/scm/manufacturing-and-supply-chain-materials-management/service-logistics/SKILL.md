@@ -10,7 +10,7 @@ functional_area_code: "ORA_RCL"
 type: "planning"
 execution_mode: "hybrid"
 owner_team: "SCM manufacturing and supply chain materials management pillar team"
-version: "0.1.3"
+version: "0.1.4"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -38,10 +38,12 @@ outputs:
   - "site_dedicated_location_update_result"
   - "stocking_location_delete_result"
 depends_on:
+  - "core.fusion-api.apps-common"
   - "shared.implementation-planning.offering-task-map-builder"
   - "shared.implementation-planning.task-dependency-resolver"
   - "shared.setup-export.functional-area-export"
 uses_core:
+  - "core.fusion-api.apps-common"
   - "core.data-loader"
   - "core.fusion-api.rest-api-client"
   - "core.project-mgmt.artifact-version-manager"
@@ -98,6 +100,11 @@ required_setup_tasks:
   - "ORA_RCL_FIELD_SERVICE_TECHNICIANS"
   - "ORA_RCL_RESOURCE_ITEM_MAPPING"
   - "ORA_RCL_RETURN_ROUTING_RULES"
+  - "ORA_RCL_SHIPPING_METHOD_SCHEDULE"
+  - "ORA_RCL_MANAGE_LOOKUPS"
+  - "ORA_RCL_MANAGE_PROFILE_OPTIONS"
+  - "ORA_RCL_SERVICE_ACTIVITIES"
+  - "ORA_RCL_AUTO_PROCESSING_RULES_FOR_CHARGES"
 applicability:
   industries:
     - "All"
@@ -106,10 +113,14 @@ applicability:
   fusion_releases:
     - "Current Oracle Fusion Cloud release"
 side_effects:
+  - "Routes Service Logistics profile-option requests to Apps Common; only session-effective reads are enabled, while internal definition/configured-value operations stop at its source capability gate."
+  - "Routes Service Logistics lookup requests to Apps Common; its selected lookup workflow owns external reads and approved mutations."
   - "For an explicit Stocking Locations parent or Site-Dedicated Location child create request, prepares a validated import and delegates the approved upload and initiation to core.data-loader."
   - "Delegates explicit Stocking Locations parent and Site-Dedicated Location child updates exclusively to core.data-loader using its validated session and submission authorization."
   - "Delegates explicit Stocking Locations parent and Site-Dedicated Location child deletions exclusively to core.data-loader; performs only declared read-only identity and preservation checks."
 required_privileges:
+  - "Access to published session-effective profile reads; internal configured-value privileges and operations remain disabled pending a reviewed source contract."
+  - "Privileges appropriate to the lookup types and operations selected through Apps Common."
   - "Access to the selected Fusion environment and privileges to view stocking locations, organization/subinventory LOVs, customer accounts and addresses, and site-dedicated children; Data Loader upload/import privileges for creation; update privileges for an approved parent or child update; delete privileges for an approved parent deletion."
 ---
 
@@ -136,6 +147,11 @@ Use this functional-area skill after Manufacturing and Supply Chain Materials Ma
 3. [Field Service Technicians](field-service-technicians/SKILL.md) (`ORA_RCL_FIELD_SERVICE_TECHNICIANS`)
 4. [Manage Resource to Item Mapping](manage-resource-to-item-mapping/SKILL.md) (`ORA_RCL_RESOURCE_ITEM_MAPPING`)
 5. [Return Routing Rules](return-routing-rules/SKILL.md) (`ORA_RCL_RETURN_ROUTING_RULES`)
+6. [Shipping Method Schedules](shipping-method-schedules/SKILL.md) (`ORA_RCL_SHIPPING_METHOD_SCHEDULE`)
+7. [Manage Service Logistics Lookups](manage-service-logistics-lookups.md) (`ORA_RCL_MANAGE_LOOKUPS`)
+8. [Manage Service Logistics Profile Options](manage-service-logistics-profile-options.md) (`ORA_RCL_MANAGE_PROFILE_OPTIONS`)
+9. [Service Activities](service-activities/SKILL.md) (`ORA_RCL_SERVICE_ACTIVITIES`)
+10. [Auto Processing Rules for Charges](auto-processing-rules-for-charges/SKILL.md) (`ORA_RCL_AUTO_PROCESSING_RULES_FOR_CHARGES`)
 
 ## Inputs
 
@@ -168,6 +184,22 @@ Use this functional-area skill after Manufacturing and Supply Chain Materials Ma
 - `stocking_location_delete_result`
 
 ## Implementation Notes
+
+For [Manage Service Logistics Profile Options](manage-service-logistics-profile-options.md),
+route requests to `core.fusion-api.apps-common` with the task's approved profile
+option codes as exact ProfileOptionName values. Follow the selected core
+profile-options capability gate before any authentication or request. Only
+session-effective reads are enabled; internal definitions, configured values and
+mutations are blocked pending their approved source and reviewed adapter. Future
+enabled changes must verify configured scope separately from the intended user's
+effective session and require re-login after a change. Use the task's setup-data routes for
+explicit CSV export or FSM import requests.
+
+For [Manage Service Logistics Lookups](manage-service-logistics-lookups.md),
+route lookup requests to `core.fusion-api.apps-common` with the task's approved
+lookup types and requested operation. Follow the selected core lookup workflow
+and its approval gates. Use the task's separate setup-data workflow for explicit
+CSV export or FSM import requests.
 
 Select [Site-Dedicated Location creation and relationship](stocking-locations/SKILL.md#create-a-site-dedicated-location-and-relationship) for an explicit child create. Resolve the existing parent and the customer's active site, including its authoritative PartySiteId, before preparing a child-only stockingLocations import. For an existing child update, keep the current child selector separate from the requested replacement customer/site. Read [input validation](stocking-locations/ora-resource/ora_input_validation.md), [reference lookups](stocking-locations/ora-resource/ora_reference_lookups.md), [defaults](stocking-locations/ora-resource/ora_defaulting_rules.md), and [error handling](stocking-locations/ora-resource/ora_error_handling.md) for the selected operation. All creates, updates and deletions use the task Data Loader mutation workflow. The registry must validate the selected operation; unsupported rules block submission.
 

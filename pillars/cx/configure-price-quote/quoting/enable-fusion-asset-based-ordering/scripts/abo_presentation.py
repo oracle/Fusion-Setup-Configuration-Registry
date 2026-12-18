@@ -472,7 +472,9 @@ def _stage_rows(
             "Awaiting process selection", "Waiting for CPQ completion", "Waiting for Adaptive Search completion"
         )
     elif status == "already_configured":
-        cpq_status, adaptive_status, ess_status = "Already configured", "Not evaluated", "Not evaluated"
+        cpq_status, adaptive_status, ess_status = (
+            "Already configured", "Preparation proposal required", "Waiting for successful Partial Publish"
+        )
     elif status == "requires_abo_delta_action_library_function_recovery":
         cpq_status, adaptive_status, ess_status = (
             "Function recovery preview needed", "Waiting for CPQ recovery", "Waiting for Adaptive Search completion"
@@ -568,7 +570,12 @@ def _action_and_approval(
                     "Request a fresh validated Adaptive Search preparation proposal.")
         prompt = ("Approve preparing the Adaptive Search Partial Publish? "
                   "Upload and submission will require a separate Data Loader approval.")
-        return ("The CPQ load succeeded and its settings were verified. Next, prepare a selective publish for "
+        cpq_readiness = (
+            "Fusion ABO, the selected Commerce Process and the Delta function were verified as already configured. No CPQ import is required."
+            if _mapping(payload.get("presentation_context")).get("cpq_settings_preexisting") is True else
+            "The CPQ load succeeded and its settings were verified."
+        )
+        return (cpq_readiness + " Next, prepare a Partial Publish for "
                 "Consolidated Asset and Serialized Asset. Workbook generation and load submission "
                 "have not started for this proposal.",
                 {"required": True, "stage": "adaptive_preparation", "prompt": prompt}, prompt)
@@ -714,7 +721,7 @@ def _action_and_approval(
         return ("Only the ABO delta-action Library Function requires CPQ recovery.",
                 {"required": False, "stage": "cpq", "prompt": "No approval is currently actionable."}, next_action)
     if status == "already_configured":
-        return ("The selected CPQ process and Fusion ABO settings are already configured.",
+        return ("Fusion ABO, the selected Commerce Process and the Delta function are already configured. Partial Publish and ESS remain required.",
                 {"required": False, "stage": "cpq", "prompt": "No CPQ change requires approval."},
                 _value(payload, "next_action", default="Record the verified CPQ state in the project workspace."))
     if status == "waiting_for_adaptive_search_publish":
@@ -1005,18 +1012,21 @@ def render_abo_presentation(payload: Mapping[str, Any]) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
+    import abo_artifacts
     parser = argparse.ArgumentParser(
         description="Render the fixed Fusion ABO user-facing presentation."
     )
     parser.add_argument("input", help="Path to a structured ABO result JSON file.")
     parser.add_argument("--output", help="Optional Markdown output path.")
     args = parser.parse_args(argv)
+    if args.output:
+        abo_artifacts.validate_output(args.output)
     payload = json.loads(Path(args.input).read_text(encoding="utf-8"))
     if not isinstance(payload, Mapping):
         raise SystemExit("ABO presentation input must be a JSON object.")
     rendered = render_abo_presentation(payload)
     if args.output:
-        Path(args.output).write_text(rendered, encoding="utf-8")
+        abo_artifacts.write_output(args.output, rendered)
     else:
         print(rendered, end="")
     return 0

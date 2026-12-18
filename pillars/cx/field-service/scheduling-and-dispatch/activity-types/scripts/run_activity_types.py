@@ -13,6 +13,7 @@ SHARED = Path(__file__).resolve().parents[2] / "scripts"
 sys.path.insert(0, str(SHARED))
 from task_orchestration import REST_SERVICE, add_service_argument, PartialExecutionBlocked, WorkflowBlocked, progress_after_persistence_failure, run
 from task_adapter import ActivityTypesAdapter
+from diagnostic_output import emit_workflow_error
 
 ROOT = Path(__file__).resolve().parents[6]
 from token_usage_logger import append_token_usage_log, utc_now
@@ -198,8 +199,7 @@ def main() -> int:
         except (OSError, ValueError, WorkflowBlocked):
             result["errors"].append({"stage": "project_evidence", "failure_class": "artifact_persistence",
                 "message": "Partial execution evidence could not be saved.", "recommended_action": "Preserve this returned result and repair storage; do not replay verified requests."})
-        print(json.dumps(result, sort_keys=True), file=sys.stderr)
-        print(f"Activity Types workflow blocked: {error}", file=sys.stderr)
+        emit_workflow_error(f"Activity Types workflow blocked: {error}", task_code=TASK_CODE, result=result)
         return 2
     except (OSError, ValueError, WorkflowBlocked, RuntimeError) as error:
         retained = progress_after_persistence_failure(result)
@@ -212,7 +212,8 @@ def main() -> int:
             _record_token_usage(args.project_id, evidence, "blocked")
         except (OSError, ValueError, WorkflowBlocked):
             pass
-        print(f"Activity Types workflow blocked: {error}", file=sys.stderr)
+        emit_workflow_error(f"Activity Types workflow blocked: {error}", task_code=TASK_CODE,
+                            failure_class=getattr(error, 'failure_class', 'input_validation'))
         return 2
 
 if __name__ == "__main__":

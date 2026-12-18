@@ -10,9 +10,36 @@ from __future__ import annotations
 
 from datetime import date
 from decimal import Decimal, InvalidOperation
+import importlib.util
 from pathlib import Path
 import re
 import sys
+
+
+def _certification_delete_resolver():
+    """Load the fixed sibling resolver without caller search-path precedence."""
+    from absence_source_io import checked_repository_module
+    path = checked_repository_module(
+        Path(__file__).resolve().parents[2]
+        / "absences-additional/absence-certifications/scripts/resolve_certification_delete_record.py")
+    name = "_fscr_absence_certification_delete_record"
+    current = sys.modules.get(name)
+    if current is not None:
+        origin = getattr(current, "__file__", None)
+        if not origin or checked_repository_module(origin) != path:
+            raise ValueError("Certification delete resolver has an unexpected module origin")
+        return current
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise ValueError("Certification delete resolver cannot be loaded")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    try:
+        spec.loader.exec_module(module)
+    except BaseException:
+        sys.modules.pop(name, None)
+        raise
+    return module
 
 
 SECTIONS = {
@@ -34,6 +61,12 @@ ROOT_IDS = {"absencePlans": "AbsencePlanId", "absenceCategories": "AbsenceCatego
 PLAN_IDS = {"accrualBands": "AccrualBandId", "eligibilityProfiles": "PlanEligibilityProfileId",
             "entitlementBands": "EntitlementBandId", "entitlementBandDetails": "EntitlementBandDetailId",
             "events": "PlanEventId"}
+COMPENSATORY_PLAN_FIXED_VALUES = {"AbsencePlanUOM": "H", "ProcessingLevelCode": "A"}
+COMPENSATORY_PLAN_FIXED_LABELS = {
+    "AbsencePlanUOM": "Only Hours is supported as the Unit of Measure. A Compensatory plan cannot be created or updated with Days or another unit. Select Hours to continue.",
+    "ProcessingLevelCode": "Processing Level is fixed to Assignment (A) and cannot be changed for a Compensatory plan",
+}
+PLAN_TYPE_CODES = frozenset({"A", "N", "Q", "ORA_ANC_COMP", "ORA_ANC_DON", "ORA_ANC_AGREE"})
 OPERATIONS = {"create": "POST", "update": "PATCH", "correction": "PATCH", "end-date": "PATCH",
               "delete-changes": "DELETE", "zap": "DELETE", "carrier-create": "PATCH"}
 MODES = {"update": "UPDATE", "correction": "CORRECTION", "end-date": "END_DATE",
@@ -170,8 +203,13 @@ approval. Physical date columns are caller-supplied values, not these controls.
     return {"RestAction": OPERATIONS[operation], "effectiveOf": effective_of}
 
 
-def _present(row: dict[str, str], field: str) -> bool:
+def _supplied(row: dict[str, str], field: str) -> bool:
     return field in row and isinstance(row[field], str) and bool(row[field].strip())
+
+
+def _present(row: dict[str, str], field: str) -> bool:
+    # A null request is an attempted edit, but not a required companion value.
+    return _supplied(row, field) and row[field] != "#NULL"
 
 
 def _require(row: dict[str, str], *fields: str) -> None:
@@ -240,13 +278,28 @@ def _same_new_parent(sections: dict[str, list[dict[str, str]]], operations: dict
     return matches[0] if matches else None
 
 
-def _plans(section: str, row: dict[str, str], operation: str, sections, operations) -> None:
+def _plans(section: str, row: dict[str, str], operation: str, sections, operations,
+           resolved_plan_type: str | None = None) -> None:
     _omit(row, "EffectiveStartDate", "EffectiveEndDate")
     if section == "absencePlans":
+        plan_type = resolved_plan_type or row.get("AbsencePlanTypeCode")
+        if plan_type == "ORA_ANC_COMP":
+            validate_compensatory_plan_values(row, require_fixed=operation == "create")
+        if (row.get("AbsencePlanTypeCode") in {"ORA_ANC_COMP", "ORA_ANC_DON"}
+                and "CeilingLimitRule" in row and not row["CeilingLimitRule"].strip()):
+            raise ValueError("CeilingLimitRule must be a resolved nonblank value; "
+                             "an explicit blank is not an omitted default")
+        if (row.get("AbsencePlanTypeCode") in {"ORA_ANC_COMP", "ORA_ANC_DON"}
+                and row.get("CeilingLimitRule") == "N"):
+            raise ValueError("CeilingLimitRule N belongs to the Accrual lookup; resolve the "
+                             "selected ceiling through ORA_ANC_COMP_CEILING. "
+                             "No ceiling is ORA_ANC_NONE; never silently replace an explicit value.")
         if operation == "create":
             _require(row, "AbsencePlanName", "AbsencePlanTypeCode", "LegislationCode", "AbsencePlanStatusCode")
             _identifier(row, "LegislativeDataGroupId")
             _omit(row, "AbsencePlanId")
+            if row.get("AbsencePlanTypeCode") == "A":
+                _require(row, "RoundingRule")
             if row.get("AbsencePlanTypeCode") in {"A", "N"} and row.get("AbsencePlanPeriodType") == "C":
                 _require(row, "CalendarStartMonth", "CalendarStartDay")
         else:
@@ -276,6 +329,56 @@ def _plans(section: str, row: dict[str, str], operation: str, sections, operatio
         if section == "events":
             _identifier(row, "EventId")
             _require(row, "ProcessTypeCode")
+
+
+def validate_compensatory_plan_values(values: dict[str, str], *, require_fixed: bool = False) -> None:
+    """Enforce fixed Compensatory controls without repairing explicit input.
+
+    The caller establishes the selected plan type. Missing controls may be
+    resolved for create before this gate; maintenance never receives defaults.
+    """
+    for field, expected in COMPENSATORY_PLAN_FIXED_VALUES.items():
+        if field not in values and not require_fixed:
+            continue
+        if values.get(field) != expected:
+            raise ValueError("Compensatory plans: " + COMPENSATORY_PLAN_FIXED_LABELS[field])
+
+
+def resolve_plan_type_contexts(sections, operations, contexts) -> dict[int, str]:
+    """Bind caller-resolved maintenance type evidence to the exact parent row.
+
+    The task must verify this type from the current target identity and date.
+    A payload type is not evidence: require separate context for every existing
+    plan whose Unit of Measure or Processing Level is supplied.
+    """
+    if not isinstance(contexts, list):
+        raise ValueError("Plan type contexts must be an array")
+    rows = sections.get("absencePlans", [])
+    ops = operations.get("absencePlans", [])
+    expected = {i for i, (row, op) in enumerate(zip(rows, ops))
+                if op != "create" and any(field in row for field in COMPENSATORY_PLAN_FIXED_VALUES)}
+    resolved = {}
+    for context in contexts:
+        if (not isinstance(context, dict)
+                or set(context) != {"rowIndex", "AbsencePlanId", "AbsencePlanTypeCode"}
+                or type(context["rowIndex"]) is not int
+                or context["rowIndex"] not in expected
+                or context["rowIndex"] in resolved
+                or not isinstance(context["AbsencePlanTypeCode"], str)
+                or context["AbsencePlanTypeCode"] not in PLAN_TYPE_CODES
+                or not isinstance(context["AbsencePlanId"], str)
+                or not re.fullmatch(r"[1-9][0-9]*", context["AbsencePlanId"])):
+            raise ValueError("Invalid resolved plan type context for maintenance")
+        index, plan_type = context["rowIndex"], context["AbsencePlanTypeCode"]
+        row = rows[index]
+        if row.get("AbsencePlanId") != context["AbsencePlanId"]:
+            raise ValueError("Resolved plan type context differs from the exact plan identity")
+        if "AbsencePlanTypeCode" in row and row["AbsencePlanTypeCode"] != plan_type:
+            raise ValueError("Supplied plan type differs from resolvedPlanTypeCode; changing a plan type is unsupported")
+        resolved[index] = plan_type
+    if set(resolved) != expected:
+        raise ValueError("Plan maintenance requires resolvedPlanTypeCode from the exact target before supplying Unit of Measure or Processing Level")
+    return resolved
 
 
 def _categories(section: str, row: dict[str, str], operation: str, sections, operations) -> None:
@@ -437,14 +540,14 @@ def _certifications(section, row, operation, context, registered_sections):
         keys = {a.get("AttributeName") for a in descriptor.get("attributes", ()) if isinstance(a, dict)
                 and a.get("AttributeMapKeyReferenceType") in {"LOCAL", "PARENT"}}
         keys.update(f for fs in descriptor.get("keyAlternatives", {}).values() for f in fs)
-        if any(_present(row, f) and f not in set(visible) | keys | {"RestAction", "effectiveOf"} for f in row):
+        if any(_supplied(row, f) and f not in set(visible) | keys | {"RestAction", "effectiveOf"} for f in row):
             raise ValueError("Certification flex field is not exposed in the current Redwood form")
         return
     for field in row:
-        if _present(row, field) and field not in CERTIFICATION_FIELDS:
+        if _supplied(row, field) and field not in CERTIFICATION_FIELDS:
             raise ValueError(f"Certification field is not exposed in Redwood: {field}")
     if operation in {"end-date", "zap", "delete-changes"}:
-        if any(_present(row, f) and f not in CERTIFICATION_CONTROLS for f in row):
+        if any(_supplied(row, f) and f not in CERTIFICATION_CONTROLS for f in row):
             raise ValueError("Certification End Date/Delete does not accept configuration edits")
         if operation == "zap" and any(_present(row, f) for f in ("EffectiveStartDate", "EffectiveEndDate")):
             raise ValueError("Whole certification Delete accepts no mutation date")
@@ -478,19 +581,13 @@ def _certifications(section, row, operation, context, registered_sections):
                     + _iso(saved["EffectiveStartDate"], "Selected stored Start Date")
                     or any(_present(row, f) for f in ("EffectiveStartDate", "EffectiveEndDate"))):
                 raise ValueError("Certification Delete Record uses only the selected row's stored start in effectiveOf")
-            resolver_scripts = (
-                Path(__file__).resolve().parents[2]
-                / "absences-additional" / "absence-certifications" / "scripts"
-            )
-            if str(resolver_scripts) not in sys.path:
-                sys.path.insert(0, str(resolver_scripts))
-            from resolve_certification_delete_record import validate_evidence, validate_history
-            validate_history(saved, evidence.get("history"))
-            validate_evidence(evidence, saved, context.get("meanings", {}))
+            resolver = _certification_delete_resolver()
+            resolver.validate_history(saved, evidence.get("history"))
+            resolver.validate_evidence(evidence, saved, context.get("meanings", {}))
         return
     if operation in {"update", "correction"}:
         for field in row:
-            if _present(row, field) and field not in CERTIFICATION_MAINTENANCE_FIELDS | CERTIFICATION_CONTROLS:
+            if _supplied(row, field) and field not in CERTIFICATION_MAINTENANCE_FIELDS | CERTIFICATION_CONTROLS:
                 raise ValueError(f"{field} is read-only or hidden in certification {operation.title()}")
         if _present(row, "EffectiveEndDate"):
             raise ValueError("Stored Effective End Date is read-only; use the separate End Date action")
@@ -544,7 +641,7 @@ def _certifications(section, row, operation, context, registered_sections):
     managed = trigger == "Managed by entitlement formula"
 
     def hidden(fields, label):
-        if any(_present(row, f) for f in fields):
+        if any(_supplied(row, f) for f in fields):
             raise ValueError(f"{label} fields are hidden in this Redwood branch")
 
     def require_values(*fields):
@@ -584,7 +681,7 @@ def _certifications(section, row, operation, context, registered_sections):
     if not isinstance(visible, list) or any(not isinstance(f, str) or f not in CERTIFICATION_FIELDS for f in visible):
         raise ValueError("Invalid certification Redwood-visible field evidence")
     for event, fields in CERTIFICATION_EVENTS.items():
-        if any(_present(row, f) and f not in visible for f in fields):
+        if any(_supplied(row, f) and f not in visible for f in fields):
             raise ValueError(f"{event} event input has no visible Redwood control evidence")
         if _present(row, fields[0]) and meaning(fields[0]) not in {"None", "Set value to true", "Set value to false"}:
             raise ValueError("Absence Record Update choice is not exposed in Redwood")
@@ -634,7 +731,8 @@ def _certifications(section, row, operation, context, registered_sections):
 def validate_task_rows(business_object: str, sections: dict[str, list[dict[str, str]]],
                        operations: dict[str, list[str]], *,
                        registered_sections: dict[str, dict] | None = None,
-                       certification_contexts: dict | None = None) -> None:
+                       certification_contexts: dict | None = None,
+                       plan_type_contexts: list[dict] | None = None) -> None:
     """Check local shape/task invariants; never claim live validation or approval."""
     if business_object not in SECTIONS:
         raise ValueError(f"Unsupported business object: {business_object}")
@@ -642,6 +740,11 @@ def validate_task_rows(business_object: str, sections: dict[str, list[dict[str, 
         raise ValueError("Certification UI contexts must be a section-keyed object")
     if set(sections) != set(operations):
         raise ValueError("Section and operation inventories differ")
+    if business_object != "absencePlans" and plan_type_contexts:
+        raise ValueError("Plan type contexts apply only to absencePlans")
+    resolved_plan_types = (resolve_plan_type_contexts(sections, operations,
+                                                   [] if plan_type_contexts is None else plan_type_contexts)
+                           if business_object == "absencePlans" else {})
     for section, rows in sections.items():
         if section not in SECTIONS[business_object] and not _registered_flex(business_object, section, registered_sections):
             raise ValueError(f"Unsupported task section: {section}")
@@ -656,7 +759,7 @@ def validate_task_rows(business_object: str, sections: dict[str, list[dict[str, 
             start = _controls(business_object, section, operation, row, registered_sections)
             if business_object == section == "absenceCertifications" and operation == "update":
                 for field, label in CERTIFICATION_UPDATE_IMMUTABLE.items():
-                    if _present(row, field):
+                    if _supplied(row, field):
                         raise ValueError(f"{label} cannot be changed by Update; leave its data-record value blank")
             if business_object == "absenceCertifications":
                 _certifications(section, row, operation, contexts[index], registered_sections)
@@ -664,7 +767,7 @@ def validate_task_rows(business_object: str, sections: dict[str, list[dict[str, 
                 guarded = LEAVE_EDIT_IMMUTABLE if section == business_object and operation == "edit" else {
                     "EffectiveStartDate": "stored Start Date", "EffectiveEndDate": "stored End Date"}
                 for field, label in guarded.items():
-                    if _present(row, field):
+                    if _supplied(row, field):
                         raise ValueError(f"{label} is read-only in Leave Agreement {operation.title()}; "
                                          "leave its data-record value blank")
             for field in ("EffectiveStartDate", "EffectiveEndDate"):
@@ -685,7 +788,8 @@ def validate_task_rows(business_object: str, sections: dict[str, list[dict[str, 
             if business_object == "absenceCategories" and section in {"AbsenceCategoriesDDFFlex", "AbsenceCategoriesFlex"} and operation == "update" and row.get("EffectiveStartDate") != start:
                 raise ValueError("Category flex UPDATE physical start must identify the planned new slice")
             if business_object == "absencePlans":
-                _plans(section, row, operation, sections, operations)
+                _plans(section, row, operation, sections, operations,
+                       resolved_plan_types.get(index) if section == business_object else None)
             elif business_object == "absenceCategories":
                 _categories(section, row, operation, sections, operations)
             elif business_object == "absenceReasons":

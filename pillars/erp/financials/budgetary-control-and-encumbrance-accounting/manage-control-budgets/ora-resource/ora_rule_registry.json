@@ -23,7 +23,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 294
+            "line": 279
           },
           "readiness": {
             "status": "ready",
@@ -69,11 +69,11 @@
             "CB.RESOLVE"
           ],
           "on_failure": "continue",
-          "applies_when": "Control Budget phase only: for every requested budget, resolve applicable header lookups, including ledger and chart of accounts, source budget type, control level, budget manager, currency, and calendar evidence. Resolve each SourceSegmentName against that budget's effective ledger ChartOfAccountsId; for a Summary, resolve its Master baseline and subset. Resolve each selected budget-segment TreeCode from the same current-target COA row, skipping an unselected tree or absent segment and marking dependent checks not_evaluated. Resolve applicable Summary Funds Release Timeframe, rate, and STAT UOM contracts. Collect independent failures and lookup evidence across budgets; do not begin Supplemental Rule lookups or generate a ZIP while any budget issue remains.",
+          "applies_when": "Control Budget phase only: for every requested budget, resolve applicable header lookups, including ledger and chart of accounts, source budget type, control level, currency, and calendar evidence. Resolve each SourceSegmentName against that budget's effective ledger ChartOfAccountsId; for a Summary, resolve its Master baseline and subset. Resolve each selected budget-segment TreeCode from the same current-target COA row, skipping an unselected tree or absent segment and marking dependent checks not_evaluated. Resolve applicable Summary Funds Release Timeframe, rate, and STAT UOM contracts. Collect independent failures and lookup evidence across budgets; do not begin Supplemental Rule lookups or generate a ZIP while any budget issue remains. For COA metadata use the KFF REST chain and normalize_coa_metadata.py under references/coa-rest-metadata.md; require segment label assignments for Revenue. No COA BOSS fallback.",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 283
+            "line": 284
           },
           "readiness": {
             "status": "ready",
@@ -98,7 +98,7 @@
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 137
+            "line": 136
           },
           "readiness": {
             "status": "ready",
@@ -176,7 +176,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 295
+            "line": 280
           },
           "readiness": {
             "status": "ready",
@@ -222,11 +222,11 @@
             "CB.SUPP.RESOLVE"
           ],
           "on_failure": "continue",
-          "applies_when": "After the budget gate passes, resolve all rules' control levels, Additional Segment Filters and selected trees, current-target Transaction Attribute types, and every supplied Specific value from its declared source. Collect every independent failure across rules; preserve exact type/value Check labels and lookup evidence. Fusion import still validates segment-value membership and supplied tree-version applicability.",
+          "applies_when": "After the budget gate passes, resolve all rules' control levels, Additional Segment Filters and selected trees, current-target Transaction Attribute types, and every supplied Specific value from its declared source. Collect every independent failure across rules; preserve exact type/value Check labels and lookup evidence. Fusion import still validates segment-value membership and supplied tree-version applicability. For COA metadata use the KFF REST chain and normalize_coa_metadata.py under references/coa-rest-metadata.md; require segment label assignments for Revenue. No COA BOSS fallback.",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 284
+            "line": 285
           },
           "readiness": {
             "status": "ready",
@@ -251,7 +251,7 @@
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 138
+            "line": 137
           },
           "readiness": {
             "status": "ready",
@@ -303,7 +303,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 296
+            "line": 281
           },
           "readiness": {
             "status": "ready",
@@ -349,11 +349,11 @@
             "CB.REV.RESOLVE"
           ],
           "on_failure": "continue",
-          "applies_when": "Resolve both explicit choices through resolve_revenue_limit_type_code, Revenue source identity through resolve_revenue_source_coa, qualified source roles through resolve_revenue_source_segment_roles, and current CSV mapping through resolve_revenue_rule_package_contract. Collect all independent metadata/type failures; preserve entered Specific values and scenario names for import validation.",
+          "applies_when": "Resolve both explicit choices through resolve_revenue_limit_type_code, Revenue source identity through resolve_revenue_source_coa, qualified source roles through resolve_revenue_source_segment_roles, and current CSV mapping through resolve_revenue_rule_package_contract. Collect all independent metadata/type failures; preserve entered Specific values and scenario names for import validation. For COA metadata use the KFF REST chain and normalize_coa_metadata.py under references/coa-rest-metadata.md; require segment label assignments for Revenue. No COA BOSS fallback.",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 285
+            "line": 286
           },
           "readiness": {
             "status": "ready",
@@ -378,7 +378,7 @@
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 139
+            "line": 138
           },
           "readiness": {
             "status": "ready",
@@ -429,7 +429,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 297
+            "line": 282
           },
           "readiness": {
             "status": "ready",
@@ -454,7 +454,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 286
+            "line": 287
           },
           "readiness": {
             "status": "ready",
@@ -479,7 +479,7 @@
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 140
+            "line": 139
           },
           "readiness": {
             "status": "ready",

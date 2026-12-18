@@ -19,11 +19,11 @@
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Every request",
+          "applies_when": "Every request; before required-field or rule checks apply Mandatory Derived-Code Input Policy using Mandatory Code Derivation Contract in ora_defaulting_rules.md; never prompt for either code; preserve Transaction Type omission, explicit nonblank value and explicit clearing intent separately under Canada Transaction Type Validation; report missing attributes under Object-Specific Required-Attribute Reporting in ora_error_handling.md; enforce Generated DAT and XLSX Attribute and Identity Completeness per row, including new-versus-existing own identity and independent parent and foreign references before populated generation and preview",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 26
+            "line": 57
           },
           "readiness": {
             "status": "ready",
@@ -48,7 +48,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 27
+            "line": 58
           },
           "readiness": {
             "status": "ready",
@@ -73,7 +73,7 @@
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 49
+            "line": 53
           },
           "readiness": {
             "status": "ready",
@@ -95,11 +95,11 @@
             "OPM.VALIDATE_DEPENDENCIES"
           ],
           "on_failure": "stop",
-          "applies_when": "Create request",
+          "applies_when": "Create request; apply REST Endpoint Contract Enforcement to this resolver and each required metadata or paging request",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 122
+            "line": 128
           },
           "readiness": {
             "status": "ready",
@@ -124,7 +124,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 86
+            "line": 143
           },
           "readiness": {
             "status": "ready",
@@ -149,7 +149,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 87
+            "line": 144
           },
           "readiness": {
             "status": "ready",
@@ -169,11 +169,11 @@
             "OPM.VALIDATE_PRENOTIFICATION_SELECTION"
           ],
           "on_failure": "stop",
-          "applies_when": "The supplied operation needs documented defaults",
+          "applies_when": "The supplied operation needs documented defaults; apply Canada Transaction Type Default independently at each applicable level before conditional required-field validation and preserve explicit clearing intent; preserve initial code normalization under Mandatory Code Derivation Contract and never defer code derivation until this node",
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 51
+            "line": 108
           },
           "readiness": {
             "status": "ready",
@@ -187,7 +187,7 @@
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
-            "passed": "OPM.ENFORCE_HDL_DESIGN",
+            "passed": "OPM.VALIDATE_CONDITIONAL_REQUIRED_FIELDS",
             "failed": "OPM.FAILED"
           },
           "prerequisites": [
@@ -198,7 +198,32 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 28
+            "line": 59
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "OPM.VALIDATE_CONDITIONAL_REQUIRED_FIELDS",
+          "node_type": "decision",
+          "sequence": 9,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "OPM.ENFORCE_HDL_DESIGN",
+            "failed": "OPM.FAILED"
+          },
+          "prerequisites": [
+            "OPM.VALIDATE_PRENOTIFICATION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every create, update, or copy preparation, including child-only requests; consume Canada Transaction Type Default before missing-field reporting and reject explicit Transaction Type clearing for CA/Canada at each applicable object regardless of Category; evaluate Conditional Required Groups and Conditional Required-Field Validation with current resolved legislation and Category at each applicable level; require fresh passed evidence before saving or submitting",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 60
           },
           "readiness": {
             "status": "ready",
@@ -208,7 +233,32 @@
         {
           "id": "OPM.ENFORCE_HDL_DESIGN",
           "node_type": "decision",
-          "sequence": 9,
+          "sequence": 10,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "OPM.VALIDATE_MULTIPLE_PAYMENT_SOURCES",
+            "failed": "OPM.FAILED"
+          },
+          "prerequisites": [
+            "OPM.VALIDATE_CONDITIONAL_REQUIRED_FIELDS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every create or update request; require passed initial code normalization under Mandatory Code Derivation Contract for all new components and consistent hierarchy references without code input prompts; preserve existing identities; require passed Canada Transaction Type default/intent validation for CA/Canada at each applicable object regardless of Category, without missing-input prompts or clearing waivers; require current passed conditional required-field evidence from ora_input_validation.md without a waiver; enforce Confirm payment-source design and require explicit acknowledgment of PAY-1636071 when the OPM has no Payment Source before passing; enforce Confirm rule design and Default Payment Method Rule Presence for OPM creation or PaymentSource addition, requiring a verified default or explicit PAY-1636073 acknowledgment; require current prenotification enablement, selection, and supplied-value validation evidence without a validation waiver; evaluate same-source default-rule conflicts over the proposed effective dates",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 145
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "OPM.VALIDATE_MULTIPLE_PAYMENT_SOURCES",
+          "node_type": "decision",
+          "sequence": 11,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
@@ -216,14 +266,14 @@
             "failed": "OPM.FAILED"
           },
           "prerequisites": [
-            "OPM.VALIDATE_PRENOTIFICATION"
+            "OPM.ENFORCE_HDL_DESIGN"
           ],
           "on_failure": "stop",
-          "applies_when": "Every create or update request; require current prenotification enablement, selection, and supplied-value validation evidence without a validation waiver; evaluate same-source default-rule conflicts over the proposed effective dates",
+          "applies_when": "Every create or update request after the default-rule decision; apply Multiple Payment Source Routing to the resulting OPM; pass as not applicable for zero or one source; require explicit default strategy and valid routing coverage for every nondefault source when more than one exists",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 88
+            "line": 146
           },
           "readiness": {
             "status": "ready",
@@ -233,7 +283,7 @@
         {
           "id": "OPM.APPROVAL_GATE",
           "node_type": "decision",
-          "sequence": 10,
+          "sequence": 12,
           "action_type": "execution_gate",
           "execution_route": "local",
           "transitions": {
@@ -242,14 +292,14 @@
             "changed_archive": "OPM.FAILED"
           },
           "prerequisites": [
-            "OPM.ENFORCE_HDL_DESIGN"
+            "OPM.VALIDATE_MULTIPLE_PAYMENT_SOURCES"
           ],
           "on_failure": "stop",
-          "applies_when": "Before UCM upload and HCM Data Loader initiation; reject a preview with a prenotification validation waiver or invalid final prenotification state",
+          "applies_when": "Before UCM upload and HCM Data Loader initiation; require current passed OPM.VALIDATE_CONDITIONAL_REQUIRED_FIELDS evidence for unchanged inputs without a waiver; reject a preview with a prenotification validation waiver or invalid final prenotification state",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 50
+            "line": 87
           },
           "readiness": {
             "status": "ready",
@@ -259,7 +309,7 @@
         {
           "id": "OPM.DONE",
           "node_type": "terminal",
-          "sequence": 11,
+          "sequence": 13,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -267,11 +317,11 @@
             "OPM.APPROVAL_GATE"
           ],
           "on_failure": "stop",
-          "applies_when": "Approved archive is submitted through HCM Data Loader and Fusion accepts initiation",
+          "applies_when": "The enclosing task SKILL.md HDL Import Workflow returns confirmed Fusion acceptance of initiation for the unchanged approved OrganizationPaymentMethod archive through core.data-loader in HDL mode; approval alone is insufficient and accepted initiation does not establish completed loading",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 51
+            "line": 88
           },
           "readiness": {
             "status": "ready",
@@ -281,17 +331,17 @@
         {
           "id": "OPM.FAILED",
           "node_type": "terminal",
-          "sequence": 12,
+          "sequence": 14,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Any stop condition",
+          "applies_when": "Any stop condition; apply Object-Specific Required-Attribute Reporting to all missing or mandatory attribute diagnostics",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 52
+            "line": 89
           },
           "readiness": {
             "status": "ready",
@@ -311,11 +361,11 @@
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Full OPM hierarchy discovery is requested for an LDG and date",
+          "applies_when": "Full OPM hierarchy discovery is requested for an LDG and date; apply REST Endpoint Contract Enforcement to this resolver and each required metadata or paging request",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "rest-hierarchy-task-nodes",
-            "line": 245
+            "line": 263
           },
           "readiness": {
             "status": "ready",
@@ -336,11 +386,11 @@
             "OPM.READ_LIST"
           ],
           "on_failure": "stop",
-          "applies_when": "For each OPM ID returned by OPM.READ_LIST",
+          "applies_when": "For each OPM ID returned by OPM.READ_LIST; apply REST Endpoint Contract Enforcement to this resolver and each required metadata or paging request",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "rest-hierarchy-task-nodes",
-            "line": 246
+            "line": 264
           },
           "readiness": {
             "status": "ready",
@@ -361,11 +411,11 @@
             "OPM.READ_DETAILS"
           ],
           "on_failure": "stop",
-          "applies_when": "For each OPM ID being reconstructed",
+          "applies_when": "For each OPM ID being reconstructed; apply REST Endpoint Contract Enforcement to this resolver and each required metadata or paging request",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "rest-hierarchy-task-nodes",
-            "line": 247
+            "line": 265
           },
           "readiness": {
             "status": "ready",
@@ -386,11 +436,11 @@
             "OPM.READ_SOURCES"
           ],
           "on_failure": "stop",
-          "applies_when": "For each OPM ID being reconstructed",
+          "applies_when": "For each OPM ID being reconstructed; apply REST Endpoint Contract Enforcement to this resolver and each required metadata or paging request",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "rest-hierarchy-task-nodes",
-            "line": 248
+            "line": 266
           },
           "readiness": {
             "status": "ready",
@@ -412,7 +462,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "rest-hierarchy-terminal-nodes",
-            "line": 116
+            "line": 163
           },
           "readiness": {
             "status": "ready",
@@ -434,7 +484,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "rest-hierarchy-terminal-nodes",
-            "line": 117
+            "line": 164
           },
           "readiness": {
             "status": "ready",
@@ -454,7 +504,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "rest-hierarchy-terminal-nodes",
-            "line": 118
+            "line": 165
           },
           "readiness": {
             "status": "ready",
@@ -473,11 +523,11 @@
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "A permanent PaymentMethodRule deletion is requested",
+          "applies_when": "A permanent OrganizationPaymentMethod, PaymentSource, or PaymentMethodRule deletion is requested; require exactly the selected object DELETE row and its applicable parent-reference fields; enforce Generated DAT and XLSX Attribute and Identity Completeness per row, including new-versus-existing own identity and independent parent and foreign references before populated generation and preview",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 398
+            "line": 537
           },
           "readiness": {
             "status": "ready",
@@ -491,18 +541,18 @@
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
-            "resolved": "OPM.DELETE_RESOLVE_RULE",
+            "resolved": "OPM.DELETE_RESOLVE_SOURCES",
             "failure": "OPM.DELETE_FAILED"
           },
           "prerequisites": [
             "OPM.VALIDATE_PHYSICAL_DELETE"
           ],
           "on_failure": "stop",
-          "applies_when": "A permanent PaymentMethodRule deletion is requested",
+          "applies_when": "A permanent OrganizationPaymentMethod, PaymentSource, or PaymentMethodRule deletion is requested; apply REST Endpoint Contract Enforcement to this resolver and each required metadata or paging request",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 123
+            "line": 129
           },
           "readiness": {
             "status": "ready",
@@ -510,24 +560,49 @@
           }
         },
         {
-          "id": "OPM.DELETE_RESOLVE_RULE",
+          "id": "OPM.DELETE_RESOLVE_SOURCES",
           "node_type": "step",
           "sequence": 122,
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
-            "resolved": "OPM.ENFORCE_PHYSICAL_DELETE",
+            "complete": "OPM.DELETE_RESOLVE_RULES",
             "failure": "OPM.DELETE_FAILED"
           },
           "prerequisites": [
             "OPM.DELETE_RESOLVE_OPM"
           ],
           "on_failure": "stop",
-          "applies_when": "A permanent PaymentMethodRule deletion is requested",
+          "applies_when": "A permanent OrganizationPaymentMethod, PaymentSource, or PaymentMethodRule deletion is requested; retain the full source collection even when it is empty, using root-deletion results for impact disclosure only; apply REST Endpoint Contract Enforcement to this resolver and each required metadata or paging request",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 124
+            "line": 130
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "OPM.DELETE_RESOLVE_RULES",
+          "node_type": "step",
+          "sequence": 123,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "complete": "OPM.ENFORCE_PHYSICAL_DELETE",
+            "failure": "OPM.DELETE_FAILED"
+          },
+          "prerequisites": [
+            "OPM.DELETE_RESOLVE_SOURCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "A permanent OrganizationPaymentMethod, PaymentSource, or PaymentMethodRule deletion is requested; retain every active rule and its source mapping even when the collection is empty, using root-deletion results for impact disclosure only; apply REST Endpoint Contract Enforcement to this resolver and each required metadata or paging request",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 131
           },
           "readiness": {
             "status": "ready",
@@ -537,7 +612,7 @@
         {
           "id": "OPM.ENFORCE_PHYSICAL_DELETE",
           "node_type": "decision",
-          "sequence": 123,
+          "sequence": 124,
           "action_type": "design_enforcement",
           "execution_route": "local",
           "transitions": {
@@ -545,14 +620,14 @@
             "failed": "OPM.DELETE_FAILED"
           },
           "prerequisites": [
-            "OPM.DELETE_RESOLVE_RULE"
+            "OPM.DELETE_RESOLVE_RULES"
           ],
           "on_failure": "stop",
-          "applies_when": "A permanent PaymentMethodRule deletion is requested",
+          "applies_when": "A permanent OrganizationPaymentMethod, PaymentSource, or PaymentMethodRule deletion is requested; verify one selected-object DELETE, passed parent-reference validation, and complete child impact disclosure without child operation rows",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 185
+            "line": 247
           },
           "readiness": {
             "status": "ready",
@@ -562,7 +637,7 @@
         {
           "id": "OPM.PHYSICAL_DELETE_APPROVAL_GATE",
           "node_type": "decision",
-          "sequence": 124,
+          "sequence": 125,
           "action_type": "execution_gate",
           "execution_route": "local",
           "transitions": {
@@ -574,11 +649,11 @@
             "OPM.ENFORCE_PHYSICAL_DELETE"
           ],
           "on_failure": "stop",
-          "applies_when": "Before UCM upload and HCM Data Loader initiation of a permanent PaymentMethodRule deletion",
+          "applies_when": "Before UCM upload and HCM Data Loader initiation of a permanent OrganizationPaymentMethod, PaymentSource, or PaymentMethodRule deletion",
           "source": {
             "file": "ora_error_handling.md",
-            "anchor": "physical-payment-method-rule-deletion-task-nodes",
-            "line": 108
+            "anchor": "physical-organization-payment-method-hierarchy-deletion-task-nodes",
+            "line": 155
           },
           "readiness": {
             "status": "ready",
@@ -588,7 +663,7 @@
         {
           "id": "OPM.PHYSICAL_DELETE_DONE",
           "node_type": "terminal",
-          "sequence": 125,
+          "sequence": 126,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
@@ -599,8 +674,8 @@
           "applies_when": "The approved immutable DELETE archive is accepted for HCM Data Loader initiation",
           "source": {
             "file": "ora_error_handling.md",
-            "anchor": "physical-payment-method-rule-deletion-task-nodes",
-            "line": 109
+            "anchor": "physical-organization-payment-method-hierarchy-deletion-task-nodes",
+            "line": 156
           },
           "readiness": {
             "status": "ready",
@@ -610,17 +685,17 @@
         {
           "id": "OPM.DELETE_FAILED",
           "node_type": "terminal",
-          "sequence": 126,
+          "sequence": 127,
           "action_type": "terminal",
           "execution_route": "local",
           "transitions": {},
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Any permanent PaymentMethodRule deletion stop condition",
+          "applies_when": "Any permanent OPM hierarchy deletion stop condition",
           "source": {
             "file": "ora_error_handling.md",
-            "anchor": "physical-payment-method-rule-deletion-task-nodes",
-            "line": 110
+            "anchor": "physical-organization-payment-method-hierarchy-deletion-task-nodes",
+            "line": 157
           },
           "readiness": {
             "status": "ready",

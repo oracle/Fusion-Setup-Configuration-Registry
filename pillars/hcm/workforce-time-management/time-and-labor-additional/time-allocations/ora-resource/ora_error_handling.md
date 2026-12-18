@@ -13,6 +13,7 @@
 
 | Situation | What Should Happen |
 |---|---|
+| Mandatory Restriction Gate blocks an update, field clear or deletion | Report blocked status, the exact source file and heading plus rule or field label, requested effect, and documented supported alternatives. Retain all requested changes and identify those not prepared or executed. For unresolved permission or evidence, report the specific gap. Do not report success or retry through another route; return to the gate only after a supported revised request or the required evidence is available. |
 | Time Category lookup returns zero or multiple search matches, blank or ambiguous selected TcatCd, unavailable results, or incomplete pages | Mark the source-row category unresolved, show the supplied search term and result or specific failure, and stop before preview. Follow resolve_time_category for the no-result creation prompt or multiple-result selection. An unavailable or incomplete lookup is not evidence that the category does not exist. |
 | An Edit requests a change to Allocation Name or Effective End Date | Explain that these fields cannot be updated after creation, identify the requested immutable field, and stop before preview. Ask the user to remove that change; do not silently drop it or convert the edit to a new allocation. |
 | A required field or table value is absent | Identify the affected business field and stop before preview. |

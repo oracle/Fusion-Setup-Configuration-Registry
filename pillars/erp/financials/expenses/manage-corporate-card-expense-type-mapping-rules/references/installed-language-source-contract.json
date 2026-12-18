@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "card-mapping-installed-language-source-contract-v1",
+  "taskCode": "EXM_MANAGE_CORPORATE_CARD_EXPENSE_TYPE_MAPPING_RULES",
+  "providerId": "fscm-installed-language-finder-v1",
+  "snapshotSchema": "card-mapping-installed-languages-v1",
+  "operation": "GET",
+  "resourcePath": "/fscmRestApi/resources/11.13.18.05/languagesLOV",
+  "query": {"finder": "InstalledLanguageFinder", "onlyData": "true", "limit": "25", "offset": "0"},
+  "forbiddenFilters": ["languageCode", "q", "description"],
+  "membership": {"field": "InstalledFlag", "allowedValues": ["I", "B"], "activationStatusIsMembership": false, "existingRuleTranslationUnionIsInventory": false},
+  "response": {"requiredItemFields": ["LanguageCode", "InstalledFlag"], "optionalItemFields": ["Description", "LanguageTag", "ActivationStatus"], "requiredPageFields": ["items", "hasMore"], "languageCodeIdentity": "Exact nonempty string, unique across all pages", "installedFlagRequired": true},
+  "pagination": {"advanceOffsetBy": "actual number of returned items", "hasMoreMustBeBoolean": true, "rejectEmptyNonterminalPage": true, "rejectDuplicateLanguages": true, "rejectContradictoryReturnedOffsetOrCount": true, "maxItems": 100000, "completion": "A terminal hasMore=false page after every preceding page has been validated", "estimatedTotalIsCompletenessProof": false},
+  "snapshot": {"requiredFields": ["schemaVersion", "taskCode", "environment", "baselineSha256", "sourceContractSha256", "capturedAt", "providerId", "complete", "languages", "inventorySha256", "pages"], "complete": "literal true only after exhaustive validated pagination", "capturedAt": "Timezone-aware actual capture timestamp; never retimestamp retained evidence", "freshnessHours": 24, "languages": "Sorted by exact LanguageCode; preserve InstalledFlag and supplied optional descriptive fields", "inventorySha256": "SHA-256 of UTF-8 canonical JSON for normalized sorted languages (sort_keys=true, separators=(',', ':'), ensure_ascii=false)", "pages": "Ordered page receipts binding offset, itemCount, hasMore and SHA-256 of each retained response artifact; no bearer tokens, credentials or authentication URLs"},
+  "sourceEvidence": [
+    {"sourceId": "SRC-INSTALLED-LANGUAGE-FINDER-METADATA", "artifactName": "LanguageLOVVO-0.xml", "sha256": "77e1e6146e75de4f08c13840410f83a5d936bf3b582da776ef9131921782b4f7", "supports": "InstalledLanguage selects I/B; InstalledLanguageFinder maps this criterion. ActiveLanguage is separate."},
+    {"sourceId": "SRC-INSTALLED-LANGUAGE-FINDER-CLIENT", "artifactName": "Installed_Language_Source_Review.md", "sha256": "9c1d76d603117f21590a5d3b513e84371c23298b6acffe9af99abdd07cfc53c7", "supports": "Captured approved FPH client uses ORA_FSCM_REST languagesLOV InstalledLanguageFinder without languageCode filtering; fixed resource corroborated separately."}
+  ],
+  "coreRoute": {"selection": "Task reference-refresh step, only after source contract, resolver, declared workflow and prerequisites have been implemented and independently reviewed", "client": "Selected repository core standard Fusion REST client and managed OAuth service", "preflight": ["Initialized same-project safe new artifact destinations", "Exact selected environment/profile and credential-free HTTPS origin", "Baseline/environment and source contract identity", "Core module provenance and required read privilege", "Complete payload/page contract and source integrity"], "unselectedAlternatives": "No browser fetch, direct network fallback, BOSS route or inferred installed languages"},
+  "qualification": {"retainedSourceSemantics": "supported by the bound captures; not deployed-binary attestation", "currentEnvironmentInventory": "NOT_CAPTURED_BY_THIS_PROPOSAL", "resolverImplementation": "PENDING", "declaredLiveExecution": "NOT_SELECTED_OR_AUTHORIZED_BY_THIS_CONTRACT", "latestPublicTopicGap": "No latest-release public languagesLOV provider topic is newly verified here; retained internal provider/client source is the stated evidence."},
+  "descriptionPolicy": "This provider defines language membership only. It neither seeds descriptions nor changes source-language ownership. Create language intent is owned separately by the current workbook policy."
+}

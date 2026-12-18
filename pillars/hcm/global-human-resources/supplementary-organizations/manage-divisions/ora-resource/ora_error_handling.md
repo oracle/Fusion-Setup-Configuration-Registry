@@ -23,6 +23,7 @@ Defines task-specific failure classification, disclosure, reconciliation, and re
 | DIV-08A | Data Loader completes with partial row failures | Process failed | Preserve successful rows and row errors, then reconcile affected divisions |
 | DIV-08B | Data Loader does not reach a terminal status within the allowed wait | Process timeout | Stop polling and report the process identifier, last status, and elapsed wait |
 | DIV-08C | The submission outcome cannot be confirmed | Process failed | Reconcile through the authorized read before considering any retry |
+| DIV-08D | Division classification or Active Organization Tree membership cannot be resolved completely for lifecycle review | Catalog mismatch | Stop the dependent review with unverified evidence; do not treat an empty organizationsLOV response, unavailable node evidence, or exhausted read bound as no tree usage |
 | DIV-09 | A date-effective split deletion lacks an exact retained start, aligned deletion end, adjacent future split, safe predecessor row, or operation-required classification association | Input validation | Stop; re-read Division history and rebuild the bounded MERGE range with `SET PURGE_FUTURE_CHANGES Y` and at least one `OrgUnitClassification` association |
 | DIV-09A | Post-delete-effective-split history differs from the confirmed row removal and preceding-boundary change | Process failed | Stop without retry and report failed verification |
 | DIV-09B | The history request fails | Fusion API | Report the actual REST failure and stop; do not describe history as incomplete |
@@ -69,8 +70,10 @@ Defines task-specific failure classification, disclosure, reconciliation, and re
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| DIV.ROUTE | decision | 9 | execution_gate | read->DIV.DONE;create_or_edit_or_inactivate_or_split_delete_ready->DIV.LOADER_READY;mutation_blocked->DIV.ERROR | DIV.DESIGN | stop | Select read completion or the Core Data Loader handoff |
-| DIV.ERROR | step | 10 | error_handler | stopped->DIV.BLOCKED | none | stop | A prior node returns invalid, missing, ambiguous, first-row, blocked, failed, partial, timed-out, uncertain, stale, unverified, or unsupported |
-| DIV.DONE | terminal | 11 | terminal | none | DIV.ROUTE | continue | Read completed |
-| DIV.LOADER_READY | terminal | 12 | terminal | none | DIV.ROUTE | continue | Mutation rules passed; return DIV.LOADER_READY to the task skill |
-| DIV.BLOCKED | terminal | 13 | terminal | none | none | stop | The request cannot safely continue without correction or reconciliation |
+| DIV.BEST_PRACTICE_DECISION_REQUIRED | terminal | 11 | terminal | none | DIV.BEST_PRACTICE_DECISION | stop | One or more applicable recommendation decisions are missing; return the evidence cards and safe resume context without treating the advisory as a failure or authorizing a mutation |
+| DIV.BEST_PRACTICE_RESTART_REQUIRED | terminal | 12 | terminal | none | DIV.BEST_PRACTICE_DECISION | continue | A recommendation changed the working request; return the exact changed business values and a new request fingerprint, then rerun this same task from its start node so all validation, dependency, lookup, defaulting, and design checks execute again before preview |
+| DIV.ROUTE | decision | 13 | execution_gate | read->DIV.DONE;create_or_edit_or_inactivate_or_split_delete_ready->DIV.LOADER_READY;mutation_blocked->DIV.ERROR | DIV.DESIGN | stop | Select read completion or the Core Data Loader handoff |
+| DIV.ERROR | step | 14 | error_handler | stopped->DIV.BLOCKED | none | stop | A prior node returns invalid, missing, ambiguous, first-row, blocked, failed, partial, timed-out, uncertain, stale, unverified, or unsupported |
+| DIV.DONE | terminal | 15 | terminal | none | DIV.ROUTE | continue | Read completed |
+| DIV.LOADER_READY | terminal | 16 | terminal | none | DIV.ROUTE | continue | Mutation rules passed; return DIV.LOADER_READY to the task skill |
+| DIV.BLOCKED | terminal | 17 | terminal | none | none | stop | The request cannot safely continue without correction or reconciliation |

@@ -1,0 +1,334 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "ORA_RCL_SHIPPING_METHOD_SCHEDULE",
+      "task_name": "Shipping Method Schedules",
+      "start_node": "SMS.INPUT",
+      "nodes": [
+        {
+          "id": "SMS.INPUT",
+          "node_type": "decision",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "SMS.LOOKUP_CONTRACT",
+            "missing": "SMS.ERROR",
+            "invalid": "SMS.ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Validate requested input, the developer's positive-integer LeadTime and HH:MM rules, explicit mappings and applicable reference-binding input presence; actual lookup facts must come from Fusion",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 67
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SMS.LOOKUP_CONTRACT",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "complete": "SMS.LOOKUP_ACCESS",
+            "blocked": "SMS.ERROR"
+          },
+          "prerequisites": [
+            "SMS.INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Check the selected core REST route, environment/authentication preflight, captured mutation schema and presence of reviewed bindings for applicable reference lookups; make no request and block missing evidence",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 89
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SMS.LOOKUP_ACCESS",
+          "node_type": "decision",
+          "sequence": 21,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "matched": "SMS.LOOKUP_CURRENT",
+            "blocked": "SMS.ERROR"
+          },
+          "prerequisites": [
+            "SMS.LOOKUP_CONTRACT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Every operation: verify_shipping_schedule_access only through the selected core REST metadata GET",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 90
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SMS.LOOKUP_CURRENT",
+          "node_type": "decision",
+          "sequence": 22,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "matched": "SMS.LOOKUP_CARRIER",
+            "not_required": "SMS.LOOKUP_CARRIER",
+            "blocked": "SMS.ERROR"
+          },
+          "prerequisites": [
+            "SMS.LOOKUP_ACCESS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "PATCH, DELETE and GET: resolve_existing_shipping_schedule only; POST returns not_required",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 91
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SMS.LOOKUP_CARRIER",
+          "node_type": "decision",
+          "sequence": 23,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "matched": "SMS.LOOKUP_METHOD",
+            "not_required": "SMS.LOOKUP_METHOD",
+            "blocked": "SMS.ERROR"
+          },
+          "prerequisites": [
+            "SMS.LOOKUP_CURRENT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "POST or changed carrier on PATCH: resolve_shipping_schedule_carrier only; otherwise return not_required",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 92
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SMS.LOOKUP_METHOD",
+          "node_type": "decision",
+          "sequence": 24,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "matched": "SMS.LOOKUP_UNITS",
+            "not_required": "SMS.LOOKUP_UNITS",
+            "blocked": "SMS.ERROR"
+          },
+          "prerequisites": [
+            "SMS.LOOKUP_CARRIER"
+          ],
+          "on_failure": "stop",
+          "applies_when": "POST or changed carrier, mode or service on PATCH: resolve_shipping_schedule_method only; otherwise return not_required",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 93
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SMS.LOOKUP_UNITS",
+          "node_type": "decision",
+          "sequence": 25,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "matched": "SMS.DEPENDENCIES",
+            "not_required": "SMS.DEPENDENCIES",
+            "blocked": "SMS.ERROR"
+          },
+          "prerequisites": [
+            "SMS.LOOKUP_METHOD"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Supplied UOM or existing UOM needed for a changed dependent value: resolve_shipping_schedule_units only; otherwise return not_required",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 94
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SMS.DEPENDENCIES",
+          "node_type": "decision",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "satisfied": "SMS.DESIGN",
+            "blocked": "SMS.ERROR"
+          },
+          "prerequisites": [
+            "SMS.LOOKUP_UNITS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Consume the completed lookup chain; applicable dependencies require authoritative evidence and inapplicable dependencies require explicit not_required outcomes",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 37
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SMS.DESIGN",
+          "node_type": "decision",
+          "sequence": 40,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "pass": "SMS.GATE",
+            "blocked": "SMS.ERROR"
+          },
+          "prerequisites": [
+            "SMS.DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Evaluate PDF-backed semantics and developer policies using current resolver evidence; report server-owned enabled status without inventing a local date formula; authorize no mutation",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 45
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SMS.GATE",
+          "node_type": "decision",
+          "sequence": 50,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "SMS.RETURN_RULE_RESULTS",
+            "blocked": "SMS.ERROR"
+          },
+          "prerequisites": [
+            "SMS.DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return GET values/completeness or mutation rule evidence only after applicable contracts pass; Data Loader owns mutation preview and submission",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 78
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SMS.ERROR",
+          "node_type": "step",
+          "sequence": 60,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "reported": "SMS.RETURN_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Classify missing, conflicting, invalid or failed evidence and stop before retry",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 79
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SMS.RETURN_RULE_RESULTS",
+          "node_type": "terminal",
+          "sequence": 70,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "SMS.GATE"
+          ],
+          "on_failure": "continue",
+          "applies_when": "GET returns requested authoritative records and completeness evidence; mutations return validation evidence without a saved-change claim",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 80
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "SMS.RETURN_ISSUES",
+          "node_type": "terminal",
+          "sequence": 80,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "continue",
+          "applies_when": "Return actionable issues and safe resume context; no external operation",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 81
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

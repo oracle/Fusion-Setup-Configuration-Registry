@@ -154,7 +154,7 @@ Use this skill when planning, sequencing, exporting, importing, or validating se
 1. Export setup task data with `shared.setup-export.task-level-export`.
 2. Validate setup task data with `shared.validation.setup-data-validator`.
 3. Validate reference data with `shared.validation.reference-data-validator`.
-4. Route create, update, and delete operations through `core.data-loader` using the registered REST business object `personNotesVisibilityConfigurations`.
+4. Route create and update operations through `core.data-loader` using the registered REST business object `personNotesVisibilityConfigurations`.
 
 Use this task metadata when invoking those skills:
 
@@ -167,6 +167,8 @@ Use this task metadata when invoking those skills:
 
 ## REST Scope and Update Decision
 
+FSCR does not support deleting Person Notes Visibility configurations. Reject delete requests at `FEEDBACK_VISIBILITY.VALIDATE_REQUEST` with `unsupported`, before lookups or Data Loader preparation. Do not reinterpret delete as create, edit, MERGE, or clearing visibility values, even when generic Data Loader metadata advertises deletion.
+
 Use the supported surface appropriate to the requested operation:
 
 | Operation | Supported route | Decision |
@@ -174,19 +176,19 @@ Use the supported surface appropriate to the requested operation:
 | List published visibility options | `core.fusion-api.rest-api-client` with `GET /hcmRestApi/resources/11.13.18.05/personNotesVisibilityOptions` | Supported read-only REST resource. |
 | Get one published visibility option | `core.fusion-api.rest-api-client` with `GET /hcmRestApi/resources/11.13.18.05/personNotesVisibilityOptions/{personNotesVisibilityOptionsUniqID}` | Supported read-only REST resource. |
 | List current Feedback Visibility configurations | `core.fusion-api.rest-api-client` with `GET /hcmRestApi/resources/11.13.18.05/personNotesVisibilityConfigurations` | Page the complete collection and resolve returned codes through the declared Common Lookups routes. |
-| Create, update, or delete Feedback Visibility configuration | `core.data-loader` with `personNotesVisibilityConfigurations` | This is the exclusive mutation route. Validate the generated workbook and immutable preview before execution. |
+| Create or update Feedback Visibility configuration | `core.data-loader` with `personNotesVisibilityConfigurations` | This is the exclusive mutation route. Validate the generated workbook and immutable preview before execution. |
+| Delete Feedback Visibility configuration | None | Unsupported by FSCR; stop at input validation without invoking Data Loader or Fusion REST. |
 | Direct REST mutation outside Data Loader | None | Unsupported. Do not construct or replay POST, PATCH, PUT, DELETE, or action URLs independently. |
 
 The registered Data Loader business object for this task is
-`personNotesVisibilityConfigurations`. Use it only for create, update, or
-delete operations. Route every Person Notes Visibility GET through
+`personNotesVisibilityConfigurations`. Use it only for create or update operations. Route every Person Notes Visibility GET through
 `core.fusion-api.rest-api-client`. The page observations also identify the
 supporting read-only lookups `ORA_FEEDBACK_CONTEXT_TYPE`,
 `ORA_NOTE_VISIBILITY_CODE`, and `PER_SUPERVISOR_TYPE`. The separately published
 `personNotesVisibilityOptions` resource remains a read-only option resource and
 must not replace the registered configuration business object for mutations.
 
-For update or delete, first use the generated key-fields workbook and a fresh
+For update, first use the generated key-fields workbook and a fresh
 read to identify exactly one existing configuration. Prepare the Data Loader
 artifact, validate it, and present an immutable preview containing the target
 environment, operation, key fields, and material values. Obtain approval under

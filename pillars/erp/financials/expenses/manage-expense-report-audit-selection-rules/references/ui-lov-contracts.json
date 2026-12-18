@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "source_branch": "FUSIONAPPS_PT.V2MIBFPHDEV_LINUX.X64",
+  "source_reviewed": "2026-11-13",
+  "source_ids": [
+    "SRC-CODE-UIFORM",
+    "SRC-UI-CREATE-VO",
+    "SRC-CODE-EO",
+    "SRC-CODE-STATUS-SEED-20261113",
+    "SRC-CODE-CURRENCY-PVO-20261113",
+    "SRC-CODE-KEYWORD-LOV-20261113",
+    "SRC-CODE-UI-BEAN-20261113"
+  ],
+  "currency": {
+    "field": "TotalAmountCurrencyCode",
+    "ui_control": "selectOneChoice",
+    "display": "CurrencyCodeAndName",
+    "stored": "CurrencyCode",
+    "display_template": "{code} - {name}",
+    "criteria": "findMonetaryCurrByName",
+    "required_filters": {
+      "currency_flag": "Y",
+      "enabled_flag": "Y"
+    },
+    "order": [
+      "order_by_flag ASC",
+      "code ASC"
+    ],
+    "default_order_by_flag": 999,
+    "provider_row_limit": 5000,
+    "bound_name_search": "optional case-insensitive contains",
+    "date_boundary": "The bound criterion is not findActiveCurrency. Preference lookup dates qualify GL_CURRENCY_PREFERENCES ordering, not an additional currency date filter.",
+    "enabled_when": "TotalAmountFlag=Y and record is editable",
+    "population": "selected environment; no shipped currency list"
+  },
+  "employment_status": {
+    "field": "EmploymentStatusCode",
+    "ui_control": "selectOneRadio",
+    "lookup_type": "EXM_AUDIT_EMPLOYMENT_STATUS",
+    "view_application_id": 0,
+    "set_id": 0,
+    "customization_level": "S",
+    "view_criteria": [
+      "ByLookupType"
+    ],
+    "order_by": "DisplaySequence",
+    "display": "DisplayedField",
+    "stored": "LookupCode",
+    "enabled_when": "EmploymentStatusFlag=Y; record edit restrictions still apply",
+    "ui_default_code": "BOTH",
+    "default_boundary": "UI-only default; require an explicit workbook selection when the criterion is enabled.",
+    "choices": [
+      {
+        "label": "On leave of absence",
+        "code": "LEAVE_OF_ABSENCE",
+        "display_sequence": 1
+      },
+      {
+        "label": "Both",
+        "code": "BOTH",
+        "display_sequence": 2
+      },
+      {
+        "label": "Terminated",
+        "code": "TERMINATED",
+        "display_sequence": 3
+      }
+    ],
+    "live_boundary": "Product seed mapping from reviewed branch. Verify target release/environment before live import; translated labels can differ."
+  },
+  "keyword": {
+    "field": "KeywordCode",
+    "ui_control": "selectOneChoice",
+    "display_and_stored": "LookupType",
+    "query": "distinct lookup_type from exm_lookup_values where (created_by not in (SEED_DATA_FROM_APPLICATION, -1) or lookup_type=ORA_EXM_KEYWORD_AUDIT) order by lookup_type",
+    "available_when": "getDefaultIndexKeywordLOV returns an index other than -1; KeywordEnabledFlag controls dependent inputs",
+    "default": "When selecting a default, prefer ORA_EXM_KEYWORD_AUDIT if present, otherwise the last iterated type; UI availability probe can stop on the first type.",
+    "ui_index_is_not_import_code": true,
+    "score_default_ui_only": 85,
+    "csv_supported": false,
+    "scope": "UI-only guidance; never add keyword fields to the CSV header"
+  },
+  "commented_controls": {
+    "receipt_assignment_lov": "Automatic Auditor Assignment controls are commented out in the reviewed page. Keep outside this selected-task workbook."
+  }
+}

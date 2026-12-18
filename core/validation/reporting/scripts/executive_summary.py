@@ -7,9 +7,10 @@ from collections import Counter
 from datetime import datetime
 import hashlib
 import html
-import importlib.util
+import os
 from pathlib import Path
 import re
+import stat
 import sys
 from urllib.parse import quote
 
@@ -17,10 +18,29 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import validation_report as report
 import object_results
 
-spec = importlib.util.spec_from_file_location('prevalidation_report',
-    report.ROOT / 'shared/validation/prevalidation/scripts/render_readiness_report.py')
-prevalidation = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(prevalidation)
+_CHECKOUT = Path(__file__).resolve().parents[4]
+# Pin the bootstrap source because these checkout scripts also run without an installed package.
+_loader_path = _CHECKOUT / "core/security/trusted_module.py"
+if _loader_path.resolve() != _loader_path or not _loader_path.is_file():
+    raise ImportError("The FSCR module loader is missing or redirected.")
+with os.fdopen(os.open(_loader_path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0)
+                      | getattr(os, "O_NONBLOCK", 0)), "rb") as _loader_stream:
+    if not stat.S_ISREG(os.fstat(_loader_stream.fileno()).st_mode):
+        raise ImportError("The FSCR module loader must be a regular file.")
+    _loader_source = _loader_stream.read(65536).replace(b"\r\n", b"\n")
+if hashlib.sha256(_loader_source).hexdigest() != "34e091dd2af0618a6e6f75605feb3ba4fa7a81dbc4eafa9c23f73535e5ce2a1c":
+    raise ImportError("The FSCR module loader does not match the expected source.")
+_loader = {"__name__": "_fscr_trusted_module"}
+exec(compile(_loader_source, str(_loader_path), "exec", dont_inherit=True), _loader)
+_loader["verify_bootstrap"](_CHECKOUT, _loader_source)
+_PREVALIDATION_SCRIPTS = Path("shared/validation/prevalidation/scripts")
+_custom_mappings = _loader["load_trusted_module"](
+    _CHECKOUT, _PREVALIDATION_SCRIPTS / "resolve_custom_mappings.py", "_fscr_readiness_custom_mappings",
+)
+prevalidation = _loader["load_trusted_module"](
+    _CHECKOUT, _PREVALIDATION_SCRIPTS / "render_readiness_report.py", "prevalidation_report",
+    local_imports={"resolve_custom_mappings": _custom_mappings},
+)
 STATUSES = ('PASS', 'FAIL', 'BLOCKED', 'REVIEW_NEEDED', 'INDETERMINATE', 'SKIPPED', 'NOT_RUN', 'NOT_APPLICABLE')
 ID = re.compile(r'^[a-z0-9][a-z0-9._-]{0,119}$')
 DIGEST = re.compile(r'^[a-f0-9]{64}$')

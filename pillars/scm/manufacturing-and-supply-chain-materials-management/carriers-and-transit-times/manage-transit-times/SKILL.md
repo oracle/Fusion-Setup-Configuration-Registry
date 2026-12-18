@@ -19,7 +19,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "SCM manufacturing and supply chain materials management pillar team"
-version: "0.1.0"
+version: "0.2.0"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -36,6 +36,7 @@ depends_on:
   - "shared.validation.setup-data-validator"
   - "shared.validation.reference-data-validator"
   - "core.data-loader"
+  - "core.fusion-api.rest-api-client"
 uses_core:
   - "core.project-mgmt.artifact-version-manager"
   - "core.project-mgmt.artifact-registry-manager"
@@ -84,8 +85,10 @@ applicability:
     - "All"
   fusion_releases:
     - "Current Oracle Fusion Cloud release"
-side_effects: []
-required_privileges: []
+side_effects:
+  - "When selected by an authorized project workflow, resolves internal-location names with read-only locationsLov requests before preparing loader source data."
+required_privileges:
+  - "Access to locationsLov in the selected Fusion environment when resolving internal locations."
 ---
 
 # Manage Transit Times Setup Task Guidance
@@ -161,6 +164,32 @@ Use this workflow when `dataloader_import_mode: "REST"` and a Fusion Data Loader
    - key-fields workbook
 4. Review the generated headers and key fields before preparing source data. The operation uses read-only Fusion metadata and does not upload or import data.
 5. Use the generated editable workbook as the starting point for the later Data Loader preparation and approval workflow.
+
+## Prepare Internal Locations from User Names
+
+For an authorized transit-time preparation request, read
+[internal-location resolution](references/internal-location-resolution.md) before
+populating a loader workbook. Users may supply the Origin or Destination location
+name; they do not need to know IDs, technical location codes or location sets.
+For each side whose type is LI, use the shared core REST client to resolve that
+name through locationsLov and fill the matching InternalLocationId,
+InternalLocationCode and InternalLocationSetName from one verified result.
+Do not run this lookup or populate internal-location fields for Z, R or LE sides.
+Retain the user-facing Origin/Destination value for object and parent keys.
+
+This is a source-preparation step before core.data-loader captures its immutable
+session data. It is not a Task Hook transformation and must not modify a pending
+preview. Complete normal loader validation and its fresh preview/approval flow
+after resolution. Skill authoring or a sample-only request does not authorize a
+live lookup or load; live checks require the selected project workflow.
+
+Confirm that the published internal-location foreign keys use dedicated
+InternalLocationCode/InternalLocationSetName inputs instead of the shared
+Origin/Destination fields. A shared field can incorrectly trigger the internal
+lookup for a Zone or other non-LI side. A name-to-ID lookup in this skill does
+not repair that server registration. Stop preparation for submission when this
+known applicability defect remains unresolved; do not invent an ID for a non-LI
+side or change its type to satisfy the lookup.
 
 
 

@@ -373,7 +373,7 @@
         "notes": "No target ID mapping block"
       },
       {
-        "criterion": "Manager",
+        "criterion": "People Manager",
         "criterion_code": "MNG",
         "criterion_table": "BEN_ELIG_GEN_CRIT_PRTE",
         "classification": "NOT_REQUIRED",
@@ -523,7 +523,7 @@
         "notes": "Benefits-owned object"
       },
       {
-        "criterion": "Quartile in Grade",
+        "criterion": "Quartile in Range",
         "criterion_code": "",
         "criterion_table": "BEN_ELIG_QUA_IN_GR_PRTE",
         "classification": "NOT_REQUIRED",
@@ -956,7 +956,7 @@
         "notes": "LookupCode is stored and Meaning is displayed"
       },
       {
-        "criterion": "Manager",
+        "criterion": "People Manager",
         "criterion_code": "MNG",
         "lookup_role": "Criterion value",
         "lookup_type": "BEN_YES_NO",
@@ -1000,7 +1000,7 @@
         "notes": "LookupCode is stored and Meaning is displayed"
       },
       {
-        "criterion": "Quartile in Grade",
+        "criterion": "Quartile in Range",
         "criterion_code": "",
         "lookup_role": "Criterion value",
         "lookup_type": "CMP_QUAR_IN_GRD",
@@ -2474,7 +2474,7 @@
           "LookupType": "MAR_STATUS"
         }
       },
-      "Manager": {
+      "People Manager": {
         "endpoint": "/fscmRestApi/resources/11.13.18.05/commonLookupsLOV",
         "catalog": "BEN_YES_NO",
         "source_fields": [
@@ -2624,7 +2624,7 @@
         },
         "required_values": {}
       },
-      "Quartile in Grade": {
+      "Quartile in Range": {
         "endpoint": "/fscmRestApi/resources/11.13.18.05/commonLookupsLOV",
         "catalog": "CMP_QUAR_IN_GRD",
         "source_fields": [

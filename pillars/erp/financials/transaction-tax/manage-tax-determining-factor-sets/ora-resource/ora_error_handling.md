@@ -1,0 +1,17 @@
+# Validation Error Handling
+
+Stop before package generation or import on a missing user-provided Code, unsupported class/factor value, duplicate or ambiguous LOV result, null factor code, incomplete pagination, inaccessible BOSS route, mismatched fields, unresolved required ledger, or CSV/template relationship failure. If the user supplies a factor code or name with no exact match, return ranked same-class LOV suggestions with their display names, codes, and matching basis. Ask the customer to confirm one suggestion; do not serialize it or continue to import until confirmed. If suggestions are absent, incomplete, or ambiguous, request an exact value or stop. EBS provenance does not bypass validation or confirm a suggested replacement. If the set display name is absent, propose the set code as `DetFactorTemplName` and present it for review; never put the set code in generic `Name`.
+
+Classify and record the failure as input validation, catalog mismatch, auth/authz, transport/environment, Fusion API, artifact persistence, or approval blocker. Include environment, task code, failed stage, concise message, evidence references, and a recommended next action. Redact credentials, tokens, and sensitive payloads.
+
+For each candidate, use the verified class-filtered BOSS route `taxRuleDeterminingFactorsView` through the shared client and configured `boss_scope`. Confirm that the active environment returns `name`, nested `taxParameter.code`, the expected class filter, and complete pagination. If BOSS returns 403 for the recognized business object, classify it as `auth/authz`, request the required read privilege through the environment administrator, and do not try alternate routes. Without an authorized complete class-filtered result set, do not propose a factor replacement. Do not retry guessed paths, query database tables directly, or treat 404 as evidence that a factor is absent. Do not allow a readiness override to bypass unresolved reference validation for a live import.
+
+When a target import reports a ledger dependency, inspect the exact candidate field mapping as well as the ProcessLog message. In the current FSM import contract, root `Name` is the Ledger BO reference and `DetFactorTemplName` is the set display name. If `Name` contains the set code or display name, treat that as a field-mapping error: resolve the source ledger through the target lookup, propose the exact target ledger name for `Name`, and ask before changing the candidate. If the ledger is genuinely missing or ambiguous, stop and resolve it before preview. Do not add `LedgerId` or modify XML metadata by inference. After an approved correction, create a new candidate, run a fresh validation and preview, and obtain fresh load approval; never retry the old ZIP.
+
+## Task Nodes
+
+| Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
+|---|---|---:|---|---|---|---|---|
+| TDFS.RETURN_MAPPING_CONFIRMATION_REQUIRED | terminal | 98 | terminal | none | TDFS.CLASS_AND_FACTOR_LOOKUP | stop | Show same-class suggestions with codes and match basis; pause until one is confirmed. |
+| TDFS.READY | terminal | 7 | terminal | none | TDFS.CSV_RELATIONSHIPS | stop | Local checks complete; shared validators and Data Loader workflow remain required. |
+| TDFS.BLOCKED | terminal | 99 | terminal | none | none | stop | Record the reason and next action; do not proceed with an uncertain candidate. |

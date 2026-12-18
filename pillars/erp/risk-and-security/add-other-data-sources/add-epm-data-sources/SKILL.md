@@ -18,7 +18,7 @@ source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
 type: "planning"
 execution_mode: "hybrid"
 owner_team: "ERP risk and security pillar team"
-version: "0.1.0"
+version: "0.1.1"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -38,11 +38,10 @@ outputs:
   - "operation_contract"
   - "connector_definition_payload"
   - "connector_definition_registration"
-  - "runbook_task_completion"
+  - "runbook_lifecycle_result"
 uses_core:
   - "core.fusion-api.rest-api-client"
   - "core.auth.fusion-oauth-authentication"
-  - "core.runbook"
   - "core.project-mgmt.artifact-version-manager"
   - "core.project-mgmt.artifact-registry-manager"
   - "core.project-mgmt.project-state-manager"
@@ -94,7 +93,7 @@ side_effects:
   - "Reads seeded Data Integrator connector definitions through the approved Fusion BOSS REST client."
   - "May refresh the local BOSS OAuth token cache when required by the approved client."
   - "After explicit approval, can POST a Data Integrator connector-definition contract through the approved Fusion REST client."
-  - "After connector-definition registration, presents the target connector setup page for the user to enter credentials. A later, user-requested status check validates the registered connector and completes the linked Run Book task when the requested scope includes connector configuration or task completion."
+  - "After connector-definition registration, presents the target connector setup page for the user to enter credentials. A later, user-requested status check validates the exact registered connector and returns evidence and a lifecycle result to the offering; the offering alone delegates any linked Run Book status update to core.runbook."
 required_privileges:
   - "BOSS read access for Data Integrator connector definitions"
   - "Fusion REST access to create Data Integrator connector definitions"
@@ -333,24 +332,43 @@ POST.
 
 ### Run Book Completion Handoff
 
-After the exact registered connector is verified as both `COMPLETED` and
-`ACTIVE`, use `core.runbook` to complete the linked `Add EPM Data Sources` Run
-Book task. This is the final declared step when the originating request asks to
-create, configure, or complete the EPM data source; it is not performed for a
-preview-only, readiness-only, or status-only request.
+Follow the offering's [Run Book task lifecycle](../../SKILL.md#run-book-task-lifecycle).
+The offering owns task resolution and status changes through `core.runbook`.
+This child returns `runbook_lifecycle_result` and evidence to that caller; it
+does not update Run Book status, percentage, or comments. The registration
+runner remains responsible only for its existing connector artifacts and
+sanitized registration result; the agent supplies this lifecycle handoff.
 
-Resolve the active Run Book and the task using the initialized project's
-persisted task context and the exact task code `ORA_GTG_ADD_EPM_DATA_SOURCES`.
-Set the task status to `completed` and the completion percentage to `100`.
-Persist the refreshed Run Book task detail alongside the connector verification
-and record the completion result in the skill-run record. Do not infer a
-completion from a source-type collection: only the exact new connector's
-verified ready state qualifies.
+| Result | Return condition | Offering action |
+| --- | --- | --- |
+| `active` | Preparation, approval, UI setup, or a later requested verification remains pending; or the request is preview-only, readiness-only, or status-only | Leave the task In Progress; a limited request ends after its requested result without completing the task |
+| `completed_verified` | The originating request includes creating, configuring, or completing this task, and the exact registered connector is verified `COMPLETED` and `ACTIVE` with successfully persisted evidence for the same project and environment | Complete the exact linked task through the offering's Core flow and verify refreshed task detail |
+| `deferred` | The consultant explicitly defers this task and switches to another task | Persist outstanding work and return control; leave the task In Progress |
+| `blocked` | A required preflight fails, approval is withheld or mismatched, registration identity or verification is ambiguous or indeterminate, or evidence persistence fails | Stop; leave the task In Progress and return one safe next action |
 
-If the Run Book task update fails or is indeterminate, preserve the successful
-connector verification and record that the Run Book remains unchanged. Do not
-retry the PATCH automatically; resume only through `core.runbook` with the
-recorded task context and the applicable update authorization.
+Do not return `completed_deferred`: this task defines no completion-by-skipping
+path. An explicit deferral is `deferred`, not successful connector setup.
+A later status check may finish an existing create/configure/complete workflow
+only when its persisted originating scope and exact connector identity are
+available; a standalone status-only request does not authorize completion.
+Do not infer readiness from a source-type collection or a successful
+registration response alone.
+
+Before returning, record the lifecycle value, task code
+`ORA_GTG_ADD_EPM_DATA_SOURCES`, verified project/environment, exact connector ID
+when known, sanitized connector statuses, verification artifact references,
+and any outstanding work or redacted failure diagnostic in the existing
+skill-run record. Preserve registration and verification evidence when
+deferring or blocking; do not replace a successful connector result with a
+Run Book failure. Never include credentials or raw sensitive responses.
+
+Only the offering resolves the active Run Book and exact persisted task mapping,
+submits its status update through `core.runbook`, and retains refreshed task
+detail. If that update fails or is indeterminate, preserve this child's
+verified connector result and record the separate Run Book failure or unknown
+outcome. Do not claim the remote task is unchanged without confirmation, replay
+connector registration, or retry the task update automatically. Resume the
+offering's Core flow using retained evidence and its applicable authorization.
 
 The body has a top-level `extractedData` object. Populate it with the extracted
 `dataExtractionObjects` and `sourceEndPoints`, plus the required connector
@@ -471,6 +489,7 @@ validation artifact.
 - `validation_checkpoints`
 - `skill_run_record`
 - `token_usage_record`
+- `runbook_lifecycle_result`
 
 ## Implementation Notes
 
@@ -505,12 +524,28 @@ an earlier approval, or authorize replay of a submitted operation.
 
 ### Artifact path and overwrite protection
 
+On Windows, normal local-drive artifact directories are allowed. The shared
+helper traverses from the drive root using retained directory handles, rejects
+symlinks and reparse points (including junctions), and denies delete sharing on
+those handles while writing. Directory creation, exclusive file creation, and
+current-pointer replacement use handle-relative native operations. No write
+reopens an absolute artifact path. UNC/device paths and unsupported native
+operations fail closed; there is no path-based fallback.
+
+Execution reopens the saved approval through the same no-reparse directory
+handles, including paths longer than the legacy Windows path limit. Keep the
+approval's contents, digest, and displayed path unchanged. Only the generated
+payload path passed to the REST client uses Windows extended-length spelling
+for that client's file read; this spelling is not part of the approval envelope.
+
 Both connector runners use the functional-area `../scripts/connector_artifacts.py`
 helper. Preview and execution artifacts must remain inside the selected initialized
 project workspace. Symlinked artifact directories, approval files, payload files,
 and current pointers are rejected, including links that point inside the workspace.
-Directories are opened without following symlinks, and artifact files are created
-exclusively with mode `0600`. Only the regular current pointer is replaced atomically.
+On POSIX, directories are opened without following symlinks, and artifact files
+are created exclusively with mode `0600`. Windows creates files exclusively
+through held handles and inherits the selected directory's Windows ACLs. Only
+the regular current pointer is replaced atomically.
 
 Execution creates the derived `.payload.json` beside the approved versioned JSON.
 If that destination already exists, execution stops before dispatch and preserves

@@ -472,4 +472,4 @@ For `payGenericRestQuery`, serialize the complete finder contract in one query p
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| LEC.PREVIEW_BLOCK | decision | 6 | preview_gate | blocked->LEC.DONE_BLOCKED | LEC.ENFORCE | stop | HDL preview or loader handoff is requested while a read-only lookup, HDL schema, user key, action, artifact, or approval field remains unresolved |
+| LEC.PREVIEW_BLOCK | decision | 8 | preview_gate | blocked->LEC.DONE_BLOCKED | LEC.ENFORCE | stop | HDL preview or loader handoff is requested while a read-only lookup, HDL schema, user key, action, artifact, or approval field remains unresolved |

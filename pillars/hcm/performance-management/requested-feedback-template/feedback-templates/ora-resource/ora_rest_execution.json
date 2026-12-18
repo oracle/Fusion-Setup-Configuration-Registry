@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "task_code": "ORA_HRA_FEEDBACK_TEMPLATES",
   "task_name": "Feedback Templates",
-  "route_default": "rest_only",
+  "route_default": "data_loader_only",
   "manager_selection": {
     "all": {
       "source_label": "All",
@@ -36,8 +36,8 @@
       "subscriber_code": "HRA",
       "questionnaire_code": "PERF_GOAL_QSTNR_V1",
       "new_questionnaire_supported": false,
-      "source_reference": "https://confluence.oraclecorp.com/confluence/pages/viewpage.action?pageId=21643053947",
-      "seed_source_reference": "https://codesearch.oraclecorp.com/source/xref/FUSIONAPPS_PT.V2MIBHCMBRONZE_LINUX.X64/fusionapps/hcm/hrt/db/data/HcmProfileTop/HcmProfileQstnrTop/HcmProfileQstnrLibrary/QuestionnaireSD.xml#2850",
+      "source_reference": "ora_reference_lookups.md#template-type-association-compatibility",
+      "seed_source_reference": "ora_reference_lookups.md#type-specific-selection-resolver",
       "unsupported_message": "Performance Goal Feedback templates require the seeded Performance Goal Feedback questionnaire (PERF_GOAL_QSTNR_V1). Creating or associating a custom questionnaire for this template type is not supported. Custom questionnaire creation and association are available for General Feedback templates in this workflow.",
       "applicability": "Enforce at intake, planning, creation and association. Resolve the seeded questionnaire by product code in the target; never hardcode its numeric ID. Missing seed data is a prerequisite failure, not permission to create a replacement."
     }
@@ -48,29 +48,41 @@
     "resolver": "resolve_questionnaire_association_compatibility",
     "resolver_script": "scripts/resolve_questionnaire_compatibility.py",
     "workflow_script": "scripts/run_feedback_workflow.py",
-    "stages": ["before_questionnaire_creation", "before_association"],
+    "stages": [
+      "before_questionnaire_creation",
+      "before_association"
+    ],
     "applies_when": "New dependent questionnaire; template POST; questionnaire/type-changing PATCH. Unrelated name/description PATCH retains existing lifecycle checks.",
     "required_status": "eligible",
-    "request_binding": ["context", "template_type", "candidate.id"],
+    "request_binding": [
+      "context",
+      "template_type",
+      "candidate.id"
+    ],
     "enforcement": "Task wrapper resolves and evaluates evidence itself before questionnaire handoff or association dispatch. No caller-supplied passed flag is accepted. Generic REST and standalone Questionnaire workflows remain unchanged.",
     "failure_behavior": "Stop dependent action on ineligible or unresolved. Do not substitute questionnaire/type or probe with a write."
   },
   "target_path_source": "Configured target plus declared target-bound Feedback Templates route evidence; resolve capability alternatives and verify with a fresh GET before any write. Never substitute another environment's route.",
   "route_supportability": {
-    "classification": "tenant-specific REST route",
+    "classification": "standard resource route with target-bound capability validation",
     "required_evidence": [
       "non-secret target environment alias",
       "Fusion release or REST resource version",
       "resolved base URL identity, relative path, proposed method, and one accepted capability alternative",
       "fresh collection GET timestamp, HTTP status, and compatible response-shape summary"
     ],
-    "failure_behavior": "Fail closed after declared alternatives are exhausted, or explicit restrictions/conflicting evidence remain. A GET alone is insufficient. Do not substitute another target's UUID, version, route or method capability.",
+    "failure_behavior": "Fail closed after declared alternatives are exhausted, or explicit restrictions/conflicting evidence remain. A GET alone is insufficient. Do not substitute a captured runtime UUID route or reuse method capability from another target.",
     "capability_alternatives": [
       "target_bound_method_contract",
       "same_target_method_success_and_readback",
       "matching_owner_confirmation"
     ],
-    "history_binding_fields": ["resolved_base_url", "relative_path", "resource_version", "method"],
+    "history_binding_fields": [
+      "resolved_base_url",
+      "relative_path",
+      "resource_version",
+      "method"
+    ],
     "owner_confirmation_required": "Only when explicitly required by applicable project governance; technical capability does not waive policy.",
     "confirmation_source": "Existing project/onboarding artifact first; request an owner decision only when policy requires it and valid evidence is absent. See ora_reference_lookups.md.",
     "confirmation_fields": [
@@ -91,36 +103,118 @@
     "checks": {
       "profile_site": {
         "guidance": "../../ora-resource/ora_request_feedback_goals_profile_option.md",
-        "required": ["exact_profile", "site_enabled", "current_site_read", "valid_requested_value"],
-        "block_if": ["explicit_not_updatable", "authorization_denied", "conflicting_identity"],
+        "required": [
+          "exact_profile",
+          "site_enabled",
+          "current_site_read",
+          "valid_requested_value"
+        ],
+        "block_if": [
+          "explicit_not_updatable",
+          "authorization_denied",
+          "conflicting_identity"
+        ],
         "alternative_groups": [
-          [["updatable_true"], ["declared_site_patch_contract"]]
+          [
+            [
+              "updatable_true"
+            ],
+            [
+              "declared_site_patch_contract"
+            ]
+          ]
         ]
       },
       "manager_type": {
-        "required": ["one_exact_current_lookup"],
-        "block_if": ["explicit_disabled", "expired", "multiple_matches", "authorization_denied", "conflicting_identity"],
+        "required": [
+          "one_exact_current_lookup"
+        ],
+        "block_if": [
+          "explicit_disabled",
+          "expired",
+          "multiple_matches",
+          "authorization_denied",
+          "conflicting_identity"
+        ],
         "alternative_groups": [
-          [["eligible_lov_semantics"], ["enabled_and_effective"], ["matching_verified_history", "no_invalidating_change"]]
+          [
+            [
+              "eligible_lov_semantics"
+            ],
+            [
+              "enabled_and_effective"
+            ],
+            [
+              "matching_verified_history",
+              "no_invalidating_change"
+            ]
+          ]
         ]
       },
       "questionnaire": {
-        "required": ["one_exact_current_identity", "current_payload_reference", "type_specific_compatibility_eligible"],
-        "block_if": ["explicit_ineligible", "multiple_matches", "authorization_denied", "conflicting_identity"],
+        "required": [
+          "one_exact_current_identity",
+          "current_payload_reference",
+          "type_specific_compatibility_eligible"
+        ],
+        "block_if": [
+          "explicit_ineligible",
+          "multiple_matches",
+          "authorization_denied",
+          "conflicting_identity"
+        ],
         "alternative_groups": [
-          [["complete_eligible_lov"], ["complete_eligible_provider_read"]]
+          [
+            [
+              "complete_eligible_lov"
+            ],
+            [
+              "complete_eligible_provider_read"
+            ]
+          ]
         ]
       },
       "route_capability": {
         "customer_decision_when": {
-          "all": ["policy_requires_owner", "existing_owner_evidence_absent"],
-          "unless": ["matching_owner_confirmation"]
+          "all": [
+            "policy_requires_owner",
+            "existing_owner_evidence_absent"
+          ],
+          "unless": [
+            "matching_owner_confirmation"
+          ]
         },
-        "required": ["configured_target", "fresh_compatible_get"],
-        "block_if": ["explicit_method_prohibited", "authorization_denied", "conflicting_identity", "withdrawn_confirmation"],
+        "required": [
+          "configured_target",
+          "fresh_compatible_get"
+        ],
+        "block_if": [
+          "explicit_method_prohibited",
+          "authorization_denied",
+          "conflicting_identity",
+          "withdrawn_confirmation"
+        ],
         "alternative_groups": [
-          [["target_bound_method_contract"], ["matching_verified_history", "no_invalidating_change"], ["matching_owner_confirmation"]],
-          [["policy_does_not_require_owner"], ["matching_owner_confirmation"]]
+          [
+            [
+              "target_bound_method_contract"
+            ],
+            [
+              "matching_verified_history",
+              "no_invalidating_change"
+            ],
+            [
+              "matching_owner_confirmation"
+            ]
+          ],
+          [
+            [
+              "policy_does_not_require_owner"
+            ],
+            [
+              "matching_owner_confirmation"
+            ]
+          ]
         ]
       }
     }
@@ -158,13 +252,13 @@
     "list_templates": {
       "enabled": true,
       "method": "GET",
-      "path": "/hcmRestApi/rest/rv:6fbdcd11-6af4-4a43-ba42-5b7909d94625/en/11.13.18.05:9/feedbackTemplates",
+      "path": "/hcmRestApi/resources/11.13.18.05/feedbackTemplates",
       "payload_fields": {}
     },
     "get_template_by_exact_name": {
       "enabled": true,
       "method": "GET",
-      "path": "/hcmRestApi/rest/rv:6fbdcd11-6af4-4a43-ba42-5b7909d94625/en/11.13.18.05:9/feedbackTemplates",
+      "path": "/hcmRestApi/resources/11.13.18.05/feedbackTemplates",
       "query": {
         "q": "Name='<exact escaped template name>'",
         "fields": "FeedbackReqTmplId,Name,Comments,StatusCode,TemplateType,QuestionnaireId,QuestionnaireName,ShareWithManagers,GoalAttributeList,GoalAttributeListCount,InUseFlag,IncludeInPerfDocumentFlag"
@@ -188,11 +282,23 @@
         "etag_location": "@context.headers.ETag"
       },
       "payload_fields": {}
-    },
+    }
+  },
+  "supported_template_types": [
+    "ORA_GENERAL",
+    "ORA_PERF_GOAL"
+  ],
+  "unsupported_execution_channels": [
+    "FSM",
+    "CSV_IMPORT",
+    "CSV_EXPORT",
+    "HSDL"
+  ],
+  "unsupported_channel_result": "UNSUPPORTED_EXECUTION_CHANNEL",
+  "loader_execution": "ora_loader_execution.md",
+  "loader_operations": {
     "create_general_feedback_template": {
       "enabled": true,
-      "method": "POST",
-      "path": "/hcmRestApi/rest/rv:6fbdcd11-6af4-4a43-ba42-5b7909d94625/en/11.13.18.05:9/feedbackTemplates",
       "payload_fields": {
         "Name": {
           "required": true,
@@ -225,12 +331,12 @@
           "required": true,
           "type": "string"
         }
-      }
+      },
+      "action": "POST",
+      "execution_route": "core.data-loader"
     },
     "create_performance_goal_feedback_template": {
       "enabled": true,
-      "method": "POST",
-      "path": "/hcmRestApi/rest/rv:6fbdcd11-6af4-4a43-ba42-5b7909d94625/en/11.13.18.05:9/feedbackTemplates",
       "payload_fields": {
         "Name": {
           "required": true,
@@ -267,12 +373,12 @@
           "required": true,
           "type": "string"
         }
-      }
+      },
+      "action": "POST",
+      "execution_route": "core.data-loader"
     },
     "patch_feedback_template": {
       "enabled": true,
-      "method": "PATCH",
-      "path": "/hcmRestApi/rest/rv:6fbdcd11-6af4-4a43-ba42-5b7909d94625/en/11.13.18.05:9/feedbackTemplates/{freshCanonicalItemPath}",
       "payload_fields": {
         "Name": {
           "required": false,
@@ -310,20 +416,10 @@
           "required": false,
           "type": "string"
         }
-      }
+      },
+      "action": "PATCH",
+      "execution_route": "core.data-loader"
     }
   },
-  "supported_template_types": [
-    "ORA_GENERAL",
-    "ORA_PERF_GOAL"
-  ],
-  "unsupported_execution_channels": [
-    "FSM",
-    "CSV_IMPORT",
-    "CSV_EXPORT",
-    "HDL",
-    "HSDL",
-    "DATA_LOADER"
-  ],
-  "unsupported_channel_result": "UNSUPPORTED_EXECUTION_CHANNEL"
+  "direct_rest_mutations_supported": false
 }

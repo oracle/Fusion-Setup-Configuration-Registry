@@ -1,0 +1,17 @@
+# Maximum Amount Journal
+
+SRC object code: `MaxJournalAmount`. Registered display name: `Maximum Amount Journal`.
+
+Use this object only in the workflow scopes listed per field.
+
+Synonyms are scoped to this object. An unqualified term that matches multiple objects or fields requires clarification. Flexfield aliases identify storage slots only; customer business labels require the deployed context mapping.
+
+| Policy display name | Unambiguous synonyms | SRC spreadsheet display name (exact) | Registered SRC attribute display name | SRC attribute code | Type | Description and value handling | Workflows |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Maximum Amount Journal: Accounted Currency | Accounted Currency for Maximum Amount Journal | Accounted Currency | Accounted Currency | ledgerCurrencyCode | String | Accounted Currency for Maximum Amount Journal. Resolve the target-environment display value to its stored value. Preserve active-date and organization filters. | Journal Approval |
+| Maximum Amount Journal: Journal Ledger Category Code | Journal Ledger Category Code for Maximum Amount Journal | Journal Ledger Category Code | Journal Ledger Category Code | ledgerCategoryCode | String | Journal Ledger Category Code for Maximum Amount Journal. Resolve the target-environment display value to its stored value using GL_ASF_LEDGER_CATEGORY. Preserve active-date and organization filters. | Journal Approval |
+| Maximum Amount Journal: Ledger Enabled for Journal Approvals Indicator | Ledger Enabled for Journal Approvals Indicator for Maximum Amount Journal; Maximum Amount Journal: Ledger Enabled for Journal Approvals flag | Ledger Enabled for Journal Approvals Indicator | Ledger Enabled for Journal Approvals Indicator | enableJeApprovalFlag | String | Ledger Enabled for Journal Approvals Indicator for Maximum Amount Journal. Resolve the target-environment display value to its stored value using YES/NO. Preserve active-date and organization filters. | Journal Approval |
+| Maximum Amount Journal: Ledger Name | Ledger Name for Maximum Amount Journal | Ledger Name | Name | name | String | Ledger Name belonging to Maximum Amount Journal. Match within this object and its parent transaction; use the registered String value type. | Journal Approval |
+| Maximum Amount Journal: Maximum Accounted Amount Credit | Maximum Accounted Amount Credit for Maximum Amount Journal | Maximum Accounted Amount Credit | Maximum Accounted Amount Credit | maxJournalAmountCr | BigDecimal | Maximum Accounted Amount Credit measured at Maximum Amount Journal scope. Preserve its currency and sign; confirm whether the policy uses this value or an aggregate before comparison. | Journal Approval |
+| Maximum Amount Journal: Maximum Accounted Amount Debit | Maximum Accounted Amount Debit for Maximum Amount Journal | Maximum Accounted Amount Debit | Maximum Accounted Amount Debit | maxJournalAmountDr | BigDecimal | Maximum Accounted Amount Debit measured at Maximum Amount Journal scope. Preserve its currency and sign; confirm whether the policy uses this value or an aggregate before comparison. | Journal Approval |
+| Maximum Amount Journal: Maximum Net Accounted Amount | Maximum Net Accounted Amount for Maximum Amount Journal | Maximum Net Accounted Amount | Maximum Net Accounted Amount | maxJournalNetAmount | BigDecimal | Maximum Net Accounted Amount measured at Maximum Amount Journal scope. Preserve its currency and sign; confirm whether the policy uses this value or an aggregate before comparison. | Journal Approval |

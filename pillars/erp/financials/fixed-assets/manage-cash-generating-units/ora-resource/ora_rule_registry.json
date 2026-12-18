@@ -1,0 +1,422 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "FA_MANAGE_CASH_GENERATING_UNITS",
+      "task_name": "Manage Cash Generating Units",
+      "start_node": "CGU.VALIDATE_INPUT",
+      "nodes": [
+        {
+          "id": "CGU.VALIDATE_INPUT",
+          "node_type": "decision",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "CGU.RESOLVE_REFERENCES",
+            "missing": "CGU.REQUEST_INPUT",
+            "invalid": "CGU.HANDLE_ISSUES"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Apply Required Groups, Field Validation and Supported Input Scope.",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 37
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CGU.REQUEST_INPUT",
+          "node_type": "step",
+          "sequence": 12,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "requested": "CGU.INPUT_PENDING"
+          },
+          "prerequisites": [
+            "CGU.VALIDATE_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return the missing initial business inputs.",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 38
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CGU.RESOLVE_REFERENCES",
+          "node_type": "decision",
+          "sequence": 20,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "CGU.CHECK_DEPENDENCIES",
+            "missing_input": "CGU.REQUEST_REFERENCE_INPUT",
+            "unverified": "CGU.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "CGU.VALIDATE_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Run resolve_cgu_book for selected-book scope and resolve_cgu_existing; no book lookup for explicitly unassigned scope.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 116
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CGU.REQUEST_REFERENCE_INPUT",
+          "node_type": "step",
+          "sequence": 25,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "requested": "CGU.INPUT_PENDING"
+          },
+          "prerequisites": [
+            "CGU.RESOLVE_REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return missing business selection identified by the owning reference resolver.",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 39
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CGU.CHECK_DEPENDENCIES",
+          "node_type": "decision",
+          "sequence": 30,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "CGU.CLASSIFY_OPERATION",
+            "blocked": "CGU.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "CGU.RESOLVE_REFERENCES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply Dependency Rules and Book Scope Readiness.",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 43
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CGU.CLASSIFY_OPERATION",
+          "node_type": "decision",
+          "sequence": 40,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "change": "CGU.APPLY_DEFAULTS",
+            "unchanged": "CGU.MATCHED",
+            "comparison_complete": "CGU.MATCHED",
+            "conflict": "CGU.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "CGU.CHECK_DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply Operation Classification to complete exact-identity evidence.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 117
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CGU.APPLY_DEFAULTS",
+          "node_type": "step",
+          "sequence": 50,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "CGU.ENFORCE_DESIGN",
+            "blocked": "CGU.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "CGU.CLASSIFY_OPERATION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply Standard Defaults and Omitted-Value Handling.",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 44
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CGU.ENFORCE_DESIGN",
+          "node_type": "decision",
+          "sequence": 60,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "passed": "CGU.CHECK_ARTIFACT",
+            "blocked": "CGU.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "CGU.APPLY_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply Design Rules and return the accepted design to the parent artifact workflow.",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 30
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CGU.CHECK_ARTIFACT",
+          "node_type": "decision",
+          "sequence": 70,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "verified": "CGU.FINAL_READINESS",
+            "unavailable_or_invalid": "CGU.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "CGU.ENFORCE_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Run resolve_cgu_package on the parent-prepared artifact and current task metadata.",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 118
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CGU.FINAL_READINESS",
+          "node_type": "decision",
+          "sequence": 80,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "CGU.HANDOFF",
+            "blocked": "CGU.HANDLE_ISSUES"
+          },
+          "prerequisites": [
+            "CGU.CHECK_ARTIFACT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Require applicable reference results and the immutable artifact to remain verified for the unchanged request.",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 44
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CGU.HANDOFF",
+          "node_type": "decision",
+          "sequence": 90,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "CGU.READY",
+            "not_approved": "CGU.APPROVAL_PENDING"
+          },
+          "prerequisites": [
+            "CGU.FINAL_READINESS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return validation readiness and the immutable artifact to the parent under its approval workflow; no direct write.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 29
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CGU.READY",
+          "node_type": "terminal",
+          "sequence": 810,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "CGU.HANDOFF"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return validated_for_import; this is not execution completion.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 30
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CGU.MATCHED",
+          "node_type": "terminal",
+          "sequence": 850,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "CGU.CLASSIFY_OPERATION"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return the completed comparison result; distinguish no change from validate-only differences.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 31
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CGU.HANDLE_ISSUES",
+          "node_type": "step",
+          "sequence": 900,
+          "action_type": "error_handler",
+          "execution_route": "local",
+          "transitions": {
+            "reported": "CGU.BLOCKED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Apply Error Situations and Result Disclosure; delegate shared error policy to the parent.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 32
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CGU.BLOCKED",
+          "node_type": "terminal",
+          "sequence": 920,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "CGU.HANDLE_ISSUES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return findings and the safe resume stage.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 33
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CGU.APPROVAL_PENDING",
+          "node_type": "terminal",
+          "sequence": 930,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "CGU.HANDOFF"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return the applicable parent or Data Loader approval blocker.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 34
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "CGU.INPUT_PENDING",
+          "node_type": "terminal",
+          "sequence": 950,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return the business inputs requested by the reached input-request node.",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 35
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

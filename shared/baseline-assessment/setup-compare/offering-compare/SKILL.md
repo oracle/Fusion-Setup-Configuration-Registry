@@ -69,6 +69,11 @@ required_privileges:
 
 # Offering Compare
 
+## FSM Run Book exception
+
+Read [FSM prerequisites](../../../setup-export/fsm-csv-export/references/prerequisites.md) before applying framework gates.
+This skill does not require Run Book creation or an active Run Book.
+
 ## Purpose
 
 Compares two FSM setup ZIP packages for one offering. This wrapper resolves
@@ -154,3 +159,45 @@ show `Business object`, `Source 1 count`, `Source 2 count`, `Mismatch count`,
 warnings/errors, and say when a value is unavailable. Finish with links to the
 sanitized process-output JSON and downloaded artifacts; do not paste binary
 report data, raw XML, ZIP content, tokens, credentials, or headers.
+
+## Preflight
+
+Before creating file blobs or uploading either ZIP, confirm the selected
+comparison environment/profile, OAuth scope and required access, the ordered
+ZIP pair and its checksums, and the approved comparison scope.
+Resolve one OfferingCode and reject ambiguous or conflicting offering identifiers.
+Check both files exist and are readable ZIPs using the delegated engine's checks;
+retain source provenance and let Fusion validate package compatibility. Resolve
+the selected project and writable output directory without overwriting evidence.
+Use the existing dry-run to review requests before live execution; obtain the
+required upload/submission approval. A resume must retain the saved process ID,
+environment, source ordering and original artifacts.
+
+## Failure handling
+
+Follow [Error Handling Guidelines](../../../../governance/error-handling-guidelines.md) for failure classes and diagnostic fields.
+
+Classify invalid input, ambiguous metadata, authentication/privilege, transport,
+Fusion API, process and persistence failures using the guideline taxonomy. Stop
+on rejected uploads or compare submission; preserve any returned file/upload/
+compare IDs and successful artifacts. Never rerun the submission wrapper to
+check status or replay a write after an authentication error. A cached-token
+refresh may retry a safe read once; another write needs idempotency protection
+or explicit approval after reconciling existing IDs.
+
+At the configured polling timeout, stop and report environment, entity codes,
+compare ID, last status, elapsed wait and the safe next-check route. If no
+read-only resume route is available, report that limitation without resubmission.
+For terminal failure, retrieve available status details/diagnostics through the
+existing client. Record failed or unresolved status accurately; an uploaded ZIP,
+partial report or missing result is not successful comparison. Persist redacted
+diagnostics in the selected project with stage, failure_class, message,
+recommended_action, external IDs and artifact_refs, retaining partial errors.
+
+## Redaction
+
+Redact diagnostic summaries and logs before saving or sharing them. Never print
+or persist credentials, access/refresh tokens, token-cache contents, private keys,
+Authorization headers or full base64 ZIP payloads. Keep customer row values out
+of diagnostics; retain authorized setup packages only in the selected project's
+untracked export/artifact destinations.

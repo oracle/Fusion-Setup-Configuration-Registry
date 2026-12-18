@@ -1,0 +1,14 @@
+{
+  "mode": "export-local",
+  "sourceEvidence": [
+    "references/fsm-sequencing.md",
+    "references/evidence.md"
+  ],
+  "xmlFileByEntity": {
+    "EXM_AUDIT_RULE": "EXM_AUDIT_RULE.xml",
+    "ORA_EXM_AUDIT_RULE_ASSIGN": "EXM_AUDIT_RULE.xml",
+    "ORA_EXM_EXPENSE_TYPE_RULE_SET": "EXM_TEMPLATE_TYPE_AUDIT_RULE.xml",
+    "EXM_EXPENSE_TYPE_RULE": "EXM_TEMPLATE_TYPE_AUDIT_RULE.xml",
+    "ORA_EXM_EXPENSE_TYPE_AUDIT_RULE_SET_ASSIGN": "EXM_TEMPLATE_TYPE_AUDIT_RULE.xml"
+  }
+}

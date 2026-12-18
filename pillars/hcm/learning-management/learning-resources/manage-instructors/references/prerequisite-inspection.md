@@ -41,18 +41,41 @@ not a required custom input. Optional fields return `exposed_fields_optional`,
 not create readiness: context defaults and whole-child omission still require
 verified contracts. No user-provided boolean can mark those contracts verified.
 
-A project may explicitly defer FDD Set filtering without asserting that the
-tenant option is disabled. That scope decision does not clear this DFF check,
-change reusable Set requirements, or authorize a load.
+Set filtering cannot be deferred during create preflight. Its current applicability
+must be resolved independently of DFF validation.
 
 ## Root-only configuration validation
 
 Run `instructor_workflow.py validate-configuration --input <scope.json>
 --expected-environment <name> --expected-origin <origin>`. The scope file contains
-only `setFiltering: "deferred"` and `decisionReference` naming the recorded user
-decision. The executing agent must read and verify that decision; a fabricated
-reference is not consent. This is a scope declaration, not a tenant-disabled flag.
-No supplied Set or DFF input is supported or silently discarded.
+`setFiltering: "inspect"` for the normal route. The checker uses the shared client
+to GET exactly `/fscmRestApi/resources/11.13.18.05/profileOptions/ORA_WLF_LEARN_FILTER_BY_SET_MAPPING`.
+Its exact HTTP 404 means disabled, with `omitResourceSet=true`, the sanitized
+profile evidence and the required user-facing notice. Do not ask for Set selection
+or deferral in this case. On a successful matching definition, read the current
+session value through `/fscmRestApi/resources/11.13.18.05/profileValues` using
+`ProfileOptionNameFinder;ProfileOptionName=ORA_WLF_LEARN_FILTER_BY_SET_MAPPING`.
+Use the [shared two-profile Set contract](../../references/resource-set-filtering.md):
+enable resource filtering only when both effective HCM and Learning values are Y.
+A successful, complete Learning lookup with no rows or an explicitly null/blank
+value defaults to N for this opt-in feature; preserve that evidence and disclose
+the default. A verified Learning N does not require an HCM lookup. For enabled filtering, the checker reads the live registered
+root loader schema and requires setId, then lists complete accessible Set choices.
+Pass its configuration_validated result to build_proposal(configuration=...) and
+select a Set for every row. Missing mappings and inaccessible Sets remain blockers.
+Do not substitute a configured site value for the current user/product precedence.
+Unknown, ambiguous, incompletely paginated, denied or failed effective reads
+remain unverified. Missing `ProfileOptionValue` is a response-contract error,
+not an explicitly unset value. A 404 from the effective endpoint is not the definition-404 rule.
+Include this profile evidence in the parent foundation gate.
+The independent DFF checks below still run and no load is authorized.
+
+Legacy `setFiltering: "deferred"` and caller-supplied disabled flags are rejected
+before any read. No decision reference substitutes for current Set evidence.
+Explicit Set selections are supported through the verified setId mapping. Supplied DFF inputs still require their declared provider and must never be silently discarded.
+
+The effective-value contract follows the published
+[Profile Values API](https://docs.oracle.com/en/cloud/saas/applications-common/26c/farca/op-servername-fscmrestapi-resources-11.13.18.05-profilevalues-get.html).
 
 After the shared planner passes, the command performs the same fixed describe GET.
 It requires WLF application 10503 DFF metadata, exact global-segment count, optional

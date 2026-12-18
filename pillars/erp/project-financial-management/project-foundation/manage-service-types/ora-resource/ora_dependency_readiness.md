@@ -1,44 +1,37 @@
 # Service Types Dependency Readiness
 
-## Native FSM branch
+## Required Dependency Order
 
-Require active project-bound Run Book and exact task/target, genuine fresh
-template and complete current-data exports through the shared exporter, actual
-terminal logs and task-owned hash/project/run-bound receipts. Validate their
-owning workflow provenance independently; a user-written receipt is not proof
-of a live read. Require fixed existing parent and unambiguous child state.
-Before write recheck the selected target/current-state baseline, exact guarded
-updates and absence/conflict classification. Any drift holds the whole package.
-Hand the exact original package and domain evidence to the installed Data Loader workflow; it owns source integrity and task validation.
-
-| Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
-|---|---|---|---|---|---|---|---|
-| PJFST.FSM_DEPENDENCIES | step | 3 | resolve_dependency | ready->PJFST.FSM_MAPPING;issues->PJFST.ISSUES | PJFST.FSM_VALIDATE | stop | Native source provenance, current references and target verified |
-
-## Read-only Apps Common and local comparison rules
+| Sequence | Dependency | What Must Happen |
+|---|---|---|
+| 1 | Active Manage Service Types task context | Bind the project, environment, active Run Book and task PJF_MANAGE_SERVICE_TYPES under Project Foundation |
+| 2 | Standard Lookup parent | Establish identity, configuration level and protected controls |
+| 3 | Current codes | Read the applicable code collection completely for code operations |
+| 4 | DFF deployment | Resolve deployed requirements and applicable contexts before presenting a new code or explicit DFF change |
 
 ## Dependency Rules
 
 | Dependency ID | Dependency | Mandatory | Applies When | Status | Value Source | Resolver | Why | User Guidance | Values to Fill |
 |---|---|---|---|---|---|---|---|---|---|
-| parent | Existing extensible standard lookup | Yes | Create/review | Lookup | Selected Apps Common capability | resolve_service_type_parent | Fixed parent must already exist | Resolve at PJFST.PARENT; never create a lookup type | Exact parent and access state |
-| codes | Complete exact code state | Yes | Create/review | Lookup | Selected Apps Common capability | find_service_type_codes | No duplicate writes or partial-read absence | Resolve at PJFST.CODES before classification | Exact rows/absence and completeness |
+| PJFST.DEP_PARENT | Parent evidence | Yes | All operations | Verify at runtime | Fusion Standard Lookups | resolve_service_type_lookup | Fix the exact resource in scope | Select the Manage Service Types task and verify access | Target and parent baseline |
+| PJFST.DEP_CODES | Current codes | Yes | Code operations | Verify at runtime | Fusion Standard Lookup codes | read_service_type_codes | Establish absence, identity, uniqueness and preserved state | Complete all applicable reads | Complete collection and applicable item evidence |
+| PJFST.DEP_DFF | Deployed DFF contract | Yes | Any absent code or explicit DFF intent | Verify at runtime | Fusion describe and enabled context list | read_service_type_dff_metadata | Resolve actual writable fields | Resolve the exact deployed field and context | Schema, segment name and context |
 
-## Required Dependency Order
+## Dependency Classification
 
-| Sequence | Dependency | What Must Happen |
+| Result Category | When Used | Can Run Lookup/Create? |
 |---|---|---|
-| 1 | Core workflow boundary | Selected project has active runbook and matching task context; owning capability has selected target and preflight. If missing, return issues without a live call |
-| 2 | Input defaults | Apply documented omitted-create defaults before comparing desired state |
-| 3 | Parent then codes | Following lookup nodes execute the named resolvers once; dependency node does not issue duplicate reads |
-| 4 | Design and preview | All requested rows classified before write preview; preview readiness does not require already-granted approval |
+| Ready | Applicable evidence and selected workflow checks passed | Preview only. Live writes require exact approval |
+| Blocked | Missing, stale, ambiguous or inaccessible prerequisite | Reconcile through allowed reads |
 
-Read-only Apps Common review and local comparison require no import approval.
-They do not authorize creation: any write requires the separately selected
-native FSM preparation and owning Data Loader workflow.
+Explicit native maintenance uses the owning task's genuine original export,
+complete before-state and supported schema. Its native contract defines the
+source, identity and integrity checks. It does not select the standard DFF
+metadata branch and it never serves as a retry after a failed REST operation.
 
 ## Task Nodes
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| PJFST.DEPENDENCIES | step | 20 | resolve_dependency | ready->PJFST.DEFAULTS;issues->PJFST.ISSUES | PJFST.VALIDATE | stop | Supported request after core project/capability preflight; missing evidence is issues |
+| PJFST.NATIVE_INPUT | step | 26 | resolve_dependency | ready->PJFST.NATIVE_CHECK;missing->PJFST.BLOCKED | PJFST.ROUTE | stop | Verify the explicit native contract, active task context, genuine original exports and complete baseline |
+| PJFST.DEPENDENCIES | step | 50 | resolve_dependency | ready->PJFST.DESIGN;missing->PJFST.BLOCKED | PJFST.DFF | stop | Check that applicable resolver results and the active Run Book workflow are established |

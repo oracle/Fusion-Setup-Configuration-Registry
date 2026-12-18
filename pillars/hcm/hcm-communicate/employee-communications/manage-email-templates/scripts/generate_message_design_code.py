@@ -4,13 +4,31 @@
 from __future__ import annotations
 
 import argparse
-import csv
+import importlib.util
 from datetime import datetime, timezone
-import io
 from pathlib import Path
 import re
 import secrets
 import zipfile
+import sys
+
+# Promote the trusted sibling directory even when a caller added it later.
+_HELPER_DIRECTORY = Path(__file__).resolve().parent
+if str(_HELPER_DIRECTORY) in sys.path:
+    sys.path.remove(str(_HELPER_DIRECTORY))
+sys.path.insert(0, str(_HELPER_DIRECTORY))
+_HELPER_PATH = _HELPER_DIRECTORY / "campaign_archive.py"
+try:
+    _HELPER_SPEC = importlib.util.find_spec("campaign_archive")
+    if (_HELPER_SPEC is None or _HELPER_SPEC.origin is None
+            or Path(_HELPER_SPEC.origin).resolve() != _HELPER_PATH
+            or ("campaign_archive" in sys.modules
+                and Path(getattr(sys.modules["campaign_archive"], "__file__", "")).resolve() != _HELPER_PATH)):
+        raise ImportError("Campaign helper must originate from this task's scripts directory.")
+except (ValueError, TypeError, OSError, RuntimeError):
+    raise ImportError("Campaign helper must originate from this task's scripts directory.") from None
+
+from campaign_archive import csv_table, diagnostic, open_archive, read_csv_file
 
 
 BASE32_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
@@ -42,29 +60,29 @@ def read_exported_codes(target_export: Path) -> set[str]:
     """Read MessageDesignCode values from a fresh FSM export CSV or ZIP."""
     if not target_export.is_file():
         raise ValueError(f"Target export does not exist: {target_export}")
-    if target_export.suffix.casefold() == ".zip":
-        with zipfile.ZipFile(target_export) as archive:
-            contents = [
-                archive.read(member).decode("utf-8-sig")
-                for member in archive.namelist()
-                if member.casefold().endswith(".csv")
-            ]
-    elif target_export.suffix.casefold() == ".csv":
-        contents = [target_export.read_text(encoding="utf-8-sig")]
-    else:
-        raise ValueError("Target export must be an FSM ZIP or exported CSV.")
-
     codes: set[str] = set()
     found_code_column = False
-    for content in contents:
-        reader = csv.DictReader(io.StringIO(content))
-        if "MessageDesignCode" not in (reader.fieldnames or []):
-            continue
+
+    def collect(fields, rows):
+        nonlocal found_code_column
+        if "MessageDesignCode" not in fields:
+            return
         found_code_column = True
-        for row in reader:
+        for row in rows:
             code = (row.get("MessageDesignCode") or "").strip()
             if code:
                 codes.add(code)
+
+    if target_export.suffix.casefold() == ".zip":
+        with open_archive(target_export) as archive:
+            for member in archive.namelist():
+                if member.casefold().endswith(".csv"):
+                    collect(*csv_table(archive.read(member), member))
+    elif target_export.suffix.casefold() == ".csv":
+        collect(*read_csv_file(target_export))
+    else:
+        raise ValueError("Target export must be an FSM ZIP or exported CSV.")
+
     if not found_code_column:
         raise ValueError("Target export has no CSV containing a MessageDesignCode column.")
     return codes
@@ -105,7 +123,7 @@ def main() -> int:
         existing_codes = read_exported_codes(args.target_export)
         print(generate_unique_code(args.name, timestamp, existing_codes, args.nonce))
     except (OSError, UnicodeDecodeError, ValueError, zipfile.BadZipFile) as error:
-        parser.error(str(error))
+        parser.error(diagnostic(error))
     return 0
 
 

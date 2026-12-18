@@ -1,0 +1,204 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "ORA_ZX_MANAGE_PARTY_TAX_PROFILES",
+      "task_name": "Manage Party Tax Profiles",
+      "start_node": "TAXPROFILE.VALIDATE_CREATE",
+      "nodes": [
+        {
+          "id": "TAXPROFILE.VALIDATE_CREATE",
+          "node_type": "decision",
+          "sequence": 1,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "TAXPROFILE.CHECK_PREREQUISITE",
+            "invalid": "TAXPROFILE.BLOCKED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Create-only request",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 170
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TAXPROFILE.CHECK_PREREQUISITE",
+          "node_type": "decision",
+          "sequence": 2,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "fsm_resolved": "TAXPROFILE.ENFORCE_CREATE_SCOPE",
+            "rest_resolved": "TAXPROFILE.FIND_PROFILE",
+            "missing": "TAXPROFILE.SKIPPED_MISSING_PARTY",
+            "unknown": "TAXPROFILE.BLOCKED"
+          },
+          "prerequisites": [
+            "TAXPROFILE.VALIDATE_CREATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Create-only request; choose the declared method and verify its owning party/site",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 34
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TAXPROFILE.FIND_PROFILE",
+          "node_type": "decision",
+          "sequence": 3,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "missing": "TAXPROFILE.ENFORCE_CREATE_SCOPE",
+            "all_exist": "TAXPROFILE.ALREADY_EXISTS",
+            "unknown": "TAXPROFILE.BLOCKED"
+          },
+          "prerequisites": [
+            "TAXPROFILE.CHECK_PREREQUISITE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "REST THIRD_PARTY/SITE only; retain existing-row skips and continue only missing rows",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 51
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TAXPROFILE.ENFORCE_CREATE_SCOPE",
+          "node_type": "decision",
+          "sequence": 4,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "compliant": "TAXPROFILE.DONESTATIC",
+            "blocked": "TAXPROFILE.BLOCKED"
+          },
+          "prerequisites": [
+            "TAXPROFILE.CHECK_PREREQUISITE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Create-only request; REST also requires completed exact profile lookup and final-archive semantic validation",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 34
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TAXPROFILE.DONESTATIC",
+          "node_type": "terminal",
+          "sequence": 5,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TAXPROFILE.ENFORCE_CREATE_SCOPE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Selected-method static rules pass; central validation/approval still required",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 27
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TAXPROFILE.ALREADY_EXISTS",
+          "node_type": "terminal",
+          "sequence": 6,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TAXPROFILE.FIND_PROFILE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "All requested REST profiles already exist; no load",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 28
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TAXPROFILE.SKIPPED_MISSING_PARTY",
+          "node_type": "terminal",
+          "sequence": 7,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "TAXPROFILE.CHECK_PREREQUISITE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Owning party missing",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 29
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "TAXPROFILE.BLOCKED",
+          "node_type": "terminal",
+          "sequence": 8,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Input or design rule blocks",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 30
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

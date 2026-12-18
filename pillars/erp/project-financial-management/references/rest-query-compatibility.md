@@ -22,7 +22,9 @@ execution and retry gates. A reference example never authorizes a live request.
    from its declared discovery step before using that default. Do not make an
    exploratory request, select a different client or initiate authentication to
    fill this gap. Missing or contradictory version/header evidence blocks the
-   affected request until the workflow or core owner resolves it.
+   affected request until the workflow or core owner resolves it. A
+   workflow-declared API version catalog GET can use the server default for
+   that request when it sends no business query and only discovers capabilities.
 4. Retain the selected client/workflow reference, effective framework version,
    header source and query form in the workflow's existing redacted preflight
    evidence. Check the actual outgoing header policy against that evidence before

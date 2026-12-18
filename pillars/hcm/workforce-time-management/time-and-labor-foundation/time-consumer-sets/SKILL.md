@@ -92,6 +92,10 @@ required_privileges: []
 
 # Time Consumer Sets Setup Task Guidance
 
+## Mandatory Restriction Gate
+
+Before task processing, read [Mandatory Restrictions](ora-resource/ora_design_enforcement.md) and its Restriction Sources. Apply that pre-execution gate to every requested update, field clear and deletion, including direct invocation, prepared-artifact handoff and resumed work. Recheck before preparation and execution when intent, target or evidence changes. Keep the existing graph, release-first order, declared evidence reads and provider approval ownership; passing this gate grants no additional operation or route. Follow its blocked-request disclosure without silently omitting any requested change.
+
 ## Purpose
 
 Provides task-specific setup planning, routing, export, import, and validation guidance for `Time Consumer Sets` under `Time and Labor`.
@@ -134,7 +138,9 @@ Use this workflow only after the environment release gate confirms release 27A o
 
 ## Usage
 
-Use this skill when planning, sequencing, exporting, importing, or validating setup data for `Time Consumer Sets` under `Time and Labor`. Retrieve `environment_version_details` through `shared.baseline-assessment.topology-manager.environment-info` before any task validation, lookup, REST sample generation, provider approval, or execution. For a release before `27A`, inform the user that Time Consumer Sets is not available through this skill and stop. For `27A` and later, or when release details are unavailable, confirm one exact usable current `timeConsumerSets` Data Loader registration and metadata set before continuing. This skill has no FSM fallback.
+Use this skill when planning, sequencing, exporting, importing, or validating setup data for `Time Consumer Sets` under `Time and Labor`. Retrieve `environment_version_details` through `shared.baseline-assessment.topology-manager.environment-info` before any task validation, lookup, REST sample generation, provider approval, or execution. For a release before `27A`, display the exact Unsupported release message from ora_error_handling.md Disclosure Rules and stop. For `27A` and later, or when release details are unavailable, confirm one exact usable current `timeConsumerSets` Data Loader registration and metadata set before continuing. This skill has no FSM fallback.
+
+The phrase "current Release" in the user-facing unsupported-release message is display wording only. Keep the release-support threshold fixed at 27A; do not compare against a moving latest release. The application UI instruction is manual guidance for the user, not an FSCR execution route.
 
 ## Setup Task Metadata
 
@@ -155,7 +161,7 @@ Use this skill when planning, sequencing, exporting, importing, or validating se
 2. Validate setup task data with `shared.validation.setup-data-validator`.
 3. Validate reference data with `shared.validation.reference-data-validator`.
 4. Retrieve the target environment release through `shared.baseline-assessment.topology-manager.environment-info` before further task processing.
-   - Before `27A`, inform the user that Time Consumer Sets is not available through this skill and stop.
+   - Before `27A`, display the exact Unsupported release message from ora_error_handling.md Disclosure Rules and stop.
    - For `27A` and later, or when release details are unavailable, use `core.data-loader` to confirm one exact usable current `timeConsumerSets` registration and metadata set. Stop when the capability is unavailable; do not select FSM.
 5. Import setup task data with `core.data-loader` using `timeConsumerSets` as the Business Object only after the release and REST-capability gates pass.
 

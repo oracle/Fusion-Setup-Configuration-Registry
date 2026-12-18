@@ -24,7 +24,8 @@
 ## Design Rules
 
 | Rule ID | Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
-|---|---|---|---|---|---|---|
+|---|---|---|---|---|---|
+| Minimum-release eligibility is checked by LRUC.CHECK_RELEASE | Blocker | find_target_environment_release | Current releaseVersion is missing, malformed, unverified for the exact target, or lower than 11.13.26.10.0 | Compare the five numeric components as an integer tuple against (11, 13, 26, 10, 0), inclusively; never compare version strings lexicographically. A lower release is unavailable; unknown or invalid evidence is blocked. Stop at LRUC.DONE_BLOCKED before task input validation, owner, LDG, card, component, or reference reads, metadata, sample generation, export, preparation, preview, approval, or import. No waiver, alternate route, or registry-readiness override may bypass eligibility. | No |---|
 | LRUC.SCOPE | Every request | Blocker | None | Task code or task name differs from the nested skill manifest | Use the Legal Reporting Unit Calculation Cards task metadata | Yes |
 | LRUC.TRU_REQUIRED | Card-specific review or edit | Blocker | resolve_tax_reporting_unit | Tax reporting unit is missing or ambiguous | Supply a unique tax reporting unit reference | Yes |
 | LRUC.LRU_AVAILABILITY_SELECTION | Legal reporting availability is used for downstream TRU or card work | Blocker | find_legal_reporting_units_by_advanced_search_query | The response has zero candidates, multiple candidates without user selection, or a selected row whose TruStatus is not A | Refine the search, select one returned name, and confirm active TRU status before continuing | Yes |
@@ -45,7 +46,8 @@
 ## Design Lookup Requirements
 
 | Rule ID | Resolver | When Required | Values Needed | Source File |
-|---|---|---|---|---|
+|---|---|---|---|
+| find_target_environment_release | Every task operation before task-specific reads or artifacts | Verified current target releaseVersion and target identity | ora_reference_lookups.md |---|
 | LRUC.TRU_REQUIRED | resolve_tax_reporting_unit | Card-specific request | Tax reporting unit ID and display name | ora_reference_lookups.md |
 | LRUC.LRU_AVAILABILITY_SELECTION | find_legal_reporting_units_by_advanced_search_query | Legal reporting availability or name-first TRU resolution | Ordered candidate names, selected EstablishmentId, TruStatus, parent legal entity, and effective dates | ora_reference_lookups.md |
 | LRUC.LDG_AVAILABILITY | find_legislative_data_groups_by_advanced_search_query | Full or partial LDG-name or territory discovery | Ordered candidate names plus internally retained LegislativeDataGroupId, territory, currency, and costing structure | ora_reference_lookups.md |
@@ -71,4 +73,9 @@
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| LRUC.ENFORCE | decision | 5 | design_enforcement | passed->LRUC.PREVIEW_BLOCK;blocked->LRUC.DONE_BLOCKED | LRUC.LOOKUP | stop | Before preview or execution |
+| LRUC.CHECK_RELEASE | decision | 2 | design_enforcement | supported->LRUC.COLLECT;unsupported->LRUC.DONE_BLOCKED;blocked->LRUC.DONE_BLOCKED | LRUC.LOOKUP_RELEASE | stop | Every task operation; evaluate only minimum-release eligibility, not later card design rules |
+| LRUC.ENFORCE | decision | 7 | design_enforcement | passed->LRUC.PREVIEW_BLOCK;blocked->LRUC.DONE_BLOCKED | LRUC.LOOKUP | stop | Before preview or execution |
+
+## Minimum Release Enforcement Source
+
+- Developer instruction: all Payroll Organization Cards tasks must be unavailable in environments below 11.13.26.10.0. Only release-discovery preflight may run before eligibility passes. Informational help may explain availability without executing the tasks.

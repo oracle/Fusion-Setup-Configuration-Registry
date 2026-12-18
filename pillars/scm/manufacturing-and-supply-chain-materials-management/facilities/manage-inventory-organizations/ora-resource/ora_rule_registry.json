@@ -5,8 +5,30 @@
     {
       "task_code": "INV_MANAGE_INVENTORY_ORGANIZATIONS",
       "task_name": "Manage Inventory Organizations",
-      "start_node": "INVORG.VALIDATE_INPUT",
+      "start_node": "INVORG.APPLY_DEFAULTS",
       "nodes": [
+        {
+          "id": "INVORG.APPLY_DEFAULTS",
+          "node_type": "step",
+          "sequence": 5,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "defaulted": "INVORG.VALIDATE_INPUT"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Before planning an inventory-organization create, copy, or parameter-update request; apply defaults only during creation, including copy-to-new and bulk creation, and continue without changes for existing-organization updates",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 15
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
         {
           "id": "INVORG.VALIDATE_INPUT",
           "node_type": "step",
@@ -17,13 +39,15 @@
             "valid": "INVORG.RESOLVE_EXISTING",
             "invalid": "INVORG.HANDLE_ERROR"
           },
-          "prerequisites": [],
+          "prerequisites": [
+            "INVORG.APPLY_DEFAULTS"
+          ],
           "on_failure": "stop",
           "applies_when": "Before planning an inventory-organization create, copy, or parameter-update request",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 29
+            "line": 26
           },
           "readiness": {
             "status": "ready",

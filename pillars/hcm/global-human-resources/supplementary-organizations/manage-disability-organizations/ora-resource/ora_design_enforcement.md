@@ -17,6 +17,7 @@ Defines the blocking design gates for Manage Disability Organizations.
 
 | Rule ID | Applies When | Severity | Required Lookup | Blocking Condition | Recommendation | Fix Allowed? |
 |---|---|---|---|---|---|---|
+| CLASSIFICATION_NAME | Every mutation, before preview and submission | Blocking |  | Any emitted Organization, OrgUnitClassification, or OrgInformation row omits ClassificationName or its value is not `Disability Organization` | Rebuild the source with `ClassificationName=Disability Organization` in every included row; block if live metadata does not support it | Source rebuild |
 | IDENTITY | Every request | Blocking | find_manage_disability_organizations | Identity is absent, ambiguous, or duplicated | Supply one exact unique identity | Input fix |
 | CLASSIFICATION | Create, edit, or inactivate | Blocking |  | ClassificationCode is not `HCM_DISABILITY_ORGANIZATION` | Correct the classification row | Input fix |
 | EFF_SHAPE | An OrgInformation row is supplied | Blocking | resolve_disability_organization_eff_context | Its category, context discriminator, context value, or multirow unique key is incomplete | Correct the EFF row | Input fix |

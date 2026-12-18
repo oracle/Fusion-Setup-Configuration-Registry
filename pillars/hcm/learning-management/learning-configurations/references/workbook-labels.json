@@ -1,0 +1,607 @@
+{
+  "catalogAdministratorInitialAssignmentStatus": {
+    "group": "Assignment defaults",
+    "label": "Initial assignment status — administrator",
+    "source": "Descriptive / legacy"
+  },
+  "catalogPathCourseInitialAssignmentStatus": {
+    "group": "Assignment defaults",
+    "label": "Initial assignment status — courses within learning paths",
+    "source": "Descriptive / legacy"
+  },
+  "catalogSSViewMode": {
+    "group": "Assignment defaults",
+    "label": "Self-service view mode",
+    "source": "Descriptive / legacy"
+  },
+  "catalogLearnerInitialAssignmentStatus": {
+    "group": "Assignment defaults",
+    "label": "Initial assignment status — learner",
+    "source": "Descriptive / legacy"
+  },
+  "catalogLearnerRequestFormEnabled": {
+    "group": "Assignment defaults",
+    "label": "Show learner request form",
+    "source": "Descriptive / legacy"
+  },
+  "catalogLearnerRequestAutoActivationEnabled": {
+    "group": "Assignment defaults",
+    "label": "Activate approved learner requests",
+    "source": "Descriptive / legacy"
+  },
+  "catalogManagerInitialAssignmentStatus": {
+    "group": "Assignment defaults",
+    "label": "Initial assignment status — manager",
+    "source": "Descriptive / legacy"
+  },
+  "catalogManagerRequestFormEnabled": {
+    "group": "Assignment defaults",
+    "label": "Show manager request form",
+    "source": "Descriptive / legacy"
+  },
+  "catalogManagerRequestAutoActivationEnabled": {
+    "group": "Assignment defaults",
+    "label": "Activate approved manager requests",
+    "source": "Descriptive / legacy"
+  },
+  "catalogLearnerEnrollmentQuestionnaireEnabled": {
+    "group": "Assignment defaults",
+    "label": "Enable learner enrollment questionnaire",
+    "source": "Descriptive / legacy"
+  },
+  "catalogLearnerEnrollmentQuestionnaireId": {
+    "group": "Assignment defaults",
+    "label": "Learner enrollment questionnaire ID",
+    "source": "Descriptive / legacy"
+  },
+  "catalogManagerEnrollmentQuestionnaireEnabled": {
+    "group": "Assignment defaults",
+    "label": "Enable manager enrollment questionnaire",
+    "source": "Descriptive / legacy"
+  },
+  "catalogManagerEnrollmentQuestionnaireId": {
+    "group": "Assignment defaults",
+    "label": "Manager enrollment questionnaire ID",
+    "source": "Descriptive / legacy"
+  },
+  "catalogLearningRecordCompletionSettingsEnabled": {
+    "group": "Assignment defaults",
+    "label": "Enable learning record completion settings",
+    "source": "Descriptive / legacy"
+  },
+  "catalogManagerCompletionEnabled": {
+    "group": "Assignment defaults",
+    "label": "Allow managers to complete enrollments",
+    "source": "Descriptive / legacy"
+  },
+  "catalogManagerCompletionApprovalEnabled": {
+    "group": "Assignment defaults",
+    "label": "Require manager approval of completion",
+    "source": "Descriptive / legacy"
+  },
+  "catalogLearnerPrerequisiteAssignmentsEnabled": {
+    "group": "Assignment defaults",
+    "label": "Activate learner prerequisite assignments",
+    "source": "Descriptive / legacy"
+  },
+  "catalogLearnerPendingPrerequisiteWithdrawalDays": {
+    "group": "Assignment defaults",
+    "label": "Withdraw pending learner prerequisites after (days)",
+    "source": "Descriptive / legacy"
+  },
+  "catalogManagerPrerequisiteEvaluationType": {
+    "group": "Assignment defaults",
+    "label": "Manager prerequisite evaluation type",
+    "source": "Descriptive / legacy"
+  },
+  "catalogManagerPendingPrerequisiteWithdrawalDays": {
+    "group": "Assignment defaults",
+    "label": "Withdraw pending manager prerequisites after (days)",
+    "source": "Descriptive / legacy"
+  },
+  "catalogVILTAutomaticCompletionEnabled": {
+    "group": "Assignment defaults",
+    "label": "Enable automatic completion of virtual training activities",
+    "source": "Descriptive / legacy"
+  },
+  "catalogVILTAutomaticCompletionPercent": {
+    "group": "Assignment defaults",
+    "label": "Required virtual training attendance (%)",
+    "source": "Descriptive / legacy"
+  },
+  "catalogVILTClassOverrideEnabled": {
+    "group": "Assignment defaults",
+    "label": "Allow class-level completion rule override",
+    "source": "Descriptive / legacy"
+  },
+  "catalogManagerCourseCompletionExpirationRule": {
+    "group": "Assignment defaults",
+    "label": "Prior course or self-paced completion — expiration rule",
+    "source": "Descriptive / legacy"
+  },
+  "catalogManagerCourseCompletionConflictRule": {
+    "group": "Assignment defaults",
+    "label": "Prior course or self-paced completion — conflict rule",
+    "source": "Descriptive / legacy"
+  },
+  "catalogManagerPathCompletionConflictRule": {
+    "group": "Assignment defaults",
+    "label": "Prior learning path completion — conflict rule",
+    "source": "Descriptive / legacy"
+  },
+  "catalogCourseCoverArtLearningItemId": {
+    "group": "Cover art",
+    "label": "Courses — default cover art item ID",
+    "source": "Legacy selector / ID"
+  },
+  "catalogPathCoverArtLearningItemId": {
+    "group": "Cover art",
+    "label": "Learning paths — default cover art item ID",
+    "source": "Legacy selector / ID"
+  },
+  "catalogTopicCommunityCoverArtLearningItemId": {
+    "group": "Cover art",
+    "label": "Topic communities — default cover art item ID",
+    "source": "Legacy selector / ID"
+  },
+  "catalogCategoryCommunityCoverArtLearningItemId": {
+    "group": "Cover art",
+    "label": "Category communities — default cover art item ID",
+    "source": "Legacy selector / ID"
+  },
+  "catalogOfficialCommunityCoverArtLearningItemId": {
+    "group": "Cover art",
+    "label": "Official communities — default cover art item ID",
+    "source": "Legacy selector / ID"
+  },
+  "catalogSSCommunityCoverArtLearningItemId": {
+    "group": "Cover art",
+    "label": "Self-service communities — default cover art item ID",
+    "source": "Legacy selector / ID"
+  },
+  "catalogPendingPaymentExpirationEnabled": {
+    "group": "Legacy payment and refund",
+    "label": "Expire pending-payment assignments",
+    "source": "API-only / omitted from Redwood"
+  },
+  "catalogPendingPaymentExpirationDays": {
+    "group": "Legacy payment and refund",
+    "label": "Pending-payment expiration (days)",
+    "source": "API-only / omitted from Redwood"
+  },
+  "catalogOfferingRefundEnabled": {
+    "group": "Legacy payment and refund",
+    "label": "Enable instructor-led offering refunds",
+    "source": "API-only / omitted from Redwood"
+  },
+  "catalogOfferingRefundCutoffDays": {
+    "group": "Legacy payment and refund",
+    "label": "Offering refund cutoff before start (days)",
+    "source": "API-only / omitted from Redwood"
+  },
+  "catalogSelfPacedRefundEnabled": {
+    "group": "Legacy payment and refund",
+    "label": "Enable self-paced offering refunds",
+    "source": "API-only / omitted from Redwood"
+  },
+  "catalogSelfPacedRefundWindowDays": {
+    "group": "Legacy payment and refund",
+    "label": "Self-paced refund window (days)",
+    "source": "API-only / omitted from Redwood"
+  },
+  "alertClassActivityUpdatesEnabled": {
+    "group": "Notifications",
+    "label": "Alert about classroom changes",
+    "source": "Documented UI label"
+  },
+  "alertDateActivityUpdatesEnabled": {
+    "group": "Notifications",
+    "label": "Alert about changes to activity dates",
+    "source": "Documented UI label"
+  },
+  "alertInstructorLedReminderDays": {
+    "group": "Notifications",
+    "label": "Days Before Start",
+    "source": "Documented UI label"
+  },
+  "alertActivityAddRemoveEnabled": {
+    "group": "Notifications",
+    "label": "Alert about added or removed activities",
+    "source": "Documented UI label"
+  },
+  "alertCalendarOrganizerEmail": {
+    "group": "Notifications",
+    "label": "Default Organizer",
+    "source": "Documented UI label"
+  },
+  "alertUsePrimaryOfferingCoordinatorEnabled": {
+    "group": "Notifications",
+    "label": "When available, make the primary learning coordinator the default organizer",
+    "source": "Documented UI label"
+  },
+  "alertInstructorActivityChangeEnabled": {
+    "group": "Notifications",
+    "label": "Notify when an activity’s instructor changes",
+    "source": "Descriptive — UI mapping needs confirmation"
+  },
+  "learnerHierarchyEnabled": {
+    "group": "Learner defaults",
+    "label": "Enable hierarchy-based learner selection",
+    "source": "Descriptive / legacy"
+  },
+  "learnerHierarchyType": {
+    "group": "Learner defaults",
+    "label": "Hierarchy type",
+    "source": "Descriptive / legacy"
+  },
+  "learnerDepartmentHierarchyTreeVersionId": {
+    "group": "Learner defaults",
+    "label": "Department hierarchy tree version ID",
+    "source": "Descriptive / legacy"
+  },
+  "learnerOrganizationHierarchyTreeVersionId": {
+    "group": "Learner defaults",
+    "label": "Organization hierarchy tree version ID",
+    "source": "Descriptive / legacy"
+  },
+  "learnerAssignAs": {
+    "group": "Learner defaults",
+    "label": "Assign As",
+    "source": "Descriptive / legacy"
+  },
+  "learnerNote": {
+    "group": "Learner defaults",
+    "label": "Note",
+    "source": "Descriptive / legacy"
+  },
+  "learnerDueDateOffsetDays": {
+    "group": "Learner defaults",
+    "label": "Due-date offset (days)",
+    "source": "Descriptive / legacy"
+  },
+  "learnerCommunityCourseCompletionExpirationRule": {
+    "group": "Learner defaults",
+    "label": "Community course completions — expiration rule",
+    "source": "Descriptive / legacy"
+  },
+  "learnerCommunityCourseCompletionConflictRule": {
+    "group": "Learner defaults",
+    "label": "Community course completions — conflict rule",
+    "source": "Descriptive / legacy"
+  },
+  "learnerCommunityPathCompletionConflictRule": {
+    "group": "Learner defaults",
+    "label": "Community learning path completions — conflict rule",
+    "source": "Descriptive / legacy"
+  },
+  "conversationsSSEnabled": {
+    "group": "Conversations — self-service",
+    "label": "Enable social conversations",
+    "source": "Documented UI label"
+  },
+  "conversationsCourseSSUsersEnabled": {
+    "group": "Conversations — before enrollment",
+    "label": "Course catalog pages",
+    "source": "Documented UI label"
+  },
+  "conversationsPathSSUsersEnabled": {
+    "group": "Conversations — before enrollment",
+    "label": "Learning paths catalog pages",
+    "source": "Documented UI label"
+  },
+  "conversationsCatalogCommunitySSUsersEnabled": {
+    "group": "Conversations — before enrollment",
+    "label": "Learning catalog community pages",
+    "source": "Documented UI label"
+  },
+  "conversationsOfferingILTEnrolleesEnabled": {
+    "group": "Conversations — after enrollment",
+    "label": "Instructor-led offering",
+    "source": "Documented UI label"
+  },
+  "conversationsOfferingBlendedEnrolleesEnabled": {
+    "group": "Conversations — after enrollment",
+    "label": "Blended offering",
+    "source": "Documented UI label"
+  },
+  "conversationsOfferingSPEnrolleesEnabled": {
+    "group": "Conversations — after enrollment",
+    "label": "Self-paced offering",
+    "source": "Documented UI label"
+  },
+  "conversationsPathEnrolleesEnabled": {
+    "group": "Conversations — after enrollment",
+    "label": "Learning paths",
+    "source": "Documented UI label"
+  },
+  "conversationsCommunitySSUsersEnabled": {
+    "group": "Conversations — communities",
+    "label": "Members",
+    "source": "Documented UI label"
+  },
+  "conversationsCommunityManagersEnabled": {
+    "group": "Conversations — communities",
+    "label": "Community managers",
+    "source": "Documented UI label"
+  },
+  "conversationsSSLearningItemSSUsersEnabled": {
+    "group": "Conversations — legacy",
+    "label": "Self-service learning items — conversations",
+    "source": "Legacy / no confirmed Redwood control"
+  },
+  "evaluationSelfPacedEnabled": {
+    "group": "Evaluations — self-paced",
+    "label": "Enable evaluations",
+    "source": "Legacy evaluation setting"
+  },
+  "evaluationSelfPacedQuestionnaireId": {
+    "group": "Evaluations — self-paced",
+    "label": "Evaluation questionnaire ID",
+    "source": "Legacy evaluation setting"
+  },
+  "evaluationSelfPacedRequiredForCompletionEnabled": {
+    "group": "Evaluations — self-paced",
+    "label": "Required for completion",
+    "source": "Legacy evaluation setting"
+  },
+  "evaluationInstructorLedEnabled": {
+    "group": "Evaluations — instructor-led",
+    "label": "Enable evaluations",
+    "source": "Legacy evaluation setting"
+  },
+  "evaluationInstructorLedQuestionnaireId": {
+    "group": "Evaluations — instructor-led",
+    "label": "Evaluation questionnaire ID",
+    "source": "Legacy evaluation setting"
+  },
+  "evaluationInstructorLedRequiredForCompletionEnabled": {
+    "group": "Evaluations — instructor-led",
+    "label": "Required for completion",
+    "source": "Legacy evaluation setting"
+  },
+  "evaluationBlendedEnabled": {
+    "group": "Evaluations — blended",
+    "label": "Enable evaluations",
+    "source": "Legacy evaluation setting"
+  },
+  "evaluationBlendedQuestionnaireId": {
+    "group": "Evaluations — blended",
+    "label": "Evaluation questionnaire ID",
+    "source": "Legacy evaluation setting"
+  },
+  "evaluationBlendedRequiredForCompletionEnabled": {
+    "group": "Evaluations — blended",
+    "label": "Required for completion",
+    "source": "Legacy evaluation setting"
+  },
+  "selfServiceBrowseEnabled": {
+    "group": "Self-service browse",
+    "label": "Enable browse",
+    "source": "Legacy self-service setting"
+  },
+  "selfServiceFeaturedLearningEnabled": {
+    "group": "Self-service browse",
+    "label": "Featured Learning",
+    "source": "Legacy self-service setting"
+  },
+  "selfServiceHighestRatedEnabled": {
+    "group": "Self-service browse",
+    "label": "Highest Rated",
+    "source": "Legacy self-service setting"
+  },
+  "selfServiceCategoriesEnabled": {
+    "group": "Self-service browse",
+    "label": "Categories",
+    "source": "Legacy self-service setting"
+  },
+  "selfServicePreferredLanguageFilterEnabled": {
+    "group": "Self-service browse",
+    "label": "Use preferred language filter",
+    "source": "Legacy self-service setting"
+  },
+  "processingRunAsConfigurationEnabled": {
+    "group": "Execution details",
+    "label": "Enable default Run As configuration",
+    "source": "Descriptive — UI mapping needs confirmation"
+  },
+  "processingDefaultRunAsPersonId": {
+    "group": "Execution details",
+    "label": "Person",
+    "source": "Documented UI label"
+  },
+  "processingRunAsOverrideAllowed": {
+    "group": "Execution details",
+    "label": "Allow default run as user to be overridden by learning specialist",
+    "source": "Documented UI label"
+  },
+  "processingAssignmentsReconciliationMaximumParallelJobs": {
+    "group": "Process Learning Records",
+    "label": "Reconciliation parallel jobs",
+    "source": "Documented UI label"
+  },
+  "processingAssignmentsExpansionMaximumParallelJobs": {
+    "group": "Process Learning Records",
+    "label": "Expansion parallel jobs",
+    "source": "Documented UI label"
+  },
+  "processingAssignmentsReconciliationMaximumThreads": {
+    "group": "Process Learning Records",
+    "label": "Reconciliation threads",
+    "source": "Documented UI label"
+  },
+  "processingAssignmentsExpansionMaximumThreads": {
+    "group": "Process Learning Records",
+    "label": "Expansion threads",
+    "source": "Documented UI label"
+  },
+  "processingAssignmentsAutoScheduleEnabled": {
+    "group": "Process Learning Records",
+    "label": "Process immediately after user updates changes",
+    "source": "Documented UI label"
+  },
+  "processingUserAccessReconciliationMaximumParallelJobs": {
+    "group": "Process user access",
+    "label": "Reconciliation parallel jobs",
+    "source": "Documented UI label"
+  },
+  "processingUserAccessExpansionMaximumParallelJobs": {
+    "group": "Process user access",
+    "label": "Expansion parallel jobs",
+    "source": "Documented UI label"
+  },
+  "processingUserAccessReconciliationMaximumThreads": {
+    "group": "Process user access",
+    "label": "Reconciliation threads",
+    "source": "Documented UI label"
+  },
+  "processingUserAccessExpansionMaximumThreads": {
+    "group": "Process user access",
+    "label": "Expansion threads",
+    "source": "Documented UI label"
+  },
+  "processingUserAccessAutoScheduleEnabled": {
+    "group": "Process user access",
+    "label": "Process immediately after user updates changes",
+    "source": "Documented UI label"
+  },
+  "processingLearningPlanRecordsReconciliationMaximumParallelJobs": {
+    "group": "Process learning program plan records",
+    "label": "Reconciliation parallel jobs",
+    "source": "Documented UI label"
+  },
+  "processingLearningPlanRecordsExpansionMaximumParallelJobs": {
+    "group": "Process learning program plan records",
+    "label": "Expansion parallel jobs",
+    "source": "Documented UI label"
+  },
+  "processingLearningPlanRecordsReconciliationMaximumThreads": {
+    "group": "Process learning program plan records",
+    "label": "Reconciliation threads",
+    "source": "Documented UI label"
+  },
+  "processingLearningPlanRecordsExpansionMaximumThreads": {
+    "group": "Process learning program plan records",
+    "label": "Expansion threads",
+    "source": "Documented UI label"
+  },
+  "processingLearningPlanRecordsAutoScheduleEnabled": {
+    "group": "Process learning program plan records",
+    "label": "Process immediately after user updates changes",
+    "source": "Documented UI label"
+  },
+  "processingRecommendationsReconciliationMaximumParallelJobs": {
+    "group": "Learning Recommendation Processing",
+    "label": "Reconciliation parallel jobs",
+    "source": "API-only / omitted from Redwood"
+  },
+  "processingRecommendationsExpansionMaximumParallelJobs": {
+    "group": "Learning Recommendation Processing",
+    "label": "Expansion parallel jobs",
+    "source": "API-only / omitted from Redwood"
+  },
+  "processingRecommendationsReconciliationMaximumThreads": {
+    "group": "Learning Recommendation Processing",
+    "label": "Reconciliation threads",
+    "source": "API-only / omitted from Redwood"
+  },
+  "processingRecommendationsExpansionMaximumThreads": {
+    "group": "Learning Recommendation Processing",
+    "label": "Expansion threads",
+    "source": "API-only / omitted from Redwood"
+  },
+  "processingRecommendationsAutoScheduleEnabled": {
+    "group": "Learning Recommendation Processing",
+    "label": "Process immediately after user updates changes",
+    "source": "API-only / omitted from Redwood"
+  },
+  "processingLearningOrganizationMaximumParallelJobs": {
+    "group": "Learning organization processing",
+    "label": "Learning organization parallel jobs",
+    "source": "Mapping pending"
+  },
+  "processingLearningOrganizationMaximumThreads": {
+    "group": "Learning organization processing",
+    "label": "Learning organization threads",
+    "source": "Mapping pending"
+  },
+  "processingLearningIndexMaximumConcurrentProcesses": {
+    "group": "Rebuild learning item indexes",
+    "label": "Maximum concurrent index rebuilding processes",
+    "source": "API-only / omitted from Redwood"
+  },
+  "processingActivityTaskMaximumConcurrentProcesses": {
+    "group": "Reconcile learning catalog item activity changes",
+    "label": "ESS Concurrent Processes",
+    "source": "Documented UI label"
+  },
+  "processingCatalogChangeReconciliationAutoScheduleEnabled": {
+    "group": "Learning catalog changes",
+    "label": "Process catalog changes immediately",
+    "source": "Descriptive / no confirmed Redwood control"
+  },
+  "processingVideoTranscodingAutoScheduleEnabled": {
+    "group": "Video transcoding",
+    "label": "Run video transcoding process immediately after users upload video",
+    "source": "Documented UI label"
+  },
+  "processingVideoTranscodingMaximumConcurrentProcesses": {
+    "group": "Video transcoding",
+    "label": "Concurrent Video Transcoding processes",
+    "source": "Documented UI label"
+  },
+  "processingVideoTranscodingQualityCode": {
+    "group": "Video transcoding",
+    "label": "Video transcoding strategy",
+    "source": "Documented UI label"
+  },
+  "processingCoverArtMaximumConcurrentProcesses": {
+    "group": "Cover art process",
+    "label": "Concurrent Cover Art processing processes",
+    "source": "Documented UI label"
+  },
+  "processingCoverArtAutoScheduleEnabled": {
+    "group": "Cover art process",
+    "label": "Run cover art processing immediately after upload",
+    "source": "Descriptive — final UI wording under review"
+  },
+  "processingElearningPackageMaximumConcurrentProcesses": {
+    "group": "Process eLearning package",
+    "label": "Concurrent eLearning package processing processes",
+    "source": "Documented UI label"
+  },
+  "processingElearningPackageAutoScheduleEnabled": {
+    "group": "Process eLearning package",
+    "label": "Run eLearning package processing immediately after upload",
+    "source": "Descriptive — final UI wording under review"
+  },
+  "processingElearningUIAutoScheduleEnabled": {
+    "group": "Process learning catalog items — ad hoc",
+    "label": "Process immediately after in-app upload",
+    "source": "Descriptive / no confirmed Redwood control"
+  },
+  "processingElearningUIOtherContentMaximumConcurrentProcesses": {
+    "group": "Process learning catalog items — ad hoc",
+    "label": "Other content types",
+    "source": "Documented UI label"
+  },
+  "processingElearningUIVideoMaximumConcurrentProcesses": {
+    "group": "Process learning catalog items — ad hoc",
+    "label": "Video content",
+    "source": "Documented UI label"
+  },
+  "processingElearningBulkAutoScheduleEnabled": {
+    "group": "Process learning catalog items — bulk",
+    "label": "Process immediately during bulk upload",
+    "source": "Documented UI label"
+  },
+  "processingElearningBulkOtherContentMaximumConcurrentProcesses": {
+    "group": "Process learning catalog items — bulk",
+    "label": "Other content types",
+    "source": "Documented UI label"
+  },
+  "processingElearningBulkVideoMaximumConcurrentProcesses": {
+    "group": "Process learning catalog items — bulk",
+    "label": "Video content",
+    "source": "Documented UI label"
+  }
+}

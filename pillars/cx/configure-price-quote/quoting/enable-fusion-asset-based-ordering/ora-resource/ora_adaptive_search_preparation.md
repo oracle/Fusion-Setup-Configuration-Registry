@@ -9,8 +9,8 @@ Partial Publish after catalog initialization.
 ## adaptive-search-preparation
 
 Prepare the fixed ConsolidatedAsset, SerializedAsset selective workbook only
-after the exact CPQ Data Loader request succeeded on an explicit user status
-check and fresh process, enablement and function readbacks passed, and the
+after either exact CPQ Data Loader success with fresh business readbacks, or
+complete existing-settings proof from [CPQ verification](ora_cpq_verification.md), and the
 separate ABO preparation proposal was approved. First show the complete ABO
 template with CPQ verified, the fixed selective pair and ESS waiting. No
 workbook generation or Core preflight starts until that preparation-only permission is validated,
@@ -25,7 +25,7 @@ Core's confirmed workbook through `accept-adaptive-workbook`, then follow the
 Core persisted-preflight and Task Hook handoff. Core freezes the immutable
 archive and builds the bound preview after ordered rule evaluation. Return the
 structured result through `build-load-preview`; the companion verifies the
-source, archive, task context and preview. Preparation is not approval.
+source, archive, task context and preview. Before approval readiness, parse the frozen archive and match all operations and populated fields to the fixed selective pair; repeat before reservation and on pending resume. Derive expectations from the validated ABO request, not saved source_row. Preparation is not approval.
 The second, independent Core preview binds the saved immutable archive; the first preparation affirmative never authorizes submission.
 At successful Core approval readiness, display the companion's separate
 `workbook_access` Markdown link once before the unchanged preview. Viewing is

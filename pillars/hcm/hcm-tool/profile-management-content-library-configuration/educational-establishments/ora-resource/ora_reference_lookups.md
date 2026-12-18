@@ -1,5 +1,8 @@
 # Educational Establishments Reference Lookups
 
+> For FSM imports, [existing-record policy](../../../profile-types-and-content-section-configuration/references/fsm-existing-record-policy.md) governs duplicate-only checks and reporting: no duplicate-check exports, REST failures are advisory, and users may continue with existing records or optionally remove them. Older duplicate-only blocking rules in this resource are superseded; required payload/provider checks and non-FSM contracts still apply.
+
+
 ## Local Lookups
 
 | Resolver | Runs When | Source Values | Match Rule | Values to Fill | If No Match or Many Matches |
@@ -24,11 +27,9 @@
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| EE.CHECK_EXACT_EXISTING | decision | 3 | evaluate_result | exact->EE.RETURN_EXACT_DUPLICATE;not_found->EE.ENFORCE_DESIGN;multiple_exact->EE.RETURN_BLOCKED;evidence_unavailable->EE.RETURN_BLOCKED | EE.CHECK_DEPENDENCIES | stop | Complete target-bound current-state evidence is available for proposal review |
+| EE.CHECK_EXACT_EXISTING | decision | 4 | evaluate_result | exact->EE.ENFORCE_DESIGN;not_found->EE.ENFORCE_DESIGN;multiple_exact->EE.ENFORCE_DESIGN;evidence_unavailable->EE.ENFORCE_DESIGN | EE.CHECK_DEPENDENCIES | stop | FSM duplicate-only check is advisory, including existing, ambiguous or unavailable evidence; no export is required solely for this check. Non-FSM routes retain their own identity gates. |
 
 ## Sources
 
-- [GROW-8154 FDD v3 AC1-AC7](https://confluence.oraclecorp.com/confluence/pages/viewpage.action?pageId=21882990113)
 
 - [Content Section Properties](https://docs.oracle.com/en/cloud/saas/talent-management/fauep/content-section-properties.html)
-- [GROW-8154](https://jira.oraclecorp.com/jira/browse/GROW-8154)

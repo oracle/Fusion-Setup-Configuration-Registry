@@ -1,0 +1,263 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "GL_MANAGE_ACCOUNT_HIERARCHIES",
+      "task_name": "Manage Account Hierarchies",
+      "start_node": "HIER.VALIDATE_INPUT",
+      "nodes": [
+        {
+          "id": "HIER.VALIDATE_INPUT",
+          "node_type": "step",
+          "sequence": 1,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "HIER.RESOLVE_VALUE_SET",
+            "invalid": "HIER.FAILED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "A direct FBDI or generated-source hierarchy candidate is supplied",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 52
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HIER.RESOLVE_VALUE_SET",
+          "node_type": "step",
+          "sequence": 2,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "exact_match": "HIER.RESOLVE_HIERARCHY_VALUES",
+            "no_match": "HIER.FAILED",
+            "ambiguous": "HIER.FAILED",
+            "invalid_metadata": "HIER.FAILED",
+            "unavailable": "HIER.FAILED"
+          },
+          "prerequisites": [
+            "HIER.VALIDATE_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "A hierarchy candidate passed local validation",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 21
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HIER.RESOLVE_HIERARCHY_VALUES",
+          "node_type": "step",
+          "sequence": 3,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "values_resolved": "HIER.VALIDATE_RESOLVED_INPUT",
+            "no_match": "HIER.FAILED",
+            "ambiguous": "HIER.FAILED",
+            "invalid_metadata": "HIER.FAILED",
+            "unavailable": "HIER.FAILED"
+          },
+          "prerequisites": [
+            "HIER.RESOLVE_VALUE_SET"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Exact value set lookup passed",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 22
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HIER.VALIDATE_RESOLVED_INPUT",
+          "node_type": "step",
+          "sequence": 4,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "HIER.CHECK_DEPENDENCIES",
+            "invalid": "HIER.FAILED"
+          },
+          "prerequisites": [
+            "HIER.RESOLVE_HIERARCHY_VALUES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Exact value-set and hierarchy-value lookup evidence is available",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 53
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HIER.CHECK_DEPENDENCIES",
+          "node_type": "step",
+          "sequence": 5,
+          "action_type": "resolve_dependency",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "HIER.APPLY_DEFAULTS",
+            "blocked": "HIER.FAILED"
+          },
+          "prerequisites": [
+            "HIER.VALIDATE_RESOLVED_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Exact lookup evidence and resolved-length validation passed",
+          "source": {
+            "file": "ora_dependency_readiness.md",
+            "anchor": "task-nodes",
+            "line": 30
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HIER.APPLY_DEFAULTS",
+          "node_type": "step",
+          "sequence": 6,
+          "action_type": "apply_default",
+          "execution_route": "local",
+          "transitions": {
+            "applied": "HIER.ENFORCE_DESIGN",
+            "invalid": "HIER.FAILED"
+          },
+          "prerequisites": [
+            "HIER.CHECK_DEPENDENCIES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Dependencies are ready; direct input passes unchanged and generated-source defaults are applied before review",
+          "source": {
+            "file": "ora_defaulting_rules.md",
+            "anchor": "task-nodes",
+            "line": 35
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HIER.ENFORCE_DESIGN",
+          "node_type": "step",
+          "sequence": 7,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "compliant": "HIER.EXECUTION_GATE",
+            "blocked": "HIER.FAILED"
+          },
+          "prerequisites": [
+            "HIER.APPLY_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Direct input is unchanged, or generated defaults and the complete tree/table review are available; obtain generated review confirmation before CSV creation",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 35
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HIER.EXECUTION_GATE",
+          "node_type": "step",
+          "sequence": 8,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "ready": "HIER.READY_FOR_DATA_LOADER",
+            "blocked": "HIER.FAILED"
+          },
+          "prerequisites": [
+            "HIER.ENFORCE_DESIGN"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Design checks passed; verify package and task binding when handoff is requested, without requiring approval",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 75
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HIER.READY_FOR_DATA_LOADER",
+          "node_type": "terminal",
+          "sequence": 9,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "HIER.EXECUTION_GATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Preparation is complete or the verified package is ready for core.data-loader validation and its later approval preview",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 76
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "HIER.FAILED",
+          "node_type": "terminal",
+          "sequence": 10,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Any blocking validation, lookup, dependency, design, or handoff-readiness outcome",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 77
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "ready",
+        "blocking_reasons": []
+      }
+    }
+  ]
+}

@@ -28,14 +28,14 @@ UI defaults and FSM import behavior are different. The minimal UI save created R
 
 ## FSM Create Projection
 
-This table is the observed package shape, not a standalone payload template. The task-owned offline batch serializer builds the guarded seven-member ZIP after source-backed references have been resolved; it does not perform lookups or imports. Core Data Loader owns upload/approval. Preserve the task export's headers, metadata and translation rows; a three-column import does not reproduce UI defaults.
+The task-owned offline batch serializer builds the seven-member ZIP from this observed package shape after the workflow resolves the required target context. Core Data Loader owns upload and approval. Use the task export's headers and metadata, and generate new translation rows for the validated target languages. A three-column import does not reproduce UI defaults.
 
 | Package Member | Required New-Create Content | Observed Behavior |
 |---|---|---|
 | ORA_PJF_RBS_HEADER.csv | One header per requested RBS; Name, OrgName, StartDateActive and supported flags/context | Customer Name and Project Unit name survived import |
 | ORA_PJF_RBS_VERSION.csv | One version per header; matching Name, StartDateActive, optional resolved SetCode | Job Set name is not itself the CSV SetCode |
-| ORA_PJF_RBS_HEADER_TRANSLATION.csv | Required target-template language rows for each header | Two languages appeared in the tested target; do not universalize that count |
-| ORA_PJF_RBS_VERSION_TRANSLATION.csv | Required target-template language rows for each version | Description and identity survived when supplied |
+| ORA_PJF_RBS_HEADER_TRANSLATION.csv | New rows for each validated target language for each header | The tested target had two languages |
+| ORA_PJF_RBS_VERSION_TRANSLATION.csv | New rows for each validated target language for each version | Description and identity survived when supplied |
 | ORA_PJF_RBS_FORMAT.csv | Resource Class format for every RBS, then each requested extra path and its ancestors | Sparse imported members stayed empty; Fusion did not synthesize format 323 |
 | ORA_PJF_RBS_ELEMENT.csv | Root plus four class elements per RBS, then requested resources and required ancestors | Sparse imported members stayed empty; Fusion did not synthesize five default elements |
 | ASM_SETUP_CSV_METADATA.xml | Complete task export metadata for the same seven-member package | Required to classify the ZIP as a task setup-data package |
@@ -90,7 +90,7 @@ The tested element CSV does not use Org ID or Person ID. The Organization row ca
 | A selected format has no resource row | Include the format and required format ancestors only; keep the specific-resource element count unchanged |
 | A Job: Expenditure Category row is selected | Include Job and Job: Expenditure Category formats plus the observed generated Job parent and category child; do not generalize this element synthesis to other descendants |
 | An untested descendant or actual Organization: Inventory Item row is requested | Stop for new UI/import evidence; a format-only Inventory Item choice is the only tested case |
-| A cloned template root Alias names a source fixture | Rewrite it to the requested new RBS Name before preview; do not leak the fixture alias into the import |
+| New root Alias | Set it to the requested new RBS Name when generating the default root |
 | Fusion reorders top-level elements after import | Compare logical resource identities and parent paths first; report OutlineNumber and OrderNumber differences separately instead of calling a present resource missing |
 | Post-import confirmation requested | Obtain a fresh complete same-task export after terminal loader success; compare all approved header, format and element values |
 

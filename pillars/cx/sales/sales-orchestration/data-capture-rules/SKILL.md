@@ -100,8 +100,7 @@ applicability:
   countries:
     - "All"
   fusion_releases:
-    - "Oracle Fusion Cloud Applications 26C"
-    - "Later releases after endpoint contract verification"
+    - "Oracle Fusion Cloud Applications"
 side_effects:
   - "Reads Data Capture Rule setup data through Fusion BOSS REST APIs."
   - "May refresh the managed external BOSS OAuth profile cache once after a cache-managed 401 or 403 response to LIST or GET; QUERY is not automatically retried."
@@ -185,7 +184,7 @@ For every question:
 - For object-model, field, status, criteria, rank, rule-attribute, translation,
   accessor, relationship, lifecycle, or API-capability questions, read
   `references/data-capture-rules-boss-read.md`. Return only facts established
-  by the target-release contract.
+  by the documented BOSS read contract.
 - For prerequisites, profile-option readiness, predefined-role enablement,
   custom-role provisioning, setup-screen access, roles, duties, privileges,
   permission groups, security views, or ESS synchronization, read
@@ -349,8 +348,9 @@ workspace or pass a historical repository-local cache path.
 | Get | GET | /api/boss/data/objects/ora/cxSalesCommon/engagements/v1/$en/dataCaptureRules/{dataCaptureRules_id} |
 | Advanced query all | POST, read semantics | /api/boss/data/objects/ora/cxSalesCommon/engagements/v1/$en/dataCaptureRules/$query |
 
-Use the exact target-release OpenAPI contract if it differs from this 26C
-summary. Quote shell arguments containing `$en` or `$query`.
+Use the documented BOSS read contract in
+`references/data-capture-rules-boss-read.md` for routine reads.
+Quote shell arguments containing `$en` or `$query`.
 
 The validated active-rule QUERY body is:
 

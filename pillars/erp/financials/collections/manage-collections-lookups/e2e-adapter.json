@@ -1,0 +1,2053 @@
+{
+  "schemaVersion": "fscr-fsm-task-adapter-v2",
+  "task": {
+    "name": "Manage Collections Lookups",
+    "code": "IEX_MANAGE_COLLECTIONS_LOOKUPS",
+    "offering": "Financials",
+    "functionalArea": "Collections",
+    "csvSupported": true,
+    "importMode": "FSM"
+  },
+  "package": {
+    "metadataMember": "ASM_SETUP_CSV_METADATA.xml",
+    "objectShortName": "IEX_MANAGE_COLLECTIONS_LOOKUPS",
+    "evidenceRelease": "11.13.27.04.0",
+    "schemaFingerprint": "5cbf929471f6a61db650f8e0f0b392fab5c2f319f6ad79e129d727d296e878ec",
+    "entities": [
+      {
+        "name": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE",
+        "member": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.csv",
+        "nodePath": "/LookupTypeGenericVO/LookupTypeGenericVORow",
+        "nodeSequence": "1",
+        "headers": [
+          "LookupType",
+          "ViewApplicationId",
+          "CreatedBy",
+          "CreationDate",
+          "CustomizationLevel",
+          "DeleteLookupCode",
+          "DeleteLookupType",
+          "Description",
+          "InsertLookupCode",
+          "LastUpdateDate",
+          "LastUpdateLogin",
+          "LastUpdatedBy",
+          "Meaning",
+          "ModuleId",
+          "ReferenceGroupName",
+          "ModuleId1",
+          "ModuleKey",
+          "ModuleType",
+          "ChangeSinceLastRefresh",
+          "RestAccessSecured"
+        ],
+        "types": {
+          "LookupType": "string",
+          "ViewApplicationId": "long",
+          "CreatedBy": "string",
+          "CreationDate": "dateTime",
+          "CustomizationLevel": "string",
+          "DeleteLookupCode": "boolean",
+          "DeleteLookupType": "boolean",
+          "Description": "string",
+          "InsertLookupCode": "boolean",
+          "LastUpdateDate": "dateTime",
+          "LastUpdateLogin": "string",
+          "LastUpdatedBy": "string",
+          "Meaning": "string",
+          "ModuleId": "string",
+          "ReferenceGroupName": "string",
+          "ModuleId1": "string",
+          "ModuleKey": "string",
+          "ModuleType": "string",
+          "ChangeSinceLastRefresh": "string",
+          "RestAccessSecured": "string"
+        },
+        "keyFields": [
+          "LookupType",
+          "ViewApplicationId"
+        ],
+        "auditFields": [
+          "CreatedBy",
+          "CreationDate",
+          "LastUpdateDate",
+          "LastUpdateLogin",
+          "LastUpdatedBy"
+        ],
+        "createFields": {},
+        "updateFields": {},
+        "unresolvedUpdateFields": {
+          "CustomizationLevel": {
+            "boundary": "Type-definition write behavior remains unqualified. Keep existing definition context and preserve; do not expose executable definition changes from package presence.",
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-TYPE-VO",
+              "SRC-TYPE-EO"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "entity is not an implementor target for update"
+            ]
+          },
+          "DeleteLookupCode": {
+            "boundary": "Type-definition write behavior remains unqualified. Keep existing definition context and preserve; do not expose executable definition changes from package presence.",
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-TYPE-VO",
+              "SRC-TYPE-EO"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "entity is not an implementor target for update"
+            ]
+          },
+          "DeleteLookupType": {
+            "boundary": "Type-definition write behavior remains unqualified. Keep existing definition context and preserve; do not expose executable definition changes from package presence.",
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-TYPE-VO",
+              "SRC-TYPE-EO"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "entity is not an implementor target for update"
+            ]
+          },
+          "Description": {
+            "boundary": "Type-definition write behavior remains unqualified. Keep existing definition context and preserve; do not expose executable definition changes from package presence.",
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-TYPE-VO",
+              "SRC-TYPE-EO"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "entity is not an implementor target for update"
+            ]
+          },
+          "InsertLookupCode": {
+            "boundary": "Type-definition write behavior remains unqualified. Keep existing definition context and preserve; do not expose executable definition changes from package presence.",
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-TYPE-VO",
+              "SRC-TYPE-EO"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "entity is not an implementor target for update"
+            ]
+          },
+          "LookupType": {
+            "boundary": "Type-definition write behavior remains unqualified. Keep existing definition context and preserve; do not expose executable definition changes from package presence.",
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-TYPE-VO",
+              "SRC-TYPE-EO"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "portable/business key fields are never overrideable",
+              "entity is not an implementor target for update"
+            ]
+          },
+          "Meaning": {
+            "boundary": "Type-definition write behavior remains unqualified. Keep existing definition context and preserve; do not expose executable definition changes from package presence.",
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-TYPE-VO",
+              "SRC-TYPE-EO"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "entity is not an implementor target for update"
+            ]
+          },
+          "ModuleId": {
+            "boundary": "Type-definition write behavior remains unqualified. Keep existing definition context and preserve; do not expose executable definition changes from package presence.",
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-TYPE-VO",
+              "SRC-TYPE-EO"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "entity is not an implementor target for update"
+            ]
+          },
+          "ReferenceGroupName": {
+            "boundary": "Type-definition write behavior remains unqualified. Keep existing definition context and preserve; do not expose executable definition changes from package presence.",
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-TYPE-VO",
+              "SRC-TYPE-EO"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "entity is not an implementor target for update"
+            ]
+          },
+          "ViewApplicationId": {
+            "boundary": "Type-definition write behavior remains unqualified. Keep existing definition context and preserve; do not expose executable definition changes from package presence.",
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-TYPE-VO",
+              "SRC-TYPE-EO"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "portable/business key fields are never overrideable",
+              "entity is not an implementor target for update"
+            ]
+          },
+          "ModuleId1": {
+            "boundary": "Type-definition write behavior remains unqualified. Keep existing definition context and preserve; do not expose executable definition changes from package presence.",
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-TYPE-VO",
+              "SRC-TYPE-EO"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "entity is not an implementor target for update"
+            ]
+          },
+          "ModuleKey": {
+            "boundary": "Type-definition write behavior remains unqualified. Keep existing definition context and preserve; do not expose executable definition changes from package presence.",
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-TYPE-VO",
+              "SRC-TYPE-EO"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "entity is not an implementor target for update"
+            ]
+          },
+          "ModuleType": {
+            "boundary": "Type-definition write behavior remains unqualified. Keep existing definition context and preserve; do not expose executable definition changes from package presence.",
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-TYPE-VO",
+              "SRC-TYPE-EO"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "entity is not an implementor target for update"
+            ]
+          },
+          "ChangeSinceLastRefresh": {
+            "boundary": "Type-definition write behavior remains unqualified. Keep existing definition context and preserve; do not expose executable definition changes from package presence.",
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-TYPE-VO",
+              "SRC-TYPE-EO"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "entity is not an implementor target for update"
+            ]
+          },
+          "RestAccessSecured": {
+            "boundary": "Type-definition write behavior remains unqualified. Keep existing definition context and preserve; do not expose executable definition changes from package presence.",
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-TYPE-VO",
+              "SRC-TYPE-EO"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "entity is not an implementor target for update"
+            ]
+          }
+        },
+        "requiredFields": [
+          "LookupType",
+          "ViewApplicationId"
+        ],
+        "createDefaults": {},
+        "nonPersistedFields": {},
+        "valueContracts": {},
+        "fieldConstraints": {
+          "Description": {
+            "maxLength": 240,
+            "lengthUnit": "characters",
+            "sourceIds": [
+              "SRC-GENERIC-ITEM"
+            ]
+          },
+          "LookupType": {
+            "maxLength": 30,
+            "lengthUnit": "characters",
+            "sourceIds": [
+              "SRC-GENERIC-ITEM"
+            ]
+          },
+          "Meaning": {
+            "maxLength": 80,
+            "lengthUnit": "characters",
+            "sourceIds": [
+              "SRC-GENERIC-ITEM"
+            ]
+          }
+        },
+        "conditionallyBlockedFields": [
+          {
+            "field": "ModuleId",
+            "status": "partial",
+            "resolver": "RES-MODULE",
+            "reason": "Private taxonomy PVO and definition-operation context not independently qualified."
+          },
+          {
+            "field": "ReferenceGroupName",
+            "status": "partial",
+            "resolver": "RES-REFERENCE-GROUP",
+            "reason": "Private PVO and type-write contract unqualified; package-dependency preservation only."
+          },
+          {
+            "field": "ModuleId1",
+            "status": "partial",
+            "resolver": "RES-MODULE",
+            "reason": "Private taxonomy PVO and definition-operation context not independently qualified."
+          },
+          {
+            "field": "ModuleKey",
+            "status": "partial",
+            "resolver": "RES-MODULE",
+            "reason": "Private taxonomy PVO and definition-operation context not independently qualified."
+          },
+          {
+            "field": "ModuleType",
+            "status": "partial",
+            "resolver": "RES-MODULE",
+            "reason": "Private taxonomy PVO and definition-operation context not independently qualified."
+          },
+          {
+            "field": "RestAccessSecured",
+            "status": "partial",
+            "resolver": "RES-SECURITY",
+            "reason": "REST exposure is not authorization; security-definition changes unqualified."
+          }
+        ],
+        "operationOwnership": {
+          "update": {
+            "implementorTarget": false,
+            "roles": [
+              "package-dependency",
+              "reconciliation-target"
+            ],
+            "sourceIds": [
+              "SRC-USER-SCOPE",
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL"
+            ],
+            "boundary": "Existing type definitions and type translations are preserved package dependencies; no executable definition mutation inferred."
+          },
+          "create": {
+            "implementorTarget": false,
+            "roles": [
+              "package-dependency",
+              "reconciliation-target"
+            ],
+            "sourceIds": [
+              "SRC-USER-SCOPE",
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL"
+            ],
+            "boundary": "Existing type definitions and type translations are preserved package dependencies; no executable definition mutation inferred."
+          }
+        }
+      },
+      {
+        "name": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION",
+        "member": "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION.csv",
+        "nodePath": "/LookupTypeGenericVO/LookupTypeGenericVORow/LooupTypeGenericTranslation/LookupTypeGenericTranslationVORow",
+        "nodeSequence": "1",
+        "headers": [
+          "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.LookupType",
+          "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.ViewApplicationId",
+          "CreatedBy",
+          "CreationDate",
+          "Description",
+          "Language",
+          "LastUpdateDate",
+          "LastUpdateLogin",
+          "LastUpdatedBy",
+          "LookupType",
+          "Meaning",
+          "SourceLang",
+          "ViewApplicationId",
+          "ChangeSinceLastRefresh"
+        ],
+        "types": {
+          "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.LookupType": "",
+          "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.ViewApplicationId": "",
+          "CreatedBy": "string",
+          "CreationDate": "dateTime",
+          "Description": "string",
+          "Language": "string",
+          "LastUpdateDate": "dateTime",
+          "LastUpdateLogin": "string",
+          "LastUpdatedBy": "string",
+          "LookupType": "string",
+          "Meaning": "string",
+          "SourceLang": "string",
+          "ViewApplicationId": "long",
+          "ChangeSinceLastRefresh": "string"
+        },
+        "keyFields": [
+          "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.LookupType",
+          "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.ViewApplicationId",
+          "Language"
+        ],
+        "auditFields": [
+          "CreatedBy",
+          "CreationDate",
+          "LastUpdateDate",
+          "LastUpdateLogin",
+          "LastUpdatedBy"
+        ],
+        "createFields": {},
+        "updateFields": {},
+        "unresolvedUpdateFields": {
+          "Description": {
+            "boundary": "Type-definition write behavior remains unqualified. Keep existing definition context and preserve; do not expose executable definition changes from package presence.",
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-TYPE-VO",
+              "SRC-TYPE-EO"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "entity is not an implementor target for update"
+            ]
+          },
+          "Language": {
+            "boundary": "Type-definition write behavior remains unqualified. Keep existing definition context and preserve; do not expose executable definition changes from package presence.",
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-TYPE-VO",
+              "SRC-TYPE-EO"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "portable/business key fields are never overrideable",
+              "entity is not an implementor target for update"
+            ]
+          },
+          "LookupType": {
+            "boundary": "Type-definition write behavior remains unqualified. Keep existing definition context and preserve; do not expose executable definition changes from package presence.",
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-TYPE-VO",
+              "SRC-TYPE-EO"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "entity is not an implementor target for update"
+            ]
+          },
+          "Meaning": {
+            "boundary": "Type-definition write behavior remains unqualified. Keep existing definition context and preserve; do not expose executable definition changes from package presence.",
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-TYPE-VO",
+              "SRC-TYPE-EO"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "entity is not an implementor target for update"
+            ]
+          },
+          "SourceLang": {
+            "boundary": "Type-definition write behavior remains unqualified. Keep existing definition context and preserve; do not expose executable definition changes from package presence.",
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-TYPE-VO",
+              "SRC-TYPE-EO"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "entity is not an implementor target for update"
+            ]
+          },
+          "ViewApplicationId": {
+            "boundary": "Type-definition write behavior remains unqualified. Keep existing definition context and preserve; do not expose executable definition changes from package presence.",
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-TYPE-VO",
+              "SRC-TYPE-EO"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "entity is not an implementor target for update"
+            ]
+          },
+          "ChangeSinceLastRefresh": {
+            "boundary": "Type-definition write behavior remains unqualified. Keep existing definition context and preserve; do not expose executable definition changes from package presence.",
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-TYPE-VO",
+              "SRC-TYPE-EO"
+            ],
+            "overrideEligible": false,
+            "overrideBlockers": [
+              "entity is not an implementor target for update"
+            ]
+          }
+        },
+        "requiredFields": [
+          "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.LookupType",
+          "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.ViewApplicationId",
+          "Language"
+        ],
+        "createDefaults": {},
+        "nonPersistedFields": {},
+        "valueContracts": {},
+        "fieldConstraints": {
+          "Description": {
+            "maxLength": 240,
+            "lengthUnit": "characters",
+            "sourceIds": [
+              "SRC-GENERIC-ITEM"
+            ]
+          },
+          "LookupType": {
+            "maxLength": 30,
+            "lengthUnit": "characters",
+            "sourceIds": [
+              "SRC-GENERIC-ITEM"
+            ]
+          },
+          "Meaning": {
+            "maxLength": 80,
+            "lengthUnit": "characters",
+            "sourceIds": [
+              "SRC-GENERIC-ITEM"
+            ]
+          }
+        },
+        "conditionallyBlockedFields": [
+          {
+            "field": "Language",
+            "status": "partial",
+            "resolver": "RES-LANGUAGE",
+            "reason": "US/KO observed in fresh same-task export, not proof of arbitrary-language installation or create semantics."
+          }
+        ],
+        "operationOwnership": {
+          "update": {
+            "implementorTarget": false,
+            "roles": [
+              "package-dependency",
+              "reconciliation-target"
+            ],
+            "sourceIds": [
+              "SRC-USER-SCOPE",
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL"
+            ],
+            "boundary": "Existing type definitions and type translations are preserved package dependencies; no executable definition mutation inferred."
+          },
+          "create": {
+            "implementorTarget": false,
+            "roles": [
+              "package-dependency",
+              "reconciliation-target"
+            ],
+            "sourceIds": [
+              "SRC-USER-SCOPE",
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL"
+            ],
+            "boundary": "Existing type definitions and type translations are preserved package dependencies; no executable definition mutation inferred."
+          }
+        }
+      },
+      {
+        "name": "FUN_APP_GENERIC_LOOKUP",
+        "member": "FUN_APP_GENERIC_LOOKUP.csv",
+        "nodePath": "/LookupGenericVO/LookupGenericVORow",
+        "nodeSequence": "3",
+        "headers": [
+          "LookupType",
+          "LookupCode",
+          "ViewApplicationId",
+          "SetCode",
+          "CreatedBy",
+          "CreationDate",
+          "Description",
+          "DisplaySequence",
+          "EnabledFlag",
+          "EndDateActive",
+          "LastUpdateDate",
+          "LastUpdateLogin",
+          "LastUpdatedBy",
+          "Meaning",
+          "StartDateActive",
+          "Tag",
+          "UpdateStartDate",
+          "ModuleKey",
+          "ModuleType",
+          "ModuleId",
+          "ChangeSinceLastRefresh",
+          "Attribute1",
+          "Attribute10",
+          "Attribute11",
+          "Attribute12",
+          "Attribute13",
+          "Attribute14",
+          "Attribute15",
+          "Attribute2",
+          "Attribute3",
+          "Attribute4",
+          "Attribute5",
+          "Attribute6",
+          "Attribute7",
+          "Attribute8",
+          "Attribute9",
+          "AttributeCategory"
+        ],
+        "types": {
+          "LookupType": "string",
+          "LookupCode": "string",
+          "ViewApplicationId": "long",
+          "SetCode": "string",
+          "CreatedBy": "string",
+          "CreationDate": "dateTime",
+          "Description": "string",
+          "DisplaySequence": "long",
+          "EnabledFlag": "string",
+          "EndDateActive": "date",
+          "LastUpdateDate": "dateTime",
+          "LastUpdateLogin": "string",
+          "LastUpdatedBy": "string",
+          "Meaning": "string",
+          "StartDateActive": "date",
+          "Tag": "string",
+          "UpdateStartDate": "boolean",
+          "ModuleKey": "string",
+          "ModuleType": "string",
+          "ModuleId": "string",
+          "ChangeSinceLastRefresh": "string",
+          "Attribute1": "string",
+          "Attribute10": "string",
+          "Attribute11": "string",
+          "Attribute12": "string",
+          "Attribute13": "string",
+          "Attribute14": "string",
+          "Attribute15": "string",
+          "Attribute2": "string",
+          "Attribute3": "string",
+          "Attribute4": "string",
+          "Attribute5": "string",
+          "Attribute6": "string",
+          "Attribute7": "string",
+          "Attribute8": "string",
+          "Attribute9": "string",
+          "AttributeCategory": "string"
+        },
+        "keyFields": [
+          "LookupType",
+          "LookupCode",
+          "ViewApplicationId",
+          "SetCode"
+        ],
+        "auditFields": [
+          "CreatedBy",
+          "CreationDate",
+          "LastUpdateDate",
+          "LastUpdateLogin",
+          "LastUpdatedBy"
+        ],
+        "createFields": {
+          "Description": {
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-FSM-CODE-VO",
+              "SRC-CODE-EO"
+            ]
+          },
+          "DisplaySequence": {
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-FSM-CODE-VO",
+              "SRC-CODE-EO"
+            ]
+          },
+          "EnabledFlag": {
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-FSM-CODE-VO",
+              "SRC-CODE-EO"
+            ]
+          },
+          "EndDateActive": {
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-FSM-CODE-VO",
+              "SRC-CODE-EO"
+            ]
+          },
+          "LookupCode": {
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-FSM-CODE-VO",
+              "SRC-CODE-EO"
+            ]
+          },
+          "LookupType": {
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-FSM-CODE-VO",
+              "SRC-CODE-EO"
+            ]
+          },
+          "Meaning": {
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-FSM-CODE-VO",
+              "SRC-CODE-EO"
+            ]
+          },
+          "StartDateActive": {
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-FSM-CODE-VO",
+              "SRC-CODE-EO"
+            ]
+          },
+          "Tag": {
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-FSM-CODE-VO",
+              "SRC-CODE-EO"
+            ]
+          },
+          "ViewApplicationId": {
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-FSM-CODE-VO",
+              "SRC-CODE-EO"
+            ]
+          },
+          "SetCode": {
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-FSM-CODE-VO",
+              "SRC-CODE-EO"
+            ]
+          },
+          "ChangeSinceLastRefresh": {
+            "sourceIds": [
+              "SRC-CLOOK-REFRESH-CREATE-CONTRACT",
+              "SRC-CODE-EO",
+              "SRC-FSM-CLOOK-CHANGE-REFRESH-20261203"
+            ]
+          }
+        },
+        "updateFields": {
+          "Description": {
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-FSM-CODE-VO",
+              "SRC-CODE-EO"
+            ]
+          },
+          "DisplaySequence": {
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-FSM-CODE-VO",
+              "SRC-CODE-EO"
+            ]
+          },
+          "EnabledFlag": {
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-FSM-CODE-VO",
+              "SRC-CODE-EO"
+            ]
+          },
+          "EndDateActive": {
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-FSM-CODE-VO",
+              "SRC-CODE-EO"
+            ]
+          },
+          "Meaning": {
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-FSM-CODE-VO",
+              "SRC-CODE-EO"
+            ]
+          },
+          "StartDateActive": {
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-FSM-CODE-VO",
+              "SRC-CODE-EO"
+            ]
+          },
+          "Tag": {
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-FSM-CODE-VO",
+              "SRC-CODE-EO"
+            ]
+          }
+        },
+        "unresolvedUpdateFields": {
+          "Attribute1": {
+            "boundary": "Import VO/EO/AM reviewed. Source-level field mapping does not yet prove target task permission, omission/null semantics or live persisted outcome.",
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-FSM-CODE-VO",
+              "SRC-CODE-EO"
+            ],
+            "overrideEligible": true,
+            "overrideBlockers": []
+          },
+          "Attribute10": {
+            "boundary": "Import VO/EO/AM reviewed. Source-level field mapping does not yet prove target task permission, omission/null semantics or live persisted outcome.",
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-FSM-CODE-VO",
+              "SRC-CODE-EO"
+            ],
+            "overrideEligible": true,
+            "overrideBlockers": []
+          },
+          "Attribute11": {
+            "boundary": "Import VO/EO/AM reviewed. Source-level field mapping does not yet prove target task permission, omission/null semantics or live persisted outcome.",
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-FSM-CODE-VO",
+              "SRC-CODE-EO"
+            ],
+            "overrideEligible": true,
+            "overrideBlockers": []
+          },
+          "Attribute12": {
+            "boundary": "Import VO/EO/AM reviewed. Source-level field mapping does not yet prove target task permission, omission/null semantics or live persisted outcome.",
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-FSM-CODE-VO",
+              "SRC-CODE-EO"
+            ],
+            "overrideEligible": true,
+            "overrideBlockers": []
+          },
+          "Attribute13": {
+            "boundary": "Import VO/EO/AM reviewed. Source-level field mapping does not yet prove target task permission, omission/null semantics or live persisted outcome.",
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-FSM-CODE-VO",
+              "SRC-CODE-EO"
+            ],
+            "overrideEligible": true,
+            "overrideBlockers": []
+          },
+          "Attribute14": {
+            "boundary": "Import VO/EO/AM reviewed. Source-level field mapping does not yet prove target task permission, omission/null semantics or live persisted outcome.",
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-FSM-CODE-VO",
+              "SRC-CODE-EO"
+            ],
+            "overrideEligible": true,
+            "overrideBlockers": []
+          },
+          "Attribute15": {
+            "boundary": "Import VO/EO/AM reviewed. Source-level field mapping does not yet prove target task permission, omission/null semantics or live persisted outcome.",
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-FSM-CODE-VO",
+              "SRC-CODE-EO"
+            ],
+            "overrideEligible": true,
+            "overrideBlockers": []
+          },
+          "Attribute2": {
+            "boundary": "Import VO/EO/AM reviewed. Source-level field mapping does not yet prove target task permission, omission/null semantics or live persisted outcome.",
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-FSM-CODE-VO",
+              "SRC-CODE-EO"
+            ],
+            "overrideEligible": true,
+            "overrideBlockers": []
+          },
+          "Attribute3": {
+            "boundary": "Import VO/EO/AM reviewed. Source-level field mapping does not yet prove target task permission, omission/null semantics or live persisted outcome.",
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-FSM-CODE-VO",
+              "SRC-CODE-EO"
+            ],
+            "overrideEligible": true,
+            "overrideBlockers": []
+          },
+          "Attribute4": {
+            "boundary": "Import VO/EO/AM reviewed. Source-level field mapping does not yet prove target task permission, omission/null semantics or live persisted outcome.",
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-FSM-CODE-VO",
+              "SRC-CODE-EO"
+            ],
+            "overrideEligible": true,
+            "overrideBlockers": []
+          },
+          "Attribute5": {
+            "boundary": "Import VO/EO/AM reviewed. Source-level field mapping does not yet prove target task permission, omission/null semantics or live persisted outcome.",
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-FSM-CODE-VO",
+              "SRC-CODE-EO"
+            ],
+            "overrideEligible": true,
+            "overrideBlockers": []
+          },
+          "Attribute6": {
+            "boundary": "Import VO/EO/AM reviewed. Source-level field mapping does not yet prove target task permission, omission/null semantics or live persisted outcome.",
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-FSM-CODE-VO",
+              "SRC-CODE-EO"
+            ],
+            "overrideEligible": true,
+            "overrideBlockers": []
+          },
+          "Attribute7": {
+            "boundary": "Import VO/EO/AM reviewed. Source-level field mapping does not yet prove target task permission, omission/null semantics or live persisted outcome.",
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-FSM-CODE-VO",
+              "SRC-CODE-EO"
+            ],
+            "overrideEligible": true,
+            "overrideBlockers": []
+          },
+          "Attribute8": {
+            "boundary": "Import VO/EO/AM reviewed. Source-level field mapping does not yet prove target task permission, omission/null semantics or live persisted outcome.",
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-FSM-CODE-VO",
+              "SRC-CODE-EO"
+            ],
+            "overrideEligible": true,
+            "overrideBlockers": []
+          },
+          "Attribute9": {
+            "boundary": "Import VO/EO/AM reviewed. Source-level field mapping does not yet prove target task permission, omission/null semantics or live persisted outcome.",
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-FSM-CODE-VO",
+              "SRC-CODE-EO"
+            ],
+            "overrideEligible": true,
+            "overrideBlockers": []
+          },
+          "AttributeCategory": {
+            "boundary": "Import VO/EO/AM reviewed. Source-level field mapping does not yet prove target task permission, omission/null semantics or live persisted outcome.",
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-FSM-CODE-VO",
+              "SRC-CODE-EO"
+            ],
+            "overrideEligible": true,
+            "overrideBlockers": []
+          }
+        },
+        "requiredFields": [
+          "LookupType",
+          "LookupCode",
+          "ViewApplicationId",
+          "SetCode",
+          "Meaning",
+          "ChangeSinceLastRefresh"
+        ],
+        "createDefaults": {
+          "EnabledFlag": {
+            "value": "Y",
+            "sourceIds": [
+              "SRC-CODE-EO",
+              "SRC-GENERIC-ITEM"
+            ]
+          },
+          "ChangeSinceLastRefresh": {
+            "value": "N",
+            "sourceIds": [
+              "SRC-CLOOK-REFRESH-CREATE-CONTRACT",
+              "SRC-CODE-EO",
+              "SRC-FSM-CLOOK-CHANGE-REFRESH-20261203"
+            ]
+          }
+        },
+        "nonPersistedFields": {},
+        "valueContracts": {
+          "EnabledFlag": {
+            "constraintKind": "fixed-enumeration",
+            "sourceKind": "fixed_enumeration",
+            "allowedValues": [
+              {
+                "code": "Y",
+                "label": "Enabled",
+                "synonyms": []
+              },
+              {
+                "code": "N",
+                "label": "Disabled",
+                "synonyms": []
+              }
+            ],
+            "normalization": "trim-case-insensitive-label-or-exact-code",
+            "sourceIds": [
+              "SRC-CODE-EO",
+              "SRC-GENERIC-ITEM"
+            ],
+            "valuePopulation": "fixed_enumeration",
+            "extensible": false,
+            "environmentVerificationRequired": false,
+            "publicPreflightPolicy": "not_applicable",
+            "authoritativeFallback": "fsm-import-validated"
+          },
+          "ChangeSinceLastRefresh": {
+            "constraintKind": "fixed-enumeration",
+            "sourceKind": "fixed_enumeration",
+            "allowedValues": [
+              {
+                "code": "N",
+                "label": "N",
+                "synonyms": []
+              }
+            ],
+            "normalization": "trim-case-insensitive-label-or-exact-code",
+            "sourceIds": [
+              "SRC-CLOOK-REFRESH-CREATE-CONTRACT"
+            ],
+            "valuePopulation": "fixed_enumeration",
+            "extensible": false,
+            "environmentVerificationRequired": false,
+            "publicPreflightPolicy": "not_applicable",
+            "authoritativeFallback": "none"
+          }
+        },
+        "fieldConstraints": {
+          "Description": {
+            "maxLength": 240,
+            "lengthUnit": "characters",
+            "sourceIds": [
+              "SRC-GENERIC-ITEM"
+            ]
+          },
+          "EnabledFlag": {
+            "maxLength": 1,
+            "lengthUnit": "characters",
+            "sourceIds": [
+              "SRC-GENERIC-ITEM"
+            ]
+          },
+          "LookupCode": {
+            "maxLength": 30,
+            "lengthUnit": "characters",
+            "sourceIds": [
+              "SRC-GENERIC-ITEM"
+            ]
+          },
+          "LookupType": {
+            "maxLength": 30,
+            "lengthUnit": "characters",
+            "sourceIds": [
+              "SRC-GENERIC-ITEM"
+            ]
+          },
+          "Meaning": {
+            "maxLength": 80,
+            "lengthUnit": "characters",
+            "sourceIds": [
+              "SRC-GENERIC-ITEM"
+            ]
+          },
+          "Tag": {
+            "maxLength": 150,
+            "lengthUnit": "characters",
+            "sourceIds": [
+              "SRC-GENERIC-ITEM"
+            ]
+          }
+        },
+        "conditionallyBlockedFields": [
+          {
+            "field": "LookupCode",
+            "status": "partial",
+            "resolver": "RES-CODE",
+            "reason": "Set-context association and complete seeded/current baseline need qualified read route."
+          },
+          {
+            "field": "ModuleKey",
+            "status": "partial",
+            "resolver": "RES-MODULE",
+            "reason": "Private taxonomy PVO and definition-operation context not independently qualified."
+          },
+          {
+            "field": "ModuleType",
+            "status": "partial",
+            "resolver": "RES-MODULE",
+            "reason": "Private taxonomy PVO and definition-operation context not independently qualified."
+          },
+          {
+            "field": "ModuleId",
+            "status": "partial",
+            "resolver": "RES-MODULE",
+            "reason": "Private taxonomy PVO and definition-operation context not independently qualified."
+          },
+          {
+            "field": "Attribute1",
+            "status": "partial",
+            "resolver": "RES-DFF",
+            "reason": "No environment DFF definition captured; conditional requested fields blocked pending exact segment evidence."
+          },
+          {
+            "field": "Attribute10",
+            "status": "partial",
+            "resolver": "RES-DFF",
+            "reason": "No environment DFF definition captured; conditional requested fields blocked pending exact segment evidence."
+          },
+          {
+            "field": "Attribute11",
+            "status": "partial",
+            "resolver": "RES-DFF",
+            "reason": "No environment DFF definition captured; conditional requested fields blocked pending exact segment evidence."
+          },
+          {
+            "field": "Attribute12",
+            "status": "partial",
+            "resolver": "RES-DFF",
+            "reason": "No environment DFF definition captured; conditional requested fields blocked pending exact segment evidence."
+          },
+          {
+            "field": "Attribute13",
+            "status": "partial",
+            "resolver": "RES-DFF",
+            "reason": "No environment DFF definition captured; conditional requested fields blocked pending exact segment evidence."
+          },
+          {
+            "field": "Attribute14",
+            "status": "partial",
+            "resolver": "RES-DFF",
+            "reason": "No environment DFF definition captured; conditional requested fields blocked pending exact segment evidence."
+          },
+          {
+            "field": "Attribute15",
+            "status": "partial",
+            "resolver": "RES-DFF",
+            "reason": "No environment DFF definition captured; conditional requested fields blocked pending exact segment evidence."
+          },
+          {
+            "field": "Attribute2",
+            "status": "partial",
+            "resolver": "RES-DFF",
+            "reason": "No environment DFF definition captured; conditional requested fields blocked pending exact segment evidence."
+          },
+          {
+            "field": "Attribute3",
+            "status": "partial",
+            "resolver": "RES-DFF",
+            "reason": "No environment DFF definition captured; conditional requested fields blocked pending exact segment evidence."
+          },
+          {
+            "field": "Attribute4",
+            "status": "partial",
+            "resolver": "RES-DFF",
+            "reason": "No environment DFF definition captured; conditional requested fields blocked pending exact segment evidence."
+          },
+          {
+            "field": "Attribute5",
+            "status": "partial",
+            "resolver": "RES-DFF",
+            "reason": "No environment DFF definition captured; conditional requested fields blocked pending exact segment evidence."
+          },
+          {
+            "field": "Attribute6",
+            "status": "partial",
+            "resolver": "RES-DFF",
+            "reason": "No environment DFF definition captured; conditional requested fields blocked pending exact segment evidence."
+          },
+          {
+            "field": "Attribute7",
+            "status": "partial",
+            "resolver": "RES-DFF",
+            "reason": "No environment DFF definition captured; conditional requested fields blocked pending exact segment evidence."
+          },
+          {
+            "field": "Attribute8",
+            "status": "partial",
+            "resolver": "RES-DFF",
+            "reason": "No environment DFF definition captured; conditional requested fields blocked pending exact segment evidence."
+          },
+          {
+            "field": "Attribute9",
+            "status": "partial",
+            "resolver": "RES-DFF",
+            "reason": "No environment DFF definition captured; conditional requested fields blocked pending exact segment evidence."
+          },
+          {
+            "field": "AttributeCategory",
+            "status": "partial",
+            "resolver": "RES-DFF",
+            "reason": "No environment DFF definition captured; conditional requested fields blocked pending exact segment evidence."
+          }
+        ],
+        "operationOwnership": {
+          "update": {
+            "implementorTarget": true,
+            "roles": [
+              "implementor-target",
+              "reconciliation-target"
+            ],
+            "sourceIds": [
+              "SRC-USER-SCOPE",
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL"
+            ],
+            "boundary": "Code and translation intent only within exact eligible IEX parent; definitions remain preserved dependency context with unqualified write capability."
+          },
+          "create": {
+            "implementorTarget": true,
+            "roles": [
+              "implementor-target",
+              "reconciliation-target"
+            ],
+            "sourceIds": [
+              "SRC-USER-SCOPE",
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL"
+            ],
+            "boundary": "Code and translation intent only within exact eligible IEX parent; definitions remain preserved dependency context with unqualified write capability."
+          }
+        }
+      },
+      {
+        "name": "FUN_APP_GENERIC_LOOKUP_TRANSLATION",
+        "member": "FUN_APP_GENERIC_LOOKUP_TRANSLATION.csv",
+        "nodePath": "/LookupGenericVO/LookupGenericVORow/LookupGenericTranslation/LookupGenericTranslationVORow",
+        "nodeSequence": "3",
+        "headers": [
+          "FUN_APP_GENERIC_LOOKUP.LookupType",
+          "FUN_APP_GENERIC_LOOKUP.LookupCode",
+          "FUN_APP_GENERIC_LOOKUP.ViewApplicationId",
+          "FUN_APP_GENERIC_LOOKUP.SetCode",
+          "CreatedBy",
+          "CreationDate",
+          "Description",
+          "Language",
+          "LastUpdateDate",
+          "LastUpdateLogin",
+          "LastUpdatedBy",
+          "LookupCode",
+          "LookupType",
+          "Meaning",
+          "SourceLang",
+          "ViewApplicationId",
+          "ChangeSinceLastRefresh"
+        ],
+        "types": {
+          "FUN_APP_GENERIC_LOOKUP.LookupType": "",
+          "FUN_APP_GENERIC_LOOKUP.LookupCode": "",
+          "FUN_APP_GENERIC_LOOKUP.ViewApplicationId": "",
+          "FUN_APP_GENERIC_LOOKUP.SetCode": "",
+          "CreatedBy": "string",
+          "CreationDate": "dateTime",
+          "Description": "string",
+          "Language": "string",
+          "LastUpdateDate": "dateTime",
+          "LastUpdateLogin": "string",
+          "LastUpdatedBy": "string",
+          "LookupCode": "string",
+          "LookupType": "string",
+          "Meaning": "string",
+          "SourceLang": "string",
+          "ViewApplicationId": "long",
+          "ChangeSinceLastRefresh": "string"
+        },
+        "keyFields": [
+          "FUN_APP_GENERIC_LOOKUP.LookupType",
+          "FUN_APP_GENERIC_LOOKUP.LookupCode",
+          "FUN_APP_GENERIC_LOOKUP.ViewApplicationId",
+          "FUN_APP_GENERIC_LOOKUP.SetCode",
+          "Language"
+        ],
+        "auditFields": [
+          "CreatedBy",
+          "CreationDate",
+          "LastUpdateDate",
+          "LastUpdateLogin",
+          "LastUpdatedBy"
+        ],
+        "createFields": {
+          "Description": {
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-CODE-TL-VO",
+              "SRC-CODE-TL-EO"
+            ]
+          },
+          "Language": {
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-CODE-TL-VO",
+              "SRC-CODE-TL-EO"
+            ]
+          },
+          "LookupCode": {
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-CODE-TL-VO",
+              "SRC-CODE-TL-EO"
+            ]
+          },
+          "LookupType": {
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-CODE-TL-VO",
+              "SRC-CODE-TL-EO"
+            ]
+          },
+          "Meaning": {
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-CODE-TL-VO",
+              "SRC-CODE-TL-EO"
+            ]
+          },
+          "SourceLang": {
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-CODE-TL-VO",
+              "SRC-CODE-TL-EO"
+            ]
+          },
+          "ViewApplicationId": {
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-CODE-TL-VO",
+              "SRC-CODE-TL-EO"
+            ]
+          },
+          "FUN_APP_GENERIC_LOOKUP.LookupType": {
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-SETUP-BO"
+            ]
+          },
+          "FUN_APP_GENERIC_LOOKUP.LookupCode": {
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-SETUP-BO"
+            ]
+          },
+          "FUN_APP_GENERIC_LOOKUP.ViewApplicationId": {
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-SETUP-BO"
+            ]
+          },
+          "FUN_APP_GENERIC_LOOKUP.SetCode": {
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-SETUP-BO"
+            ]
+          },
+          "ChangeSinceLastRefresh": {
+            "sourceIds": [
+              "SRC-CLOOK-REFRESH-CREATE-CONTRACT",
+              "SRC-CODE-TL-EO",
+              "SRC-FSM-CLOOK-CHANGE-REFRESH-20261203"
+            ]
+          }
+        },
+        "updateFields": {
+          "Description": {
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-CODE-TL-VO",
+              "SRC-CODE-TL-EO"
+            ]
+          },
+          "Meaning": {
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-CODE-TL-VO",
+              "SRC-CODE-TL-EO"
+            ]
+          }
+        },
+        "unresolvedUpdateFields": {
+          "SourceLang": {
+            "boundary": "Import VO/EO/AM reviewed. Source-level field mapping does not yet prove target task permission, omission/null semantics or live persisted outcome.",
+            "sourceIds": [
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL",
+              "SRC-CODE-TL-VO",
+              "SRC-CODE-TL-EO"
+            ],
+            "overrideEligible": true,
+            "overrideBlockers": []
+          }
+        },
+        "requiredFields": [
+          "FUN_APP_GENERIC_LOOKUP.LookupType",
+          "FUN_APP_GENERIC_LOOKUP.LookupCode",
+          "FUN_APP_GENERIC_LOOKUP.ViewApplicationId",
+          "FUN_APP_GENERIC_LOOKUP.SetCode",
+          "Language",
+          "Meaning",
+          "SourceLang",
+          "ChangeSinceLastRefresh"
+        ],
+        "createDefaults": {
+          "ChangeSinceLastRefresh": {
+            "value": "N",
+            "sourceIds": [
+              "SRC-CLOOK-REFRESH-CREATE-CONTRACT",
+              "SRC-CODE-TL-EO",
+              "SRC-FSM-CLOOK-CHANGE-REFRESH-20261203"
+            ]
+          }
+        },
+        "nonPersistedFields": {},
+        "valueContracts": {
+          "ChangeSinceLastRefresh": {
+            "constraintKind": "fixed-enumeration",
+            "sourceKind": "fixed_enumeration",
+            "allowedValues": [
+              {
+                "code": "N",
+                "label": "N",
+                "synonyms": []
+              }
+            ],
+            "normalization": "trim-case-insensitive-label-or-exact-code",
+            "sourceIds": [
+              "SRC-CLOOK-REFRESH-CREATE-CONTRACT"
+            ],
+            "valuePopulation": "fixed_enumeration",
+            "extensible": false,
+            "environmentVerificationRequired": false,
+            "publicPreflightPolicy": "not_applicable",
+            "authoritativeFallback": "none"
+          }
+        },
+        "fieldConstraints": {
+          "Description": {
+            "maxLength": 240,
+            "lengthUnit": "characters",
+            "sourceIds": [
+              "SRC-GENERIC-ITEM"
+            ]
+          },
+          "LookupCode": {
+            "maxLength": 30,
+            "lengthUnit": "characters",
+            "sourceIds": [
+              "SRC-GENERIC-ITEM"
+            ]
+          },
+          "LookupType": {
+            "maxLength": 30,
+            "lengthUnit": "characters",
+            "sourceIds": [
+              "SRC-GENERIC-ITEM"
+            ]
+          },
+          "Meaning": {
+            "maxLength": 80,
+            "lengthUnit": "characters",
+            "sourceIds": [
+              "SRC-GENERIC-ITEM"
+            ]
+          }
+        },
+        "conditionallyBlockedFields": [
+          {
+            "field": "Language",
+            "status": "partial",
+            "resolver": "RES-LANGUAGE",
+            "reason": "US/KO observed in fresh same-task export, not proof of arbitrary-language installation or create semantics."
+          },
+          {
+            "field": "LookupCode",
+            "status": "partial",
+            "resolver": "RES-CODE",
+            "reason": "Set-context association and complete seeded/current baseline need qualified read route."
+          },
+          {
+            "field": "SourceLang",
+            "status": "partial",
+            "resolver": "RES-LANGUAGE",
+            "reason": "US/KO observed in fresh same-task export, not proof of arbitrary-language installation or create semantics."
+          }
+        ],
+        "operationOwnership": {
+          "update": {
+            "implementorTarget": true,
+            "roles": [
+              "implementor-target",
+              "reconciliation-target"
+            ],
+            "sourceIds": [
+              "SRC-USER-SCOPE",
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL"
+            ],
+            "boundary": "Code and translation intent only within exact eligible IEX parent; definitions remain preserved dependency context with unqualified write capability."
+          },
+          "create": {
+            "implementorTarget": true,
+            "roles": [
+              "implementor-target",
+              "reconciliation-target"
+            ],
+            "sourceIds": [
+              "SRC-USER-SCOPE",
+              "SRC-FSM-PACKAGE",
+              "SRC-FSM-AMIMPL"
+            ],
+            "boundary": "Code and translation intent only within exact eligible IEX parent; definitions remain preserved dependency context with unqualified write capability."
+          }
+        }
+      }
+    ],
+    "nodeSequencePolicy": {
+      "mode": "export-local",
+      "sourceEvidence": [
+        "SRC-MIGRATE-UTILITY",
+        "SRC-SETUP-BO",
+        "SRC-FSM-TEMPLATE-DATA-SEQUENCES-20261203"
+      ],
+      "xmlFileByEntity": {
+        "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE": "FUN_APP_GENERIC_LOOKUP.xml",
+        "ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION": "FUN_APP_GENERIC_LOOKUP.xml",
+        "FUN_APP_GENERIC_LOOKUP": "FUN_APP_GENERIC_LOOKUP_CODES.xml",
+        "FUN_APP_GENERIC_LOOKUP_TRANSLATION": "FUN_APP_GENERIC_LOOKUP_CODES.xml"
+      }
+    }
+  },
+  "capabilities": {
+    "identity": {
+      "status": "ready",
+      "evidence": [
+        "effective setup-task catalog selected_tasks entry",
+        "Nested task metadata generated by pillar-skill-gen"
+      ]
+    },
+    "promptNormalization": {
+      "status": "ready",
+      "evidence": [
+        "schema-constrained agent-assisted normalization",
+        "deterministic stable requirement generation"
+      ]
+    },
+    "prerequisiteChecks": {
+      "status": "ready",
+      "evidence": [
+        "compiled ora_rule_registry.json",
+        "selected task IEX_MANAGE_COLLECTIONS_LOOKUPS readiness=ready",
+        "baseline exact-key and conditional-field checks"
+      ]
+    },
+    "packageBuild": {
+      "status": "ready",
+      "evidence": [
+        "genuine template-derived schema/header preservation without manual retyping",
+        "exact row field-count validation with explicit trailing blank serialization",
+        "fresh-current metadata and row preservation"
+      ]
+    },
+    "rollbackBuild": {
+      "status": "ready",
+      "evidence": [
+        "Task-owned rollback command requires --target-evidence bound to the current baseline; never reuses forward privilege/context receipts."
+      ],
+      "limitations": [
+        "Restoration clearing is unqualified when the original requested field was blank; fresh approval and readback remain required."
+      ]
+    },
+    "semanticValidation": {
+      "status": "ready",
+      "evidence": [
+        "independent blueprint/baseline/candidate comparison"
+      ]
+    },
+    "determinism": {
+      "status": "ready",
+      "evidence": [
+        "template ZipInfo reuse and stable CSV serialization",
+        "repeat-build SHA-256 comparison"
+      ]
+    },
+    "reconciliation": {
+      "status": "ready",
+      "evidence": [
+        "stable requirement matrix",
+        "target and unspecified-row preservation comparison"
+      ]
+    }
+  },
+  "entrypoints": {
+    "runtime": "scripts/fsm_task_adapter.py",
+    "descriptor": "e2e-adapter.json",
+    "commands": {
+      "manifest": "manifest",
+      "normalize": "normalize",
+      "build": "build",
+      "validate": "validate",
+      "determinism": "determinism",
+      "rollback": "rollback",
+      "reconcile": "reconcile"
+    }
+  },
+  "protocol": {
+    "name": "fscr-fsm-task-runtime",
+    "version": "1.0",
+    "implementationKind": "task-specific",
+    "commands": {
+      "manifest": {
+        "command": "manifest",
+        "requiredArguments": [
+          "package",
+          "environment",
+          "base-url",
+          "template-only"
+        ],
+        "outputs": [
+          "sourceManifest"
+        ]
+      },
+      "normalize": {
+        "command": "normalize",
+        "requiredArguments": [
+          "baseline",
+          "request",
+          "design",
+          "blueprint-output",
+          "preview-output",
+          "requirements-output"
+        ],
+        "outputs": [
+          "blueprint",
+          "preview",
+          "requirements"
+        ]
+      },
+      "build": {
+        "command": "build",
+        "requiredArguments": [
+          "template",
+          "baseline",
+          "blueprint",
+          "requirements",
+          "output"
+        ],
+        "outputs": [
+          "candidateZip",
+          "candidateHandoff"
+        ]
+      },
+      "validate": {
+        "command": "validate",
+        "requiredArguments": [
+          "template",
+          "baseline",
+          "blueprint",
+          "requirements",
+          "package"
+        ],
+        "outputs": [
+          "validationReport"
+        ]
+      },
+      "determinism": {
+        "command": "determinism",
+        "requiredArguments": [
+          "template",
+          "baseline",
+          "blueprint",
+          "requirements"
+        ],
+        "outputs": [
+          "determinismReport"
+        ]
+      },
+      "rollback": {
+        "command": "rollback",
+        "requiredArguments": [
+          "template",
+          "before",
+          "current",
+          "forward-blueprint",
+          "blueprint-output",
+          "requirements-output",
+          "output"
+        ],
+        "outputs": [
+          "rollbackBlueprint",
+          "rollbackRequirements",
+          "candidateZip",
+          "candidateHandoff"
+        ]
+      },
+      "reconcile": {
+        "command": "reconcile",
+        "requiredArguments": [
+          "baseline",
+          "candidate",
+          "blueprint",
+          "requirements",
+          "export"
+        ],
+        "outputs": [
+          "reconciliationReport"
+        ]
+      }
+    },
+    "artifacts": {
+      "sourceManifest": {
+        "format": "json-object",
+        "producer": "manifest",
+        "requiredFields": [
+          "environment",
+          "baseUrl",
+          "taskName",
+          "taskCode",
+          "status",
+          "templateOnly",
+          "release",
+          "schemaFingerprint",
+          "members",
+          "headers",
+          "populatedMembers",
+          "unrelatedPopulatedMembers"
+        ]
+      },
+      "blueprint": {
+        "format": "json-object",
+        "producer": "normalize",
+        "requiredFields": [
+          "task",
+          "operations",
+          "resolvedScope",
+          "explicitDefaults",
+          "preservedValues",
+          "prerequisites",
+          "warnings"
+        ]
+      },
+      "preview": {
+        "format": "json-object",
+        "producer": "normalize",
+        "requiredFields": [
+          "task",
+          "operations",
+          "explicitDefaults",
+          "preservedValues",
+          "prerequisites",
+          "warnings",
+          "designSha256"
+        ]
+      },
+      "requirements": {
+        "format": "json-array",
+        "producer": "normalize",
+        "requiredFields": [
+          "id",
+          "requirement"
+        ]
+      },
+      "candidateHandoff": {
+        "format": "json-object",
+        "producer": "build",
+        "requiredFields": [
+          "status",
+          "task",
+          "candidateSha256",
+          "templateSha256",
+          "baselineSha256",
+          "designSha256",
+          "schemaFingerprint",
+          "memberInventory",
+          "rowCounts",
+          "errors",
+          "warnings",
+          "unresolvedWarnings",
+          "businessSummary"
+        ]
+      },
+      "validationReport": {
+        "format": "json-object",
+        "producer": "validate",
+        "requiredFields": [
+          "status",
+          "task",
+          "candidateSha256",
+          "designSha256",
+          "requirementIds",
+          "errors",
+          "warnings",
+          "unresolvedWarnings"
+        ]
+      },
+      "reconciliationReport": {
+        "format": "json-object",
+        "producer": "reconcile",
+        "requiredFields": [
+          "status",
+          "task",
+          "candidateSha256",
+          "exportSha256",
+          "requirementMatrix",
+          "mismatchCount"
+        ]
+      }
+    },
+    "governance": {
+      "offlineOnly": true,
+      "fusionMutationAllowed": false,
+      "importApprovalOwner": "core.data-loader"
+    }
+  },
+  "semanticModel": {
+    "mode": "task-specific-extension",
+    "rulePlan": "ora-resource/ora_rule_registry.json",
+    "fieldContract": "package.entities",
+    "relationships": [
+      {
+        "parentEntity": "FUN_APP_GENERIC_LOOKUP",
+        "childEntity": "FUN_APP_GENERIC_LOOKUP_TRANSLATION",
+        "parentFields": [
+          "LookupType",
+          "LookupCode",
+          "ViewApplicationId",
+          "SetCode"
+        ],
+        "childFields": [
+          "FUN_APP_GENERIC_LOOKUP.LookupType",
+          "FUN_APP_GENERIC_LOOKUP.LookupCode",
+          "FUN_APP_GENERIC_LOOKUP.ViewApplicationId",
+          "FUN_APP_GENERIC_LOOKUP.SetCode"
+        ],
+        "status": "confirmed",
+        "evidence": [
+          "SRC-FSM-PACKAGE: qualified parent CSV references",
+          "SRC-CODE-TL-EO: parent/type/code/view/set/language identity"
+        ]
+      }
+    ],
+    "extension": {
+      "status": "ready",
+      "runtime": "scripts/fsm_task_adapter.py",
+      "validatorCommand": "validate",
+      "evidence": [
+        "SRC-USER-SCOPE: independently qualified existing IEX parents at view695; no fixed type-name list",
+        "SRC-CODE-EOIMPL: enforce configuration before FSM bypass path",
+        "SRC-CODE-TL-EO: exact parent/language transport identity",
+        "Task-owned regression tests exercise public preparation and validation with policy enabled."
+      ]
+    },
+    "coverage": {
+      "entityCount": 4,
+      "fieldCount": 88,
+      "relationshipCount": 1,
+      "conditionalBlockerCount": 30,
+      "supportedOperations": [
+        "update",
+        "create"
+      ]
+    }
+  },
+  "normalization": {
+    "mode": "agent-assisted-schema-validated",
+    "supportedOperations": [
+      "update",
+      "create"
+    ],
+    "procedure": [
+      "Preserve the unchanged customer request outside the business blueprint.",
+      "Use the selected task skill and compiled ora_rule_registry.json to resolve task semantics and blockers.",
+      "Write only explicit operations, target keys, requested values, resolved scope, defaults, prerequisites, preservation assertions, and warnings into the normalized design input.",
+      "Apply every known deterministic validation first; when an update field remains explicitly evidence-unresolved, disclose the gap and offer the implementor the exact governed application-validation override without relabeling the field as supported.",
+      "Run the normalize command to validate the design and emit the portable blueprint, complete preview, and stable requirements list."
+    ],
+    "designInput": {
+      "required": [
+        "operations"
+      ],
+      "operationRequired": [
+        "id",
+        "action",
+        "entity",
+        "targetKey",
+        "values"
+      ],
+      "optional": [
+        "evidenceUnresolvedUpdateOverrides"
+      ],
+      "defaults": {
+        "preserveOtherValues": true,
+        "preserveUnspecifiedRows": true
+      }
+    },
+    "evidenceUnresolvedUpdateOverridePolicy": {
+      "mode": "governed-application-validation",
+      "operation": "update",
+      "requiresExplicitImplementorApproval": true,
+      "requiresEnvironmentAuthorization": true,
+      "requiresExactOperationBinding": true,
+      "requiresExactFieldBinding": true,
+      "requiresImmutablePreview": true,
+      "requiresCandidateSpecificApproval": true,
+      "requiresPreserveOtherValues": true,
+      "requiresPreserveUnspecifiedRows": true,
+      "singleSubmissionOnly": true,
+      "automaticRetryAllowed": false,
+      "authoritativeValidator": "FSM",
+      "executionOwner": "runbook-and-core.data-loader"
+    },
+    "entityOperationOwnershipPolicy": {
+      "mode": "evidence-backed-complete-matrix",
+      "packageMembershipDoesNotEstablishOwnership": true,
+      "overrideCannotBypassEntityOwnership": true
+    }
+  },
+  "reconciliationPolicy": {
+    "baselineRows": "fail-on-change-or-removal",
+    "concurrentUnrelatedRows": "allow",
+    "requestedRows": "exact",
+    "duplicateRequestedRows": "fail"
+  },
+  "deletionPolicy": {
+    "disposition": "unresolved",
+    "executionOwner": "unresolved",
+    "mechanism": "TBD - no source-backed removal mechanism recorded",
+    "exactKeyRequired": true,
+    "childHandling": "TBD - child/cascade behavior unresolved",
+    "recovery": "TBD - recovery or recreation path unresolved",
+    "irreversible": true,
+    "sourceIds": [],
+    "boundary": "Do not infer physical delete from status or end-date updates."
+  },
+  "generation": {
+    "generator": "fscr-deliverable-builder/scripts/generate_fsm_task_adapter.py",
+    "contractReference": "fscr-deliverable-builder/references/fsm-task-adapter-contract-v1.md",
+    "sourceEvidence": [
+      "run-state.json selected task and representation",
+      "same-task current export, template export, and ASM_SETUP_CSV_METADATA.xml",
+      "Attributes Workbook field roles",
+      "Resolver Coverage readiness",
+      "compiled ora_rule_registry.json"
+    ],
+    "operationEvidence": {
+      "create": [
+        "SRC-FSM-AMIMPL",
+        "SRC-SETUP-BO",
+        "SRC-CODE-EO"
+      ],
+      "update": [
+        "SRC-FSM-AMIMPL",
+        "SRC-SETUP-BO",
+        "SRC-CODE-EO"
+      ]
+    },
+    "keyInferenceEvidence": [],
+    "auditInferenceEvidence": [
+      "Attributes Workbook marks FUN_APP_GENERIC_LOOKUP.CreatedBy system-managed",
+      "Attributes Workbook marks FUN_APP_GENERIC_LOOKUP.CreationDate system-managed",
+      "Attributes Workbook marks FUN_APP_GENERIC_LOOKUP.LastUpdateDate system-managed",
+      "Attributes Workbook marks FUN_APP_GENERIC_LOOKUP.LastUpdateLogin system-managed",
+      "Attributes Workbook marks FUN_APP_GENERIC_LOOKUP.LastUpdatedBy system-managed",
+      "Attributes Workbook marks FUN_APP_GENERIC_LOOKUP_TRANSLATION.CreatedBy system-managed",
+      "Attributes Workbook marks FUN_APP_GENERIC_LOOKUP_TRANSLATION.CreationDate system-managed",
+      "Attributes Workbook marks FUN_APP_GENERIC_LOOKUP_TRANSLATION.LastUpdateDate system-managed",
+      "Attributes Workbook marks FUN_APP_GENERIC_LOOKUP_TRANSLATION.LastUpdateLogin system-managed",
+      "Attributes Workbook marks FUN_APP_GENERIC_LOOKUP_TRANSLATION.LastUpdatedBy system-managed",
+      "Attributes Workbook marks ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.CreatedBy system-managed",
+      "Attributes Workbook marks ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.CreationDate system-managed",
+      "Attributes Workbook marks ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.LastUpdateDate system-managed",
+      "Attributes Workbook marks ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.LastUpdateLogin system-managed",
+      "Attributes Workbook marks ORA_FINANCIALS_GENERIC_LOOKUP_TYPE.LastUpdatedBy system-managed",
+      "Attributes Workbook marks ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION.CreatedBy system-managed",
+      "Attributes Workbook marks ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION.CreationDate system-managed",
+      "Attributes Workbook marks ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION.LastUpdateDate system-managed",
+      "Attributes Workbook marks ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION.LastUpdateLogin system-managed",
+      "Attributes Workbook marks ORA_FINANCIALS_GENERIC_LOOKUP_TYPE_TRANSLATION.LastUpdatedBy system-managed",
+      "Standard Fusion who-column names are cleared for import candidates"
+    ],
+    "readiness": "ready",
+    "blockers": []
+  }
+}

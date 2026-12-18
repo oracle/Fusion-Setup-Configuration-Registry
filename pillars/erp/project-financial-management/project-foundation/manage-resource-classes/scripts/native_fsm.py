@@ -40,6 +40,7 @@ SPREAD_HEADERS = ["Name", "Description", "EndDate", "Point1", "Point10", "Point2
                   "SpreadCurveCode", "StartDate"]
 TRANSLATION_HEADERS = ["PJO_SPREAD_CURVE.Name", "Description", "Language", "Name", "SourceLang"]
 CLASSES = {"Labor": "1", "Equipment": "2", "Material Items": "3", "Financial Resources": "4"}
+SEEDED_SPREAD_CODE = "PRORATED_EVEN"
 LIMIT = 32 * 1024 * 1024
 
 
@@ -230,7 +231,7 @@ def current_baseline(baseline, template, environment):
     return current
 
 
-def resolve_curve(members, environment, application_date, requested, current):
+def spread_rows(members, environment):
     release, _ = metadata(members[META], SPREAD_TASK, environment)
     require(set(members) == {META, "PJO_SPREAD_CURVE.csv", "PJO_SPREAD_CURVE_TRANSLATION.csv"},
             "Spread export must include both native members")
@@ -244,6 +245,27 @@ def resolve_curve(members, environment, application_date, requested, current):
         require(key[0] in names and key[1].strip() and key not in translation_keys,
                 "Orphan or duplicate spread translation")
         translation_keys.add(key)
+    return release, rows
+
+
+def seeded_parent(class_id, curve):
+    # ProjectPlanningResourceDefaultSeedSD uses ObjectId 1 for all four classes.
+    return dict.fromkeys(HEADERS[PARENT], "") | {
+        "ResourceClassId": class_id, "ObjectId": "1", "ObjectType": "CLASS",
+        "EnabledFlag": "Y", "Name": curve,
+    }
+
+
+def resolve_seeded_curve(members, environment, expected_release):
+    release, rows = spread_rows(members, environment)
+    require(release == expected_release, "Reference export release mismatch")
+    matches = [row["Name"] for row in rows if row["SpreadCurveCode"] == SEEDED_SPREAD_CODE]
+    require(len(matches) == 1, "Seeded spread curve code must resolve exactly once")
+    return matches[0]
+
+
+def resolve_curve(members, environment, application_date, requested, current):
+    release, rows = spread_rows(members, environment)
     matches = [row for row in rows if row["Name"] == requested]
     require(len(matches) == 1, "Spread name must resolve exactly once")
     selected = matches[0]
@@ -278,18 +300,20 @@ def plan(baseline, template, spread, *, environment, application_date, request):
     selected, changed, results = [], set(), []
     class_names = {key: name for name, key in CLASSES.items()}
     for key, curve in updates:
-        require(key in current["parents"], "Selected class absent; initialization requires separate governance")
-        row = dict(current["parents"][key])
-        release, eligibility = resolve_curve(spread, environment, application_date, curve, row["Name"])
+        exported = current["parents"].get(key)
+        row = dict(exported) if exported is not None else seeded_parent(key, curve)
+        release, eligibility = resolve_curve(
+            spread, environment, application_date, curve, exported["Name"] if exported is not None else None)
         require(release == current["release"], "Reference export release mismatch")
-        noop = row["Name"] == curve
+        noop = exported is not None and exported["Name"] == curve
         if not noop:
             row["Name"] = curve
             selected.append(row)
             changed.add(key)
         results.append({"resource_class": class_names[key], "resourceClassId": key,
                         "status": "local_noop" if noop else "change_prepared",
-                        "currentEligibility": eligibility})
+                        "currentEligibility": eligibility,
+                        "baselineSource": "export" if exported is not None else "seeded_default"})
     # No-op groups stay out of a mixed import, including inactive current curves.
     children = [row for (parent, _), row in current["children"].items() if parent in changed]
     proposal = {META: baseline[META], PARENT: csv_bytes(PARENT, selected), CHILD: csv_bytes(CHILD, children)}
@@ -322,19 +346,19 @@ def compare_readback(readback, baseline, *, environment, request):
     require(before["release"] == after["release"] and before["schema"] == after["schema"],
             "Readback native schema changed")
     requested = dict(updates)
-    require(all(key in before["parents"] for key in requested), "Selected baseline class is missing")
-    require(set(after["parents"]) == set(before["parents"]) and after["children"] == before["children"],
+    require(before["parents"].keys() <= after["parents"].keys() <= before["parents"].keys() | requested.keys()
+            and after["children"] == before["children"],
             "Readback class identities or preserved child rows changed")
-    for key, row in before["parents"].items():
-        actual = after["parents"][key]
+    for key, actual in after["parents"].items():
+        row = before["parents"].get(key) or seeded_parent(key, requested[key])
         require(all(actual[field] == value for field, value in row.items()
                     if not (key in requested and field == "Name")),
                 "Readback contains an unrequested parent change")
     results, errors, matched_changes = [], [], 0
     class_names = {key: name for name, key in CLASSES.items()}
     for key, curve in updates:
-        matches = after["parents"][key]["Name"] == curve
-        noop = before["parents"][key]["Name"] == curve
+        matches = after["parents"].get(key, {}).get("Name") == curve
+        noop = before["parents"].get(key, {}).get("Name") == curve
         if matches and not noop:
             matched_changes += 1
         results.append({"resource_class": class_names[key], "resourceClassId": key,

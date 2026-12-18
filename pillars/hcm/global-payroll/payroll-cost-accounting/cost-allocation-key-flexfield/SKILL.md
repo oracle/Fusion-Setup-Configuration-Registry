@@ -1,7 +1,7 @@
 ---
 skill_id: "hcm.global-payroll.payroll-cost-accounting.cost-allocation-key-flexfield"
 name: "Cost Allocation Key Flexfield Setup Task Guidance"
-description: "Provides task-specific setup guidance for Cost Allocation Key Flexfield under the Payroll Cost Accounting functional area."
+description: "Delegates Cost Allocation Key Flexfield requests to the common KFF skill with Payroll Cost Accounting context and COST/801 defaults."
 layer: "pillar"
 pillar: "HCM"
 offering: "Global Payroll"
@@ -16,27 +16,28 @@ csv_export_import_supported_flag: "Y"
 dataloader_import_mode: "FSM"
 businessObject: ""
 source_catalog: "knowledge/setup-task-catalog/effective/setupTasksAll.json"
-type: "planning"
+type: "orchestration"
 execution_mode: "assisted"
 owner_team: "HCM global payroll pillar team"
-version: "0.1.0"
+version: "0.2.0"
 inputs:
   - "implementation_objective"
   - "project_context"
-  - "setup_task_scope"
+  - "fusion_environment_context"
+  - "kff_task_context"
+  - "flexfield_deployment_context"
   - "setup_data_artifacts"
+  - "execution_options"
 outputs:
-  - "setup_task_plan"
-  - "setup_data_routing"
-  - "validation_checkpoints"
+  - "execution_result"
+  - "diagnostics"
+  - "audit_summary"
   - "skill_run_record"
   - "token_usage_record"
 depends_on:
-  - "shared.setup-export.task-level-export"
-  - "shared.validation.setup-data-validator"
-  - "shared.validation.reference-data-validator"
-  - "core.data-loader"
+  - "core.fusion-api.apps-common.key-flexfields"
 uses_core:
+  - "core.fusion-api.apps-common.key-flexfields"
   - "core.project-mgmt.artifact-version-manager"
   - "core.project-mgmt.artifact-registry-manager"
   - "core.project-mgmt.project-state-manager"
@@ -60,15 +61,10 @@ token_usage_tracking:
     - "estimation_method"
     - "notes"
 state_updates:
-  - "setup_task_sequence"
-  - "configuration_blueprints"
   - "validation_results"
   - "token_usage_records"
 workspace_outputs:
-  - artifact_type: "configuration_blueprint"
-    default_location: "project/{project_id}/artifacts/pillars/hcm/global-payroll/payroll-cost-accounting/cost-allocation-key-flexfield/current/"
-    versioning_policy: "major-new-version-minor-confirm-update"
-  - artifact_type: "validation_result"
+  - artifact_type: "other"
     default_location: "project/{project_id}/artifacts/pillars/hcm/global-payroll/payroll-cost-accounting/cost-allocation-key-flexfield/current/"
     versioning_policy: "major-new-version-minor-confirm-update"
   - artifact_type: "skill_run"
@@ -83,76 +79,66 @@ applicability:
   countries:
     - "All"
   fusion_releases:
-    - "Current Oracle Fusion Cloud release"
+    - "11.13.26.10.0 or later"
 side_effects: []
 required_privileges: []
 ---
 
-# Cost Allocation Key Flexfield Setup Task Guidance
+# Cost Allocation Key Flexfield
 
 ## Purpose
 
-Provides task-specific setup planning, routing, export, import, and validation guidance for `Cost Allocation Key Flexfield` under `Payroll Cost Accounting`.
+Use this skill to export or import Cost Allocation Key Flexfield setup data,
+deploy its configured metadata, or check deployment status for the
+`Cost Allocation Key Flexfield` task under Global Payroll's Payroll Cost
+Accounting functional area.
 
-## Setup Task Skill Contract
+1. Capture the target Fusion environment, requested operation, and any setup
+   data artifacts or deployment options needed for that operation.
+2. Fill omitted task and deployment context with the costing defaults below,
+   including application ID `801` and flexfield code `COST`, and delegate to
+   the common Key Flexfields skill for validation and route selection.
+3. Follow the selected workflow's approval gates for import or deployment;
+   deploy after an import only when that import completes successfully.
+4. Return the provider's execution result, diagnostics, and audit summary,
+   including deployment job and status details when available. Persist
+   sanitized results and run records when an implementation project is in scope.
 
-- task_code: `PAY_MANAGE_KEY_FLEXFIELD_FOR_COST_ALLOCATION`
-- task_name: `Cost Allocation Key Flexfield`
-- parent_skill_id: `hcm.global-payroll.payroll-cost-accounting`
-- pillar: `HCM`
-- offering: `Payroll`
-- functional_area: `Payroll Cost Accounting`
-- functional_area_code: `ORA_PAYROLL_COSTING`
-- available_flag: `Y`
-- export_import_supported_flag: `Y`
-- csv_export_import_supported_flag: `Y`
-- source_catalog: `knowledge/setup-task-catalog/effective/setupTasksAll.json`
+Delegate to [Apps Common Key Flexfields](../../../../../core/fusion-api/apps-common/key-flexfields/SKILL.md).
+This wrapper supplies Payroll Cost Accounting context and defaults; the common
+skill owns the workflow, validation, export, import, deployment, approvals,
+verification, and error handling.
 
-## Usage
+## Costing Defaults
 
-Use this skill when planning, sequencing, exporting, importing, or validating setup data for `Cost Allocation Key Flexfield` under `Payroll Cost Accounting`.
+| Context | Default |
+|---|---|
+| `kff_task_context.task_code` | `PAY_MANAGE_KEY_FLEXFIELD_FOR_COST_ALLOCATION` |
+| `kff_task_context.task_name` | `Cost Allocation Key Flexfield` |
+| `kff_task_context.offering` | `Global Payroll` |
+| `kff_task_context.functional_area` | `Payroll Cost Accounting` |
+| `kff_task_context.functional_area_code` | `ORA_PAYROLL_COSTING` |
+| `flexfield_deployment_context.application_id` | `801` |
+| `flexfield_deployment_context.flexfield_code` | `COST` |
 
-## Setup Task Metadata
+These defaults come from the existing Cost Allocation task identity and KFF
+context. Fill omitted context only; pass explicit values to the common provider
+for validation. Leave `force_deployment` and all configuration properties to the
+common skill's defaults and the supplied request. Resolve the task sequence
+through the common workflow rather than assigning a default sequence.
 
-- Task name: `Cost Allocation Key Flexfield`
-- Task code: `PAY_MANAGE_KEY_FLEXFIELD_FOR_COST_ALLOCATION`
-- Available: `Y`
-- Export/import supported: `Y`
-- CSV export/import supported: `Y`
-- CSV export/import routing: `supported`
+## Delegation
 
-## CSV Export, Import, and Validation Workflow
+Pass `fusion_environment_context`, the defaulted `kff_task_context`,
+`flexfield_deployment_context`, the supplied setup artifacts, and
+`execution_options` to `core.fusion-api.apps-common.key-flexfields`.
+Follow that skill's supported routes and return its `execution_result`,
+`diagnostics`, and `audit_summary`. Catalog flags and `dataloader_import_mode`
+are task metadata; the common provider selects the applicable execution route.
 
-`CSVExportImportSupportedFlag` is `Y` for this task, so route task setup data work through the relevant skills:
+## Project Bookkeeping
 
-1. Export setup task data with `shared.setup-export.task-level-export`.
-2. Validate setup task data with `shared.validation.setup-data-validator`.
-3. Validate reference data with `shared.validation.reference-data-validator`.
-4. Import setup task data with `core.data-loader`.
-
-Use this task metadata when invoking those skills:
-
-- Offering: `Global Payroll`
-- Functional area / Setup Object: `Payroll Cost Accounting`
-- Setup task name: `Cost Allocation Key Flexfield`
-- Setup task code: `PAY_MANAGE_KEY_FLEXFIELD_FOR_COST_ALLOCATION`
-
-
-## Inputs
-
-- `implementation_objective`
-- `project_context`
-- `setup_task_scope`
-- `setup_data_artifacts`
-
-## Outputs
-
-- `setup_task_plan`
-- `setup_data_routing`
-- `validation_checkpoints`
-- `skill_run_record`
-- `token_usage_record`
-
-## Implementation Notes
-
-Use the parent functional-area skill `hcm.global-payroll.payroll-cost-accounting` for functional-area sequencing and scope decisions. Track token usage for any generated project artifact or skill-run record using the manifest policy.
+For an implementation project, use the declared project services to persist
+sanitized provider results as JSON under this wrapper's artifact location,
+register those artifacts, and record the skill run and token usage. Leave
+functional-area sequencing to the parent Payroll Cost Accounting skill.

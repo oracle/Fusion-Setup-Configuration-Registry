@@ -1,10 +1,30 @@
 # Draft native input preparation
 
+## Update an existing type
+
+`scripts/prepare_update_native_input.py` reads the original target template and completed current native data export under the project `exports/` directory. The handoff JSON under `artifacts/` contains exactly `target`, `task_code`, `template_sha256`, `baseline_sha256`, `name` and `changes`. Use `PJF_MANAGE_EXPENDITURE_TYPES` and the exact case-sensitive existing name. The invoking workflow verifies export provenance, target/task, freshness and matching coverage. The helper handles local preparation and comparison.
+
+Example `changes` covering the supported update categories:
+
+```json
+{
+  "parent": {"Description": "Updated labor type", "StartDateActive": "2026-11-01", "EndDateActive": "2027-12-31", "ProceedsFlag": "Y"},
+  "classes": {"ST": {"StartDateActive": "2026-11-01", "EndDateActive": "2027-12-31"}},
+  "taxes": {"Exact Business Unit": {"current_code": "OLD_CODE", "new_code": "NEW_CODE"}}
+}
+```
+
+Each category is optional and at least one must be supplied. Use the exact exported `SystemLinkageFunction`. Dates are ISO in input and `YYYY/MM/DD` in the native ZIP. A set request uses `"sets": {"OLD_SET": "NEW_SET"}`; a different code is held because this FSM route leaves the old assignment in place. `EState` is read-only. Omitted fields keep their exported values. Supplying a blank value to clear a field is held until native clearing semantics are verified. [Oracle FSM import update rules](https://docs.oracle.com/en/cloud/saas/applications-common/26d/oafsm/key-information-about-setup-data-export-and-import-processes.html).
+
+Pass `--project-root`, `--template`, `--baseline` and `--handoff`, then one of `--dry-run`, `--output` (a new ZIP under project `artifacts/`) or `--readback` (a separate post-import native export with the same coverage under project `exports/`). The helper checks each ZIP's native metadata for target, task, completed export status, ESS request ID and start timestamp. Readback requires a distinct export started after the baseline. It compares set membership by code and a changed tax row by business unit and tax code, allowing Fusion to resolve its tax ID. Verify terminal import success, post-import timing and independent export receipts before claiming end-to-end success. When the export result collection omits status, match the completed native metadata with the official process log for the same ESS request and confirm terminal success in that log.
+
+## Create a new type
+
 This local helper produces an original workflow input ZIP, not Data Loader session material. It never authenticates or submits. It preserves the selected template's metadata bytes and member order, requires the known physical header sets and identical template/baseline header order, and builds only one parent, one class, and one set. Tax and translation members are header-only; EState and other unsupplied columns are blank. It checks the supplied baseline for an exact parent-name collision, validates structural shape, paths, source hashes and dates, and refuses an existing output. `--dry-run` performs local checks without writing a ZIP.
 
 The caller must independently complete the actual graph checks through `ETYPE.DEPENDENCIES`, then the business checks within `ETYPE.DESIGN`, retaining real target and reference receipts and validating export completion and authoritative coverage. After local assembly, perform the native package checks within `ETYPE.DESIGN`; record its pass only once both phases pass. A hash binds bytes but proves neither origin nor completeness. The helper does not validate receipt authenticity or the relationship between the UOM code and supplied meaning. It does not establish current target-name absence from an incomplete or stale baseline. It returns `prepared_only`, not a validated or approved handoff. Continue only through the declared shared validators and core Data Loader approval workflow after every prerequisite is independently satisfied. Do not save or reconstruct Data Loader internal session material.
 
-Oracle's [26D FSM CSV package guidance](https://docs.oracle.com/en/cloud/saas/applications-common/26d/oafsm/export-and-import-csv-file-packages.html) requires matching the date format in the original exported setup data. This helper requires the current baseline to contain at least one valid `YYYY/MM/DD` value in each parent and class start/end date column and rejects other or invalid nonblank values. It converts the ISO input dates to that verified slash format; an absent or different observed format holds preparation rather than guessing. This is local format validation, not proof of a successful import.
+The native CSV format for expenditure type and class-linkage dates is `YYYY/MM/DD`. Both helpers use it for supplied dates even when the baseline is header-only or a date column has no populated values. Omitted end dates remain blank. Populated baseline dates must still be valid calendar dates in the native format. A header-only baseline must come from a successful current-data export with authoritative coverage of the proposed names.
 
 All paths are within the initialized project: template and baseline under `exports/`, handoff and output under project artifacts. Handoff is a JSON object with exactly `target`, `task_code`, `template_sha256`, `baseline_sha256` and `record`. `task_code` is `PJF_MANAGE_EXPENDITURE_TYPES`. The record requires exactly the string keys `name`, `category`, `revenue_code`, `uom_code`, `uom_meaning`, `start`, `end`, `description`, `cost_rate`, `proceeds`, `class_code`, `class_start`, `class_end`, and `set_code`. Dates use `YYYY-MM-DD`; omitted optional values use empty strings; flags are explicit `Y` or `N`. These are already resolved and defaulted task-graph outputs, not a replacement for business-language intake or reference lookup. Do not copy an answer from the manual comparison record.
 

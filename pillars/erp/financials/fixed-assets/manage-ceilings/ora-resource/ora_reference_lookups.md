@@ -97,7 +97,7 @@ project evidence; it is not a separate user-input form.
 | ORA_FA_CEILING_TYPE.csv | SetCode | Verified reference data set code |
 | ORA_FA_CEILING_TYPE.csv | CeilingType | Verified Cost or Expense package value |
 | ORA_FA_CEILING_TYPE.csv | CurrencyCode | Verified currency code |
-| ORA_FA_CEILING_TYPE.csv | Description | Supplied description |
+| ORA_FA_CEILING_TYPE.csv | Description | Supplied description or validated create proposal from Defaulting Rules; preserve verified existing text when omitted on update |
 | FA_CEILING.csv | ORA_FA_CEILING_TYPE.CeilingName | Exact owning parent CeilingName |
 | FA_CEILING.csv | ORA_FA_CEILING_TYPE.SetCode | Exact owning parent SetCode |
 | FA_CEILING.csv | StartDate | From date placed in service |
@@ -127,6 +127,18 @@ Scope FND_APP_DESCRIPTIVE_FLEXFIELD.csv and its qualified child references to
 ApplicationId 140 and DescriptiveFlexfieldCode FA_CEILINGS. Apply the parent's
 Shared Fixed Assets DFF Rules, including NO_CONFIGURED_DFF for a complete
 unconfigured scope and unresolved for inconsistent/ambiguous definitions.
+
+For a verified scope with no configuration rows, return NO_CONFIGURED_DFF
+and continue even when the request supplies additional information such as
+Ceiling info. Omit the unconfigured field and its supplied value from
+user-facing previews and results; retain it as unapplied input only in internal
+evidence. Leave new amount-row DFF fields blank; do not infer an Attribute
+column, create a segment, or report that the value was saved. Preserve existing
+DFF values on updates. A DFF-only request with this outcome has no supported
+change to submit; report no supported change without displaying the unconfigured
+fields or their supplied values. A missing requested
+field in a configured scope, incomplete exports and inconsistent definitions
+remain blockers.
 
 Read enabled globals from ORA_FND_APP_DESCRIPTIVE_FLEXFIELD_GLOBAL_SEGMENT.csv.
 Resolve a supplied context by exact enabled ContextCode or a unique enabled
@@ -175,4 +187,4 @@ or an undeclared endpoint as a fallback.
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| CEIL.RESOLVE_REFERENCES | decision | 20 | reference_lookup | verified->CEIL.APPLY_DEFAULTS;blocked->CEIL.HANDLE_REFERENCES;missing_input->CEIL.HANDLE_REFERENCES | CEIL.VALIDATE_INPUT | stop | Evaluate the applicable named lookup definitions. Any incomplete contract prevents verified; do not execute TBD mechanics. |
+| CEIL.RESOLVE_REFERENCES | decision | 20 | reference_lookup | verified->CEIL.APPLY_DEFAULTS;blocked->CEIL.HANDLE_REFERENCES;missing_input->CEIL.HANDLE_REFERENCES | CEIL.VALIDATE_INPUT | stop | Evaluate the applicable named lookup definitions. Verified NO_CONFIGURED_DFF resolves the DFF check even with supplied values; retain them as unapplied only in internal evidence and omit them from user-facing previews and results. Any incomplete contract prevents verified; do not execute TBD mechanics. |

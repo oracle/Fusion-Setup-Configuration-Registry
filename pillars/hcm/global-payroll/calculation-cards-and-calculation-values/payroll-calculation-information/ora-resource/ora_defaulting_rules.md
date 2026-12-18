@@ -10,7 +10,7 @@
 | Effective dates in DAT | Render each selected full-year business date as YYYY/MM/DD; normalized internal/readback dates remain YYYY-MM-DD | Native TaxabilityRule only; preserve each component's selected start | No | |
 | Unused context slots | Empty, preserving slot order | Current reference metadata proves that slot inactive | No | find_wbr_reference_level |
 | Correction dates | Retain both actual physical dates of the explicitly resolved existing version | Correct; an as-of selection identifies the version but does not replace either date | No | read_wbr_history |
-| Whole-history Delete identity dates | Retain the verified selected version's actual dates; if no version was selected, use the latest version in the completely verified history solely as a native identity anchor | Explicit whole-history Delete with no unresolved date-limited intent; never require a user-supplied deletion date | No | read_wbr_history |
+| Whole-history Delete identity dates | Use both actual dates of the target version with the greatest EffectiveStartDate in the completely verified history solely as a native identity anchor | Explicit whole-history Delete with no unresolved date-limited intent; never require a user-supplied deletion date or version selector | No | read_wbr_history |
 | Update/Correct future-change control | SET PURGE_FUTURE_CHANGES N | Supported inclusion-only Update or Correct | No | |
 
 No invented default for environment, LDG, component, classification, effective start,
@@ -30,11 +30,14 @@ pending under the design boundary and must not be discarded.
 History-derived dates require full-year physical verification under the
 reference contract. The Delete anchor is a serialization convention, not a
 version selection for destruction: all versions of the selected logical rule
-are removed. Neither this convention nor Correction date retention defaults
-the operation, target, desired inclusion or whole-history intent.
+are removed. An earlier version used to identify the logical rule does not
+override this anchor. A request to remove only that version remains pending;
+never reinterpret it as whole-history intent. Neither this convention nor
+Correction date retention defaults the operation, target, desired inclusion
+or whole-history intent.
 
 ## Task Nodes
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| WBR.APPLY_DEFAULTS | step | 5 | apply_default | applied->WBR.VALIDATE_NATIVE_CONTRACT;blocked->WBR.HANDLE_ERROR | WBR.CHECK_PREPARATION | stop | Apply only documented conditional values after business-readiness checks; read/reconciliation changes no values |
+| WBR.APPLY_DEFAULTS | step | 7 | apply_default | applied->WBR.VALIDATE_NATIVE_CONTRACT;blocked->WBR.HANDLE_ERROR | WBR.CHECK_PREPARATION | stop | Apply only documented conditional values after business-readiness checks; read/reconciliation changes no values |

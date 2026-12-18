@@ -10,7 +10,7 @@ functional_area_code: "CUSTOM_APPROVAL_TASK"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "HCM hcm tool pillar team"
-version: "0.1.1"
+version: "0.1.2"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -31,7 +31,7 @@ uses_core:
   - "core.project-mgmt.artifact-registry-manager"
   - "core.project-mgmt.project-state-manager"
   - "core.diagnostics.role-access-check"
-  - "core.data-loader.task-rest"
+  - "core.fusion-api.rest-api-client"
 persists_project_state: true
 token_usage_tracking:
   enabled: true
@@ -86,7 +86,7 @@ applicability:
   fusion_releases:
     - "Current Oracle Fusion Cloud release"
 side_effects:
-  - "May route an explicitly approved task-configuration write through the nested Configure task skill."
+  - "May route an explicitly approved direct task-configuration REST write through the nested Configure task skill."
 required_privileges:
   - "Fusion privileges sufficient to read and update HCM approval task configuration."
 ---
@@ -114,10 +114,11 @@ Use this functional-area skill after HCM Tool scope is confirmed and the project
 ## Task-Configuration Write Routing
 
 For a requested Approval Task configuration change, route to the nested
-`Configure task` skill. Its registered write adapter is the Data Loader
-business object `businessProcessApprovalRulesTasks`, using the documented
-`writeTaskConfiguration` action. Do not treat CSV import support as a
-requirement for that REST action.
+`Configure task` skill. Its direct REST write contract uses the registered
+business object `businessProcessApprovalRulesTasks` and the documented
+`writeTaskConfiguration` action through `core.fusion-api.rest-api-client`.
+Do not route this action through Data Loader upload or Task Hook; CSV import
+support is unrelated to this REST action.
 
 ## Inputs
 

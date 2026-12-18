@@ -66,6 +66,7 @@ outputs:
   - "prerequisite_update_preview"
   - "prerequisite_optin_verification"
   - "read_only_preflight_plan"
+  - "preexisting_cpq_settings_verification"
   - "cpq_preparation_proposal"
   - "cpq_data_loader_preview"
   - "generated_workbook_access"
@@ -347,8 +348,8 @@ CPQ write. It has only these terminal classifications:
 - `blocked`: input, CPQ state, or process validation is unsafe;
 - `requires_prerequisite_update`: return one approval-required shared-workflow
   handoff for one false Fusion opt-in at a time;
-- `already_configured`: all required opt-ins, the existing CPQ setting, and the fixed
-  ABO delta-action Library Function are verified;
+- `already_configured`: all required opt-ins and commerce values are verified;
+  record existing-settings proof and propose Partial Publish preparation without a CPQ import;
 - `requires_abo_delta_action_library_function_recovery`: Fusion ABO is already
   enabled for the exact selected process, but the fixed Library Function is
   blank, missing, or different; create a narrow function-only recovery preview;
@@ -360,6 +361,43 @@ fresh, target-bound CPQ Settings preview and explicit current approval are
 still required before the core executor can submit any CPQ Settings Data Loader import.
 
 ## CPQ Settings, Adaptive Search, and Conditional ESS
+
+CPQ prerequisite and post-load reads use the task's allowlisted
+`scripts/cpq_core_read.py` adapter to the public
+`core/fusion-api/rest-api-client/scripts/fusion_cpq_rest_client.py` entry point.
+Core owns HTTP, OAuth, redirect validation and the single authentication-refresh
+retry. The pillar selects the exact settings/process endpoints and validates
+business results; it neither handles bearer tokens nor exposes a direct write.
+Bind each short CPQ-read or approved shared opt-in invocation to the validated
+in-memory profile snapshot used for its preflight. Pass that snapshot through a
+short-lived POSIX descriptor pipe; never serialize it to a project artifact or
+reread a changed profile in the child. Profile changes require fresh preflight.
+The existing workbook and persisted Data Loader handoffs retain their durable
+profile reference; never put a short-lived descriptor in a cross-turn handoff.
+
+ABO does not require `tokenUrl` or `authorizeUrl`. Core resolves trusted OAuth
+endpoints for the selected environment and validates any explicitly supplied
+endpoint against its trust policy. Preserve supplied values so Core can reject
+conflicts; do not silently discard them. Core's profile, environment, identity,
+trust and cache checks remain authoritative. ABO does not duplicate Core's OAuth
+required-field list or scope mapping. The CPQ adapter enforces its fixed target,
+endpoint allowlist, invocation limits and manual-PKCE compatibility; it binds
+the profile without authenticating during construction. Target-only approval
+and readback helpers validate environment/host identity without requiring OAuth
+fields. An actual CPQ read always passes through Core's authentication checks.
+On first use, Core can offer trust enrollment before reporting other missing
+OAuth fields; ABO does not add a separate login or enrollment step.
+
+Core's interactive PKCE login, callback timeout, browser choice, managed cache
+and force-login option remain available. Prompts remain visible on stderr and
+stdin stays available while stdout carries the structured child result. This is
+interactive authentication, separate from the persisted 26.10 Data Loader flow.
+The public CPQ CLI cannot accept a
+manual PKCE code/verifier pair; reject that input before authentication and use
+the supported interactive route. Cache overrides must be private and outside
+the repository. Core may follow validated same-origin GET redirects and rejects
+cross-origin credential forwarding. Its CLI does not expose request IDs or a
+structured retry count; report those as unavailable, not as invented values.
 
 The task coordinator owns the governed CPQ workflow; it never accepts a raw
 CPQ URL, HTTP method, payload, bearer token, or transport from a caller.
@@ -373,6 +411,10 @@ guide. The host does not retain a running process between turns.
 1. Run `preview-cpq-preparation` after routed project initialization and fresh
    preflight. Present the complete ABO plan and obtain preparation-only approval.
    No workbook or load exists yet. `cancel-cpq-preparation` declines this proposal.
+   If all CPQ values are already correct, this entry point records the strict
+   `preexisting_settings` proof and returns the Adaptive preparation proposal
+   in step 7. Skip CPQ-only steps 2–6; do not create a CPQ workbook or receipt.
+   Normal enablement and Delta-only recovery retain their existing import flow.
 2. With the exact project/workflow and proposal digest, run `prepare-cpq-load
    --approve-cpq-preparation --cpq-preparation-sha256 <digest>`. Recheck the
    target, process choice and prerequisites; consume the two-hour permission
@@ -418,6 +460,11 @@ guide. The host does not retain a running process between turns.
    Publish.
    Function-only recovery imports only its function and verifies all final values.
 7. Obtain separate preparation-only approval for the fixed Partial Publish.
+   Bind it to exact imported CPQ success/readbacks or the complete existing-settings
+   proof in [CPQ verification](ora-resource/ora_cpq_verification.md). Recheck the
+   same readiness before preparation, submission and expired-preview refresh.
+   Existing settings, enabled entities or an old publish job cannot skip a newly
+   requested Partial Publish or its later ESS step.
    Run `prepare-adaptive-load --approve-adaptive-preparation
    --adaptive-preparation-sha256 <digest>`, follow its workbook handoff, and
    return the result through `accept-adaptive-workbook --load-stage adaptive`.
@@ -448,6 +495,38 @@ guide. The host does not retain a running process between turns.
     through its existing adapter and monitor its exact request within its bound.
     Relay the full completion template only after verified ESS success.
 
+### Frozen-load content validation
+
+For CPQ, ABO Partial Publish and ABO Initial Full Publish, the pillar's
+`abo_load_validation.py` must inspect the actual frozen ZIP/DAT before returning
+an approval-ready preview and again before reserving submission. The coordinator
+binds expectations to the current project, target, workflow, consumed preparation
+and load stage. Expected values come from fixed business contracts and the
+approved process/request, never from workbook values, saved source rows or hashes.
+Normal CPQ requires its exact three settings; function recovery requires only the
+fixed Library Function. Partial Publish requires the fixed ordered entity pair
+and selective mode; initialization requires the fixed ordered nine entities and
+blank/omitted publishType. Operations, headers and parent/child keys must match.
+
+The local parser accepts one DAT member, at most 1 MiB compressed/archive bytes,
+4 MiB expanded bytes, 256 lines and 256 columns. It supports Core-generated UTF-8
+DAT, escaped pipes, blank optional columns and JSON entity-array whitespace.
+Extra/duplicate/missing records, populated extras, SET/DELETE directives, unsafe
+members, invalid ZIP/DAT and unavailable validation stop the load. There is no
+skip or override. Hashing and parsing use the same bounded snapshot; retain that
+digest in the unchanged Core approval/preflight chain. Core still owns generation,
+conversion, Task Hook, approval and upload through its documented handoffs/CLI.
+The pillar validator imports no Core implementation functions.
+
+Pending preview resume and orphaned preparation recovery repeat this check.
+Already-submitted or possibly-submitted records retain status/reconciliation-only
+recovery; do not restart them to add validation. Do not reread or reconvert the
+editable XLSX after final approval. Validation failure exposes no actionable
+preview or submission handoff and requires fresh preparation and approval.
+These checks assume the existing trusted host/code/approval channel; a local
+hash or successful validator result is not independent authorization to upload.
+Standalone Adaptive Search and its general publish contract are unchanged.
+
 ### Artifact lifecycle and recovery
 
 Core-required archives, preflight and Task Hook envelopes are local internal
@@ -460,7 +539,31 @@ archive and Core envelope. Decline stops the load; cancel a pending preparation
 locally and obtain a fresh proposal before attempting revised input.
 
 `resume-live-workflow` restores pending rule evaluation or the current load
-preview without generating another workbook. Accepted receipts are recovered
+preview without generating another workbook. An expired preview is reported as
+expired without an actionable approval or the old approval Markdown. To continue
+the same unsubmitted load, run `refresh-load-preview --project-id <project>
+--workflow-id <workflow> --load-stage <cpq|adaptive|initialization>` with the
+selected profile. This rechecks the current business readiness and returns a
+Core `prepare_persisted_load` handoff using the existing frozen ZIP as its source.
+Follow Core's existing preflight and Task Hook route, without upload, using the
+new handoff ID and preflight output path. Save a new Task Hook preview file;
+bind `sourceSha256` to the ZIP now used as the source, and retain the exact
+project, target, workflow and approved business scope. Return the new result
+through `build-load-preview --load-stage <stage> --core-handoff-result <result>`.
+Display the new complete Core preview and obtain fresh approval of its digest
+before `submit-data-load`. Never update the old preview timestamp, reuse old
+validation as fresh evidence, or regenerate the workbook to refresh approval.
+
+Refresh preserves completed steps, consumed preparation permissions and prior
+preview records. It is allowed only for a proven unsubmitted pending load with
+no submission intent or receipt. An uncertain, reserved or submitted load is
+status/reconciliation-only. While refresh is pending, resume returns the same
+Core revalidation handoff; the old preview cannot authorize submission. Changed
+content, target, context or readiness stops the refresh. This applies to normal
+and function-only CPQ, Partial Publish and initial Full Publish; standalone
+Adaptive Search has no new dependency or command requirement.
+
+Accepted receipts are recovered
 without another upload or an automatic status call. Possibly-submitted intents
 permit only exact status/reconciliation. Never retry a live mutation because a
 receipt or checkpoint is missing. Keep the separate preparation, upload,
@@ -605,7 +708,8 @@ Configure Adaptive Search remains owned by
 [Configure Adaptive Search](../../../sales/sales-foundation/configure-adaptive-search/SKILL.md).
 Only its introduced companion executors implement the ABO handover; standalone
 Partial/Full Publish behavior is unchanged. Prepare the companion after verified
-CPQ success, never before CPQ approval. Keep opaque operation IDs across the
+commerce readiness: successful CPQ import/readbacks or complete preexisting-settings
+proof. CPQ approval is required only when a CPQ change is needed. Keep opaque operation IDs across the
 boundary and publish Data Loader correlation private to the companion.
 
 Use the original project's active Run Book and exact task-context sequence.
@@ -626,3 +730,20 @@ safe field. Never derive a message from raw exception text or expose a raw
 response body, HTML, unfiltered header, token, password, client secret, cookie,
 or customer payload. Persist only the same allowlisted structured details when
 they are needed for reconciliation.
+
+### Artifact safety and command outcomes
+
+ABO checkpoints, exclusive submission reservations, workflow locks and explicit
+CLI outputs reject symlinked directories, symbolic/hard-linked files, special
+files and parent traversal. Use the physical project path. Writes pin the parent
+directory and publish complete records atomically; a persistence failure stops
+the workflow for reconciliation, without recreating an uncertain submission.
+Existing workflow lock names are retained for compatibility with saved work.
+
+CLI results include `command_outcome`, `command_exit_code` and
+`automatic_retry_allowed=false`. Approvals, pending results and valid handoffs
+are continuations with exit code zero. Failed, stopped, unknown or uncertain
+results exit nonzero. The immediate `submit-data-load` handoff reserves its
+submission before Core runs; it is a continuation. A later resume of that
+possibly submitted state requires reconciliation and cannot replay the handoff.
+These outcome fields never grant approval or authorize a transition.

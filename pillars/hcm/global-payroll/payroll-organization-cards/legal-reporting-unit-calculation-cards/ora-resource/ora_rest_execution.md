@@ -470,4 +470,4 @@ For `payGenericRestQuery`, serialize the complete finder contract in one query p
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| LRUC.PREVIEW_BLOCK | decision | 6 | preview_gate | blocked->LRUC.DONE_BLOCKED | LRUC.ENFORCE | stop | HDL preview or loader handoff is requested while a read-only lookup, HDL schema, user key, action, artifact, or approval field remains unresolved |
+| LRUC.PREVIEW_BLOCK | decision | 8 | preview_gate | blocked->LRUC.DONE_BLOCKED | LRUC.ENFORCE | stop | HDL preview or loader handoff is requested while a read-only lookup, HDL schema, user key, action, artifact, or approval field remains unresolved |

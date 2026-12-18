@@ -25,7 +25,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 60
+            "line": 63
           },
           "readiness": {
             "status": "ready",
@@ -166,7 +166,7 @@
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 49
+            "line": 51
           },
           "readiness": {
             "status": "ready",
@@ -193,7 +193,7 @@
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 46
+            "line": 55
           },
           "readiness": {
             "status": "ready",
@@ -219,7 +219,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 54
+            "line": 55
           },
           "readiness": {
             "status": "ready",

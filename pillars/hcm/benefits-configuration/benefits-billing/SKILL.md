@@ -10,7 +10,7 @@ functional_area_code: "ORA_BENEFITS_BILLING"
 type: "planning"
 execution_mode: "assisted"
 owner_team: "HCM benefits configuration pillar team"
-version: "0.2.1"
+version: "0.2.2"
 inputs:
   - "implementation_objective"
   - "project_context"
@@ -89,6 +89,24 @@ required_privileges: []
 ---
 
 # Benefits Billing
+
+## Purpose
+
+Prepare and validate Benefit Bill Calendars and their bill periods, generate
+reviewable samples from supplied requirements, and route approved
+`benefitBillCalendars` HDL loads through `core.data-loader`. Apply
+billing-specific calendar linkage and date validation while retaining core's
+metadata verification, approval, submission, and recovery controls.
+
+## Shared Benefits Knowledge
+
+For requirements, design or validation guidance, read the applicable checks in
+[Benefits base practices](../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/benefits-base-practices.md) and use the
+[Benefits reference index](../../../../knowledge/product-guidance/pillars/hcm/benefits-configuration/reference.md) for Oracle sources.
+Select practices relevant to this task; record findings with their IDs and
+supporting evidence in the task's existing output when applicable. Shared
+knowledge is advisory: retain this skill's implemented scope, validation,
+execution route and approval gates. Placeholder capabilities remain unsupported.
 
 ## Scope and Authority
 

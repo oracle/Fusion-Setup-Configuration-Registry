@@ -1,0 +1,3 @@
+-r ../learning-management-common/requirements.txt
+cryptography==46.0.3
+pywin32==311; sys_platform == "win32"

@@ -116,8 +116,8 @@ This task supports creating an interest-rate period and updating an existing per
 | Rule group | Enforcing step |
 |---|---|
 | Exact task ZIP, metadata, headers, row width, source release and schema | `scripts/fsm_task_adapter.py` package reader, source-pair check, and blueprint validation. A changed release blocks normalization until the audit-cell import behavior is revalidated and the task evidence release is updated. |
-| Create values, numeric Rate (%) 0–100, calendar dates, date order, inclusive overlap, StartDate identity, supported fields, audit-cell prohibition, and preservation | `scripts/fsm_task_adapter.py` normalization and candidate validation. The private tests in `noship/tests/manage-interest-rates` exercise the rejection and boundary cases. |
-| Fresh same-task export, immutable candidate review, import approval, uncertain submission handling, and post-import fresh-export reconciliation | The selected `shared.setup-export.task-level-export`, `core.data-loader`, and `test-fsm-task-e2e-noship` workflows. These require live workflow evidence and cannot be established from an offline ZIP alone. |
+| Create values, numeric Rate (%) 0–100, calendar dates, date order, inclusive overlap, StartDate identity, supported fields, audit-cell prohibition, and preservation | `scripts/fsm_task_adapter.py` normalization and candidate validation. |
+| Fresh same-task export, immutable candidate review, import approval, uncertain submission handling, and post-import fresh-export reconciliation | The selected `shared.setup-export.task-level-export` and `core.data-loader` workflows. These require live workflow evidence and cannot be established from an offline ZIP alone. |
 
 `ora-resource/ora_rule_registry.json` describes the task workflow; it does not execute validation by itself. Stop if the applicable enforcing step has not run or its evidence is missing.
 
@@ -202,7 +202,7 @@ Use the parent functional-area skill `erp.financials.payables` for functional-ar
 
 ## Task-local resources
 
-Read `ora-resource/ora_input_validation.md` for request fields and identity checks, `ora-resource/ora_dependency_readiness.md` for current-export prerequisites, `ora-resource/ora_defaulting_rules.md` for the absence of business defaults, `ora-resource/ora_design_enforcement.md` for date and key gates, and `ora-resource/ora_error_handling.md` for rejection and retry handling. The compiled `ora-resource/ora_rule_registry.json` is the task-node execution contract. `e2e-adapter.json` and `scripts/fsm_task_adapter.py` implement the customer-facing offline candidate and reconciliation path; private regression material is under the functional area's `noship/tests/manage-interest-rates` directory.
+Read `ora-resource/ora_input_validation.md` for request fields and identity checks, `ora-resource/ora_dependency_readiness.md` for current-export prerequisites, `ora-resource/ora_defaulting_rules.md` for the absence of business defaults, `ora-resource/ora_design_enforcement.md` for date and key gates, and `ora-resource/ora_error_handling.md` for rejection and retry handling. The compiled `ora-resource/ora_rule_registry.json` is the task-node execution contract. `e2e-adapter.json` and `scripts/fsm_task_adapter.py` implement the customer-facing offline candidate and reconciliation path.
 
 ## Supported Data Handling
 

@@ -1,0 +1,563 @@
+{
+  "schemaVersion": 1,
+  "task": "manage-official-communities",
+  "reviewed": "2026-10-05",
+  "source_revisions": {
+    "ADE": "FUSIONAPPS_PT.V2MIBHCMBRONZE_LINUX.X64_261004.1600.S",
+    "redwood_admin": "55a1d2b77f9160ee170d91432c7c1834fe5d241f"
+  },
+  "rule_owners": {
+    "shape": "../ora-resource/ora_input_validation.md",
+    "lookups": "../ora-resource/ora_reference_lookups.md",
+    "defaults": "../ora-resource/ora_defaulting_rules.md",
+    "policy": "../ora-resource/ora_design_enforcement.md",
+    "errors": "../ora-resource/ora_error_handling.md"
+  },
+  "execution_authorized": false,
+  "operations": [
+    {
+      "subtype": "ORA_OFFICIAL_COMMUNITY",
+      "owner": "learning-catalog.manage-official-communities",
+      "rule_owner": "../ora-resource/ora_dependency_readiness.md",
+      "access_owner": "access-contract.json",
+      "source": "../../references/community-operation-contract.md",
+      "target_verified": false,
+      "operation": "read",
+      "resource_ancestry": "learningCommunities",
+      "source_methods": [
+        "GET"
+      ],
+      "identifier_kinds": [
+        "learningItemId",
+        "learningItemNumber",
+        "exact learningItemTitle"
+      ],
+      "field_mapping": {},
+      "implementation": "implemented_read_adapter",
+      "source_support": "confirmed_in_inspected_source",
+      "route": "core.fusion-api.rest-api-client declared GET",
+      "required_access": "Exact operation privilege and applicable item/manager scope; see access-contract.json",
+      "processing": "Parent then child verification; acceptance is not completion",
+      "verification": "Complete subtype-scoped collection or exact returned item",
+      "remaining_gaps": [
+        "Current target metadata, registration and operation access"
+      ]
+    },
+    {
+      "subtype": "ORA_OFFICIAL_COMMUNITY",
+      "owner": "learning-catalog.manage-official-communities",
+      "rule_owner": "../ora-resource/ora_dependency_readiness.md",
+      "access_owner": "access-contract.json",
+      "source": "../../references/community-operation-contract.md",
+      "target_verified": false,
+      "operation": "create",
+      "resource_ancestry": "learningCommunities",
+      "source_methods": [
+        "POST"
+      ],
+      "identifier_kinds": [
+        "server-generated learningItemId",
+        "server-generated learningItemNumber"
+      ],
+      "field_mapping": {
+        "title": "learningItemTitle",
+        "summary": "learningItemDescription",
+        "visibility": "learningItemVisibility",
+        "member_contributions": "allowMemberUploads",
+        "featured_start": "learningItemFeatureStartDate",
+        "featured_end": "learningItemFeatureEndDate"
+      },
+      "implementation": "implemented_preparation_adapter",
+      "source_support": "confirmed_in_inspected_source",
+      "route": "core.data-loader exact registered operation; named Direct REST exception only after loader-unavailable evidence",
+      "required_access": "Exact operation privilege and applicable item/manager scope; see access-contract.json",
+      "processing": "Parent then child verification; acceptance is not completion",
+      "verification": "Active parent and independent creator-manager role",
+      "remaining_gaps": [
+        "Current target metadata, registration and operation access"
+      ]
+    },
+    {
+      "subtype": "ORA_OFFICIAL_COMMUNITY",
+      "owner": "learning-catalog.manage-official-communities",
+      "rule_owner": "../ora-resource/ora_dependency_readiness.md",
+      "access_owner": "access-contract.json",
+      "source": "../../references/community-operation-contract.md",
+      "target_verified": false,
+      "operation": "update",
+      "resource_ancestry": "learningCommunities",
+      "source_methods": [
+        "PATCH"
+      ],
+      "identifier_kinds": [
+        "learningItemNumber",
+        "returned item link"
+      ],
+      "field_mapping": {
+        "title": "learningItemTitle",
+        "summary": "learningItemDescription",
+        "visibility": "learningItemVisibility",
+        "member_contributions": "allowMemberUploads",
+        "featured_start": "learningItemFeatureStartDate",
+        "featured_end": "learningItemFeatureEndDate"
+      },
+      "implementation": "implemented_preparation_adapter",
+      "source_support": "confirmed_in_inspected_source",
+      "route": "core.data-loader exact registered operation; named Direct REST exception only after loader-unavailable evidence",
+      "required_access": "Exact operation privilege and applicable item/manager scope; see access-contract.json",
+      "processing": "Parent then child verification; acceptance is not completion",
+      "verification": "Selected fields, retained Active Official identity and active manager",
+      "remaining_gaps": [
+        "Current writable fields and registration",
+        "Loader-owner effectiveOf mapping evidence",
+        "Explicit clear needs a confirmed null serializer",
+        "Atomic concurrent-write guarantee unverified"
+      ]
+    },
+    {
+      "subtype": "ORA_OFFICIAL_COMMUNITY",
+      "owner": "learning-catalog.manage-official-communities",
+      "rule_owner": "../ora-resource/ora_dependency_readiness.md",
+      "access_owner": "access-contract.json",
+      "source": "../../references/community-operation-contract.md",
+      "target_verified": false,
+      "operation": "catalog_links",
+      "resource_ancestry": "learningCommunities/communityLearningCatalogItems",
+      "source_methods": [
+        "POST",
+        "PATCH",
+        "DELETE"
+      ],
+      "identifier_kinds": [
+        "parent learningItemNumber",
+        "association child key"
+      ],
+      "field_mapping": {
+        "learning_reference": "learningItemId"
+      },
+      "implementation": "add_remove_adapter_only",
+      "source_support": "confirmed_in_inspected_source",
+      "route": "core.data-loader exact registered operation; named Direct REST exception only after loader-unavailable evidence",
+      "required_access": "Exact operation privilege and applicable item/manager scope; see access-contract.json",
+      "processing": "Parent then child verification; acceptance is not completion",
+      "verification": "Exact association/date effect and underlying learning preserved",
+      "remaining_gaps": [
+        "Use separate association_add/association_remove workflow; association field updates remain unimplemented",
+        "Live child mapping and operation-specific access acceptance"
+      ]
+    },
+    {
+      "subtype": "ORA_OFFICIAL_COMMUNITY",
+      "owner": "learning-catalog.manage-official-communities",
+      "rule_owner": "../ora-resource/ora_dependency_readiness.md",
+      "access_owner": "access-contract.json",
+      "source": "../../references/community-operation-contract.md",
+      "target_verified": false,
+      "operation": "manager_add",
+      "resource_ancestry": "learningCommunities/userAccess",
+      "source_methods": [
+        "POST"
+      ],
+      "identifier_kinds": [
+        "parent learningItemNumber",
+        "userAccessNumber"
+      ],
+      "field_mapping": {
+        "person": "userAccessPersonId",
+        "role": "userAccessType"
+      },
+      "implementation": "not_implemented",
+      "source_support": "confirmed_in_inspected_source",
+      "route": "core.data-loader exact registered operation; named Direct REST exception only after loader-unavailable evidence",
+      "required_access": "Exact operation privilege and applicable item/manager scope; see access-contract.json",
+      "processing": "Parent then child verification; acceptance is not completion",
+      "verification": "Separate active manager role and unchanged member roles",
+      "remaining_gaps": [
+        "Current target metadata, registration and operation access"
+      ]
+    },
+    {
+      "subtype": "ORA_OFFICIAL_COMMUNITY",
+      "owner": "learning-catalog.manage-official-communities",
+      "rule_owner": "../ora-resource/ora_dependency_readiness.md",
+      "access_owner": "access-contract.json",
+      "source": "../../references/community-operation-contract.md",
+      "target_verified": false,
+      "operation": "member_add",
+      "resource_ancestry": "learningCommunities/membershipCriteria",
+      "source_methods": [
+        "POST"
+      ],
+      "identifier_kinds": [
+        "parent learningItemNumber",
+        "membershipCriteriaId"
+      ],
+      "field_mapping": {
+        "method": "membershipCriteriaType",
+        "role": "membershipType"
+      },
+      "implementation": "not_implemented",
+      "source_support": "confirmed_in_inspected_source",
+      "route": "core.data-loader exact registered operation; named Direct REST exception only after loader-unavailable evidence",
+      "required_access": "Exact operation privilege and applicable item/manager scope; see access-contract.json",
+      "processing": "Parent then child verification; acceptance is not completion",
+      "verification": "Resolved person-level roles, not only criteria receipt",
+      "remaining_gaps": [
+        "Current target metadata, registration and operation access"
+      ]
+    },
+    {
+      "subtype": "ORA_OFFICIAL_COMMUNITY",
+      "owner": "learning-catalog.manage-official-communities",
+      "rule_owner": "../ora-resource/ora_dependency_readiness.md",
+      "access_owner": "access-contract.json",
+      "source": "../../references/community-operation-contract.md",
+      "target_verified": false,
+      "operation": "member_type",
+      "resource_ancestry": "learningCommunities/userAccess",
+      "source_methods": [
+        "PATCH"
+      ],
+      "identifier_kinds": [
+        "parent learningItemNumber",
+        "userAccessNumber"
+      ],
+      "field_mapping": {
+        "role": "userAccessType"
+      },
+      "implementation": "not_implemented",
+      "source_support": "row_transition_confirmed_target_method_required",
+      "route": "core.data-loader exact registered operation; named Direct REST exception only after loader-unavailable evidence",
+      "required_access": "Exact operation privilege and applicable item/manager scope; see access-contract.json",
+      "processing": "Parent then child verification; acceptance is not completion",
+      "verification": "Regular/required transition only; assignment impact",
+      "remaining_gaps": [
+        "Current target metadata, registration and operation access"
+      ]
+    },
+    {
+      "subtype": "ORA_OFFICIAL_COMMUNITY",
+      "owner": "learning-catalog.manage-official-communities",
+      "rule_owner": "../ora-resource/ora_dependency_readiness.md",
+      "access_owner": "access-contract.json",
+      "source": "../../references/community-operation-contract.md",
+      "target_verified": false,
+      "operation": "member_withdraw",
+      "resource_ancestry": "learningCommunities/userAccess",
+      "source_methods": [
+        "PATCH"
+      ],
+      "identifier_kinds": [
+        "parent learningItemNumber",
+        "userAccessNumber"
+      ],
+      "field_mapping": {
+        "status": "userAccessStatus"
+      },
+      "implementation": "not_implemented",
+      "source_support": "confirmed_in_inspected_source",
+      "route": "core.data-loader exact registered operation; named Direct REST exception only after loader-unavailable evidence",
+      "required_access": "Exact operation privilege and applicable item/manager scope; see access-contract.json",
+      "processing": "Parent then child verification; acceptance is not completion",
+      "verification": "Soft withdrawal, last manager and later exclusion",
+      "remaining_gaps": [
+        "Member/admin removal exclusion and target action mapping"
+      ]
+    },
+    {
+      "subtype": "ORA_OFFICIAL_COMMUNITY",
+      "owner": "learning-catalog.manage-official-communities",
+      "rule_owner": "../ora-resource/ora_dependency_readiness.md",
+      "access_owner": "access-contract.json",
+      "source": "../../references/community-operation-contract.md",
+      "target_verified": false,
+      "operation": "closed_request",
+      "resource_ancestry": "learningCommunities/userAccess",
+      "source_methods": [],
+      "identifier_kinds": [
+        "parent learningItemNumber",
+        "userAccessNumber"
+      ],
+      "field_mapping": {},
+      "implementation": "not_implemented",
+      "source_support": "design_supported_method_unresolved",
+      "route": "core.data-loader exact registered operation; named Direct REST exception only after loader-unavailable evidence",
+      "required_access": "Exact operation privilege and applicable item/manager scope; see access-contract.json",
+      "processing": "Parent then child verification; acceptance is not completion",
+      "verification": "Pending to approved/rejected state and correct counts",
+      "remaining_gaps": [
+        "Exact approval/rejection method and payload"
+      ]
+    },
+    {
+      "subtype": "ORA_OFFICIAL_COMMUNITY",
+      "owner": "learning-catalog.manage-official-communities",
+      "rule_owner": "../ora-resource/ora_dependency_readiness.md",
+      "access_owner": "access-contract.json",
+      "source": "../../references/community-operation-contract.md",
+      "target_verified": false,
+      "operation": "criteria_membership",
+      "resource_ancestry": "learningCommunities/membershipCriteria",
+      "source_methods": [
+        "POST",
+        "PATCH"
+      ],
+      "identifier_kinds": [
+        "parent learningItemNumber",
+        "membershipCriteriaId"
+      ],
+      "field_mapping": {
+        "role": "membershipType",
+        "evaluation": "processingRule",
+        "withdrawal": "withdrawOnProcessing",
+        "status": "membershipCriteriaStatus"
+      },
+      "implementation": "not_implemented",
+      "source_support": "confirmed_in_inspected_source",
+      "route": "core.data-loader exact registered operation; named Direct REST exception only after loader-unavailable evidence",
+      "required_access": "Exact operation privilege and applicable item/manager scope; see access-contract.json",
+      "processing": "Parent then child verification; acceptance is not completion",
+      "verification": "CSV/criteria expansion person outcomes",
+      "remaining_gaps": [
+        "Method-specific source resolution",
+        "CSV upload contract",
+        "Processing outcome route"
+      ]
+    },
+    {
+      "subtype": "ORA_OFFICIAL_COMMUNITY",
+      "owner": "learning-catalog.manage-official-communities",
+      "rule_owner": "../ora-resource/ora_dependency_readiness.md",
+      "access_owner": "access-contract.json",
+      "source": "../../references/community-operation-contract.md",
+      "target_verified": false,
+      "operation": "member_groups",
+      "resource_ancestry": "learningCommunities/memberGroup/membershipCriteria",
+      "source_methods": [],
+      "identifier_kinds": [
+        "parent learningItemNumber",
+        "assignmentProfileNumber",
+        "membershipCriteriaId"
+      ],
+      "field_mapping": {
+        "group_evaluation": "memberGroup.processingRule",
+        "group_withdrawal": "memberGroup.withdrawOnProcessing",
+        "group_status": "memberGroup.status"
+      },
+      "implementation": "not_implemented",
+      "source_support": "confirmed_in_inspected_source",
+      "route": "core.data-loader exact registered operation; named Direct REST exception only after loader-unavailable evidence",
+      "required_access": "Exact operation privilege and applicable item/manager scope; see access-contract.json",
+      "processing": "Parent then child verification; acceptance is not completion",
+      "verification": "Group plus legacy destinations and member deltas",
+      "remaining_gaps": [
+        "Group and nested criteria exact target methods",
+        "Explicit process action/receipt/status",
+        "Legacy and removed-member cases"
+      ]
+    },
+    {
+      "subtype": "ORA_OFFICIAL_COMMUNITY",
+      "owner": "learning-catalog.manage-official-communities",
+      "rule_owner": "../ora-resource/ora_dependency_readiness.md",
+      "access_owner": "access-contract.json",
+      "source": "../../references/community-operation-contract.md",
+      "target_verified": false,
+      "operation": "contributions",
+      "resource_ancestry": "learningCommunities",
+      "source_methods": [
+        "PATCH"
+      ],
+      "identifier_kinds": [
+        "parent learningItemNumber"
+      ],
+      "field_mapping": {
+        "enabled": "allowMemberUploads"
+      },
+      "implementation": "parent_setting_only",
+      "source_support": "confirmed_in_inspected_source",
+      "route": "core.data-loader exact registered operation; named Direct REST exception only after loader-unavailable evidence",
+      "required_access": "Exact operation privilege and applicable item/manager scope; see access-contract.json",
+      "processing": "Parent then child verification; acceptance is not completion",
+      "verification": "Parent value readback; learner behavior requires separate acceptance",
+      "remaining_gaps": [
+        "Current target metadata, registration and operation access"
+      ]
+    },
+    {
+      "subtype": "ORA_OFFICIAL_COMMUNITY",
+      "owner": "learning-catalog.manage-official-communities",
+      "rule_owner": "../ora-resource/ora_dependency_readiness.md",
+      "access_owner": "access-contract.json",
+      "source": "../../references/community-operation-contract.md",
+      "target_verified": false,
+      "operation": "additional_information",
+      "resource_ancestry": "learningCommunities/{returned_child}",
+      "source_methods": [],
+      "identifier_kinds": [
+        "returned parent and child keys"
+      ],
+      "field_mapping": {},
+      "implementation": "not_implemented",
+      "source_support": "mixed_source_support_per_child",
+      "route": "core.data-loader exact registered operation; named Direct REST exception only after loader-unavailable evidence",
+      "required_access": "Exact operation privilege and applicable item/manager scope; see access-contract.json",
+      "processing": "Parent then child verification; acceptance is not completion",
+      "verification": "Independent media/material/translation/DFF/forum/skill outcomes",
+      "remaining_gaps": [
+        "Per-child field and method mapping",
+        "Upload processing",
+        "Active skills/qualification authority"
+      ]
+    },
+    {
+      "subtype": "ORA_OFFICIAL_COMMUNITY",
+      "owner": "learning-catalog.manage-official-communities",
+      "rule_owner": "../ora-resource/ora_dependency_readiness.md",
+      "access_owner": "access-contract.json",
+      "source": "../../references/community-operation-contract.md",
+      "target_verified": false,
+      "operation": "assignments",
+      "resource_ancestry": "learningAssignmentProfiles",
+      "source_methods": [],
+      "identifier_kinds": [
+        "community learningItemId",
+        "assignment profile identity"
+      ],
+      "field_mapping": {},
+      "implementation": "not_implemented",
+      "source_support": "design_candidate_only",
+      "route": "core.data-loader exact registered operation; named Direct REST exception only after loader-unavailable evidence",
+      "required_access": "Exact operation privilege and applicable item/manager scope; see access-contract.json",
+      "processing": "Parent then child verification; acceptance is not completion",
+      "verification": "Attribution and terminal required-member outcomes",
+      "remaining_gaps": [
+        "Owning service create/edit/cancel contracts",
+        "Process/log/readback"
+      ]
+    },
+    {
+      "subtype": "ORA_OFFICIAL_COMMUNITY",
+      "owner": "learning-catalog.manage-official-communities",
+      "rule_owner": "../ora-resource/ora_dependency_readiness.md",
+      "access_owner": "access-contract.json",
+      "source": "../../references/community-operation-contract.md",
+      "target_verified": false,
+      "operation": "ratings",
+      "resource_ancestry": "learnerLearningCatalogItems/learningItemRatingDetails",
+      "source_methods": [],
+      "identifier_kinds": [
+        "learning item identity",
+        "rating key"
+      ],
+      "field_mapping": {},
+      "implementation": "not_implemented",
+      "source_support": "design_candidate_only",
+      "route": "core.data-loader exact registered operation; named Direct REST exception only after loader-unavailable evidence",
+      "required_access": "Exact operation privilege and applicable item/manager scope; see access-contract.json",
+      "processing": "Parent then child verification; acceptance is not completion",
+      "verification": "Exact permitted rating/comment outcome",
+      "remaining_gaps": [
+        "Authoritative moderation route; community rating child DELETE is disabled"
+      ]
+    },
+    {
+      "subtype": "ORA_OFFICIAL_COMMUNITY",
+      "owner": "learning-catalog.manage-official-communities",
+      "rule_owner": "../ora-resource/ora_dependency_readiness.md",
+      "access_owner": "access-contract.json",
+      "source": "../../references/community-operation-contract.md",
+      "target_verified": false,
+      "operation": "counts_export",
+      "resource_ancestry": "learningCommunities/userAccess",
+      "source_methods": [
+        "GET"
+      ],
+      "identifier_kinds": [
+        "parent learningItemNumber",
+        "userAccessNumber"
+      ],
+      "field_mapping": {},
+      "implementation": "not_implemented",
+      "source_support": "confirmed_in_inspected_source",
+      "route": "core.data-loader exact registered operation; named Direct REST exception only after loader-unavailable evidence",
+      "required_access": "Exact operation privilege and applicable item/manager scope; see access-contract.json",
+      "processing": "Parent then child verification; acceptance is not completion",
+      "verification": "Complete active roles, separate pending and cap disclosure",
+      "remaining_gaps": [
+        "Current target metadata, registration and operation access"
+      ]
+    },
+    {
+      "operation": "association_add",
+      "subtype": "ORA_OFFICIAL_COMMUNITY",
+      "owner": "learning-catalog.manage-official-communities",
+      "resource_ancestry": "learningCommunities/communityLearningCatalogItems",
+      "implementation": "implemented_gated_adapter",
+      "route": "../../scripts/community_association_workflow.py",
+      "contract": "../../references/association-workflow.md",
+      "target_verified": false,
+      "source_methods": [
+        "POST"
+      ],
+      "execution_authorized": false
+    },
+    {
+      "operation": "association_remove",
+      "subtype": "ORA_OFFICIAL_COMMUNITY",
+      "owner": "learning-catalog.manage-official-communities",
+      "resource_ancestry": "learningCommunities/communityLearningCatalogItems",
+      "implementation": "implemented_gated_adapter",
+      "route": "../../scripts/community_association_workflow.py",
+      "contract": "../../references/association-workflow.md",
+      "target_verified": false,
+      "source_methods": [
+        "DELETE"
+      ],
+      "execution_authorized": false
+    },
+    {
+      "subtype": "ORA_OFFICIAL_COMMUNITY",
+      "owner": "learning-catalog.manage-official-communities",
+      "rule_owner": "../ora-resource/ora_dependency_readiness.md",
+      "access_owner": "access-contract.json",
+      "source": "../../references/combined-community-create-contract.md",
+      "target_verified": false,
+      "operation": "create_with_associations",
+      "resource_ancestry": "learningCommunities/communityLearningCatalogItems",
+      "source_methods": [
+        "POST"
+      ],
+      "identifier_kinds": [
+        "Explicit new parent learningItemNumber",
+        "Existing target learningItemNumber or learningItemId",
+        "Persisted loader-only TopicImportKey for fusion_generated mode"
+      ],
+      "field_mapping": {
+        "parent.number": "learningCommunities.learningItemNumber (LOCAL)",
+        "child.parent": "communityLearningCatalogItems.learningItemNumber (PARENT)",
+        "child.target": "communityLearningCatalogItems.learningItemId",
+        "parent.import_key": "Registered TopicImportKey in root and child; excluded from business REST payload"
+      },
+      "implementation": "implemented_preparation_adapter",
+      "source_support": "confirmed_in_inspected_source",
+      "route": "core.data-loader one immutable parent-and-child archive",
+      "required_access": "Existing parent creation access plus source-backed nested child create behavior; no fabricated existing-parent manager evidence",
+      "processing": "One core Data Loader request containing nested parent POST and child associations; partial outcomes preserved",
+      "verification": "Exact approved parent number, subtype, settings, creator-manager, complete child collection and target survival",
+      "remaining_gaps": [
+        "Fresh generated-mode registration and template verification",
+        "Authoritative load-to-identity correlation is not asserted by candidate state reconciliation",
+        "Approved generated-mode live acceptance for this subtype and target owner"
+      ],
+      "number_modes": {
+        "explicit": "Existing parent.number route preserved",
+        "fusion_generated": "Initialization, scoped mapping checks, baseline, immutable preview and candidate state reconciliation; core owns exact approval and execution"
+      },
+      "verification_by_mode": {
+        "explicit": "Exact approved parent number with independent state verification",
+        "fusion_generated": "Unique new exact-title/subtype candidate followed by exact identity, fields, manager and graph verification; creation correlation remains unverified"
+      }
+    }
+  ]
+}

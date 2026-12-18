@@ -1,0 +1,10 @@
+{
+  "job_definition_id": "JobDefinition://oracle/apps/ess/financials/commonModules/workflow/setup/CreateWorkflowRules",
+  "application": "FscmEss",
+  "product": "FUN",
+  "parameters": [
+    {"input": "UploadID", "name": "submit.argument1", "paramType": "STRING"},
+    {"input": "WorkflowID", "name": "submit.argument2", "paramType": "STRING"},
+    {"input": "Comments", "name": "submit.argument3", "paramType": "STRING"}
+  ]
+}

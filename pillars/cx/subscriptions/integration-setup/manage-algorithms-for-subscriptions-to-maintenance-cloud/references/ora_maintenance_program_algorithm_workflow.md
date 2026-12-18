@@ -66,6 +66,8 @@ The only permitted live REST describe paths for this workflow are:
 
 Describe is used only to get variable names, data types, and candidate source evidence. Do not use general GET, POST, PUT, PATCH, DELETE, import, publish, or scheduled-process calls in these advisory skills.
 
+Algorithms delegates live discovery to the Service Mappings companion's [conditional describe contract](../../manage-service-mappings-for-subscriptions-to-maintenance-cloud/ora-resource/ora_reference_lookups.md#conditional-source-discovery). That companion alone selects the optional core REST/authentication step, after local evidence analysis and environment/privilege preflight. Products and coveredLevels are the only permitted operations. Reuse its returned evidence without repeating discovery; sufficient current XML or explicitly accepted named assumptions keep Groovy authoring local.
+
 ## Groovy Drafting
 
 Draft Groovy only after the mandatory XML inputs pass preflight and every source value is either exposed, confirmed from companion source resolution, or explicitly marked as a named assumption.

@@ -5,11 +5,11 @@ because another consumer does not need that component.
 
 | Consumer | Model requirements owned here | Downstream setup not owned here | Required handoff |
 |---|---|---|---|
-| Profile Management | Header, ordered levels when the content section requires them, descriptions, dates, translations | Profile type, content section, Talent Rating template, person or model-profile association | Intended profile/content usage, saved model identity, association owner, tests and open decisions |
+| Profile Management | Header, ordered levels when the content section requires them, descriptions, dates, translations | Profile type, content section, Talent Rating template, person or model-profile association | Intended profile/content usage, saved model identity, association owner, checks and open decisions |
 | Performance Management | Whole-number numeric levels with highest number best; review points and contiguous ranges for average, sum, or band calculations; precision and rounding requirements | Performance template section, calculation configuration, and Target Ratings Distribution | Rating use, method, precision, rounding, mapping, section/template owner, target-distribution requirements and tests |
 | Talent Review and Succession | Rating categories and any explicitly required potential-assessment review points | Talent Review template, meeting, succession plan, or XY box-chart setup | Category-to-level mapping, analytic/box-chart purpose, owning skill and tests |
 | Compensation | Direct per-level distribution minimum and maximum plus distribution threshold | Compensation plan or worksheet configuration | Direct distribution values, threshold, plan owner and validation expectations |
-| Skills Center | Numeric levels with strictly increasing whole numbers, highest number best, and values within 1 through 9 | Skill content section and Skills Center associations | Ordered level IDs/values, content-section owner, dependency warning and tests |
+| Skills Center | Numeric levels with strictly increasing whole numbers, highest number best, and values within 1 through 9 | Skill content section and Skills Center associations | Ordered level IDs/values, content-section owner, dependency warning and verification checks |
 
 ## Cross-Consumer Rules
 
@@ -46,5 +46,5 @@ Produce one handoff per selected consumer containing: request and environment;
 approved model code/name and saved identifier when safely exposable; intended
 usage; required downstream association; downstream-owned configuration;
 calculation or target-distribution requirements; prerequisites; owning skill or
-team; acceptance tests; open decisions; and read-back evidence. A handoff is not
+team; acceptance checks; open decisions; and read-back evidence. A handoff is not
 authorization to perform the downstream configuration.

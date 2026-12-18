@@ -49,6 +49,7 @@ OAUTH_TOKEN_PATH = "/oauth2/v1/token"
 OAUTH_SERVICE_CONFIG = {
     "standard": ("restBaseUrl", "scope", "auto"),
     "boss": ("restBaseUrl", "boss_scope", "auto"),
+    "erp": ("restBaseUrl", "erp_scope", "auto"),
     "fusion-common": ("restBaseUrl", "fusion_common_scope", "auto"),
     "field-service": ("fs_restBaseUrl", "fs_scope", "auto"),
     "cdp": ("cdp_restBaseUrl", "cdp_scope", "auto"),

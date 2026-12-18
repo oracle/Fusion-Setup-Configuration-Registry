@@ -1,5 +1,7 @@
 # Repeating Time Periods Input Validation
 
+Source: user-provided authoring instruction, 19 October 2026: pass null when explicitly clearing or removing a field value. This changes field-value semantics only; existing operation scope and execution routes remain authoritative.
+
 ## Source Basis
 
 - Repeating Time Period UI Skeleton, developer-provided text file, used only for UI fields, allowed choices, and conditional requirements.
@@ -28,6 +30,7 @@
 
 | Check | What Happens | Applies When | Resolver |
 |---|---|---|---|
+| DAT clear marker route boundary | The user-supplied #NULL string contract applies only to Data Loader DAT fields. This task uses FSM: do not insert #NULL into FSM CSV fields or infer that FSM accepts it. Preserve explicit clear intent and use only the selected provider's documented clearing contract; stop if that contract is unavailable. This does not authorize switching execution routes or relaxing field restrictions. | An existing field is explicitly cleared or removed | |
 | Name is blank | Reject the request because Name is required | Create, or Edit when New Name is supplied |  |
 | Derived create PeriodCd already exists in the fresh same-task export | Reject the request; duplicate PeriodCd values are not allowed | Create | verify_repeating_time_periods_fsm_export |
 | Current Name is blank | Reject the request | Edit | verify_repeating_time_periods_fsm_export |
@@ -62,9 +65,13 @@
 | Sample Start Date is supplied | Store it in the FSM CSV ReferenceDate field | Create FSM package |  |
 | PeriodStartDate is supplied | Do not collect or retain it as a create input; populate the parent CSV PeriodStartDate field blank | Create FSM package for every Period Type |  |
 | Start Day is supplied as independent input | Do not validate it as an independent user input; it is populated from Sample Start Date | Create; Period Type is Weekly |  |
+| Explicit clear or remove-value intent | Normalize an explicit request to clear or remove a field value to an explicit null for that named field. Retain the field in the requested change set and pass null to the existing execution-provider handoff; do not omit it or replace it with an empty string, a default, false, zero, or the text null. A blank cell alone is not clear intent. Preserve the distinction between an omitted field, explicit null, empty text, an empty selection, false, and zero. | An existing field value is explicitly cleared or removed | |
+| Required and read-only field clearing | Validate explicit null against the same field's existing required, conditional-required, type, and editability checks. Reject clearing a required or read-only field or an out-of-scope edit; this contract does not make a protected field optional or editable. | An explicit null is requested | |
+| Omitted update field | Retain the current value when a field is omitted from the requested update; never infer null from omission, a missing readback attribute, or a blank source cell without explicit clear intent. | An existing record is updated | |
+| Field clear versus record removal | Treat removal of a field value as null. Treat deletion of a parent, child row, or membership as a distinct operation subject to the task's existing delete and relationship rules; do not encode a record deletion as null. Preserve separately documented empty-selection behavior. | A request uses clear, remove, delete, or an empty selection | |
 
 ## Task Nodes
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When | Resolver |
 |---|---|---|---|---|---|---|---|---|
-| RTP.VALIDATE_INPUT | decision | 10 | validate_input | valid->RTP.APPLY_DEFAULTS;invalid->RTP.BLOCKED | none | stop | Validate a requested Repeating Time Periods configuration against the supplied UI skeleton |  |
+| RTP.VALIDATE_INPUT | decision | 10 | validate_input | valid->RTP.APPLY_DEFAULTS;invalid->RTP.FETCH_LOAD_DIAGNOSTICS | none | stop | Validate a requested Repeating Time Periods configuration against the supplied UI skeleton |  |

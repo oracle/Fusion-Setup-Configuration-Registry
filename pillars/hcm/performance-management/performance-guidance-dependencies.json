@@ -1,0 +1,423 @@
+{
+  "nodes": [
+    {
+      "id": "hcm.performance-management.performance-document-type",
+      "label": "Performance Document Type Setup Skill",
+      "type": "skill",
+      "taskCallSequenceStatus": "complete",
+      "taskCallSequence": [
+        {
+          "callOrder": 1,
+          "id": "task:HRA_MANAGE_DOCUMENT_TYPES",
+          "label": "Performance Document Types",
+          "type": "fsm-task",
+          "displaySequence": "39",
+          "dependsOn": [],
+          "sequenceStatus": "catalog-first"
+        }
+      ],
+      "unsequencedTaskIds": [],
+      "children": [
+        {
+          "id": "task:HRA_MANAGE_DOCUMENT_TYPES",
+          "label": "Performance Document Types",
+          "type": "fsm-task",
+          "taskCode": "HRA_MANAGE_DOCUMENT_TYPES",
+          "fsmMatchStatus": "matched",
+          "dependsOn": [],
+          "dependencySource": "offering-functional-area-task-catalog",
+          "sequenceStatus": "catalog-first",
+          "displaySequence": "39",
+          "selectedSequenceContext": {
+            "offeringCode": "ORA_PERFORMANCE_MANAGEMENT",
+            "offeringName": "Performance Management",
+            "functionalAreaCode": "ORA_PERFORMANCE_DOCUMENT_TYPE",
+            "functionalAreaName": "Performance Document Type",
+            "displaySequence": "39",
+            "taskListItemShortName": "Performance Document Type Task List"
+          },
+          "catalogOccurrences": [
+            {
+              "offeringCode": "ORA_PERFORMANCE_MANAGEMENT",
+              "offeringName": "Performance Management",
+              "functionalAreaCode": "ORA_PERFORMANCE_DOCUMENT_TYPE",
+              "functionalAreaName": "Performance Document Type",
+              "displaySequence": "39",
+              "taskListItemShortName": "Performance Document Type Task List"
+            },
+            {
+              "offeringCode": "ORA_GOAL_MANAGEMENT",
+              "offeringName": "Goal Management",
+              "functionalAreaCode": "ORA_GOAL_MANAGEMENT_PERFORMANCE_DOCUMENT_TYPE",
+              "functionalAreaName": "Goal Management Performance Document Type",
+              "displaySequence": "28",
+              "taskListItemShortName": "Goal Management Performance Document Type Task List"
+            }
+          ],
+          "displaySequenceCandidates": [
+            "39",
+            "28"
+          ],
+          "callOrder": 1,
+          "displaySequenceTie": false,
+          "dependencySkills": []
+        }
+      ],
+      "dependencyProvenance": {
+        "source": "2026-10-23 user-requested PMDOC dependency update",
+        "catalog": "knowledge/setup-task-catalog/effective/setupTasksAll.json",
+        "catalogSha256": "aef8fbfaa8cfd9c73560469288f31e346a7e40a30cd29f18a58737ae8c2cd493",
+        "hierarchy": "knowledge/setup-task-catalog/effective/offering-functional-area-task-catalog.json",
+        "hierarchySha256": "5dc8f3be2200b0192a583c8d9f4821b62daa0d60f57cfdd7f39b9a13a216dabe",
+        "conditionAuthority": "pillars/hcm/performance-management/performance-guidance-dependencies.md",
+        "semantics": "Ordering between already-selected owner tasks only; no feature selection, setup creation, profile enablement or reference-readiness proof."
+      }
+    },
+    {
+      "id": "hcm.performance-management.performance-process-flow",
+      "label": "Performance Process Flow Setup Skill",
+      "type": "skill",
+      "taskCallSequenceStatus": "complete",
+      "taskCallSequence": [
+        {
+          "callOrder": 1,
+          "id": "task:HRA_MANAGE_PROCESS_FLOW_DEFINITIONS",
+          "label": "Performance Process Flows",
+          "type": "fsm-task",
+          "displaySequence": "40",
+          "dependsOn": [
+            "task:CUSTOM_CONFIGURE_RULES",
+            "task:CUSTOM_CONFIGURE_TASK",
+            "task:CMP_MANAGE_COMPENSATION_PLANS"
+          ],
+          "sequenceStatus": "catalog-first"
+        }
+      ],
+      "unsequencedTaskIds": [],
+      "children": [
+        {
+          "id": "task:HRA_MANAGE_PROCESS_FLOW_DEFINITIONS",
+          "label": "Performance Process Flows",
+          "type": "fsm-task",
+          "taskCode": "HRA_MANAGE_PROCESS_FLOW_DEFINITIONS",
+          "fsmMatchStatus": "matched",
+          "dependsOn": [
+            "task:CUSTOM_CONFIGURE_RULES",
+            "task:CUSTOM_CONFIGURE_TASK",
+            "task:CMP_MANAGE_COMPENSATION_PLANS"
+          ],
+          "dependencySource": "performance-guidance-dependencies; catalog identity and sequence from offering-functional-area-task-catalog",
+          "sequenceStatus": "catalog-first",
+          "displaySequence": "40",
+          "selectedSequenceContext": {
+            "offeringCode": "ORA_PERFORMANCE_MANAGEMENT",
+            "offeringName": "Performance Management",
+            "functionalAreaCode": "ORA_PERFORMANCE_PROCESS_FLOW",
+            "functionalAreaName": "Performance Process Flow",
+            "displaySequence": "40",
+            "taskListItemShortName": "Performance Process Flow Task List"
+          },
+          "catalogOccurrences": [
+            {
+              "offeringCode": "ORA_PERFORMANCE_MANAGEMENT",
+              "offeringName": "Performance Management",
+              "functionalAreaCode": "ORA_PERFORMANCE_PROCESS_FLOW",
+              "functionalAreaName": "Performance Process Flow",
+              "displaySequence": "40",
+              "taskListItemShortName": "Performance Process Flow Task List"
+            }
+          ],
+          "displaySequenceCandidates": [
+            "40"
+          ],
+          "callOrder": 1,
+          "displaySequenceTie": false,
+          "dependencySkills": []
+        }
+      ],
+      "dependencyProvenance": {
+        "source": "2026-10-23 user-requested PMDOC dependency update",
+        "catalog": "knowledge/setup-task-catalog/effective/setupTasksAll.json",
+        "catalogSha256": "aef8fbfaa8cfd9c73560469288f31e346a7e40a30cd29f18a58737ae8c2cd493",
+        "hierarchy": "knowledge/setup-task-catalog/effective/offering-functional-area-task-catalog.json",
+        "hierarchySha256": "5dc8f3be2200b0192a583c8d9f4821b62daa0d60f57cfdd7f39b9a13a216dabe",
+        "conditionAuthority": "pillars/hcm/performance-management/performance-guidance-dependencies.md",
+        "semantics": "Ordering between already-selected owner tasks only; no feature selection, setup creation, profile enablement or reference-readiness proof."
+      }
+    },
+    {
+      "id": "hcm.performance-management.performance-role",
+      "label": "Performance Role Setup Skill",
+      "type": "skill",
+      "taskCallSequenceStatus": "complete",
+      "taskCallSequence": [
+        {
+          "callOrder": 1,
+          "id": "task:HRA_MANAGE_PERFORMANCE_ROLES",
+          "label": "Performance Roles",
+          "type": "fsm-task",
+          "displaySequence": "38",
+          "dependsOn": [],
+          "sequenceStatus": "catalog-first"
+        }
+      ],
+      "unsequencedTaskIds": [],
+      "children": [
+        {
+          "id": "task:HRA_MANAGE_PERFORMANCE_ROLES",
+          "label": "Performance Roles",
+          "type": "fsm-task",
+          "taskCode": "HRA_MANAGE_PERFORMANCE_ROLES",
+          "fsmMatchStatus": "matched",
+          "dependsOn": [],
+          "dependencySource": "offering-functional-area-task-catalog",
+          "sequenceStatus": "catalog-first",
+          "displaySequence": "38",
+          "selectedSequenceContext": {
+            "offeringCode": "ORA_PERFORMANCE_MANAGEMENT",
+            "offeringName": "Performance Management",
+            "functionalAreaCode": "ORA_PERFORMANCE_ROLE",
+            "functionalAreaName": "Performance Role",
+            "displaySequence": "38",
+            "taskListItemShortName": "Performance Role Task List"
+          },
+          "catalogOccurrences": [
+            {
+              "offeringCode": "ORA_PERFORMANCE_MANAGEMENT",
+              "offeringName": "Performance Management",
+              "functionalAreaCode": "ORA_PERFORMANCE_ROLE",
+              "functionalAreaName": "Performance Role",
+              "displaySequence": "38",
+              "taskListItemShortName": "Performance Role Task List"
+            }
+          ],
+          "displaySequenceCandidates": [
+            "38"
+          ],
+          "callOrder": 1,
+          "displaySequenceTie": false,
+          "dependencySkills": []
+        }
+      ],
+      "dependencyProvenance": {
+        "source": "2026-10-23 user-requested PMDOC dependency update",
+        "catalog": "knowledge/setup-task-catalog/effective/setupTasksAll.json",
+        "catalogSha256": "aef8fbfaa8cfd9c73560469288f31e346a7e40a30cd29f18a58737ae8c2cd493",
+        "hierarchy": "knowledge/setup-task-catalog/effective/offering-functional-area-task-catalog.json",
+        "hierarchySha256": "5dc8f3be2200b0192a583c8d9f4821b62daa0d60f57cfdd7f39b9a13a216dabe",
+        "conditionAuthority": "pillars/hcm/performance-management/performance-guidance-dependencies.md",
+        "semantics": "Ordering between already-selected owner tasks only; no feature selection, setup creation, profile enablement or reference-readiness proof."
+      }
+    },
+    {
+      "id": "hcm.performance-management.performance-template",
+      "label": "Performance Template Setup Skill",
+      "type": "skill",
+      "taskCallSequenceStatus": "partial",
+      "taskCallSequence": [
+        {
+          "callOrder": 1,
+          "id": "task:HRA_MANAGE_PERFORMANCE_TEMPLATES",
+          "label": "Performance Templates",
+          "type": "fsm-task",
+          "displaySequence": "43",
+          "dependsOn": [
+            "task:HRA_MANAGE_DOCUMENT_TYPES",
+            "task:HRA_MANAGE_PROCESS_FLOW_DEFINITIONS",
+            "task:HRA_MANAGE_SECTIONS",
+            "task:HRA_MANAGE_PERFORMANCE_ROLES",
+            "task:ORA_HRG_MANAGE_REVIEW_PERIODS",
+            "task:HRG_MANAGE_GOAL_PLANS",
+            "task:HRT_MANAGE_PROFILE_RATING_MODELS",
+            "task:BEN_MANAGE_ELIGIBILITY_PROFILES",
+            "task:HRT_MANAGE_QUESTIONNAIRES",
+            "task:CUSTOM_CONFIGURE_RULES",
+            "task:CUSTOM_CONFIGURE_TASK",
+            "task:CMP_MANAGE_COMPENSATION_PLANS"
+          ],
+          "sequenceStatus": "catalog-first"
+        }
+      ],
+      "unsequencedTaskIds": [
+        "operation-object:eligibility-batch-process"
+      ],
+      "children": [
+        {
+          "id": "task:HRA_MANAGE_PERFORMANCE_TEMPLATES",
+          "label": "Performance Templates",
+          "type": "fsm-task",
+          "taskCode": "HRA_MANAGE_PERFORMANCE_TEMPLATES",
+          "fsmMatchStatus": "matched",
+          "dependsOn": [
+            "task:HRA_MANAGE_DOCUMENT_TYPES",
+            "task:HRA_MANAGE_PROCESS_FLOW_DEFINITIONS",
+            "task:HRA_MANAGE_SECTIONS",
+            "task:HRA_MANAGE_PERFORMANCE_ROLES",
+            "task:ORA_HRG_MANAGE_REVIEW_PERIODS",
+            "task:HRG_MANAGE_GOAL_PLANS",
+            "task:HRT_MANAGE_PROFILE_RATING_MODELS",
+            "task:BEN_MANAGE_ELIGIBILITY_PROFILES",
+            "task:HRT_MANAGE_QUESTIONNAIRES",
+            "task:CUSTOM_CONFIGURE_RULES",
+            "task:CUSTOM_CONFIGURE_TASK",
+            "task:CMP_MANAGE_COMPENSATION_PLANS"
+          ],
+          "dependencySource": "performance-guidance-dependencies; catalog identity and sequence from offering-functional-area-task-catalog",
+          "sequenceStatus": "catalog-first",
+          "displaySequence": "43",
+          "selectedSequenceContext": {
+            "offeringCode": "ORA_PERFORMANCE_MANAGEMENT",
+            "offeringName": "Performance Management",
+            "functionalAreaCode": "ORA_PERFORMANCE_TEMPLATE",
+            "functionalAreaName": "Performance Template",
+            "displaySequence": "43",
+            "taskListItemShortName": "Performance Template Task List"
+          },
+          "catalogOccurrences": [
+            {
+              "offeringCode": "ORA_PERFORMANCE_MANAGEMENT",
+              "offeringName": "Performance Management",
+              "functionalAreaCode": "ORA_PERFORMANCE_TEMPLATE",
+              "functionalAreaName": "Performance Template",
+              "displaySequence": "43",
+              "taskListItemShortName": "Performance Template Task List"
+            }
+          ],
+          "displaySequenceCandidates": [
+            "43"
+          ],
+          "callOrder": 1,
+          "displaySequenceTie": false,
+          "dependencySkills": [
+            "hcm.benefits-configuration.benefits-eligibility",
+            "hcm.global-payroll.payroll-tools-skill",
+            "hcm.goal-management.performance-library-goals",
+            "hcm.goal-management.review-period",
+            "hcm.hcm-tool.alert",
+            "hcm.hcm-tool.approval-rules-skill",
+            "hcm.hcm-tool.approval-task-skill",
+            "hcm.hcm-tool.profile-management-content-library-configuration-skill",
+            "hcm.hcm-tool.profile-management-data-load-migration-and-maintenance-skill",
+            "hcm.hcm-tool.profile-rating-model-configuration-skill",
+            "hcm.hcm-tool.profile-types-and-content-section-configuration-skill",
+            "hcm.hcm-tool.questionnaire",
+            "hcm.hcm-tool.talent-profile-notifications-and-alerts-configuration-skill",
+            "hcm.performance-management.performance-document-type",
+            "hcm.performance-management.performance-process-flow",
+            "hcm.performance-management.performance-role",
+            "hcm.performance-management.performance-template-section"
+          ]
+        },
+        {
+          "id": "operation-object:eligibility-batch-process",
+          "label": "Eligibility Batch Process",
+          "type": "operation-object",
+          "dependsOn": "missing",
+          "dependencySkills": [
+            "hcm.benefits-configuration.benefits-eligibility",
+            "hcm.global-payroll.payroll-tools-skill",
+            "hcm.goal-management.performance-library-goals",
+            "hcm.goal-management.review-period",
+            "hcm.hcm-tool.alert",
+            "hcm.hcm-tool.approval-rules-skill",
+            "hcm.hcm-tool.approval-task-skill",
+            "hcm.hcm-tool.profile-management-content-library-configuration-skill",
+            "hcm.hcm-tool.profile-management-data-load-migration-and-maintenance-skill",
+            "hcm.hcm-tool.profile-rating-model-configuration-skill",
+            "hcm.hcm-tool.profile-types-and-content-section-configuration-skill",
+            "hcm.hcm-tool.questionnaire",
+            "hcm.hcm-tool.talent-profile-notifications-and-alerts-configuration-skill",
+            "hcm.performance-management.performance-document-type",
+            "hcm.performance-management.performance-process-flow",
+            "hcm.performance-management.performance-role",
+            "hcm.performance-management.performance-template-section"
+          ]
+        }
+      ],
+      "dependencyProvenance": {
+        "source": "2026-10-23 user-requested PMDOC dependency update",
+        "catalog": "knowledge/setup-task-catalog/effective/setupTasksAll.json",
+        "catalogSha256": "aef8fbfaa8cfd9c73560469288f31e346a7e40a30cd29f18a58737ae8c2cd493",
+        "hierarchy": "knowledge/setup-task-catalog/effective/offering-functional-area-task-catalog.json",
+        "hierarchySha256": "5dc8f3be2200b0192a583c8d9f4821b62daa0d60f57cfdd7f39b9a13a216dabe",
+        "conditionAuthority": "pillars/hcm/performance-management/performance-guidance-dependencies.md",
+        "semantics": "Ordering between already-selected owner tasks only; no feature selection, setup creation, profile enablement or reference-readiness proof."
+      }
+    },
+    {
+      "id": "hcm.performance-management.performance-template-section",
+      "label": "Performance Template Section Setup Skill",
+      "type": "skill",
+      "taskCallSequenceStatus": "complete",
+      "taskCallSequence": [
+        {
+          "callOrder": 1,
+          "id": "task:HRA_MANAGE_SECTIONS",
+          "label": "Performance Template Sections",
+          "type": "fsm-task",
+          "displaySequence": "41",
+          "dependsOn": [
+            "task:HRT_MANAGE_PROFILE_RATING_MODELS"
+          ],
+          "sequenceStatus": "catalog-first"
+        }
+      ],
+      "unsequencedTaskIds": [],
+      "children": [
+        {
+          "id": "task:HRA_MANAGE_SECTIONS",
+          "label": "Performance Template Sections",
+          "type": "fsm-task",
+          "taskCode": "HRA_MANAGE_SECTIONS",
+          "fsmMatchStatus": "matched",
+          "dependsOn": [
+            "task:HRT_MANAGE_PROFILE_RATING_MODELS"
+          ],
+          "dependencySource": "performance-guidance-dependencies; catalog identity and sequence from offering-functional-area-task-catalog",
+          "sequenceStatus": "catalog-first",
+          "displaySequence": "41",
+          "selectedSequenceContext": {
+            "offeringCode": "ORA_PERFORMANCE_MANAGEMENT",
+            "offeringName": "Performance Management",
+            "functionalAreaCode": "ORA_PERFORMANCE_TEMPLATE_SECTION",
+            "functionalAreaName": "Performance Template Section",
+            "displaySequence": "41",
+            "taskListItemShortName": "Performance Template Section Task List"
+          },
+          "catalogOccurrences": [
+            {
+              "offeringCode": "ORA_PERFORMANCE_MANAGEMENT",
+              "offeringName": "Performance Management",
+              "functionalAreaCode": "ORA_PERFORMANCE_TEMPLATE_SECTION",
+              "functionalAreaName": "Performance Template Section",
+              "displaySequence": "41",
+              "taskListItemShortName": "Performance Template Section Task List"
+            }
+          ],
+          "displaySequenceCandidates": [
+            "41"
+          ],
+          "callOrder": 1,
+          "displaySequenceTie": false,
+          "dependencySkills": [
+            "hcm.goal-management.performance-library-goals",
+            "hcm.hcm-tool.profile-management-content-library-configuration-skill",
+            "hcm.hcm-tool.profile-management-data-load-migration-and-maintenance-skill",
+            "hcm.hcm-tool.profile-rating-model-configuration-skill",
+            "hcm.hcm-tool.profile-types-and-content-section-configuration-skill"
+          ]
+        }
+      ],
+      "dependencyProvenance": {
+        "source": "2026-10-23 user-requested PMDOC dependency update",
+        "catalog": "knowledge/setup-task-catalog/effective/setupTasksAll.json",
+        "catalogSha256": "aef8fbfaa8cfd9c73560469288f31e346a7e40a30cd29f18a58737ae8c2cd493",
+        "hierarchy": "knowledge/setup-task-catalog/effective/offering-functional-area-task-catalog.json",
+        "hierarchySha256": "5dc8f3be2200b0192a583c8d9f4821b62daa0d60f57cfdd7f39b9a13a216dabe",
+        "conditionAuthority": "pillars/hcm/performance-management/performance-guidance-dependencies.md",
+        "semantics": "Ordering between already-selected owner tasks only; no feature selection, setup creation, profile enablement or reference-readiness proof."
+      }
+    }
+  ],
+  "edges": []
+}

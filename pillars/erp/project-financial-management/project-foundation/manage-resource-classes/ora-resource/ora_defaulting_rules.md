@@ -10,9 +10,9 @@ A spread-curve change affects only the selected resource class. It does not rese
 | Spread, master and catalog | No automatic reference choice | New reference intent | No; never use the first LOV result | |
 | Project Unit and Expenditure Type | No business default | New expenditure-default row | No; both are required | |
 | Hidden fields | Preserve EnabledFlag, ObjectId, ObjectType, classifications and exported identity dates | Existing rows | No; hidden-field change is outside scope | inspect_resource_class_artifacts |
-| New selected-class child identity | Resolve both class IDs from existing selected parent; ClassificationCode/Name/EffectiveStartDate from same current organization identity | One additive seeded-class association | No caller IDs or date defaults; organization start differs from classification start | resolve_expenditure_association |
+| New selected-class child identity | Resolve both class IDs from the selected seeded class; ClassificationCode/Name/EffectiveStartDate from same current organization identity | One additive seeded-class association | No caller IDs or date defaults; organization start differs from classification start | resolve_expenditure_association |
 
-UI initialization of an individually missing seeded default uses corresponding class/object identity, ObjectType CLASS and EnabledFlag Y and commits immediately. It does not choose optional references. This is not an import default and does not authorize opening the UI or synthesizing missing rows. Existing ObjectId values must not be normalized to initialization values.
+For an unchanged seed omitted from a complete unfiltered data export, use the source seed values ObjectId 1, ObjectType CLASS, EnabledFlag Y and blank optional fields. A spread request uses its resolved curve. An expenditure association uses the target Name for PRORATED_EVEN to preserve the seed curve. Keep ObjectId and all unrequested fields on rows actually returned by the export.
 
 Additive unit/type business values are always explicit. The organization date is
 a resolved native identity mapping, not an invented association-start default.
@@ -32,4 +32,4 @@ resolver; preparation does not claim that deferred validation has passed.
 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
-| PJFRC.DEFAULTS | step | 50 | apply_default | applied->PJFRC.DESIGN;issues->PJFRC.ERROR | PJFRC.DEPENDENCIES | stop | Preserve existing values; additive seeded-class child uses resolved identity mappings only; infer no business reference or clock |
+| PJFRC.DEFAULTS | step | 50 | apply_default | applied->PJFRC.DESIGN;issues->PJFRC.ERROR | PJFRC.DEPENDENCIES | stop | Preserve exported values and use the documented defaults for omitted seeded parents; additive child uses resolved identity mappings only |

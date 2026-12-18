@@ -5,6 +5,12 @@ remain executable refusals. Default CLI behavior is a local readiness check.
 """
 from __future__ import annotations
 
+import sys as _learning_sys
+from pathlib import Path as _LearningPath
+_learning_sys.path.insert(0, str(_LearningPath(__file__).resolve().parents[3] / 'learning-management-common/scripts'))
+import learning_security
+
+
 import argparse
 import functools
 import importlib.util
@@ -14,9 +20,11 @@ import re
 import subprocess
 import sys
 import time
+import tempfile
 from urllib.parse import parse_qsl, urlsplit
 
 import cap_read
+import cap_environment
 import cap_write_contract
 
 SKILL = Path(__file__).resolve().parents[1]
@@ -51,9 +59,15 @@ def validate_read_request(request):
     if not isinstance(request, dict):
         raise ValueError("A read request object is required")
     allowed = {"mode", "name", "number", "expected_id", "host", "confirmed_host",
-               "environment", "method", "path", "headers"}
+               "environment", "method", "path", "headers", "token_cache", "include_set"}
     if set(request) - allowed:
         raise ValueError("Unsupported read input, changes, body or date")
+    if "token_cache" in request:
+        cache = request["token_cache"]
+        if not isinstance(cache, str) or not cache:
+            raise ValueError("Invalid shared OAuth cache selection")
+        module = shared_auth()
+        module.token_cache_path(learning_security.checked_properties(module.read_properties(REPO / "core/auth/fusionEnv.properties")), cache)
     host = request.get("host")
     parsed = urlsplit(host) if isinstance(host, str) else None
     if (not parsed or parsed.scheme != "https" or not parsed.hostname
@@ -63,8 +77,7 @@ def validate_read_request(request):
         raise ValueError("The read target must be the confirmed HTTPS origin")
     if request.get("method", "GET") != "GET":
         raise ValueError("CAP reads require GET")
-    if not isinstance(request.get("environment"), str) or not re.fullmatch(r"[A-Za-z0-9_.-]{1,80}", request["environment"]):
-        raise ValueError("Confirmed environment identity is required")
+    cap_environment.identity(request.get("environment"), host)
     if request.get("path", ROOT_PATH) not in (ROOT_PATH, ROOT_PATH + "/describe"):
         raise ValueError("Only declared CAP root collection and metadata paths")
     headers = request.get("headers", {})
@@ -78,6 +91,8 @@ def validate_read_request(request):
         if key == "Accept-Language" and not re.fullmatch(r"[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*", value):
             raise ValueError("Unsupported language")
     mode = request.get("mode")
+    if "include_set" in request and (type(request["include_set"]) is not bool or mode != "exact"):
+        raise ValueError("Set readback is an explicit exact-profile option")
     if mode == "list":
         if any(key in request for key in ("name", "number", "expected_id")):
             raise ValueError("Listing does not take a selector")
@@ -101,13 +116,13 @@ def validate_read_request(request):
 
 
 def shared_plan():
-    """Validate the selected CAP registry and its source rows locally."""
-    path = REPO / "pillars/hcm/learning-management/learning-management-common/scripts/rule_plan.py"
-    spec = importlib.util.spec_from_file_location("cap_upstream_planner", path)
+    """Validate the released task graph before an operation is considered ready."""
+    path = REPO / "pillars/hcm/learning-management/learning-management-common/scripts/rule_execution_plan.py"
+    spec = importlib.util.spec_from_file_location("cap_learning_rule_reader", path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     plan = module.build_plan(SKILL.parent, TASK)
-    if plan.get("validation", {}).get("status") != "ready" or plan["task"]["readiness"]["status"] != "ready":
+    if plan.get("validation", {}).get("status") != "ready":
         raise ValueError("CAP task graph is not ready")
     return plan
 
@@ -135,13 +150,14 @@ def shared_loader_metadata():
     return module
 
 
-def configured_context(request):
+def configured_context(request, *, properties=None):
     """Read shared configuration without exposing credentials or allowing overrides."""
     module = shared_auth()
-    props = module.read_properties(REPO / "core/auth/fusionEnv.properties")
+    props = learning_security.checked_properties(module.read_properties(Path(properties).resolve() if properties is not None else REPO / "core/auth/fusionEnv.properties"))
     configured = urlsplit(props.get("restBaseUrl", ""))
     origin = configured.scheme + "://" + configured.netloc
-    if (origin != request["host"] or props.get("environment") != request["environment"]):
+    if not cap_environment.same_target(props.get("environment"), origin,
+                                       request["environment"], request["host"]):
         raise ValueError("Request does not match the configured environment and standard REST origin")
     module.require_authorized_rest_url(props, request["host"] + ROOT_PATH)
     return {"host": origin, "environment": props["environment"]}
@@ -149,7 +165,7 @@ def configured_context(request):
 
 def readiness(operation, request=None):
     """Read input readiness never becomes Task Hook/write readiness."""
-    if operation not in {"retrieve", "list", "create", "inspect-write-contract", "inspect-profile", "inspect-update-contract"}:
+    if operation not in {"retrieve", "list", "create", "inspect-write-contract", "inspect-set-contract", "inspect-profile", "inspect-update-contract"}:
         return {"status": "unsupported", "operation": operation, "write_eligible": False,
                 "blockers": [WRITE_CONTRACTS.get(operation, "Unknown CAP operation"),
                              "No CAP write route is enabled"], "side_effects": []}
@@ -161,7 +177,7 @@ def readiness(operation, request=None):
         validate_read_request(request)
         if request["mode"] != "exact" or "number" not in request:
             raise ValueError("Profile inspection requires an exact number")
-    if operation == "inspect-write-contract":
+    if operation in {"inspect-write-contract", "inspect-set-contract"}:
         if (not isinstance(request, dict) or request.get("mode") != "contract"
                 or set(request) - {"mode", "environment", "host", "confirmed_host", "headers"}):
             raise ValueError("Contract inspection accepts only a confirmed target and read headers")
@@ -177,7 +193,7 @@ def readiness(operation, request=None):
         blockers.append("CAP-CREATE-EVIDENCE: current create contracts, grants and executable pillar validation are incomplete")
     return {"taskCode": CODE, "taskName": TASK, "operation": operation,
             "status": "unavailable" if blockers else "ready_for_read_preflight", "input_valid": operation != "create",
-            "validation_purpose": "write_contract_inspection_only" if operation == "inspect-write-contract" else "retrieval_only" if operation != "create" else "create_readiness",
+            "validation_purpose": "write_contract_inspection_only" if operation in {"inspect-write-contract", "inspect-set-contract"} else "retrieval_only" if operation != "create" else "create_readiness",
             "write_eligible": False, "live_available": not blockers, "blockers": blockers,
             "read_access_verified": False,
             "side_effects": [], "baseline": PINNED_UPSTREAM}
@@ -185,6 +201,21 @@ def readiness(operation, request=None):
 
 class SharedReadFailure(ValueError):
     """Sanitized shared-client failure; never reflect raw stdout/stderr."""
+
+    def __init__(self, message="Shared read failed", *, diagnostic=None):
+        super().__init__(message)
+        self.diagnostic = diagnostic or {"failure_class": "process failed"}
+
+
+def shared_failure_diagnostic(stderr, path):
+    """Extract only a numeric status and fixed categories, never response text."""
+    status = re.search(r"^Error: HTTP ([45][0-9]{2}) calling ", stderr or "", re.MULTILINE)
+    code = int(status.group(1)) if status else None
+    category = "auth/authz" if code in (401, 403) else "Fusion API" if code else "process failed"
+    if code is None and "CERTIFICATE_VERIFY_FAILED" in (stderr or ""):
+        category = "transport/environment"
+    return {"stage": "metadata_read" if path.endswith("/describe") else "collection_read",
+            "failure_class": category, "http_status": code}
 
 
 class ContractInspectionFailure(ValueError):
@@ -195,7 +226,7 @@ class ContractInspectionFailure(ValueError):
         self.facts = facts
 
 
-def shared_get(request, path, query, timeout):
+def shared_get(request, path, query, timeout, *, properties=None, token_cache=None):
     """Invoke the documented core CLI, not a CAP HTTP/auth implementation.
 
     A process deadline covers login, one core-owned refresh and the request.
@@ -204,27 +235,45 @@ def shared_get(request, path, query, timeout):
     """
     if timeout < 1:
         raise TimeoutError("CAP read deadline reached")
-    # Recheck identity for each subprocess; no alternate properties or services.
-    configured_context(request)
+    # Bind every paginated read to the caller's selected standard REST origin.
+    if properties is None:
+        configured_context(request)
+    else:
+        configured_context(request, properties=properties)
     command = [sys.executable, str(REPO / "core/fusion-api/rest-api-client/scripts/fusion_rest_client.py"),
                request["host"] + path, "--method", "GET", "--raw",
                "--timeout", str(max(1, int(min(45, timeout)))),
                "--callback-timeout", str(max(1, int(timeout)))]
+    if properties is not None:
+        command.extend(['--properties', str(Path(properties).resolve())])
+    if token_cache is not None:
+        command.extend(['--token-cache', str(token_cache) if str(token_cache) == 'auto' else str(Path(token_cache).resolve())])
+    elif "token_cache" in request:
+        command.extend(["--token-cache", request["token_cache"]])
     for key, value in query.items():
         command.extend(["--query", key + "=" + value])
     for key, value in {"REST-Framework-Version": "9", **request.get("headers", {})}.items():
         command.extend(["--header", key + "=" + value])
-    try:
-        completed = subprocess.run(command, cwd=REPO, capture_output=True,
-                                   text=True, timeout=timeout, check=False)
-    except subprocess.TimeoutExpired:
-        raise TimeoutError("Shared GET/authentication exceeded its deadline") from None
-    if completed.returncode != 0:
-        raise SharedReadFailure("Shared GET failed; use the declared shared authentication/read-access diagnostics")
-    try:
-        return json.loads(completed.stdout)
-    except (TypeError, ValueError):
-        raise SharedReadFailure("Shared client did not return a complete JSON response") from None
+    # Shared authentication prints status messages to stdout. Keep the response
+    # in a private, short-lived file using the existing Core output contract.
+    with tempfile.TemporaryDirectory(prefix="fscr-cap-read-") as directory:
+        response_path = Path(directory) / "response.json"
+        command.extend(["--output", str(response_path)])
+        try:
+            completed = subprocess.run(command, cwd=REPO, capture_output=True,
+                                       text=True, timeout=timeout, check=False)
+        except subprocess.TimeoutExpired:
+            raise TimeoutError("Shared GET/authentication exceeded its deadline") from None
+        if completed.returncode != 0:
+            raise SharedReadFailure("Shared GET failed; use the declared shared authentication/read-access diagnostics",
+                                    diagnostic=shared_failure_diagnostic(completed.stderr, path))
+        try:
+            return json.loads(response_path.read_text(encoding="utf-8"))
+        except (OSError, TypeError, ValueError):
+            raise SharedReadFailure("Shared client did not return a complete JSON response",
+                                    diagnostic={"stage": "metadata_read" if path.endswith("/describe") else "collection_read",
+                                                "failure_class": "process failed", "http_status": None,
+                                                "reason": "invalid_json_output"}) from None
 
 
 def inspect_write_contract(request):
@@ -315,12 +364,37 @@ def inspect_write_contract(request):
     return result
 
 
-def execute(operation, request=None):
+def execute(operation, request=None, *, properties=None, token_cache=None):
     """Declared read-only route. Invocation requires routed read authorization."""
+    if (properties is not None or token_cache is not None) and operation not in {'retrieve', 'list', 'inspect-set-contract'}:
+        raise ValueError('Selected authentication paths support CAP retrieve/list/Set inspection only')
     result = readiness(operation, request)
     if not result.get("live_available"):
         raise CapabilityUnavailable("; ".join(result["blockers"]))
-    configured_context(request)
+    if properties is None:
+        configured_context(request)
+    else:
+        configured_context(request, properties=properties)
+    def read(path, query, timeout):
+        if properties is None and token_cache is None:
+            return shared_get(request, path, query, timeout)
+        return shared_get(request, path, query, timeout, properties=properties, token_cache=token_cache)
+    if operation == "inspect-set-contract":
+        import cap_set_policy
+        from cap_create_handoff import source_fingerprint
+        def get(path, query=None, allow404=False):
+            try:
+                body = read(path, {k: str(v) for k, v in (query or {}).items()}, 60)
+                return {"httpStatus": 200, "body": body}
+            except SharedReadFailure as exc:
+                if allow404 and exc.diagnostic.get("http_status") == 404:
+                    return {"httpStatus": 404, "body": {}}
+                raise
+        return {"status": "observed", "write_eligible": False, "side_effects": [],
+                "check": cap_set_policy.observe(get,
+                    environment={"name": request["environment"], "host": request["host"]},
+                    fingerprint=source_fingerprint()),
+                "next_step": "Apply the observed Set policy to current create evidence; use the normal Core load preview."}
     if operation == "inspect-update-contract":
         from cap_update_inspection import inspect_update
         return inspect_update(request)
@@ -329,7 +403,7 @@ def execute(operation, request=None):
     if operation == "inspect-profile":
         from cap_profile_inspection import inspect_profile
         return inspect_profile(request)
-    description = cap_read.resource_description(shared_get(request, ROOT_PATH + "/describe", {}, 60),
+    description = cap_read.resource_description(read(ROOT_PATH + "/describe", {}, 60),
                                                 "learningCatalogProfiles")
     identity = ("learningCatalogProfileNumber",)
     fields = cap_read.validate_listing_metadata(description, identity, DISPLAY_FIELDS)
@@ -341,9 +415,14 @@ def execute(operation, request=None):
         if attribute.get("type") not in {"string", "integer", "number"}:
             raise cap_read.LookupContractError("Expected identity metadata is missing")
         fields.append("learningCatalogProfileId")
+    if request.get("include_set"):
+        attributes = [a for a in description["attributes"] if a.get("name") == "setId"]
+        if len(attributes) != 1 or attributes[0].get("type") not in {"string", "integer", "number"}:
+            raise cap_read.LookupContractError("Set readback metadata is unavailable")
+        fields.append("setId")
     query = {"onlyData": "true", "fields": ",".join(fields)}
     if operation == "list":
-        result = cap_read.collect_listing(lambda q, remaining: shared_get(request, ROOT_PATH, q, remaining),
+        result = cap_read.collect_listing(lambda q, remaining: read(ROOT_PATH, q, remaining),
                     query, identity_fields=identity, fields=fields)
     else:
         field = "name" if "name" in request else identity[0]
@@ -359,7 +438,7 @@ def execute(operation, request=None):
             remaining = 120 - (time.monotonic() - started)
             if remaining < 1:
                 raise TimeoutError("Exact lookup budget exhausted; uniqueness is not established")
-            page = shared_get(request, ROOT_PATH, q, remaining)
+            page = read(ROOT_PATH, q, remaining)
             if time.monotonic() - started >= 120:
                 raise TimeoutError("Exact lookup exceeded its total deadline")
             return page
@@ -376,8 +455,11 @@ def execute(operation, request=None):
                 raise cap_read.LookupContractError("Expected profile identity does not match")
         for row in result["matches"]:
             if any(f in row and row[f] is not None and not isinstance(row[f], str)
-                   for f in fields if f != "learningCatalogProfileId"):
+                   for f in fields if f not in {"learningCatalogProfileId", "setId"}):
                 raise cap_read.LookupContractError("Exact read field violates its declared text metadata")
+            if request.get("include_set"):
+                import cap_set_policy
+                row["setId"] = cap_set_policy.set_id(row.get("setId"))
         # Do not pass response extras/self URLs through to output or project logs.
         result["matches"] = [{f: row[f] for f in fields if f in row and f != "learningCatalogProfileId"}
                              for row in result["matches"]]
@@ -400,7 +482,7 @@ def execute(operation, request=None):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation", help="retrieve, list, inspect-profile, inspect-write-contract; raw writes remain unavailable")
+    parser.add_argument("operation", help="retrieve, list, inspect-profile, inspect-write-contract, inspect-set-contract; raw writes remain unavailable")
     parser.add_argument("--request-stdin", action="store_true")
     parser.add_argument("--execute-read", action="store_true", help="Run only an already-authorized routed read")
     args = parser.parse_args(argv)
@@ -410,6 +492,13 @@ def main(argv=None):
     except ContractInspectionFailure as error:
         result = {"status": "blocked", "write_eligible": False,
                   "message": str(error), "partial_facts": error.facts}
+    except SharedReadFailure as error:
+        result = {"status": "failed", "write_eligible": False,
+                  "message": "Shared CAP read failed. No write occurred.", "diagnostic": error.diagnostic}
+    except TimeoutError:
+        result = {"status": "failed", "write_eligible": False,
+                  "message": "Shared CAP read/authentication deadline exceeded. No write occurred.",
+                  "diagnostic": {"failure_class": "process timeout", "http_status": None}}
     except (ValueError, OSError):
         result = {"status": "failed", "write_eligible": False,
                   "message": "CAP request or shared read failed; review input, source readiness, configured target and declared shared diagnostics. No write occurred."}

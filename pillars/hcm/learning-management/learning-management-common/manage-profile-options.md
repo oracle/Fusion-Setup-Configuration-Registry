@@ -58,16 +58,15 @@ Use this task metadata when invoking those skills:
 
 Use this metadata file when planning, sequencing, exporting, importing, or validating setup data for `Manage Profile Options` under `Learning Management Common`.
 
-Guidance migrated from the offering setup workflow and PM FDD version 7;
-source review dates and limits are retained in [taxonomy and sources](references/taxonomy-and-sources.md).
+Use the packaged decision guidance and [public Oracle sources](references/taxonomy-and-sources.md).
+Implementation recommendations are distinct from product defaults and tenant evidence.
 Use [Common workflow](references/workflow.md) for intake, proposal, approval and
 reconciliation. This is task-specific guidance within the Common skill, not a
 new nested skill or a new executor.
 
 ## Profile definitions and value handoff
 
-The FDD's section title "Manage Profile Options Task Implementation" describes
-C1, Manage Administrator Profile Values. For a business request to set up or
+For a business request to set up or
 change Learning profile settings, use the [value task's entry paths](manage-administrator-profile-values.md#entry-paths-and-baseline-aware-questions),
 with definition inspection as a prerequisite. Reserve this definition task
 for definition-focused work; the broad phrase does not authorize creating a
@@ -78,11 +77,10 @@ for technical validation and supported reads. Its routing key is
 `manage-profile-options`; a routing key is not an FSM task code or a
 Data Loader business-object name. The parent definition resource is read-only.
 
-Capture exact `ProfileOptionName`, purpose and requested operation. The Fusion
-application release/build is optional context, not a mandatory functional input.
-If unknown, record it as unknown and continue the declared read workflow once
-its other prerequisites pass; do not ask for a release or About screenshot just
-to read fresh definitions and values. Core still owns the REST service version.
+Capture exact `ProfileOptionName`, purpose and requested operation. User-supplied release/build is optional; use the Common skill's automatic
+pod-release check before a tenant read. Missing release evidence leaves support
+unverified; it is not a request for an About screenshot or a guessed version.
+Core owns REST path versions independently of the pod application release.
 Verify the delivered definition, actual display name, permitted value
 representation, enabled/updatable levels and applicable overrides. Do not assume
 a WLF/ORA_WLF prefix authorizes changes to every matching option, that all

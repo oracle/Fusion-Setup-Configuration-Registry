@@ -1,0 +1,76 @@
+{
+  "schema_version": "3.0",
+  "representation": "nested",
+  "tasks": [
+    {
+      "task_code": "ORA_HWM_EXPORT_TIME_DEVICE_DATA_CONFIGURATION",
+      "task_name": "Export Time Device Data Configuration",
+      "start_node": "ETDDC.VALIDATE_CLEAR_INPUT",
+      "nodes": [
+        {
+          "id": "ETDDC.VALIDATE_CLEAR_INPUT",
+          "node_type": "decision",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "ETDDC.EXECUTION_BLOCKED",
+            "missing": "ETDDC.EXECUTION_BLOCKED",
+            "invalid": "ETDDC.EXECUTION_BLOCKED"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "A field-clear request is supplied; execution remains blocked until the Required Groups contract is authored and reviewed",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 30
+          },
+          "readiness": {
+            "status": "incomplete",
+            "blocking_reasons": [
+              {
+                "file": "ora_input_validation.md",
+                "line": 12,
+                "column": "Accepted Fields",
+                "message": "Value is TBD"
+              }
+            ]
+          }
+        },
+        {
+          "id": "ETDDC.EXECUTION_BLOCKED",
+          "node_type": "terminal",
+          "sequence": 20,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Return the missing-execution-contract blocker; no mutation or successful completion is authorized",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 19
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        }
+      ],
+      "readiness": {
+        "status": "incomplete",
+        "blocking_reasons": [
+          {
+            "node_id": "ETDDC.VALIDATE_CLEAR_INPUT",
+            "file": "ora_input_validation.md",
+            "line": 12,
+            "column": "Accepted Fields",
+            "message": "Value is TBD"
+          }
+        ]
+      }
+    }
+  ]
+}

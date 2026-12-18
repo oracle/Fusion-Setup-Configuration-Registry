@@ -6,7 +6,7 @@ Source: Oracle Fusion Cloud Talent Management, Overview of Performance Document 
 
 | Requirement Group | Accepted Fields | If Missing | How to Resolve | Applies When | Resolver |
 |---|---|---|---|---|---|
-| Document type identity | Name | Stop planning | Provide a performance document type name. | Creating a performance document type | |
+| Document type identity | Name | Stop planning | Provide a performance document type name of at most 240 characters. | Creating a performance document type | |
 | Validity period | From Date and To Date | Stop planning | Provide a date range that contains the dates of each performance template that will use the document type. | The document type will be used in a performance template | |
 | Availability status | Status | Stop planning | Set the status to Active when the document type must be available for performance templates or performance goal plans. | The document type must be available for use | |
 
@@ -23,8 +23,8 @@ Source: Oracle Fusion Cloud Talent Management, Overview of Performance Document 
 
 | Check | What Happens | Applies When | Resolver |
 |---|---|---|---|
-| Name | Require a performance document type name. | Creating a performance document type | |
-| Description | Accept an optional description. | A description is supplied | |
+| Name | Require a nonempty performance document type name with maximum length 240 characters. Reject an overlength value; do not truncate it. | Creating a performance document type or changing Name on update | |
+| Description | Accept an optional description with maximum length 4000 characters. Reject an overlength value; do not truncate it. | Description is supplied on create or update | |
 | From Date | Require a date on or before the From Date of every performance template that will use the document type. | The document type will be used in a performance template | |
 | To Date | Require a date on or after the To Date of every performance template that will use the document type. | The document type will be used in a performance template | |
 | Status | Require Active status for availability in performance templates and performance goal plans. | The document type must be available for use | |
@@ -37,3 +37,9 @@ Source: Oracle Fusion Cloud Talent Management, Overview of Performance Document 
 | Rule ID | Node Type | Sequence | Action Type | Transitions | Prerequisites | On Failure | Applies When |
 |---|---|---|---|---|---|---|---|
 | PERFORMANCE_DOCUMENT_TYPES.VALIDATE | decision | 10 | validate_input | valid->PERFORMANCE_DOCUMENT_TYPES.LOOKUP_CURRENT;invalid->PERFORMANCE_DOCUMENT_TYPES.STOP_INVALID | none | stop | A Performance Document Type is being created or changed. |
+
+## Source Material
+
+| Source | Used For |
+|---|---|
+| Supplied PerformanceUI: fragments/performance-document-types-detail/performance-document-types-detail-fragment.html | Required Name, maximum Name length of 240 characters and maximum optional Description length of 4000 characters on the shared create/edit form. |

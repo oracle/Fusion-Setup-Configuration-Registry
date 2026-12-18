@@ -5,12 +5,262 @@
     {
       "task_code": "PER_MANAGE_CALENDAR_EVENT",
       "task_name": "Manage Calendar Events",
-      "start_node": "MCE.VALIDATE_INPUT",
+      "start_node": "MCE.FEATURE_AVAILABILITY",
       "nodes": [
+        {
+          "id": "MCE.FEATURE_AVAILABILITY",
+          "node_type": "decision",
+          "sequence": 1,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "enabled": "MCAL.ROUTE_SEARCH",
+            "not_enabled": "MCE.HANDLE_ERROR",
+            "unavailable": "MCE.HANDLE_ERROR",
+            "failure": "MCE.HANDLE_ERROR"
+          },
+          "prerequisites": [],
+          "on_failure": "stop",
+          "applies_when": "Execute verify_calendar_event_feature_enabled before every Calendar Event or Calendar operation, including search, membership changes and Event deletion; profile checks only, never profile writes",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 101
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MCAL.ROUTE_SEARCH",
+          "node_type": "decision",
+          "sequence": 2,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "search": "MCAL.SEARCH_CANDIDATES",
+            "event_search": "MCE.SEARCH_CANDIDATES",
+            "event_delete": "MCE.VALIDATE_DELETE_INPUT",
+            "maintenance": "MCE.VALIDATE_INPUT",
+            "invalid": "MCE.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "MCE.FEATURE_AVAILABILITY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Read-only Calendar search/list takes search, Event search/list takes event_search, explicit deletion of the Event itself takes event_delete, and creation/update or explicit membership removal takes maintenance. Calendar deletion is not Event deletion and remains unsupported. Each object in a combined creation request must complete its own create-discovery branch before any related write.",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 75
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MCAL.SEARCH_CANDIDATES",
+          "node_type": "step",
+          "sequence": 3,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "complete": "MCAL.SEARCH_MEMBERSHIP",
+            "blocked": "MCE.HANDLE_ERROR",
+            "failure": "MCE.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "MCAL.ROUTE_SEARCH"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Execute find_calendar_candidates for the read-only Calendar search branch",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 115
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MCAL.SEARCH_MEMBERSHIP",
+          "node_type": "step",
+          "sequence": 4,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "complete": "MCAL.PRESENT_SEARCH",
+            "blocked": "MCE.HANDLE_ERROR",
+            "failure": "MCE.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "MCAL.SEARCH_CANDIDATES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Execute fetch_calendar_event_membership for each candidate; an empty completed candidate list requires no child requests",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 116
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MCAL.PRESENT_SEARCH",
+          "node_type": "decision",
+          "sequence": 5,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "presented": "MCAL.SEARCH_DONE",
+            "blocked": "MCE.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "MCAL.SEARCH_MEMBERSHIP"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Present Calendar search results and membership differences from the two search resolvers; this is a read-only result, not the mutation Complete Summary or an approval",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 158
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MCAL.SEARCH_DONE",
+          "node_type": "terminal",
+          "sequence": 6,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "MCAL.PRESENT_SEARCH"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return read-only Calendar candidates, comparison evidence, and membership differences; no configuration or membership has changed",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 111
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MCE.SEARCH_CANDIDATES",
+          "node_type": "step",
+          "sequence": 7,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "complete": "MCE.PRESENT_SEARCH",
+            "blocked": "MCE.HANDLE_ERROR",
+            "failure": "MCE.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "MCAL.ROUTE_SEARCH"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Execute find_calendar_event_candidates for explicit read-only Calendar Event search/list",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 105
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MCE.PRESENT_SEARCH",
+          "node_type": "decision",
+          "sequence": 8,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "presented": "MCE.SEARCH_DONE",
+            "blocked": "MCE.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "MCE.SEARCH_CANDIDATES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Present event search exact and close matches with differences; read-only, no approval or write",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 155
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MCE.SEARCH_DONE",
+          "node_type": "terminal",
+          "sequence": 9,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "MCE.PRESENT_SEARCH"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return read-only event candidates and differences; no configuration changed",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 108
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MCE.VALIDATE_DELETE_INPUT",
+          "node_type": "step",
+          "sequence": 10,
+          "action_type": "validate_input",
+          "execution_route": "local",
+          "transitions": {
+            "valid": "MCE.RESOLVE_DELETE_TARGET",
+            "invalid": "MCE.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "MCAL.ROUTE_SEARCH"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Validate explicit Event deletion intent and target selection only; bypass create/update required fields and defaults",
+          "source": {
+            "file": "ora_input_validation.md",
+            "anchor": "task-nodes",
+            "line": 76
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
         {
           "id": "MCE.VALIDATE_INPUT",
           "node_type": "step",
-          "sequence": 10,
+          "sequence": 11,
           "action_type": "validate_input",
           "execution_route": "local",
           "transitions": {
@@ -19,11 +269,11 @@
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Before defaulting, design enforcement, preview, or mutation handoff",
+          "applies_when": "Evaluate applicable documented create defaults before flagging missing input; preserve explicit values and omitted update values except the documented Working Event-to-Allow shifts update default; lookup validation, design enforcement, preview, and mutation handoff remain required",
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 55
+            "line": 77
           },
           "readiness": {
             "status": "ready",
@@ -49,7 +299,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 56
+            "line": 78
           },
           "readiness": {
             "status": "ready",
@@ -71,11 +321,11 @@
             "MCE.VALIDATE_INPUT"
           ],
           "on_failure": "stop",
-          "applies_when": "A category selection is required for a calendar event",
+          "applies_when": "Resolve the explicit category or documented Public Holiday create default without prompting; require one active selectable provider result",
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 37
+            "line": 117
           },
           "readiness": {
             "status": "ready",
@@ -89,18 +339,244 @@
           "action_type": "apply_default",
           "execution_route": "local",
           "transitions": {
-            "applied": "MCE.ENFORCE_CALENDAR_EVENT_DESIGN",
+            "applied": "MCE.ROUTE_CREATE_CHECK",
             "blocked": "MCE.HANDLE_ERROR"
           },
           "prerequisites": [
             "MCE.RESOLVE_CATEGORY"
           ],
           "on_failure": "stop",
-          "applies_when": "Required inputs and any category lookup have succeeded",
+          "applies_when": "Retain verified intake defaults and apply only eligible omitted create values without separate questions; preserve explicit values and omitted update fields except the documented Working Event-to-Allow shifts update default applied during update-state construction, record applied defaults, and compare effective defaulted values before creation",
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 36
+            "line": 58
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MCE.ROUTE_CREATE_CHECK",
+          "node_type": "decision",
+          "sequence": 31,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "create": "MCE.FIND_CREATE_MATCHES",
+            "update": "MCE.READ_UPDATE_STATE",
+            "invalid": "MCE.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "MCE.APPLY_DEFAULTS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Classify explicit event maintenance intent; create requires discovery, update requires current-state and affected-Calendar assessment before approval",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 109
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MCE.FIND_CREATE_MATCHES",
+          "node_type": "step",
+          "sequence": 32,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "complete": "MCE.REVIEW_CREATE_MATCHES",
+            "blocked": "MCE.HANDLE_ERROR",
+            "failure": "MCE.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "MCE.ROUTE_CREATE_CHECK"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Execute find_calendar_event_candidates with complete broad retrieval for a proposed Calendar Event create",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 106
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MCE.REVIEW_CREATE_MATCHES",
+          "node_type": "decision",
+          "sequence": 33,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "reuse": "MCE.REUSED_EVENT",
+            "create": "MCE.ENFORCE_CALENDAR_EVENT_DESIGN",
+            "blocked": "MCE.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "MCE.FIND_CREATE_MATCHES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return all exact and close event candidates; reuse requires selection, create requires no exact duplicate and a resolved distinct-create decision or complete no-match result",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 156
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MCE.REUSED_EVENT",
+          "node_type": "terminal",
+          "sequence": 34,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "MCE.REVIEW_CREATE_MATCHES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return the user-selected existing event without mutation; subsequent Calendar membership requires its own existing workflow",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 109
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MCE.READ_UPDATE_STATE",
+          "node_type": "step",
+          "sequence": 35,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "complete": "MCE.FIND_AFFECTED_CALENDARS",
+            "blocked": "MCE.HANDLE_ERROR",
+            "failure": "MCE.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "MCE.ROUTE_CREATE_CHECK"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Execute read_calendar_event_update_state for the explicitly selected existing event",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 111
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MCE.FIND_AFFECTED_CALENDARS",
+          "node_type": "step",
+          "sequence": 36,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "complete": "MCE.FETCH_AFFECTED_MEMBERSHIP",
+            "blocked": "MCE.HANDLE_ERROR",
+            "failure": "MCE.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "MCE.READ_UPDATE_STATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Execute find_calendar_candidates in broad mode for the event update dependency scan",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 112
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MCE.FETCH_AFFECTED_MEMBERSHIP",
+          "node_type": "step",
+          "sequence": 37,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "complete": "MCE.ASSESS_UPDATE_IMPACT",
+            "blocked": "MCE.HANDLE_ERROR",
+            "failure": "MCE.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "MCE.FIND_AFFECTED_CALENDARS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Execute fetch_calendar_event_membership for every Calendar and match the target event identity; no child calls for a verified empty Calendar collection",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 113
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MCE.ASSESS_UPDATE_IMPACT",
+          "node_type": "decision",
+          "sequence": 38,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "assessed": "MCE.ENFORCE_CALENDAR_EVENT_DESIGN",
+            "unchanged": "MCE.UPDATE_UNCHANGED",
+            "blocked": "MCE.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "MCE.FETCH_AFFECTED_MEMBERSHIP"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply event Update Impact Assessment with read_calendar_event_update_state and complete Calendar/membership evidence; assessed is permitted only after the business impact is presented; enforce Mandatory Restrictions, including Execution Approval Is Not a Restriction Waiver, and block failed, skipped, unevaluated, or overridden product update/deletion checks",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 153
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MCE.UPDATE_UNCHANGED",
+          "node_type": "terminal",
+          "sequence": 39,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "MCE.ASSESS_UPDATE_IMPACT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return the verified event and assessment with no effective change; no update was submitted",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 106
           },
           "readiness": {
             "status": "ready",
@@ -118,14 +594,14 @@
             "blocked": "MCE.HANDLE_ERROR"
           },
           "prerequisites": [
-            "MCE.APPLY_DEFAULTS"
+            "MCE.ROUTE_CREATE_CHECK"
           ],
           "on_failure": "stop",
-          "applies_when": "Before preview or mutation handoff for a calendar event",
+          "applies_when": "Before preview or mutation handoff; create reaches this node through MCE.REVIEW_CREATE_MATCHES and update only through MCE.ASSESS_UPDATE_IMPACT; enforce Mandatory Restrictions, including Execution Approval Is Not a Restriction Waiver, and block failed, skipped, unevaluated, or overridden product update/deletion checks",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 98
+            "line": 159
           },
           "readiness": {
             "status": "ready",
@@ -150,7 +626,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 99
+            "line": 160
           },
           "readiness": {
             "status": "ready",
@@ -175,7 +651,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 100
+            "line": 161
           },
           "readiness": {
             "status": "ready",
@@ -196,11 +672,232 @@
             "MCE.COMPLETE_SUMMARY"
           ],
           "on_failure": "stop",
-          "applies_when": "Hand off the completed summary to the unchanged provider-owned approval process; do not collect, decide, or execute approval in this task",
+          "applies_when": "Hand off the completed summary to the unchanged provider-owned approval process; do not collect, decide, or execute approval in this task; require Mandatory Restrictions (including Execution Approval Is Not a Restriction Waiver) in ora_design_enforcement.md to pass on the requested operation and provider-captured records, never overridden",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 72
+            "line": 112
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MCE.RESOLVE_DELETE_TARGET",
+          "node_type": "decision",
+          "sequence": 70,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "resolved": "MCE.FIND_DELETE_CALENDARS",
+            "absent": "MCE.DELETE_ABSENT",
+            "blocked": "MCE.HANDLE_ERROR",
+            "failure": "MCE.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "MCE.VALIDATE_DELETE_INPUT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Execute resolve_calendar_event_for_delete; no create defaults or update overlay",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 102
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MCE.FIND_DELETE_CALENDARS",
+          "node_type": "step",
+          "sequence": 71,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "complete": "MCE.FETCH_DELETE_MEMBERSHIP",
+            "blocked": "MCE.HANDLE_ERROR",
+            "failure": "MCE.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "MCE.RESOLVE_DELETE_TARGET"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Execute find_calendar_candidates in broad mode for Event deletion dependency discovery",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 103
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MCE.FETCH_DELETE_MEMBERSHIP",
+          "node_type": "step",
+          "sequence": 72,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "complete": "MCE.ASSESS_DELETE_IMPACT",
+            "blocked": "MCE.HANDLE_ERROR",
+            "failure": "MCE.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "MCE.FIND_DELETE_CALENDARS"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Execute fetch_calendar_event_membership for every Calendar; match the resolved Event identity and retain complete dependency evidence",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 104
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MCE.ASSESS_DELETE_IMPACT",
+          "node_type": "decision",
+          "sequence": 73,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "clear": "MCE.DELETE_SUMMARY",
+            "referenced": "MCE.DELETE_REFERENCED",
+            "blocked": "MCE.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "MCE.FETCH_DELETE_MEMBERSHIP"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply Event Deletion Impact Assessment; complete zero-reference evidence takes clear, any verified reference takes referenced, incomplete evidence takes blocked; enforce Mandatory Restrictions, including Execution Approval Is Not a Restriction Waiver, and block failed, skipped, unevaluated, or overridden product update/deletion checks",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 151
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MCE.DELETE_SUMMARY",
+          "node_type": "step",
+          "sequence": 74,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "generated": "MCE.DELETE_APPROVAL_HANDOFF",
+            "blocked": "MCE.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "MCE.ASSESS_DELETE_IMPACT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Present deletion impact and Complete Summary from saved values with explicit delete operation; no defaults, no membership writes, existing provider validation and approval required",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 152
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MCE.DELETE_APPROVAL_HANDOFF",
+          "node_type": "step",
+          "sequence": 75,
+          "action_type": "execution_gate",
+          "execution_route": "local",
+          "transitions": {
+            "handed_off": "MCE.DELETE_READY",
+            "blocked": "MCE.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "MCE.DELETE_SUMMARY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Hand verified unreferenced Event deletion to existing core.data-loader validation and approval; no direct write from resource rules; require Mandatory Restrictions (including Execution Approval Is Not a Restriction Waiver) in ora_design_enforcement.md to pass on the requested operation and provider-captured records, never overridden",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 102
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MCE.DELETE_READY",
+          "node_type": "terminal",
+          "sequence": 76,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "MCE.DELETE_APPROVAL_HANDOFF"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Deletion preparation handed to provider-owned approval; Event has not been claimed deleted",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 103
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MCE.DELETE_ABSENT",
+          "node_type": "terminal",
+          "sequence": 77,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "MCE.RESOLVE_DELETE_TARGET"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Exact target absent after complete retrieval; no deletion or other mutation submitted",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 104
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MCE.DELETE_REFERENCED",
+          "node_type": "terminal",
+          "sequence": 78,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "MCE.ASSESS_DELETE_IMPACT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Block deletion and list affected Calendars; membership removal requires a separate explicit request and approval",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 105
           },
           "readiness": {
             "status": "ready",
@@ -225,7 +922,7 @@
           "source": {
             "file": "ora_input_validation.md",
             "anchor": "task-nodes",
-            "line": 57
+            "line": 79
           },
           "readiness": {
             "status": "ready",
@@ -252,7 +949,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 41
+            "line": 121
           },
           "readiness": {
             "status": "ready",
@@ -277,7 +974,7 @@
           "source": {
             "file": "ora_defaulting_rules.md",
             "anchor": "task-nodes",
-            "line": 37
+            "line": 59
           },
           "readiness": {
             "status": "ready",
@@ -304,7 +1001,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 38
+            "line": 118
           },
           "readiness": {
             "status": "ready",
@@ -330,7 +1027,7 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 39
+            "line": 119
           },
           "readiness": {
             "status": "ready",
@@ -345,18 +1042,18 @@
           "execution_route": "local",
           "transitions": {
             "ready": "MCAL.RESOLVE_EVENTS",
-            "not_applicable": "MCAL.ENFORCE_CALENDAR_DESIGN",
+            "not_applicable": "MCAL.ROUTE_CREATE_CHECK",
             "blocked": "MCE.HANDLE_ERROR"
           },
           "prerequisites": [
             "MCAL.RESOLVE_EVENT_SELECTOR"
           ],
           "on_failure": "stop",
-          "applies_when": "A calendar event-picker action is requested",
+          "applies_when": "Validate selected Calendar event dependencies; no selected events takes not_applicable and still requires a create check",
           "source": {
             "file": "ora_dependency_readiness.md",
             "anchor": "task-nodes",
-            "line": 20
+            "line": 21
           },
           "readiness": {
             "status": "ready",
@@ -370,7 +1067,7 @@
           "action_type": "reference_lookup",
           "execution_route": "fusion-rest",
           "transitions": {
-            "resolved": "MCAL.ENFORCE_CALENDAR_DESIGN",
+            "resolved": "MCAL.ROUTE_CREATE_CHECK",
             "blocked": "MCE.HANDLE_ERROR",
             "failure": "MCE.HANDLE_ERROR"
           },
@@ -382,7 +1079,207 @@
           "source": {
             "file": "ora_reference_lookups.md",
             "anchor": "task-nodes",
-            "line": 40
+            "line": 120
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MCAL.ROUTE_CREATE_CHECK",
+          "node_type": "decision",
+          "sequence": 161,
+          "action_type": "evaluate_result",
+          "execution_route": "local",
+          "transitions": {
+            "create": "MCAL.FIND_CREATE_MATCHES",
+            "update": "MCAL.READ_UPDATE_STATE",
+            "invalid": "MCE.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "MCAL.CHECK_EVENT_DEPENDENCY"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Classify explicit Calendar maintenance intent after event resolution or the no-events branch; update requires configuration and membership impact assessment",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 110
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MCAL.FIND_CREATE_MATCHES",
+          "node_type": "step",
+          "sequence": 162,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "complete": "MCAL.FETCH_CREATE_MEMBERSHIP",
+            "blocked": "MCE.HANDLE_ERROR",
+            "failure": "MCE.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "MCAL.ROUTE_CREATE_CHECK"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Execute find_calendar_candidates with complete broad retrieval for a proposed Calendar create",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 107
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MCAL.FETCH_CREATE_MEMBERSHIP",
+          "node_type": "step",
+          "sequence": 163,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "complete": "MCAL.REVIEW_CREATE_MATCHES",
+            "blocked": "MCE.HANDLE_ERROR",
+            "failure": "MCE.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "MCAL.FIND_CREATE_MATCHES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Execute fetch_calendar_event_membership for every Calendar create candidate; no child calls for a completed empty candidate collection",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 108
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MCAL.REVIEW_CREATE_MATCHES",
+          "node_type": "decision",
+          "sequence": 164,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "reuse": "MCAL.REUSED_CALENDAR",
+            "create": "MCAL.ENFORCE_CALENDAR_DESIGN",
+            "blocked": "MCE.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "MCAL.FETCH_CREATE_MEMBERSHIP"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return all exact and close Calendar candidates with membership differences; no exact duplicate may proceed to create",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 157
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MCAL.REUSED_CALENDAR",
+          "node_type": "terminal",
+          "sequence": 165,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "MCAL.REVIEW_CREATE_MATCHES"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return the user-selected existing Calendar and verified membership without mutation; missing events are not added implicitly",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 110
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MCAL.READ_UPDATE_STATE",
+          "node_type": "step",
+          "sequence": 166,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "complete": "MCAL.ASSESS_UPDATE_IMPACT",
+            "blocked": "MCE.HANDLE_ERROR",
+            "failure": "MCE.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "MCAL.ROUTE_CREATE_CHECK"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Execute read_calendar_update_state for the verified existing Calendar and requested membership changes",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 114
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MCAL.ASSESS_UPDATE_IMPACT",
+          "node_type": "decision",
+          "sequence": 167,
+          "action_type": "design_enforcement",
+          "execution_route": "local",
+          "transitions": {
+            "assessed": "MCAL.ENFORCE_CALENDAR_DESIGN",
+            "unchanged": "MCAL.UPDATE_UNCHANGED",
+            "blocked": "MCE.HANDLE_ERROR"
+          },
+          "prerequisites": [
+            "MCAL.READ_UPDATE_STATE"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Apply Calendar Update Impact Assessment with read_calendar_update_state; present configuration and membership impact before continuing; enforce Mandatory Restrictions, including Execution Approval Is Not a Restriction Waiver, and block failed, skipped, unevaluated, or overridden product update/deletion checks",
+          "source": {
+            "file": "ora_design_enforcement.md",
+            "anchor": "task-nodes",
+            "line": 154
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MCAL.UPDATE_UNCHANGED",
+          "node_type": "terminal",
+          "sequence": 168,
+          "action_type": "terminal",
+          "execution_route": "local",
+          "transitions": {},
+          "prerequisites": [
+            "MCAL.ASSESS_UPDATE_IMPACT"
+          ],
+          "on_failure": "stop",
+          "applies_when": "Return the verified Calendar and membership with no effective change; no update was submitted",
+          "source": {
+            "file": "ora_error_handling.md",
+            "anchor": "task-nodes",
+            "line": 107
           },
           "readiness": {
             "status": "ready",
@@ -400,14 +1297,14 @@
             "blocked": "MCE.HANDLE_ERROR"
           },
           "prerequisites": [
-            "MCAL.CHECK_EVENT_DEPENDENCY"
+            "MCAL.ROUTE_CREATE_CHECK"
           ],
           "on_failure": "stop",
-          "applies_when": "Before preview or mutation handoff for a calendar",
+          "applies_when": "Before preview or mutation handoff; create reaches this node through MCAL.REVIEW_CREATE_MATCHES and update only through MCAL.ASSESS_UPDATE_IMPACT; enforce Mandatory Restrictions, including Execution Approval Is Not a Restriction Waiver, and block failed, skipped, unevaluated, or overridden product update/deletion checks",
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 101
+            "line": 162
           },
           "readiness": {
             "status": "ready",
@@ -432,7 +1329,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 102
+            "line": 163
           },
           "readiness": {
             "status": "ready",
@@ -457,7 +1354,7 @@
           "source": {
             "file": "ora_design_enforcement.md",
             "anchor": "task-nodes",
-            "line": 103
+            "line": 164
           },
           "readiness": {
             "status": "ready",
@@ -478,11 +1375,11 @@
             "MCAL.COMPLETE_SUMMARY"
           ],
           "on_failure": "stop",
-          "applies_when": "Hand off the completed Calendar summary to the unchanged provider-owned approval process; do not collect, decide, or execute approval in this task",
+          "applies_when": "Hand off the completed Calendar summary to the unchanged provider-owned approval process; do not collect, decide, or execute approval in this task; require Mandatory Restrictions (including Execution Approval Is Not a Restriction Waiver) in ora_design_enforcement.md to pass on the requested operation and provider-captured records, never overridden",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 76
+            "line": 116
           },
           "readiness": {
             "status": "ready",
@@ -504,7 +1401,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 77
+            "line": 117
           },
           "readiness": {
             "status": "ready",
@@ -518,15 +1415,41 @@
           "action_type": "error_handler",
           "execution_route": "local",
           "transitions": {
-            "handled": "MCE.RETURN_ISSUES"
+            "handled": "MCE.FETCH_LOAD_DIAGNOSTICS"
           },
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "Any input, lookup, default, design, summary, or response-sanitization failure",
+          "applies_when": "Any input, lookup, default, design, summary, or response-sanitization failure. Classify and retain the failure context, then collect applicable Data Loader diagnostics before terminal disclosure.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 73
+            "line": 113
+          },
+          "readiness": {
+            "status": "ready",
+            "blocking_reasons": []
+          }
+        },
+        {
+          "id": "MCE.FETCH_LOAD_DIAGNOSTICS",
+          "node_type": "step",
+          "sequence": 305,
+          "action_type": "reference_lookup",
+          "execution_route": "fusion-rest",
+          "transitions": {
+            "complete": "MCE.RETURN_ISSUES",
+            "unavailable": "MCE.RETURN_ISSUES",
+            "not_applicable": "MCE.RETURN_ISSUES"
+          },
+          "prerequisites": [
+            "MCE.HANDLE_ERROR"
+          ],
+          "on_failure": "continue",
+          "applies_when": "Execute retrieve_failed_calendar_event_load_diagnostics for a failed Data Loader status before final disclosure; use not_applicable without external calls for non-load failures; retrieval gaps take unavailable and retain partial evidence",
+          "source": {
+            "file": "ora_reference_lookups.md",
+            "anchor": "task-nodes",
+            "line": 122
           },
           "readiness": {
             "status": "ready",
@@ -542,11 +1465,11 @@
           "transitions": {},
           "prerequisites": [],
           "on_failure": "stop",
-          "applies_when": "A blocking issue was disclosed in business language",
+          "applies_when": "A blocking issue was disclosed in business language  For a failed load, disclose the matched error details and log links under Error Situations before returning.",
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 74
+            "line": 114
           },
           "readiness": {
             "status": "ready",
@@ -568,7 +1491,7 @@
           "source": {
             "file": "ora_error_handling.md",
             "anchor": "task-nodes",
-            "line": 75
+            "line": 115
           },
           "readiness": {
             "status": "ready",

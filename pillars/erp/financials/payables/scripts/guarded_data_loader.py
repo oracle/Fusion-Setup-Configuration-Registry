@@ -7,6 +7,7 @@ import argparse
 from contextlib import contextmanager, redirect_stderr
 import importlib
 import importlib.util
+import hashlib
 import json
 import io
 import os
@@ -68,6 +69,23 @@ def load_output_plan():
     return module.LoaderOutputs
 
 
+def load_package_checker():
+    folder = Path(__file__).resolve().parents[1] / "manage-payables-lookups/scripts"
+    names = ("check_fsm_package", "check_configuration_context", "fsm_csv")
+    old_path = list(sys.path)
+    try:
+        for name in names:
+            expected = folder / (name + ".py")
+            cached = sys.modules.get(name)
+            if (expected.resolve(strict=True) != expected
+                    or (cached is not None and getattr(cached, "__file__", None) != str(expected))):
+                raise GuardError("The lookup package checker must retain its local source path.")
+        sys.path.insert(0, str(folder))
+        return importlib.import_module("check_fsm_package")
+    finally:
+        sys.path[:] = old_path
+
+
 def parse_safely(parse, argv):
     """Keep successful help, but never echo malformed credential arguments."""
     try:
@@ -85,6 +103,32 @@ def artifact_operation(action, operation):
         return operation()
     except (OSError, ValueError):
         raise GuardError("artifact_persistence: " + action + "; no retry was attempted.") from None
+
+
+def load_core_module(path):
+    """Load the installed Core file under its native module name."""
+    if not path.is_file():
+        raise GuardError(f"The installed Core component {path.name} is missing.")
+    if path.resolve() != path or not path.is_relative_to(ROOT):
+        raise GuardError("The Core component must have its fixed trusted origin.")
+    name = path.stem
+    cached = sys.modules.get(name)
+    if cached is not None:
+        spec_origin = getattr(getattr(cached, "__spec__", None), "origin", None)
+        if getattr(cached, "__file__", None) != str(path) or spec_origin != str(path):
+            raise GuardError("The cached Core component has an unexpected origin.")
+        return cached
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise GuardError(f"The installed Core component {path.name} cannot be loaded.")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    try:
+        spec.loader.exec_module(module)
+    except BaseException:
+        sys.modules.pop(name, None)
+        raise
+    return module
 
 
 @contextmanager
@@ -108,8 +152,8 @@ def core_client(name):
     old_path = list(sys.path)
     try:
         sys.path[:0] = [str(script_dir), str(auth_dir)]
-        client = importlib.import_module(name)
-        loader = importlib.import_module("upload_and_initiate")
+        client = load_core_module(script_dir / (name + ".py"))
+        loader = load_core_module(script_dir / "upload_and_initiate.py")
         if loader.metadata.FDOS_ROOT != ROOT:
             raise GuardError("Core resolved a different repository.")
         yield client, loader
@@ -147,6 +191,25 @@ def selected_actor(command, args, loader, task_code, expected_username=None):
                 raise GuardError("The Task Hook envelope belongs to another task.")
         except (OSError, ValueError, KeyError, TypeError) as exc:
             raise GuardError("The native Task Hook envelope must bind Manage Payables Lookups.") from exc
+        final_data = preview.get("finalData")
+        review = final_data.get("payablesPackageReview") if isinstance(final_data, dict) else None
+        digest = preflight.get("archiveSha256")
+        environment = preflight.get("environment")
+        if (not isinstance(review, dict)
+                or review.get("format") != "ap-payables-lookup-fsm-package-v14"
+                or review.get("taskCode") != TASK_CODE or review.get("status") != "PASSED"
+                or review.get("issues") != [] or type(review.get("rowsReviewed")) is not int
+                or review["rowsReviewed"] < 1 or not isinstance(digest, str) or len(digest) != 64
+                or final_data.get("archiveSha256") != digest or review.get("archiveSha256") != digest
+                or not isinstance(environment, str) or not environment.strip() or environment.strip() != environment
+                or review.get("environment") != environment):
+            raise GuardError("The approved ZIP needs a passing Payables row review for the same archive. Review all records and obtain a new approval.")
+        target = final_data.get("payablesTargetContext")
+        release = target.get("release") if isinstance(target, dict) else None
+        if (not isinstance(release, str) or not release.strip() or release != release.strip()
+                or release.casefold() == "unknown" or target.get("environment") != environment
+                or review.get("release") != release):
+            raise GuardError("The Payables ZIP review must match the approved Fusion environment and release. Verify the target release and obtain a new approval.")
         # Core still validates approval, artifact integrity, Run Book and target.
         return actor
     if getattr(args, "approve_upload", False) or getattr(args, "confirm_upload", False):
@@ -164,8 +227,119 @@ def selected_actor(command, args, loader, task_code, expected_username=None):
     return expected_username
 
 
+def verify_interactive_package(session, checker, template, review, target, project, actor, *, data_export=None):
+    execution = session.execution_record()
+    if (execution.get("taskCode") != TASK_CODE
+            or session.plan.get("taskValidationStatus") == "skipped"
+            or execution.get("binding", {}).get("projectRoot") != str(project)
+            or execution.get("environment") != target.get("environment")):
+        raise GuardError("The native session must select the reviewed project, environment, and Manage Payables Lookups task.")
+    if len(session.loads) != 1 or len(execution["sources"]) != 1:
+        raise GuardError("Review exactly one FSM ZIP for Manage Payables Lookups.")
+    load = session.loads[0]
+    if (load.source_type != "FSM" or type(load.native) is not bytes or load.members or load.companions
+            or load.replaced_sources or load.omitted_sources
+            or hashlib.sha256(load.native).hexdigest() != execution["sources"][0]["sha256"]):
+        raise GuardError("Core must retain the exact reviewed FSM ZIP without replacing any members.")
+    receipt = checker(load.native, template, review, target_context=target, data_export=data_export)
+    if receipt["status"] != "PASSED":
+        messages = []
+        for issue in receipt["issues"]:
+            location = " ".join(str(part) for part in (issue["file"], issue["record"]) if part is not None)
+            messages.append(f"{location}: {issue['message']}" if location else issue["message"])
+        raise GuardError("Payables ZIP review blocked. " + " ".join(messages))
+    native_event = session.event
+
+    def event():
+        return {**native_event(), "authenticatedUsername": actor, "payablesPackageReview": receipt}
+
+    session.event = event
+
+
+def run_interactive(client, loader, gate, argv, args, *, project_id, repository_root, evidence):
+    if (not args.source_path or Path(args.source_path).suffix.lower() != ".zip"
+            or not args.task_context or args.task_name != "Manage Payables Lookups"
+            or not args.sequence or args.sequence < 1):
+        raise GuardError("Select one FSM ZIP and the Manage Payables Lookups task in the current project Run Book.")
+    alternate = ("ide_file", "companion_file", "orchestrator_manifest", "business_object", "scope", "cx_import",
+                 "cx_import_object_code", "cx_import_high_volume_load", "allow_readiness_override", "mapping_edit",
+                 "accept_mapping_review", "preflight_envelope_output", "approved_preflight_envelope",
+                 "task_validation_envelope", "approved_sha256", "approve_upload", "skip_business_object")
+    if any(getattr(args, name, None) for name in alternate):
+        raise GuardError("Use one native Lookups session without alternate routing, validation waivers, or saved approvals.")
+    if evidence is None or any(path is None for path in evidence[:3]):
+        raise GuardError("Supply the task template, row review, and verified target context before starting the session.")
+    outputs = artifact_operation("The selected project is unavailable",
+                                 lambda: load_output_plan()(repository_root, project_id, "interactive", args))
+    try:
+        args.task_context = outputs.existing_file(args.task_context)
+        if args.task_context != outputs.project / "artifacts/shared/runbook/current/task-context.json":
+            raise GuardError("Use the selected project's current Run Book task context.")
+        checker = load_package_checker()
+        template_path, review_path, target_path, data_export_path = evidence
+        template, row_bytes, target_bytes = (
+            outputs.read_project_file(path) for path in (template_path, review_path, target_path)
+        )
+        data_export = outputs.read_project_file(data_export_path) if data_export_path else None
+        def parse_review(data):
+            return json.loads(data.decode("utf-8-sig"), object_pairs_hook=checker.policy.CONTEXT._unique_json_object,
+                              parse_constant=checker.policy.CONTEXT._invalid_json_constant)
+        review, target = parse_review(row_bytes), parse_review(target_bytes)
+        if (not isinstance(target, dict)
+                or any(not isinstance(target.get(key), str) or not target[key].strip()
+                       or target[key] != target[key].strip() for key in ("environment", "release"))
+                or target["release"].casefold() == "unknown"):
+            raise GuardError("Verify the current Fusion environment and release before starting the session.")
+    except (OSError, ValueError) as exc:
+        if isinstance(exc, GuardError):
+            raise
+        raise GuardError("Use readable review evidence and the current task context inside the selected project.") from None
+    finally:
+        outputs.close()
+
+    native = load_core_module(ROOT / "core/data-loader/scripts/load_session.py")
+    original_config, original_token = loader.read_config, loader.metadata.OAuthSession.token
+    original_run = native.run_session
+
+    def checked_config(*config_args, **config_kwargs):
+        config = original_config(*config_args, **config_kwargs)
+        if config.get("environment") != target["environment"]:
+            raise GuardError("The authenticated Fusion environment differs from the verified target.")
+        return config
+
+    def checked_token(session, *, refresh=False):
+        token = original_token(session, refresh=refresh)
+        if gate.verify(session.properties, token) is not token:
+            raise GuardError("Actor validation must return the original Core token.")
+        return token
+
+    def run_bound_session(native_args):
+        def validated_factory(factory_args):
+            factory_args.task_context = args.task_context
+            session = native.create_session(factory_args)
+            try:
+                session.config["auth"].token()
+                verify_interactive_package(session, checker.check_package, template, review, target,
+                                           outputs.project, gate.username, data_export=data_export)
+                return session
+            except BaseException:
+                session.release()
+                raise
+        return original_run(native_args, factory=validated_factory)
+
+    try:
+        loader.read_config = checked_config
+        loader.metadata.OAuthSession.token = checked_token
+        native.run_session = run_bound_session
+        return client.main(argv)
+    finally:
+        loader.read_config = original_config
+        loader.metadata.OAuthSession.token = original_token
+        native.run_session = original_run
+
+
 def run_client(client, loader, gate, argv, *, command, project_id,
-               task_code=TASK_CODE, repository_root=ROOT):
+               task_code=TASK_CODE, repository_root=ROOT, evidence=None):
     """Keep Core approval/transport behavior while verifying every returned token."""
     global _ACTIVE
     require_dedicated_process()
@@ -181,8 +355,22 @@ def run_client(client, loader, gate, argv, *, command, project_id,
     if task_code != TASK_CODE or gate.task_code != task_code:
         raise GuardError("The actor gate must belong to the selected Lookups task.")
     args = parse_safely(client.parse_args, argv)
+    if getattr(args, "interactive_session", False):
+        try:
+            _ACTIVE = True
+            return run_interactive(client, loader, gate, argv, args, project_id=project_id,
+                                   repository_root=repository_root, evidence=evidence)
+        finally:
+            _ACTIVE = False
+    if evidence and any(path is not None for path in evidence):
+        raise GuardError("Session review evidence is used only for interactive loads.")
+    native_validation = (command == "validate_data_load_file"
+                         and hasattr(loader.parse_args([]), "interactive_session"))
+    if native_validation and getattr(args, "output_zip", None) is not None:
+        raise GuardError("This Core validator does not write ZIPs. Validate without --output-zip or use an interactive session.")
     outputs = artifact_operation("The selected loader artifact destination is unavailable or unsafe",
-                                 lambda: load_output_plan()(repository_root, project_id, command, args))
+                                 lambda: load_output_plan()(repository_root, project_id, command, args,
+                                                            retain_validation_archive=not native_validation))
     try:
         actor = selected_actor(command, args, loader, task_code, gate.expected_username)
     except BaseException:
@@ -274,6 +462,10 @@ def main(argv=None):
     parser.add_argument("--task-code", required=True, choices=[TASK_CODE])
     parser.add_argument("--project-id", required=True, help="Existing selected project; all generated files stay below it.")
     parser.add_argument("--expected-username", help="Account selected in the existing preview; discovery may omit it.")
+    parser.add_argument("--lookup-template", type=Path, help="Verified FSM task template for an interactive load.")
+    parser.add_argument("--lookup-review", type=Path, help="Complete lookup code row review for an interactive load.")
+    parser.add_argument("--lookup-data-export", type=Path, help="Original FSM data export for interactive code updates.")
+    parser.add_argument("--target-context", type=Path, help="Independently verified Fusion environment and release.")
     parser.add_argument("command", choices=CLIENTS)
     parser.add_argument("core_arguments", nargs=argparse.REMAINDER, help="Unmodified native Core CLI arguments.")
     try:
@@ -285,10 +477,15 @@ def main(argv=None):
             native = parse_safely(client.parse_args, core_args)  # Help precedes actor/config access.
             if native.access_token is not None:
                 raise GuardError("Pass an explicit token only to the in-memory adapter, never CLI arguments.")
+            if (options.command == "upload_and_initiate" and hasattr(native, "interactive_session")
+                    and not native.interactive_session):
+                raise GuardError("This Core version requires --interactive-session for Lookups loads.")
             ActorGate = load_actor_gate()
             gate = ActorGate(options.task_code, expected_username=options.expected_username)
             return run_client(client, loader, gate, core_args, command=options.command,
-                              project_id=options.project_id, task_code=options.task_code)
+                              project_id=options.project_id, task_code=options.task_code,
+                              evidence=(options.lookup_template, options.lookup_review, options.target_context,
+                                        options.lookup_data_export))
     except GuardError as exc:
         print(str(exc), file=sys.stderr)
         return 1

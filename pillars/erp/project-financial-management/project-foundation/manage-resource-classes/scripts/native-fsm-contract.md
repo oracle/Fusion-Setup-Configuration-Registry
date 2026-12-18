@@ -2,7 +2,7 @@
 
 The helper supports nonblank Spread Curve assignments for one to four distinct existing seeded classes.
 Class creation/deletion/rename, material changes, expenditure changes, hidden-field
-changes, clearing and initialization fail closed. The canonical request is
+changes and clearing fail closed. The canonical request is
 `{"updates": [{"resource_class": "Labor", "spread_curve": "Exact Curve A"}, {"resource_class": "Equipment", "spread_curve": "Exact Curve B"}]}`.
 The top level has only `updates`, a list of one to four entries. Each entry has
 exactly `resource_class` (Labor, Equipment, Material Items or Financial Resources)
@@ -18,8 +18,11 @@ receipts, capture times and ZIP hashes in the project. The helper does not inven
 a receipt schema or authenticate supplied evidence. It validates native completed
 EXPORT metadata, target environment stem, release, XML descriptors and full ordered
 CSV headers. The full HTTPS origin, acquisition freshness and completeness, actual
-privileges and scope authorization still require workflow verification. Header-only
-or missing selected-parent state cannot establish an update fixture.
+privileges and scope authorization still require workflow verification. A complete,
+unfiltered data export may omit a seeded class. The source seed defines every
+class default as `ObjectId=1`, `ObjectType=CLASS`, `EnabledFlag=Y` and no item
+master/catalog. Build the selected seed row with the requested Name and original
+target metadata. An omitted row always requires an update and readback.
 
 Match Resource Classes descriptors by business-object name and exact XML node
 path, attribute list and types. The two descriptor sequences must be the unique
